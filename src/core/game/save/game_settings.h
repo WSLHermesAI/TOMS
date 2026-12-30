@@ -14,7 +14,7 @@ namespace toms {
 
 // 2: English became the default language (2026-10-12); a version-1 file's language is reset to it.
 // 3: Traditional Chinese became the default (the owner, 2026-11-02); an older file's language is reset to it.
-constexpr int g_iGameSettingsSchemaVersion = 3;
+constexpr int g_iGameSettingsSchemaVersion = 4;   // 4: a phone has its own High and Medium (toms::gfx::f_PcLevelToPhone)
 
 // Particle emitters with more than this many particles (maxParticles) are simulated on the GPU,
 // where the renderer has compute shaders (docs/engine/07_PARTICLES.md); 0 = always on the CPU. Phones get

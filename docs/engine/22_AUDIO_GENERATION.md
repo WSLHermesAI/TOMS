@@ -157,7 +157,9 @@ The owner found the sound uncomfortable and too shrill. Measured, not heard:
 are in `MODELS` in `make_music.py`, from [Comfy-Org/ace_step_1.5_ComfyUI_files](https://huggingface.co/Comfy-Org/ace_step_1.5_ComfyUI_files) and
 [Comfy-Org/stable-audio-3](https://huggingface.co/Comfy-Org/stable-audio-3).
 
-## 8. The game's music today (2026-12-26)
+## 8. How the game's music is made (2026-12-26)
+
+The models named here were replaced by ACE-Music-V1-Flash on 2026-12-31 (§9); the tool, transitions and loudness are the same.
 
 The owner listened: both new models are better than the old music. **ACE-Step 1.5 XL SFT for the places, Stable Audio 3 Medium for the bosses** (its choir is good), with softer transitions. This replaces the tracks, sizes and volumes in section 3.
 
@@ -177,3 +179,16 @@ The times are in `battle.json` `"music"`: `"fadeInMs"`, `"secondFadeInMs"`, `"st
 **Loudness and size:** every track is at -18 LUFS with its peaks free (they were at about -12.5), and `"volume"` went from 0.45 to 0.95, `"stageVolume"` from 0.35 to 0.55, so walking is about as loud as before and fights a little louder. Files are 32 kHz, Vorbis quality 3: 0.45 to 0.9 MB a loop, 10.0 MB in all (it was 4.2 MB; the web build would download the difference).
 
 The takes were chosen by measurement. For another take, change `"seeds"`. The music before is in `Build/art_out/audio/music_before_20261226/`, the soft version in `music_soft_20261226/` beside it.
+
+## 9. ACE-Music-V1-Flash, in use (2026-12-31)
+
+A newer music model. After eight trial tracks (2026-12-30) the owner chose it, and all 17 tracks were made again with it, from the words in `game_music.json`
+(`"model": "ace-flash"`). The bosses' second halves and the seconds around a loop's join still come from Stable Audio 3, because this model cannot
+start from a sound. The music before is in `Build/art_out/audio/music_before_ace_flash/`.
+
+- **Where it is:** `D:\Work\AI\models\checkpoints\ace_music_v1_flash_int8_convrot.safetensors` (6.9 GB). It needs the newer ComfyUI in `D:\Work\AI\ComfyUI-d3d` (port 8190).
+- **What it costs on the RTX 4070:** 26 to 36 s for a track of 50 to 80 s; the card was at 10.6 to 10.9 GB with other programs.
+- **Licence:** its own community licence. The music may be used in a game that is sold, while yearly income stays under USD 500,000; above that a written licence is needed. The music
+  itself needs no credit. Not allowed: training another AI on it.
+- **Measured:** every track is at -18 LUFS, as before. The share above 2 kHz is 0 to 3.1 %. The final boss is the highest (3.1 %): in the trial the battles had more sound above
+  5 kHz than the old ones, so listen there first if something is too sharp (§7). A second half is exactly as long as its first. 20 files, 10.9 MB (it was 10.0 MB).

@@ -461,8 +461,9 @@ void cTouchPlay::f_Pointer(int l_iPhase, float l_fX, float l_fY) {
     }
 }
 
+void cTouchPlay::f_AgeMarks(int l_iDtMs) { for (sMark& l_oM : m_vMarks) l_oM.m_iAgeMs += l_iDtMs; }
+
 void cTouchPlay::f_Update(int l_iDtMs) {
-    for (sMark& l_oM : m_vMarks) l_oM.m_iAgeMs += l_iDtMs;
     if (!f_Running()) return;
     m_iAgeMs += l_iDtMs;
     if (m_eType == ePlayType::ePULL_RELEASE) {   // the target moves a moment, then stops; it does so before the first pull too

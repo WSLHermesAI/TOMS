@@ -53,6 +53,8 @@ public:
     float f_TimeMs() const { return m_fMs; }
     std::vector<std::string> f_ClipNames() const;
     void f_SetSpeed(float l_fSpeed) { m_fSpeed = l_fSpeed; }          // until the next clip
+    // A walk or run at the speed it really goes (metres a second), so its feet stay where they are put; false: its data has no "pace" for it
+    bool f_PaceTo(float l_fMetresPerS, float l_fLeast, float l_fMost);
     void f_Update(float l_fMs);
     void f_SkipTo(float l_fMs);                                       // starts the clip part way in (no events of the part left out)
     void f_Seek(float l_fMs);                                         // that moment of the clip, no blending and no events (the editor)

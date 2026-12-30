@@ -45,6 +45,8 @@ class cCinemaSystem : private sCinemaData {
 public:
     using sData = sCinemaData;
     explicit cCinemaSystem(const sData& l_oD);
+    // a scene of the 3D town (its "place": "town"): where its people stand
+    void f_SetTownSpot(const glm::vec3& l_v3At) { m_v3TownSpot = l_v3At; }
     void f_SetAnswers(sCinemaAnswers l_oA) { m_oAnswers = std::move(l_oA); }
 
     bool f_CanPlay() const;                                       // the 3D figures and places are switched on
@@ -56,6 +58,7 @@ public:
     bool f_On() const { return m_oCinemaState.m_bOn; }
     bool f_ShowsPlace() const { return m_oCinemaState.f_Shows() && !f_OnFloor(); }
     bool f_OnFloor() const;
+    bool f_InTown() const { return m_bTown && f_ShowsPlace(); }   // the host draws the town, as a floor, with this camera
     void f_Update(int l_iMs);
 
     // ---- the player's
@@ -71,6 +74,7 @@ public:
     sBattle3DCamera f_Camera(const glm::vec2& l_v2Device, const glm::vec4& l_v4Canvas);
     std::vector<sBattle3DLight> f_Lights() const;
     std::vector<glm::vec4> f_Shadows() const { return m_oPeople.f_Shadows(); }
+    sWalk3DCamera f_TownCamera();
     void f_SetView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4Design);
     void f_LeadFloorCamera(sWalk3DCamera& l_oCam, float l_fDtSeconds);
     void f_Draw();
@@ -100,6 +104,8 @@ private:
     cSceneCast m_oPeople;
     cSceneCamera m_oCamera;
     std::string m_strFor;
+    bool m_bTown = false;
+    glm::vec3 m_v3TownSpot{0.0f};
     nlohmann::json m_jStage;                   // the place now
     std::vector<std::string> m_vWatch;
     bool m_bReady = false;                     // the figures' files are read

@@ -99,7 +99,9 @@ void cGame::f_Update(int l_iDtMs) {
     m_oWalk.m_dIdleClockMs += l_iDtMs;   // the looping clips on the map (each object at its own phase: map_objects.cpp)
     if (m_oTown.f_IsOpen() && !m_oOverlays.f_MainOpen()) m_oTown.f_SetOpen(false);   // a climb started, the title: the town closes
     if (m_oOverlays.f_MainOpen() && !m_oTitle.f_IsOpen()) m_oTown.f_KeepReady(l_iDtMs);
-    m_oTown.f_Update(l_iDtMs, f_TownPlays());
+    if (!m_oWorkState.f_On()) m_oTown.f_Update(l_iDtMs, f_TownPlays());   // (it stands still behind the board and a job)
+    f_StepWork(l_iDtMs);   // the town's jobs (docs/gameplay/50)
+    f_StepBonds(l_iDtMs);  // ... and its people's affinity (docs/gameplay/51)
     m_oStory.f_StepStamina(l_iDtMs);      // the stamina's real-time clock (docs/gameplay/27 §3.5)
     f_StepScenarioActs();        // a scenario's "acts": UI events by frame (docs/gameplay/30 §6)
     m_oWalkView.f_MarkWalked();              // the tiles walked, for the mini map (docs/gameplay/29 §3b)
@@ -262,7 +264,6 @@ void cGame::f_Update(int l_iDtMs) {
         if (m_oCs.m_oAtkBar.m_bCooling) {
             m_oCs.m_oAtkBar.m_iCooldownMs -= l_iDtMs;
             if (m_oCs.m_oAtkBar.m_iCooldownMs <= 0) { m_oCs.m_oAtkBar.m_bCooling = false; m_oCs.m_iChargeMs = 0; }
-            if (!m_oCs.m_oTouch.f_Running()) m_oCs.m_oTouch.f_Update(l_iDtMs);   // the last play's marks fade
         } else if (m_oBattleSys.f_AttackRunning()) {
             l_fnStepCombo();
         } else {

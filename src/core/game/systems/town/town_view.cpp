@@ -13,6 +13,8 @@
 #include "res_keys.h"
 #include "text_keys.h"
 #include "town_labels.h"
+#include "town_names.h"
+#include "town_work_book.h"
 #include "ui_names.h"
 #include "ui_state.h"
 
@@ -25,11 +27,14 @@ namespace {
 constexpr float g_fDragFrom = 10.0f;           // design pixels: less is a tap
 constexpr float g_fTurnPerPx = 0.0055f, g_fTiltPerPx = 0.004f, g_fKeyTurn = 1.9f;   // radians
 constexpr float g_fArrived = 0.06f;
+constexpr float g_fWalkIn = 2.5f;              // metres: the last of a way he walks
 constexpr float g_fZoomPress = 2.0f;           // a press of + or - is so many turns of the wheel
 }  // namespace
 
 void cTownView::f_Load(const nlohmann::json& l_jFile, const nlohmann::json& l_jPeople, std::function<bool(const std::string&)> l_fnHasFile) {
-    m_jFile = l_jFile;
+    m_jWhole = l_jFile;
+    m_strBuilt.clear();
+    m_jFile = l_jFile.is_object() ? cTownWorkBook::f_BuiltTown(l_jFile, m_fnFlag) : l_jFile;
     m_strStageFor.clear();
     m_bOpen = false;
     m_iGrownAt = -1;
@@ -42,6 +47,8 @@ void cTownView::f_Load(const nlohmann::json& l_jFile, const nlohmann::json& l_jP
     m_oCamera.f_Load(m_jFile.value(field::g_pszCamera, nlohmann::json::object()));
     const nlohmann::json l_jHero = m_jFile.value(field::g_pszHero, nlohmann::json::object());
     m_fSpeed = l_jHero.value(field::g_pszSpeed, 3.6f);
+    m_fWalkSpeed = l_jHero.value(field::g_pszWalkSpeed, m_fSpeed);
+    m_fRunAfter = l_jHero.value(field::g_pszRunAfterMs, 0) / 1000.0f;
     m_fHeroHeight = l_jHero.value(field::g_pszHeight, 1.6f);
     m_fHeroShadow = l_jHero.value(field::g_pszShadow, 0.45f);
     m_strWeapon = l_jHero.value(field::g_pszWeapon, std::string());
@@ -51,7 +58,9 @@ void cTownView::f_Load(const nlohmann::json& l_jFile, const nlohmann::json& l_jP
 void cTownView::f_Grow(bool l_bFresh) {
     const bool l_bCame = m_oCrowd.f_Read();
     const int l_iAt = cTownPlan::f_Stage(m_jFile, m_oCrowd.f_Rescued());
-    const bool l_bGrown = l_iAt != m_iGrownAt;
+    const std::string l_strBuilt = cTownWorkBook::f_BuiltKey(m_jWhole, m_fnFlag);   // what the board's quests built (docs/gameplay/50 §4)
+    const bool l_bGrown = l_iAt != m_iGrownAt || l_strBuilt != m_strBuilt;
+    if (l_strBuilt != m_strBuilt) { m_strBuilt = l_strBuilt; m_jFile = cTownWorkBook::f_BuiltTown(m_jWhole, m_fnFlag); m_strStageFor.clear(); }
     if (l_bGrown) {   // another plan: its walls, roads and areas, and what can be walked made again from it
         m_iGrownAt = l_iAt;
         m_oPlan.f_Load(m_jFile, l_iAt);
@@ -212,6 +221,20 @@ void cTownView::f_KeepReady(int l_iDtMs) {
     f_Grow(false);
 }
 
+float cTownView::f_Pace(bool l_bKeys, float l_fDt) {
+    float l_fLeft = l_bKeys ? 1e6f : 0.0f;
+    if (!l_bKeys) {
+        glm::vec2 l_v2From = m_v2Hero;
+        for (const glm::vec2& l_v2P : m_vWay) { l_fLeft += glm::length(l_v2P - l_v2From); l_v2From = l_v2P; }
+    }
+    m_fGoing = l_bKeys || !m_vWay.empty() ? m_fGoing + l_fDt : 0.0f;
+    if (m_fGoing <= 0.0f) return m_fPace = 0.0f;
+    const float l_fWant = m_fGoing > m_fRunAfter && l_fLeft > g_fWalkIn ? m_fSpeed : m_fWalkSpeed;
+    if (m_fPace <= 0.0f) m_fPace = m_fWalkSpeed * 0.5f;
+    m_fPace += (l_fWant - m_fPace) * std::min(1.0f, l_fDt * 5.0f);
+    return m_fPace;
+}
+
 void cTownView::f_Update(int l_iDtMs, bool l_bFree) {
     m_v2Way = glm::vec2(0.0f);
     m_dClockMs += l_iDtMs;
@@ -228,13 +251,15 @@ void cTownView::f_Update(int l_iDtMs, bool l_bFree) {
     }
     if (m_v3Held.z != 0) m_oCamera.f_Turn((float)m_v3Held.z * g_fKeyTurn * l_fDt, 0.0f);
     glm::vec2 l_v2Step(0.0f);
-    if (m_v3Held.x != 0 || m_v3Held.y != 0) {   // the keys: up is away from the camera
+    const bool l_bKeys = m_v3Held.x != 0 || m_v3Held.y != 0;
+    const float l_fPace = f_Pace(l_bKeys, l_fDt);
+    if (l_bKeys) {   // the keys: up is away from the camera
         f_Stop();
-        l_v2Step = m_oCamera.f_OnMap(glm::normalize(glm::vec2((float)m_v3Held.x, (float)-m_v3Held.y))) * m_fSpeed * l_fDt;
+        l_v2Step = m_oCamera.f_OnMap(glm::normalize(glm::vec2((float)m_v3Held.x, (float)-m_v3Held.y))) * l_fPace * l_fDt;
     } else if (!m_vWay.empty()) {
         const glm::vec2 l_v2To = m_vWay.front() - m_v2Hero;
         const float l_fFar = glm::length(l_v2To);
-        if (l_fFar > 1e-4f) l_v2Step = l_v2To / l_fFar * std::min(l_fFar, m_fSpeed * l_fDt);
+        if (l_fFar > 1e-4f) l_v2Step = l_v2To / l_fFar * std::min(l_fFar, l_fPace * l_fDt);
     }
     if (glm::dot(l_v2Step, l_v2Step) > 0.0f) {
         const glm::vec2 l_v2New = m_oPlan.f_Walk(m_v2Hero, l_v2Step);
@@ -262,6 +287,12 @@ bool cTownView::f_FilesHere() const {   // (a stage asked for before its files i
 static const nlohmann::json g_jNone;
 const nlohmann::json& cTownView::f_Stage() const { return m_bOpen && f_FilesHere() ? f_StageNow() : g_jNone; }
 const nlohmann::json& cTownView::f_StageAhead() const { return f_Has() && !f_Locked() && m_iGrownAt >= 0 && f_FilesHere() ? f_StageNow() : g_jNone; }
+
+glm::vec3 cTownView::f_SceneSpot(const nlohmann::json& l_jSpots) const {
+    for (const nlohmann::json& l_jS : l_jSpots)
+        if (cTownPlan::f_Stands(l_jS, std::max(0, m_iGrownAt))) return {l_jS[field::g_pszAt][0].get<float>(), 0.03f, l_jS[field::g_pszAt][1].get<float>()};
+    return {m_oPlan.f_Start().x, 0.03f, m_oPlan.f_Start().y};
+}
 
 const nlohmann::json& cTownView::f_StageNow() const {
     std::string l_strFor = std::to_string(m_iGrownAt) + ":";   // how big it is, and which places stand: another picture only when one opens

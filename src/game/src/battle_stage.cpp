@@ -7,6 +7,7 @@
 #include "color_space.h"   // TOMS_GAMMA_SPACE: web and Android blend in gamma space
 
 #include "gltf_environment.h"
+#include "gltf/gltf_lod.h"
 #include "save_slots.h"   // toms::f_DefaultSaveDir: the sky cache sits beside the saves
 #include "vfs.h"
 
@@ -151,6 +152,7 @@ std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_
             return nullptr;
         }
         l_spM->m_oPose.f_Bind(&l_spM->m_oModel);
+        gltf::cMeshLods().f_Run(l_spM->m_oModel);   // lighter copies for when it is far (docs/gameplay/24 §8.5)
         l_spM->m_oPose.f_UpdateWorld();
         l_oL.m_mapModels[l_strPath] = l_spM;
         return l_spM;
@@ -507,6 +509,8 @@ glm::mat4 cBattleStage::f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l
     if (l_oCam.m_bLight) l_oF.m_bShadows = false;   // (light: no shadow maps: 41 draws and a 2048 map fewer)
     if (!l_oCam.m_bShadows) l_oF.m_bShadows = false;   // Settings > Graphics > Shadows: off
     l_oF.m_bSimpleLight = l_oCam.m_bSimpleLight;          // Settings > Graphics > Lighting: simple
+    l_oF.m_bLiteShader = l_oCam.m_bLiteShader;
+    l_oF.m_fLodPixels = l_oCam.m_fLodPixels;
     l_oF.m_iEdgeSamples = l_oCam.m_iEdgeSamples;          // Settings > Graphics > Smooth edges
     l_oF.m_oFinish.m_bOn = l_oF.m_oFinish.m_bOn && l_oCam.m_bHdr;   // Settings > Graphics > Film light, Glow, Distant haze
     l_oF.m_oFinish.m_iGlow = l_oCam.m_iGlow;
@@ -518,7 +522,8 @@ glm::mat4 cBattleStage::f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l
     l_oF.m_uTargetH = l_oCam.m_uTargetH;
     if (++m_iFramesDrawn == 3) {   // (the stats are the frame before's: once, so the log says what the stage costs)
         const cGltfRenderer::sStats& l_oS = m_oRenderer.f_Stats();
-        std::fprintf(stderr, "[battle3d] a frame: %d draw calls, %d shadow draws\n", l_oS.m_iDrawCalls, l_oS.m_iShadowDraws);
+        std::fprintf(stderr, "[battle3d] a frame: %d draw calls, %d shadow draws; out of view: %d draws, %d shadow draws\n", l_oS.m_iDrawCalls,
+                     l_oS.m_iShadowDraws, l_oS.m_iOutOfView, l_oS.m_iShadowOutOfView);
     }
     // the outline's light: the main light's colour, half of it white
     if (!l_oF.m_vLights.empty()) {
@@ -554,7 +559,10 @@ glm::mat4 cBattleStage::f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l
     f_MoveLiquids(l_fDtSeconds);
     for (sProp& l_oP : m_vProps) {
         f_ChoosePlaces(l_oP, l_oF.m_mat4Proj * l_oF.m_mat4View);
-        if (l_oP.m_fEyeClear > 0.0f && glm::length(glm::vec2(l_oP.m_mat4Place[3].x - m_v3Eye.x, l_oP.m_mat4Place[3].z - m_v3Eye.z)) < l_oP.m_fEyeClear) continue;
+        if (l_oP.m_fEyeClear > 0.0f && glm::length(glm::vec2(l_oP.m_mat4Place[3].x - m_v3Eye.x, l_oP.m_mat4Place[3].z - m_v3Eye.z)) < l_oP.m_fEyeClear) {   // (its shadow stays)
+            if (l_oP.m_bCastShadows) m_oRenderer.f_DrawShadow(*l_oP.m_spModel->m_spGpu, l_oP.m_spPose ? *l_oP.m_spPose : l_oP.m_spModel->m_oPose, l_oP.m_mat4Place);
+            continue;
+        }
         glm::mat4 l_mat4Place = l_oP.m_bAfloat ? glm::translate(l_oP.m_mat4Place, glm::vec3(0.0f, 0.05f * std::sin(m_fFlowTime * 1.7f), 0.0f)) : l_oP.m_mat4Place;
         if (l_oP.m_fSpin != 0.0f) l_mat4Place = glm::rotate(l_mat4Place, l_oP.m_fSpin * m_fFlowTime, glm::vec3(0, 0, 1));
         m_oRenderer.f_SetNoFog(l_oP.m_bNoFog);

@@ -25,6 +25,9 @@ class cTextureRes : public cResource {
     TOMS_OBJECT(TextureRes)
 public:
     ~cTextureRes() override { f_ReleaseGpu(); }
+    // Reads and unpacks the picture on another thread now, so the first f_Get of it only hands it to the GPU. Nothing where
+    // there are no threads.
+    static void f_ReadAhead(cResourceManager& l_oRm, const std::string& l_strName);
     // The Quad::texture to draw with: kSpriteAtlasTexture when nothing was uploaded (no renderer, or a failed load).
     uint16_t f_Texture() const { return m_u16Tex; }
     int f_Width() const { return m_iW; }
@@ -47,6 +50,7 @@ bool f_ReadMeshFile(const std::string& l_strMeshPath, toms::sSpriteMeshFile& l_o
 class cAtlasRes : public cResource {
     TOMS_OBJECT(AtlasRes)
 public:
+    static void f_ReadAhead(cResourceManager& l_oRm, const std::string& l_strName);   // its pages (cTextureRes::f_ReadAhead)
     const toms::sAtlasFile& f_Atlas() const { return m_oAtlas; }
     const toms::sAtlasRegion* f_Find(const std::string& l_strName) const { return m_oAtlas.f_Find(l_strName); }
     // Per page, the texture it is drawn with; empty = every page is the renderer's sprite atlas (the game's own).

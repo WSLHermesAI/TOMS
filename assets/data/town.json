@@ -11,7 +11,8 @@
     "models: each model by a name; y, turn, scale: how it stands on the ground; solid: a radius nobody walks into; lights: its lamps and fires (at: metres from its foot, color, intensity, range), the nearest lit (Settings > Graphics); eyeClear: not drawn while the camera is this near; node: one piece of a kit; spin: degrees a second it turns (the mill's sails).",
     "plots: the places. id (what the people's data calls it), name (a line of text; its sign), act (the main screen's event its door opens), at, model, ruin (its model while the place is closed), turn (degrees), scale, block (its walls: width, depth), height, door (where the hero goes in).",
     "trees: each tree placed by hand: kind (a node of the woods' model), at, turn, scale, people, until.",
-    "props: things with no walls: model, at, turn, scale, y (metres up)."
+    "props: things with no walls: model, at, turn, scale, y (metres up).",
+    "quest (a tree or a prop): it stands there once this quest of the town's board is done (town_work.json, docs/gameplay/50_TOWN_WORK.md)."
   ],
   "sizes": [
     {"people": 0, "from": [1.5, 0], "to": [43.5, 40]},
@@ -20,7 +21,7 @@
   ],
   "webLocked": false,
   "start": [22, 33],
-  "hero": { "height": 1.6, "speed": 4.2, "shadow": 0.45, "weapon": "bow" },
+  "hero": { "height": 1.6, "speed": 3.9, "walkSpeed": 1.7, "runAfterMs": 1500, "shadow": 0.45, "weapon": "bow" },
   "camera": {
     "glideMs": 1000,
     "town": { "pitch": 48, "fov": 38, "near": 14 },
@@ -124,7 +125,10 @@
     {"id": "library", "people": 4, "at": [47.2, 20.6], "model": "library", "block": [5.3, 6.4], "height": 10.6, "door": [47.2, 24.7]},
     {"id": "family", "people": 10, "at": [9.5, 45.4], "model": "farmhouse", "block": [7.5, 7.8], "height": 6.9, "door": [9.5, 50.2]},
     {"id": "mill", "people": 10, "at": [29.6, 45.4], "model": "mill", "block": [7.0, 6.8], "height": 9.6, "door": [29.6, 49.7]},
-    {"id": "weavers", "people": 10, "at": [39.8, 45.4], "model": "weavers", "block": [4.7, 5.4], "height": 9.0, "door": [39.8, 49.0]}
+    {"id": "weavers", "people": 10, "at": [39.8, 45.4], "model": "weavers", "block": [4.7, 5.4], "height": 9.0, "door": [39.8, 49.0]},
+    {"id": "job_chop", "name": "work.sign_chop", "act": "work_job_chop", "at": [12.6, 37.0], "height": 2.2, "door": [14.8, 36.6]},
+    {"id": "job_water", "name": "work.sign_water", "act": "work_job_water", "at": [22, 26.6], "height": 3.6, "door": [22, 29.2]},
+    {"id": "job_fruit", "name": "work.sign_fruit", "act": "work_job_fruit", "at": [39.8, 37.2], "height": 5.0, "door": [38.4, 38.6]}
   ],
   "trees": [
     {"kind": "old_oak", "at": [15.0, 33.4], "turn": 20, "scale": 1.0}, {"kind": "blossom", "at": [28.6, 23.6], "turn": 40, "scale": 0.9}, {"kind": "blossom", "at": [14.6, 22.6], "turn": 190, "scale": 0.85},
@@ -142,7 +146,15 @@
     {"kind": "blossom", "at": [45.6, 11.8], "turn": 260, "scale": 0.95, "people": 4}, {"kind": "oak", "at": [50.4, 33.4], "turn": 40, "scale": 1.0, "people": 4}, {"kind": "birch", "at": [54.6, 20.6], "turn": 0, "scale": 1.0, "people": 4},
     {"kind": "bush", "at": [49.6, 29], "turn": 80, "scale": 1.0, "people": 4}, {"kind": "oak", "at": [16.6, 46.6], "turn": 30, "scale": 0.95, "people": 10}, {"kind": "birch", "at": [2.2, 46.4], "turn": 0, "scale": 1.0, "people": 10},
     {"kind": "blossom", "at": [25.4, 43.4], "turn": 120, "scale": 0.85, "people": 10}, {"kind": "oak", "at": [51.8, 43.6], "turn": 210, "scale": 1.0, "people": 10}, {"kind": "pine", "at": [-8, 46], "turn": 0, "scale": 1.2, "people": 10},
-    {"kind": "birch", "at": [-10, 52], "turn": 0, "scale": 1.0, "people": 10}, {"kind": "bush", "at": [34.6, 44.4], "turn": 0, "scale": 1.0, "people": 10}
+    {"kind": "birch", "at": [-10, 52], "turn": 0, "scale": 1.0, "people": 10}, {"kind": "bush", "at": [34.6, 44.4], "turn": 0, "scale": 1.0, "people": 10},
+    {"kind": "bush", "at": [14.4, 30.6], "turn": 40, "scale": 0.9, "quest": "flowers"},
+    {"kind": "bush", "at": [29.6, 30.2], "turn": 10, "scale": 0.7, "quest": "flowers"},
+    {"kind": "blossom", "at": [17.4, 39.2], "turn": 70, "scale": 0.8, "quest": "flowers"},
+    {"kind": "blossom", "at": [25.8, 39.4], "turn": 160, "scale": 0.75, "quest": "flowers"},
+    {"kind": "blossom", "at": [32.6, 37.0], "turn": 20, "scale": 0.8, "quest": "orchard"},
+    {"kind": "oak", "at": [35.0, 38.2], "turn": 90, "scale": 0.7, "quest": "orchard"},
+    {"kind": "blossom", "at": [30.8, 38.8], "turn": 200, "scale": 0.75, "quest": "orchard"},
+    {"kind": "oak", "at": [36.6, 36.2], "turn": 300, "scale": 0.7, "quest": "orchard"}
   ],
   "props": [
     {"model": "fountain", "at": [22, 26.6], "turn": 0}, {"model": "fire", "at": [28.4, 33.2], "turn": 0}, {"model": "stump", "at": [12.6, 37], "turn": 40},
@@ -161,6 +173,12 @@
     {"model": "fence", "at": [47.3, 12.9], "turn": 0, "people": 4}, {"model": "rock", "at": [-12.4, 31], "turn": 60, "people": 4}, {"model": "sails", "at": [29.6, 49.1], "turn": 0, "people": 10, "y": 6.9},
     {"model": "cart", "at": [15.2, 49.0], "turn": 200, "people": 10}, {"model": "fence", "at": [4.2, 49.2], "turn": 0, "people": 10}, {"model": "wall", "at": [43.6, 43.4], "turn": 0, "people": 10},
     {"model": "rock", "at": [45.6, 48], "turn": 30, "people": 10}, {"model": "rock", "at": [49.4, 51], "turn": 170, "people": 10}, {"model": "rock", "at": [48.4, 47.2], "turn": 260, "people": 10},
-    {"model": "lamp", "at": [25, 49.5], "turn": -90, "people": 10}, {"model": "lamp", "at": [34.6, 53.4], "turn": 90, "people": 10}, {"model": "tub", "at": [36.4, 49], "turn": 0, "people": 10}
+    {"model": "lamp", "at": [25, 49.5], "turn": -90, "people": 10}, {"model": "lamp", "at": [34.6, 53.4], "turn": 90, "people": 10}, {"model": "tub", "at": [36.4, 49], "turn": 0, "people": 10},
+    {"model": "bench", "at": [16.4, 29.6], "turn": 60, "quest": "benches"},
+    {"model": "bench", "at": [27.4, 29.8], "turn": -60, "quest": "benches"},
+    {"model": "stall", "at": [26.0, 22.4], "turn": -60, "quest": "stall"},
+    {"model": "tub", "at": [28.0, 21.8], "turn": 0, "quest": "stall"},
+    {"model": "lamp", "at": [19.2, 38.6], "turn": 0, "quest": "lamps"},
+    {"model": "lamp", "at": [24.8, 38.6], "turn": 180, "quest": "lamps"}
   ]
 }

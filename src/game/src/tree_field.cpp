@@ -18,6 +18,7 @@ namespace toms::next {
 static constexpr float g_fFromTown = 5.0f;      // the woods begin so many metres past where one can walk
 static constexpr float g_fSingleNear = 3.0f;    // a single tree keeps its leaves so much farther than the woods (on the whole town's picture, too), ...
 static constexpr float g_fSingleFew = 1.2f;     // ... on a phone hardly farther
+static constexpr float g_fShadeMore = 24.0f;    // the woods throw shadows so many metres past where their far copies begin
 static constexpr float g_fFew = 0.7f;           // (a share of the woods below this is a phone's)
 
 int cTreeField::f_Kind(const std::string& l_strName) const {
@@ -86,29 +87,64 @@ bool cTreeField::f_Make(const nlohmann::json& l_jWoods, const nlohmann::json& l_
     return true;
 }
 
+void cTreeField::f_Empty(gltf::sModel& l_oKit, const std::vector<sKind>& l_vKinds) {
+    for (const sKind& l_oK : l_vKinds) for (size_t l_nN : {l_oK.m_nNode, l_oK.m_nFar}) l_oKit.m_vNodes[l_nN].m_vInstances.clear();
+}
+
+// (a node without a place would be drawn once, at the origin: a place of no size)
+void cTreeField::f_Fill(gltf::sModel& l_oKit, const std::vector<sKind>& l_vKinds) {
+    for (const sKind& l_oK : l_vKinds)
+        for (size_t l_nN : {l_oK.m_nNode, l_oK.m_nFar})
+            if (l_oKit.m_vNodes[l_nN].m_vInstances.empty()) l_oKit.m_vNodes[l_nN].m_vInstances.push_back(glm::mat4(0.0f));
+}
+
+size_t cTreeField::f_Used(float l_fShare) const {
+    return m_nSingle + (size_t)((float)(m_vTrees.size() - m_nSingle) * std::clamp(l_fShare, 0.0f, 1.0f));
+}
+
+bool cTreeField::f_EyeInLeaves(const sTree& l_oT, const glm::vec3& l_v3Eye) const {
+    const sKind& l_oK = m_vKinds[l_oT.m_nKind];
+    const glm::vec3 l_v3At(l_oT.m_mat4Place[3]);
+    const float l_fR = l_oK.m_fRadius * l_oT.m_fScale, l_fH = l_oK.m_fHeight * l_oT.m_fScale;
+    return glm::length(glm::vec2(l_v3At.x - l_v3Eye.x, l_v3At.z - l_v3Eye.z)) < l_fR + 0.3f && l_v3Eye.y < l_v3At.y + l_fH + 0.3f &&
+           l_v3Eye.y > l_v3At.y + l_oK.m_fCrown * l_oT.m_fScale - 0.3f;
+}
+
 void cTreeField::f_Choose(gltf::sModel& l_oNear, gltf::sModel& l_oFar, const glm::vec3& l_v3Eye, const glm::mat4& l_mat4ViewProj, float l_fShare) const {
-    for (const sKind& l_oK : m_vKinds)
-        for (gltf::sModel* l_pKit : {&l_oNear, &l_oFar})
-            for (size_t l_nN : {l_oK.m_nNode, l_oK.m_nFar}) l_pKit->m_vNodes[l_nN].m_vInstances.clear();
+    f_Empty(l_oNear, m_vKinds);
+    f_Empty(l_oFar, m_vKinds);
     const float l_fSingle = l_fShare < g_fFew ? g_fSingleFew : g_fSingleNear;
-    const size_t l_nUse = m_nSingle + (size_t)((float)(m_vTrees.size() - m_nSingle) * std::clamp(l_fShare, 0.0f, 1.0f));
+    const size_t l_nUse = f_Used(l_fShare);
     for (size_t l_nI = 0; l_nI < l_nUse; l_nI++) {
         const sTree& l_oT = m_vTrees[l_nI];
+        if (f_EyeInLeaves(l_oT, l_v3Eye)) continue;
         const sKind& l_oK = m_vKinds[l_oT.m_nKind];
         const glm::vec3 l_v3At(l_oT.m_mat4Place[3]);
         const float l_fR = l_oK.m_fRadius * l_oT.m_fScale, l_fH = l_oK.m_fHeight * l_oT.m_fScale;
-        const float l_fFar = glm::length(glm::vec2(l_v3At.x - l_v3Eye.x, l_v3At.z - l_v3Eye.z));
-        if (l_fFar < l_fR + 0.3f && l_v3Eye.y < l_v3At.y + l_fH + 0.3f && l_v3Eye.y > l_v3At.y + l_oK.m_fCrown * l_oT.m_fScale - 0.3f) continue;   // the eye is in its leaves
         const bool l_bNear = glm::length(l_v3At - l_v3Eye) < m_fNear * (l_oT.m_bSingle ? l_fSingle : 1.0f);
         const size_t l_nNode = l_bNear ? l_oK.m_nNode : l_oK.m_nFar;
         if (l_bNear || l_oT.m_bSingle) l_oNear.m_vNodes[l_nNode].m_vInstances.push_back(l_oT.m_mat4Place);   // (also behind the eye: its shadow)
         else if (toms::f_BoxInView(l_mat4ViewProj, l_v3At - glm::vec3(l_fR, 0.5f, l_fR), l_v3At + glm::vec3(l_fR, l_fH, l_fR))) l_oFar.m_vNodes[l_nNode].m_vInstances.push_back(l_oT.m_mat4Place);
     }
-    // (a node without a place would be drawn once, at the origin: a place of no size)
-    for (const sKind& l_oK : m_vKinds)
-        for (gltf::sModel* l_pKit : {&l_oNear, &l_oFar})
-            for (size_t l_nN : {l_oK.m_nNode, l_oK.m_nFar})
-                if (l_pKit->m_vNodes[l_nN].m_vInstances.empty()) l_pKit->m_vNodes[l_nN].m_vInstances.push_back(glm::mat4(0.0f));
+    f_Fill(l_oNear, m_vKinds);
+    f_Fill(l_oFar, m_vKinds);
+}
+
+bool cTreeField::f_ChooseShade(gltf::sModel& l_oNear, const glm::vec3& l_v3Eye, float l_fShare) const {
+    f_Empty(l_oNear, m_vKinds);
+    bool l_bAny = false;
+    const size_t l_nUse = f_Used(l_fShare);
+    for (size_t l_nI = 0; l_nI < l_nUse; l_nI++) {
+        const sTree& l_oT = m_vTrees[l_nI];
+        const sKind& l_oK = m_vKinds[l_oT.m_nKind];
+        const bool l_bIn = f_EyeInLeaves(l_oT, l_v3Eye);
+        const float l_fFar = glm::length(glm::vec3(l_oT.m_mat4Place[3]) - l_v3Eye);
+        if (!l_bIn && (l_oT.m_bSingle || l_fFar < m_fNear || l_fFar > m_fNear + g_fShadeMore)) continue;
+        l_oNear.m_vNodes[l_bIn ? l_oK.m_nNode : l_oK.m_nFar].m_vInstances.push_back(l_oT.m_mat4Place);
+        l_bAny = true;
+    }
+    f_Fill(l_oNear, m_vKinds);
+    return l_bAny;
 }
 
 }  // namespace toms::next

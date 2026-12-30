@@ -1049,3 +1049,19 @@ Track what was done, by date. Details: the numbered `*_PROGRESS_REPORT.md` parts
 - **2026-12-28** — **Web version 48**: all of the entries above since version 47. **online** since 2026-12-28 20:24 (built from `cff4f6db` plus these changes). Not tested on the web.
 - **2026-12-28** — **Web version 49: the game starts again** (the owner: "web version stuck after loading 100%"): `f_StarRulesFromJson` (weapon_upgrade.h) looped over `.items()` of a
   temporary json, freed before the loop; on the web it threw at the start. The only such loop in the code. Tried in Chrome on this PC before publishing.
+- **2026-12-30** — **Kimodo tried on the hero** (motions from text; docs/engine/28 §9): a walk, a sword swing and being hit, next to the present clips. Tool in
+  `D:\Work\AI\kimodo.cpp`. Then, on the owner's yes, the swing and the hit became the hero's
+  sword clips (docs/engine/29 §3c), and a blow on the standing hero plays "hurt" for the first time, with every weapon. The owner: "new one is better". Windows only, uncommitted.
+- **2026-12-30** — **The town's jobs: fast, with effects** (docs/gameplay/50 §2.1, §7): a job is drawn by the game (`cJobView`, one page of pictures), and the town and main screen are not drawn
+  behind it: 4 ms a frame in Debug, it was about 20. An effect and a sound for every tap, swing, hit, step, spill, fall and catch. Windows only, uncommitted, not yet played by a person.
+- **2026-12-30** — **The villagers' affinity** (docs/gameplay/51): every town quest, request and errand raises one villager's affinity; at 10, 30, 50, 70 and 100 a scene plays in the 3D
+  town (105 scenes, zh_TW and en, made by `tools/town/make_bond_scenes.py`) and a reward follows. A Villagers tab on the board, with a portrait of each. Windows only, uncommitted, not yet
+  played by a person.
+
+- **2026-12-30** — **Two AI models tried, nothing in the game changed:** Direct3D-V3 1.1 (finer 3D models; hero and Cragmaul, `docs/engine/28` §10)
+  and ACE-Music-V1-Flash (eight tracks, `docs/engine/22` §9). Both run in a second ComfyUI, `D:\Work\AI\ComfyUI-d3d`. The owner is to judge.
+- **2026-12-30** — **Web version 51 published** (`682ed4ea` on gh-pages, from uncommitted sources): the day's work since version 50 (town work and
+  its pictures, the villagers' affinity) and the new Cragmaul. The other new models and the new music are not in it. Not tested on the web.
+- **2026-12-31** — **The hero, Leo at 22 and all 25 bosses made again, finer, with Direct3D-V3** (the owner: "yes use Direct3D-V3 for model"; docs/engine/28 §10): same skeletons, clips and
+  settings; 20,000 triangles for a boss (it was 14,000). Seven bosses first got wrong colours on the back and were made once more. Windows only; the owner is to compare old and new.
+- **2026-12-31** — **All 17 pieces of music made again with ACE-Music-V1-Flash** (docs/engine/22 §9): same loudness and transitions, 20 files, 10.9 MB. Chosen by measurement, not yet judged by ear.

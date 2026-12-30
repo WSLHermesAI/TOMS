@@ -55,7 +55,7 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/floor/walk_view3d.cpp ${L_GAME}/systems/floor/walk_hero3d.cpp
     ${L_GAME}/systems/floor/walk_friend.cpp   # who climbs along (docs/gameplay/49 §6.4)
     ${L_GAME}/systems/battle/battle_friend.cpp
-    ${L_GAME}/systems/town/town_plan.cpp ${L_GAME}/systems/town/town_camera.cpp ${L_GAME}/systems/town/town_view.cpp ${L_GAME}/systems/town/town_people.cpp ${L_GAME}/systems/town/town_walk_map.cpp ${L_GAME}/systems/town/town_folk.cpp ${L_GAME}/systems/town/town_crowd.cpp ${L_GAME}/systems/town/town_favors.cpp ${L_GAME}/systems/town/town_cast.cpp ${L_GAME}/systems/town/town_labels.cpp   # the 3D town (docs/gameplay/39)
+    ${L_GAME}/systems/town/town_plan.cpp ${L_GAME}/systems/town/town_camera.cpp ${L_GAME}/systems/town/town_view.cpp ${L_GAME}/systems/town/town_people.cpp ${L_GAME}/systems/town/town_walk_map.cpp ${L_GAME}/systems/town/town_folk.cpp ${L_GAME}/systems/town/town_crowd.cpp ${L_GAME}/systems/town/town_favors.cpp ${L_GAME}/systems/town/town_cast.cpp ${L_GAME}/systems/town/town_labels.cpp ${L_GAME}/systems/town/job_play.cpp ${L_GAME}/systems/town/job_view.cpp ${L_GAME}/systems/town/town_work_book.cpp ${L_GAME}/systems/town/town_work.cpp ${L_GAME}/systems/town/town_bonds.cpp ${L_GAME}/core/game_work.cpp ${L_GAME}/core/game_bonds.cpp ${L_GAME}/systems/ui/game_ui_system/tower_quests.cpp   # the 3D town (docs/gameplay/39)
     ${L_GAME}/systems/cinema/scene_book.cpp ${L_GAME}/systems/cinema/scene_player.cpp ${L_GAME}/systems/cinema/scene_camera.cpp ${L_GAME}/systems/cinema/scene_cast.cpp ${L_GAME}/systems/cinema/cinema_system.cpp   # the story's cinematics (docs/gameplay/48)
     ${L_GAME}/core/game_cinema.cpp   # the game feeds them and answers
     ${L_GAME}/systems/story/story_system.cpp

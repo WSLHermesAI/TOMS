@@ -156,7 +156,9 @@ ComfyUI 0.44 需要 PyTorch 2.7 以上：使用 2.6 時無法啟動。現在不�
 `python tools/audio/compare_music.py` 會用每個模型做同樣的曲子，音量相同：開啟 `Build/art_out/audio/compare/index.html`。每個模型需要的檔案列在 `make_music.py` 的 `MODELS`，
 來源是 [Comfy-Org/ace_step_1.5_ComfyUI_files](https://huggingface.co/Comfy-Org/ace_step_1.5_ComfyUI_files) 和 [Comfy-Org/stable-audio-3](https://huggingface.co/Comfy-Org/stable-audio-3)。
 
-## 8. 遊戲現在的音樂（2026-12-26）
+## 8. 遊戲音樂的製作方式（2026-12-26）
+
+這裡寫的模型已在 2026-12-31 換成 ACE-Music-V1-Flash（§9）；工具、轉換方式和音量不變。
 
 負責人聽過後決定：兩個新模型都比舊音樂好。**各地點用 ACE-Step 1.5 XL SFT，頭目用 Stable Audio 3 Medium**（合唱很好），但轉換要更柔和。本節取代第 3 節的曲目、檔案大小和音量。
 
@@ -176,3 +178,14 @@ ComfyUI 0.44 需要 PyTorch 2.7 以上：使用 2.6 時無法啟動。現在不�
 **音量和大小：** 每首都是 -18 LUFS，波峰不再被壓住（以前約 -12.5）；`"volume"` 從 0.45 改為 0.95，`"stageVolume"` 從 0.35 改為 0.55，所以走路時和以前差不多大聲，戰鬥時稍大聲一點。檔案是 32 kHz、Vorbis 品質 3：每首循環 0.45 到 0.9 MB，共 10.0 MB（以前 4.2 MB；網頁版會多下載這個差額）。
 
 各版本都是用測量選的。想換版本就改 `"seeds"`。之前的音樂在 `Build/art_out/audio/music_before_20261226/`，柔和版在旁邊的 `music_soft_20261226/`。
+
+## 9. ACE-Music-V1-Flash，已採用（2026-12-31）
+
+較新的音樂模型。試做八首（2026-12-30）之後，業主決定採用，17 首曲子全部用它重做，描述來自 `game_music.json`（`"model": "ace-flash"`）。
+頭目曲的後半段和循環接點前後幾秒仍由 Stable Audio 3 製作，因為這個模型不能從一段聲音接下去。之前的音樂在 `Build/art_out/audio/music_before_ace_flash/`。
+
+- **位置：** `D:\Work\AI\models\checkpoints\ace_music_v1_flash_int8_convrot.safetensors`（6.9 GB）。需要 `D:\Work\AI\ComfyUI-d3d` 裡較新的 ComfyUI（連接埠 8190）。
+- **在 RTX 4070 上的花費：** 50 到 80 秒的曲子要 26 到 36 秒；顯示記憶體 10.6 到 10.9 GB（含其他程式）。
+- **授權：** 自己的社群授權。年收入低於 50 萬美元時，音樂可以用在販售的遊戲裡；超過就要書面授權。音樂本身不需要標示。不可以拿它訓練其他 AI。
+- **測量：** 每首都是 -18 LUFS，和以前一樣。2 kHz 以上的能量占 0 到 3.1%，最高的是最終頭目（3.1%）。試做時戰鬥曲在 5 kHz 以上的聲音比舊的多，
+  所以如果覺得太尖，先聽這幾首（§7）。後半段和前半段長度完全相同。共 20 個檔案，10.9 MB（以前 10.0 MB）。

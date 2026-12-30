@@ -13,6 +13,9 @@ A pose:
   rf, lf  the ankles (standing: 0.07 up)        rt, lt  the feet: (toes down, turned to his left)
 A clip is (seconds, loops, [(second, changes to the family's base pose), ...]).
 """
+from math import cos, pi
+
+from gait import gait
 
 BASE = dict(hip=(0, 0, -0.035), turn=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), r=(0.12, -0.16, 0.5), l=(0.12, 0.16, 0.5),
             rw=(1, 0, 0.4), lw=(1, 0, 0.4), grip=0.0, hold=-0.1, draw=0.0, arrow=0.0, aim=0.0,
@@ -118,7 +121,7 @@ def loop_hold(pose, seconds, lift=0.006):
 
 
 def step(base, seconds, run):
-    """Walking or running on the spot: 4 poses, the second half mirrors the first."""
+    """A stomp on the spot: 4 poses, the second half mirrors the first. The bosses' walk is made of it; the hero and the people walk by gait.py."""
     s, lift, lean = (0.21, 0.17, 12) if run else (0.13, 0.05, 3)
     down, high = (-0.06, -0.005) if run else (-0.035, -0.012)
     arm = 0.17 if run else 0.10
@@ -138,6 +141,31 @@ def step(base, seconds, run):
     r1, m1 = half(1)
     r2, m2 = half(-1)
     return (seconds, True, [(0, r1), (seconds / 4, m1), (seconds / 2, r2), (seconds * 3 / 4, m2), (seconds, r1)])
+
+
+# ---- walking and running with a weapon (gait.py): the arm that holds it swings less ----
+def _carried(fists, hand, way, less, place, thumb):
+    """That fist nearer to a place of its own: less 0 swings as the other one, 1 stays there."""
+    fists[hand] = tuple(a + (b - a) * less for a, b in zip(fists[hand], place))
+    fists[hand + 'w'] = (thumb[0], thumb[1], thumb[2] + 0.16 * way * (1 - less))
+
+
+def sword_arm(run, fists, p):
+    way = -cos(2 * pi * p)   # 1: the right arm in front
+    _carried(fists, 'r', way, 0.35 if run else 0.25, (0.05, -0.19, 0.53) if run else (0.03, -0.185, 0.46), (1, -0.12, 0.45) if run else (1, -0.10, -0.22))
+
+
+def staff_arm(run, fists, p):
+    way = -cos(2 * pi * p)
+    if run:   # along his side
+        _carried(fists, 'r', way, 0.5, (0.04, -0.20, 0.52), (1, -0.06, 0.28))
+    else:     # upright, as a walking staff
+        _carried(fists, 'r', way, 0.55, (0.10, -0.20, 0.53), (0.10 - 0.10 * way, -0.05, 1))
+
+
+def bow_arm(run, fists, p):
+    way = cos(2 * pi * p)    # 1: the left arm in front
+    _carried(fists, 'l', way, 0.45 if run else 0.30, (0.05, 0.195, 0.52) if run else (0.03, 0.185, 0.455), (1, 0.10, 0.32) if run else (1, 0.10, 0.02))
 
 
 # At ease, his hands empty and low: the story's cinematics (docs/gameplay/48), the weapon put away. The same for every weapon
@@ -160,7 +188,7 @@ CLIPS = {
         'land': (0.33, False, [(0, _jump_down), (0.07, _jump_land), (0.13, _jump_land), (0.33, _raised)]),
         'jump_back': (0.60, False, [(0, {}), (0.08, _hop_low), (0.21, _hop_air), (0.29, _hop_air), (0.37, _hop_land), (0.60, {})]),
         'hurt': hurt(SWORD), 'hurt_big': hurt_big(SWORD), 'die': die(SWORD), 'win': win(SWORD),
-        'walk': step(SWORD, 0.9, False), 'run': step(SWORD, 0.56, True), 'ease': ease(SWORD)}),
+        'walk': gait(False, sword_arm), 'run': gait(True, sword_arm), 'ease': ease(SWORD)}),
     'staff': (STAFF, {
         'idle': breathe(STAFF, 2.0),
         'charge': loop_hold(_st_gather, 0.9),
@@ -168,7 +196,7 @@ CLIPS = {
         'attack_big': (1.35, False, [(0, {}), (0.25, _st_low), (0.55, _st_lift), (0.78, _st_lift), (0.92, _st_thrust), (1.08, _st_thrust), (1.35, {})]),
         'miss': (0.90, False, [(0, _st_gather), (0.14, _st_wind), (0.28, _st_thrust), (0.45, dict(_st_low, head=(24, 0, 0))), (0.62, dict(_st_low, head=(24, 0, 0))), (0.90, {})]),
         'hurt': hurt(STAFF), 'hurt_big': hurt_big(STAFF), 'die': die(STAFF), 'win': win(STAFF),
-        'walk': step(STAFF, 0.9, False), 'run': step(STAFF, 0.56, True), 'ease': ease(STAFF)}),
+        'walk': gait(False, staff_arm), 'run': gait(True, staff_arm), 'ease': ease(STAFF)}),
     'bow': (BOW, {
         'idle': breathe(BOW, 1.9),
         'charge': (1.0, False, [(0, {}), (0.22, _nock), (0.34, _nock), (0.75, _full), (1.0, _full)]),
@@ -176,5 +204,5 @@ CLIPS = {
         'attack_big': (1.30, False, [(0, {}), (0.20, _nock), (0.60, _high), (25 / 30, _high), (26 / 30, _high_loose), (0.96, _high_away), (1.05, _high_away), (1.30, {})]),
         'miss': (0.9, False, [(0, _full), (2 / 30, _full), (3 / 30, _loose), (0.2, _away), (0.30, dict(_away, head=(18, 0, 0), l=(0.26, 0.06, 0.60))), (0.55, dict(_away, head=(18, 0, 0), l=(0.25, 0.06, 0.58))), (0.9, {})]),
         'hurt': hurt(BOW), 'hurt_big': hurt_big(BOW), 'die': die(BOW), 'win': win(BOW),
-        'walk': step(BOW, 0.9, False), 'run': step(BOW, 0.56, True), 'ease': ease(BOW)}),
+        'walk': gait(False, bow_arm), 'run': gait(True, bow_arm), 'ease': ease(BOW)}),
 }

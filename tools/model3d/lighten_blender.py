@@ -132,6 +132,7 @@ def face_colour(tree, colour, face, middle):
                                maths('POWER', maths('DIVIDE', maths('SUBTRACT', v, 0.40), 0.27), 2.0)), 0.0)
     share = maths('MULTIPLY', ramp(away, 1.0, 0.8), ramp(way.outputs[1], -0.05, -0.35))
     share = maths('MULTIPLY', share, ramp(at.outputs[1], middle + width * 0.08, middle - width * 0.04))   # not the hood behind
+    share = maths('MULTIPLY', share, picture.outputs[1])   # nothing where the picture is cut out
     mix = nodes.new('ShaderNodeMix')
     mix.data_type = 'RGBA'
     links.new(share, mix.inputs[0])
@@ -225,4 +226,5 @@ def main():
     print('LIGHTEN triangles: %d' % triangles(made))
 
 
-main()
+if __name__ == '__main__':
+    main()

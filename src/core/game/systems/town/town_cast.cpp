@@ -11,7 +11,6 @@
 
 namespace toms {
 namespace {
-constexpr float g_fStride = 0.85f;   // the walk clip's own pace, in the walker's heights a second: at another one it plays faster or slower
 }  // namespace
 
 cTownCast::cTownCast() = default;
@@ -45,8 +44,8 @@ bool cTownCast::f_Draw(cActorCast& l_oCast, cIRenderer* l_pRen, size_t l_nWho, c
     l_oO.m_fStep = l_oW.m_fStep;
     const std::string l_strClip = f_ClipFor(l_oW);
     l_oO.m_upActor->f_Play(l_strClip, false);
-    if (l_strClip == state::g_pszWalk) l_oO.m_upActor->f_SetSpeed(std::clamp(l_oO.m_fPace / (g_fStride * std::max(0.1f, l_fHeight)), 0.4f, 2.0f));
     l_oO.m_upActor->f_Stand(glm::vec3(l_oW.m_v2At.x, 0.05f, l_oW.m_v2At.y), std::atan2(std::sin(l_oW.m_fFace), -std::cos(l_oW.m_fFace)), l_fHeight);
+    l_oO.m_upActor->f_PaceTo(l_oO.m_fPace, 0.4f, 2.0f);   // (standing clips have no pace: they play as they are)
     l_oO.m_upActor->f_Update(l_fMs);
     l_oO.m_upActor->f_Draw(l_pRen, glm::vec4(1.0f, 1.0f, 1.0f, l_oW.m_fAlpha));
     return true;

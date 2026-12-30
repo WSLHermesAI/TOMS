@@ -14,6 +14,8 @@
 #include "town_view.h"
 #include "walk_view3d.h"
 #include "game_names.h"
+#include "town_work.h"
+#include "work_names.h"
 #include "floor_rules.h"
 #include "floor_signals.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "mission_system.h"
@@ -111,7 +113,7 @@ void cGame::f_ScenarioSettings(const nlohmann::json& l_jSc, const std::string& l
         m_oWalkView.f_Camera().f_SetIntroOn(l_jSc.value(toms::field::g_pszFloorIntro, false));
     }
     if (const int l_iGfx = l_jSc.value(toms::field::g_pszGraphicsLevel, -1); l_iGfx >= 0) {   // Settings > Graphics quality (toms::gfx::eLevel), not saved
-        for (int l_iO = 0; l_iO < toms::gfx::g_iCount; ++l_iO) m_oSettings.m_arrGfx[(size_t)l_iO] = toms::gfx::f_LevelChoice(l_iGfx, l_iO);
+        for (int l_iO = 0; l_iO < toms::gfx::g_iCount; ++l_iO) m_oSettings.m_arrGfx[(size_t)l_iO] = toms::gfx::f_LevelChoice(l_iGfx, l_iO, m_bPhone);
         m_oSettings.m_iBattle3D = toms::gfx::f_LevelBattle3D(l_iGfx);
     }
     m_oScenario.m_fScenarioBattleSpeed = std::max(0.1f, l_jSc.value(toms::field::g_pszBattle, nlohmann::json::object()).value(toms::field::g_pszSpeed, 1.0f));
@@ -260,6 +262,7 @@ void cGame::f_StepScenarioActs() {
             if (l_oA.m_strName == toms::scenario_act::g_pszWinFight) f_DebugForceWin();   // the fight now is won / lost at once
             else if (l_oA.m_strName == toms::scenario_act::g_pszLoseFight) f_DebugForceLose();
             else if (l_oA.m_strName == toms::scenario_act::g_pszReloadRun) m_oUi.f_ApplyLoadedRun(m_oMeta, toms::f_RunFromJson(toms::f_ToJson(m_oUi.f_RunSaveFromState())), 0, m_oSave.m_iPlayTimeSec);
+            else if (l_oA.m_strName == toms::scenario_act::g_pszFinishJob) m_oWork.f_DebugFinish(l_oA.m_iArg);   // the town's job: over with this score
             else if (l_oA.m_strName == toms::scenario_act::g_pszTakeStairs) {
                 const std::string l_strTo = l_oA.m_iArg ? m_oSt.m_strUp : m_oSt.m_strDown;
                 if (!l_strTo.empty() && (!l_oA.m_iArg || m_oFloorRules.f_StairGuard().empty())) {   // (a boss before it keeps the way up shut)

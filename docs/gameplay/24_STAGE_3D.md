@@ -237,3 +237,42 @@ the floor in pieces (§8.1) culls without the per-instance cost.
 
 What stands in and round a floor (the sea, pools, heights, colours, boxes, figures) is in
 [44_FLOOR_SCENERY.md](44_FLOOR_SCENERY.md).
+
+### 8.3 Every model, in the camera's view and in each shadow picture's (2026-12-30)
+
+The owner: "[what is] not in [the] camera['s] project[ion] view should be ignored [and] skip [...] rendering". Until then the walls, the grass, the trees and the scattered things were left out,
+but every building, prop, person and monster was drawn, and everything went into every shadow picture.
+
+- `cGltfRenderer::f_Draw` (`gltf_renderer/gltf_draw.cpp`) now asks for each part of a model, and each instance of it, whether its box is in the view: the camera's for the picture, a shadow
+  tile's own for that tile. What stands behind the camera still throws its shadow into the picture.
+- The box (`src/core/engine/view_box.h`): the part's own, moved with it; an animated one's as its bones stand now; grass a little wider (the wind). A shape that morphs and a crowd are always drawn.
+- The log's line says it: `[battle3d] a frame: 122 draw calls, 285 shadow draws; out of view: 32 draws, 27 shadow draws`.
+
+The pictures are the same as before (6 scenes, 11 frames each). At 2400 x 1080 on the Ryzen's small GPU (docs/engine/27 §1.3), before -> after:
+
+| | Draws | Triangles | GPU time a frame |
+|---|---|---|---|
+| Town, PC High | 511 -> 401 | 1.82 -> 1.57 million | 101.2 -> 99.8 ms |
+| Town, phone High | 298 -> 241 | 0.91 -> 0.83 million | 41.8 -> 41.6 ms |
+| Floor F01, first person, phone High | 87 -> 82 | 127 -> 78 thousand | 13.2 -> 13.2 ms |
+| Fight, phone High | 109 -> 109 | the same | 17.8 -> 17.7 ms |
+
+So it saves little of the GPU's time: that goes into the pixels that are seen, not into what is outside.
+
+### 8.4 Near things first (2026-12-30)
+
+The solid things are drawn from near to far (`f_SolidOrder`, the instances of one batch too, up to 1024), and the sky last. A pixel already covered by something nearer is then not worked out
+again. The picture is the same. Town: phone High 41.6 -> 34.8 ms, PC High 100.5 -> 87.4 ms.
+
+### 8.5 Lighter copies of far buildings (2026-12-30)
+
+The owner: "can it do runtime lod to make far object render low poly?" A town building has 24,000 triangles. When a stage's model loads (in the background), `cMeshLods`
+(`src/core/engine/gltf/gltf_lod.h`, with meshoptimizer's simplifier, which comes with bgfx) makes lighter copies: other triangles of the same points. The files and the download stay as they are.
+
+- **For the picture:** about 12,000 triangles, for some 6,000 to 8,000. They keep the texture's seams; without that rule 6,000 were always possible, but the castle's blue roofs got brown patches.
+- **For the shadow:** about 6,000 and 1,500. A shadow has no texture, so its seams do not matter.
+- **Which one:** the lightest whose error, where the building stands, is under 4 pixels on a phone (or with simple lighting) and 1 pixel elsewhere (`f_PickLod`; `sFrame::m_fLodPixels`; for a shadow, its picture's own texels).
+- **As they are:** meshes under 3,000 triangles, people and monsters (bones), leaves, glass, the painted ground. The trees have their own far copies.
+
+Town, phone High: 831 -> 557 thousand triangles, 17.3 -> 15.4 ms. Loading the town takes about 0.3 s longer on this PC, in the background; a phone will need more. That is not measured, nor is anything here on
+the web or a real phone.

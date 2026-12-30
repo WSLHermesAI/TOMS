@@ -96,6 +96,11 @@ struct sMorphTarget {
 
 enum class eTopology { Triangles, Lines, Points };
 
+struct sMeshLod {                           // a lighter copy (gltf/gltf_lod.h): other triangles of the same points
+    std::vector<uint32_t> m_vIndices;
+    float m_fError = 0.0f;                  // how far its surface is from the full mesh's at most, in the model's units
+};
+
 struct sPrimitive {
     eTopology m_eTopology = eTopology::Triangles;
     int m_iMaterial = -1;                   // -1 = the default material (white, rough)
@@ -105,6 +110,8 @@ struct sPrimitive {
     std::vector<glm::vec4> m_vColor;        // COLOR_0 (rgb -> a = 1); empty = white
     std::vector<glm::vec4> m_vJoints, m_vWeights;   // JOINTS_0 / WEIGHTS_0 (joints as floats)
     std::vector<uint32_t> m_vIndices;       // always present (generated when the file has none)
+    std::vector<sMeshLod> m_vLods;          // most detailed first; empty = only the full mesh
+    std::vector<sMeshLod> m_vShadowLods;    // ... for its shadow: lighter, but its texture places are wrong
     std::vector<sMorphTarget> m_vTargets;
     glm::vec3 m_v3BoundsMin{0.0f}, m_v3BoundsMax{0.0f};   // of `position`
     bool f_Skinned() const { return !m_vJoints.empty() && !m_vWeights.empty(); }

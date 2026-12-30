@@ -20,9 +20,42 @@ void cTextureRes::f_ReleaseGpu() {
     m_u16Tex = g_u16SpriteAtlasTexture;
 }
 
+namespace {
+struct sPictureRead {   // a picture's file, unpacked (on any thread) unless it is one the GPU takes as it is
+    std::string m_strBytes;
+    std::vector<uint8_t> m_vPixels;
+    int m_iW = 0, m_iH = 0;
+    bool m_bRead = false;
+};
+sPictureRead f_ReadPicture(const std::string& l_strPath) {
+    sPictureRead l_oR;
+    if (!(l_oR.m_bRead = toms::f_VfsReadAll(l_strPath, l_oR.m_strBytes))) return l_oR;
+    if (unsigned char* l_pPx = toms::f_DecodeImageRgba(l_oR.m_strBytes.data(), l_oR.m_strBytes.size(), &l_oR.m_iW, &l_oR.m_iH)) {   // PNG, WebP
+        l_oR.m_vPixels.assign(l_pPx, l_pPx + (size_t)l_oR.m_iW * l_oR.m_iH * 4);
+        toms::f_ImageFree(l_pPx);
+    }
+    return l_oR;
+}
+using PictureComing = std::future<sPictureRead>;
+}  // namespace
+
+void cTextureRes::f_ReadAhead(cResourceManager& l_oRm, const std::string& l_strName) {
+#if !defined(__EMSCRIPTEN__) || defined(__EMSCRIPTEN_PTHREADS__)
+    const std::string l_strPath = l_oRm.f_Resolve(l_strName);
+    if (l_oRm.f_Find<cTextureRes>(l_strName) || !toms::f_VfsExists(l_strPath)) return;   // here already, or not yet (the web's downloads)
+    l_oRm.f_ParkAhead(l_strPath, std::make_shared<PictureComing>(std::async(std::launch::async, &f_ReadPicture, l_strPath)));
+#else
+    (void)l_oRm; (void)l_strName;
+#endif
+}
+
 bool cTextureRes::f_Load(cResourceManager& l_oRm, std::string& l_strError) {
-    std::string l_strPng;
-    if (!toms::f_VfsReadAll(f_Path(), l_strPng)) { l_strError = "cannot read"; return false; }
+    const std::shared_ptr<void> l_spAhead = l_oRm.f_TakeAhead(f_Path());   // read ahead: at most the rest of it is waited for
+    sPictureRead l_oRead;
+    if (l_spAhead) l_oRead = std::static_pointer_cast<PictureComing>(l_spAhead)->get();
+    else l_oRead.m_bRead = toms::f_VfsReadAll(f_Path(), l_oRead.m_strBytes);
+    if (!l_oRead.m_bRead) { l_strError = "cannot read"; return false; }
+    std::string& l_strPng = l_oRead.m_strBytes;
     // An atlas page as ASTC (docs/engine/32 §6): unpacked, then handed to the GPU as it is.
     static const unsigned char l_arrKtx[4] = {0xAB, 'K', 'T', 'X'};
     if (toms::f_IsPackedTexture(l_strPng.data(), l_strPng.size())) {
@@ -44,12 +77,15 @@ bool cTextureRes::f_Load(cResourceManager& l_oRm, std::string& l_strError) {
         m_nBytes = l_strPng.size();
         return true;
     }
-    int l_iW = 0, l_iH = 0;
-    unsigned char* l_pPx = toms::f_DecodeImageRgba(l_strPng.data(), l_strPng.size(), &l_iW, &l_iH);   // PNG, or WebP on the web
-    if (!l_pPx) { l_strError = "cannot decode the image"; return false; }
+    int l_iW = l_oRead.m_iW, l_iH = l_oRead.m_iH;
+    if (l_oRead.m_vPixels.empty())
+        if (unsigned char* l_pPx = toms::f_DecodeImageRgba(l_strPng.data(), l_strPng.size(), &l_iW, &l_iH)) {   // PNG, WebP
+            l_oRead.m_vPixels.assign(l_pPx, l_pPx + (size_t)l_iW * l_iH * 4);
+            toms::f_ImageFree(l_pPx);
+        }
+    if (l_oRead.m_vPixels.empty()) { l_strError = "cannot decode the image"; return false; }
     uint16_t l_u16Tex = g_u16SpriteAtlasTexture;
-    if (cIRenderer* l_pRen = l_oRm.f_Renderer()) l_u16Tex = l_pRen->f_LoadTexture(std::vector<uint8_t>(l_pPx, l_pPx + (size_t)l_iW * l_iH * 4), (uint32_t)l_iW, (uint32_t)l_iH);
-    toms::f_ImageFree(l_pPx);
+    if (cIRenderer* l_pRen = l_oRm.f_Renderer()) l_u16Tex = l_pRen->f_LoadTexture(l_oRead.m_vPixels, (uint32_t)l_iW, (uint32_t)l_iH);
     f_ReleaseGpu();   // a reload: the old texture goes once the new one is up
     m_spLink = l_oRm.f_GpuLink();
     m_u16Tex = l_u16Tex;
@@ -76,6 +112,14 @@ int cAtlasRes::f_ContentVersion() const {
     int l_iV = f_Version();
     for (const auto& l_spP : m_vPages) l_iV += l_spP->f_Version();
     return l_iV;
+}
+
+void cAtlasRes::f_ReadAhead(cResourceManager& l_oRm, const std::string& l_strName) {
+    std::string l_strText;
+    toms::sAtlasFile l_oAtlas;
+    const std::string l_strPath = l_oRm.f_Resolve(l_strName);
+    if (l_oRm.f_Find<cAtlasRes>(l_strName) || !toms::f_VfsReadAll(l_strPath, l_strText) || !toms::f_ParseAtlas(l_strText, l_oAtlas)) return;
+    for (const toms::sAtlasPage& l_oPg : l_oAtlas.m_vPages) cTextureRes::f_ReadAhead(l_oRm, cResourceManager::f_DirOf(l_strPath) + l_oPg.m_strFile);
 }
 
 bool cAtlasRes::f_Load(cResourceManager& l_oRm, std::string& l_strError) {

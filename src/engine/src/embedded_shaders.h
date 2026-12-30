@@ -16,6 +16,7 @@ namespace toms::next {
 enum class eShaderProgram { Sprite, ImGui, RmlUi, SpriteInstanced, SpriteCompute, SpriteFromCompute, FxSpawn, FxUpdate,
                            Mesh, MeshInstanced, Line, MeshShadow, MeshShadowInstanced,
                            MeshAnimTex, MeshShadowAnimTex,   // crowds: vs_mesh_animtex.sc + fs_mesh.sc / fs_shadow.sc
+                           MeshLite, MeshLiteInstanced,      // vs_mesh*.sc + fs_mesh_lite.sc: a phone's solid scenery
                            Sky,     // vs_sky.sc + fs_sky.sc: the environment picture behind the models
                            Layer,   // vs_sprite.sc + fs_layer.sc: a layer's picture drawn with its effect (beginLayer)
                            BloomDown, BloomUp, Finish, Shade, ShadeBlur,   // vs_sprite.sc + fs_*.sc: the finishing pass (gltf_renderer/post_pass.h)

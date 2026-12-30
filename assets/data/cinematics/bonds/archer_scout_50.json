@@ -1,0 +1,151 @@
+{
+ "id": "archer_scout_50",
+ "title": {
+  "zh_TW": "靶心",
+  "en": "Bullseye"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [36, 13]
+  },
+  {
+   "at": [22.5, 29.9]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "archer_scout",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "archer_scout": {
+   "actor": "folk_archer_scout",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.archer_scout.name",
+   "color": "#a9e3e0"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["archer_scout", "leo_at"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["archer_scout", "leo_at"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "archer_scout"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "choice",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["archer_scout", "leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "archer_scout", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "archer_scout", "text": {"zh_TW": "閉上眼睛射，才射得準。不是用眼睛，是用——", "en": "You shoot best with your eyes closed. Not with the eyes, but with..."}}
+   ],
+   "choices": [
+    {"label": {"zh_TW": "用心！", "en": "With the heart!"}, "next": "answer1"},
+    {"label": {"zh_TW": "用運氣！", "en": "With luck!"}, "next": "answer2"}
+   ]
+  },
+  {
+   "id": "answer1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["archer_scout"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "archer_scout", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "archer_scout", "text": {"zh_TW": "用耳朵。……不過，心也可以。", "en": "With the ears. ...But the heart will do."}}
+   ],
+   "next": "line3"
+  },
+  {
+   "id": "answer2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["archer_scout", "leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "archer_scout", "do": "clip", "clip": "hop"},
+    {"at": 150, "who": "archer_scout", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "archer_scout", "text": {"zh_TW": "噗。……第一箭是運氣，沒錯。不要跟別人說。", "en": "Pff. ...The first one was. Tell nobody."}}
+   ],
+   "next": "line3"
+  },
+  {
+   "id": "line3",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["archer_scout"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "archer_scout", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "archer_scout", "text": {"zh_TW": "這根弦給你。聽它的聲音，就知道你準不準。", "en": "Take this string. Its sound tells you whether you will hit."}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["archer_scout", "leo"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "archer_scout", "do": "clip", "clip": "nod"},
+    {"at": 250, "who": "archer_scout", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_perfect", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst", "on": "archer_scout", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_archer_scout"],
+  "places": ["town"],
+  "effects": ["star_burst"],
+  "sounds": ["sfx.battle_perfect"],
+  "music": [],
+  "monsters": []
+ }
+}

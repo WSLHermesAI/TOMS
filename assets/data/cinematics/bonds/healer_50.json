@@ -1,0 +1,166 @@
+{
+ "id": "healer_50",
+ "title": {
+  "zh_TW": "救不了的人",
+  "en": "The One She Lost"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [51.5, 13.6],
+   "people": 4
+  },
+  {
+   "at": [22.5, 29.9]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "healer",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "healer": {
+   "actor": "folk_healer",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.healer.name",
+   "color": "#f2b8e6"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["healer", "leo_at"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["healer", "leo_at"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "healer"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["healer", "leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "healer", "do": "clip", "clip": "look"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "healer", "text": {"zh_TW": "我也有救不了的人。每個治療師，心裡都有一張空的床。", "en": "I have lost people too. Every healer carries one empty bed inside."}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "choice",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["healer", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "healer", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "healer", "text": {"zh_TW": "所以有人問我，為什麼還不放棄。你會怎麼回答？", "en": "So people ask me why I do not give up. What would you say?"}}
+   ],
+   "choices": [
+    {"label": {"zh_TW": "因為下一個人還在等。", "en": "Because the next one is still waiting."}, "next": "answer1"},
+    {"label": {"zh_TW": "累了就休息，換我來。", "en": "Rest when you are tired. I will take over."}, "next": "answer2"}
+   ]
+  },
+  {
+   "id": "answer1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["healer", "leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "healer", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "healer", "text": {"zh_TW": "……對。就是這句。我找了很久。", "en": "...Yes. Those are the words. I looked for them a long time."}}
+   ],
+   "next": "line4"
+  },
+  {
+   "id": "answer2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["healer", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "healer", "do": "clip", "clip": "hop"},
+    {"at": 150, "who": "healer", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "healer", "text": {"zh_TW": "你？你連繃帶都綁成蝴蝶結！……不過，謝謝你。", "en": "You? You tie bandages into bows! ...But thank you."}}
+   ],
+   "next": "line4"
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["healer", "leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "healer", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "healer", "text": {"zh_TW": "這是我自己喝的配方。分你一半。", "en": "This is the mixture I make for myself. Half of it is yours."}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["healer", "leo"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "healer", "do": "clip", "clip": "nod"},
+    {"at": 250, "who": "healer", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_perfect", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst", "on": "healer", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_healer"],
+  "places": ["town"],
+  "effects": ["star_burst"],
+  "sounds": ["sfx.battle_perfect"],
+  "music": [],
+  "monsters": []
+ }
+}

@@ -1,0 +1,145 @@
+{
+ "id": "miller_70",
+ "title": {
+  "zh_TW": "停下來的一天",
+  "en": "The Day It Stopped"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [29.6, 51.3],
+   "people": 10
+  },
+  {
+   "at": [22.5, 29.9]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "miller",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "miller": {
+   "actor": "folk_miller",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.miller.name",
+   "color": "#ffc27a"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["miller", "leo_at"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["miller", "leo_at"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "miller"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["miller"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "miller", "do": "clip", "clip": "look"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "miller", "text": {"zh_TW": "昨天沒有風，水也停了。磨坊一整天沒有聲音。", "en": "Yesterday there was no wind, and the water stood still. The mill was silent all day."}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["leo", "miller"], "side": 1}
+   ],
+   "actors": [
+    {"at": 0, "who": "miller", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "你很擔心？", "en": "Were you worried?"}}
+   ]
+  },
+  {
+   "id": "line3",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["miller", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "miller", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "miller", "text": {"zh_TW": "以前會。昨天，我坐在門口曬太陽，第一次聽到鳥叫。", "en": "I used to be. Yesterday I sat at the door in the sun and heard the birds for the first time."}}
+   ]
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["miller"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "miller", "do": "clip", "clip": "hop"},
+    {"at": 150, "who": "miller", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "miller", "text": {"zh_TW": "原來牠們一直都在，是我太吵了！", "en": "They had been there all along. I was too loud!"}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["miller", "leo"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "miller", "do": "clip", "clip": "cheer"},
+    {"at": 250, "who": "miller", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_perfect", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst", "on": "miller", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_miller"],
+  "places": ["town"],
+  "effects": ["star_burst"],
+  "sounds": ["sfx.battle_perfect"],
+  "music": [],
+  "monsters": []
+ }
+}

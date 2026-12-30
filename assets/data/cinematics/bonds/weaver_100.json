@@ -1,0 +1,206 @@
+{
+ "id": "weaver_100",
+ "title": {
+  "zh_TW": "旗子升起來",
+  "en": "The Flag Goes Up"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [39.8, 50.8],
+   "people": 10
+  },
+  {
+   "at": [22.5, 29.9]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "weaver",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "weaver": {
+   "actor": "folk_weaver",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.weaver.name",
+   "color": "#d5c4ff"
+  },
+  "miller": {
+   "actor": "folk_miller",
+   "at": "guest",
+   "face": "weaver",
+   "height": 1.6,
+   "name": "npc.miller.name",
+   "color": "#ffc27a"
+  },
+  "tailor": {
+   "actor": "folk_tailor",
+   "at": "guest2",
+   "face": "weaver",
+   "height": 1.6,
+   "name": "npc.tailor.name",
+   "color": "#ffb3a1"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0],
+  "guest": [1.9, 0, -0.55],
+  "guest2": [-1.9, 0, -0.65]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["weaver", "leo_at", "miller", "tailor"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["weaver", "leo_at", "miller", "tailor"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "weaver"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["weaver"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "weaver", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "miller", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "tailor", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "weaver", "text": {"zh_TW": "來，里歐，這條繩子你來拉。", "en": "Here, Leo. You pull the rope."}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["leo"], "side": 1}
+   ],
+   "actors": [
+    {"at": 0, "who": "weaver", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "miller", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "tailor", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "（用力一拉。）", "en": "(Pulls hard.)"}}
+   ]
+  },
+  {
+   "id": "line3",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["weaver", "leo", "miller", "tailor"], "turn": -12}
+   ],
+   "actors": [
+    {"at": 100, "who": "miller", "do": "clip", "clip": "cheer"},
+    {"at": 150, "who": "miller", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "weaver", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "tailor", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "miller", "text": {"zh_TW": "升起來了！", "en": "Up it goes!"}}
+   ]
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["tailor"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "tailor", "do": "clip", "clip": "cheer"},
+    {"at": 150, "who": "tailor", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "weaver", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "miller", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "tailor", "text": {"zh_TW": "一個針腳都沒歪！", "en": "Not a stitch out of place!"}}
+   ]
+  },
+  {
+   "id": "line5",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["weaver", "leo"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "weaver", "do": "clip", "clip": "look"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "miller", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "tailor", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "weaver", "text": {"zh_TW": "以前燒掉的那面，是我媽媽織的。她說，旗子是村子的手，在對遠方的人招手。", "en": "My mother wove the one that burned. She said a flag is a village's hand, waving to those far away."}}
+   ]
+  },
+  {
+   "id": "line6",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["weaver", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "weaver", "do": "clip", "clip": "wave"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "miller", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "tailor", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "weaver", "text": {"zh_TW": "以後你在塔頂，也看得到我們在招手。", "en": "From the top of the tower you will see us waving, too."}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["weaver", "leo", "miller", "tailor"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "weaver", "do": "clip", "clip": "cheer"},
+    {"at": 250, "who": "weaver", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"},
+    {"at": 300, "who": "miller", "do": "clip", "clip": "cheer"},
+    {"at": 300, "who": "tailor", "do": "clip", "clip": "cheer"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_win", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst_big", "on": "weaver", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_miller", "folk_tailor", "folk_weaver"],
+  "places": ["town"],
+  "effects": ["star_burst_big"],
+  "sounds": ["sfx.battle_win"],
+  "music": [],
+  "monsters": []
+ }
+}

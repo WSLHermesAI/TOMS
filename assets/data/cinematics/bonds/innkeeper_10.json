@@ -1,0 +1,159 @@
+{
+ "id": "innkeeper_10",
+ "title": {
+  "zh_TW": "碗底",
+  "en": "The Bottom of the Bowl"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [-10.4, 26.2],
+   "people": 4
+  },
+  {
+   "at": [22.5, 29.9]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "innkeeper",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "innkeeper": {
+   "actor": "folk_innkeeper",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.innkeeper.name",
+   "color": "#ffb3a1"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["innkeeper", "leo_at"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["innkeeper", "leo_at"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "innkeeper"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["innkeeper"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "innkeeper", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "innkeeper", "text": {"zh_TW": "喝完！碗底要看得到花！", "en": "Finish it! I want to see the flower at the bottom!"}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["leo", "innkeeper"], "side": 1}
+   ],
+   "actors": [
+    {"at": 0, "who": "innkeeper", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "老闆娘，這已經第四碗了……", "en": "Ma'am, this is my fourth bowl..."}}
+   ]
+  },
+  {
+   "id": "line3",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["innkeeper", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "innkeeper", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "innkeeper", "text": {"zh_TW": "第四碗才看得到花。前三碗的碗沒有花。", "en": "The flower is in the fourth bowl. The other three have none."}}
+   ]
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["leo"], "side": 1}
+   ],
+   "actors": [
+    {"at": 150, "who": "leo", "do": "sign", "sign": "!", "ms": 1500},
+    {"at": 0, "who": "innkeeper", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "你早說嘛！", "en": "You could have told me!"}}
+   ]
+  },
+  {
+   "id": "line5",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["innkeeper", "leo"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "innkeeper", "do": "clip", "clip": "hop"},
+    {"at": 150, "who": "innkeeper", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "innkeeper", "text": {"zh_TW": "早說你就不喝了！來，路上的份也帶著。", "en": "Then you would not have eaten! Here, take some for the road."}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["innkeeper", "leo"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "innkeeper", "do": "clip", "clip": "nod"},
+    {"at": 250, "who": "innkeeper", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_perfect", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst", "on": "innkeeper", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_innkeeper"],
+  "places": ["town"],
+  "effects": ["star_burst"],
+  "sounds": ["sfx.battle_perfect"],
+  "music": [],
+  "monsters": []
+ }
+}

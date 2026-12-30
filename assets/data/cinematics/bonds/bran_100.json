@@ -1,0 +1,190 @@
+{
+ "id": "bran_100",
+ "title": {
+  "zh_TW": "最後一扇門",
+  "en": "The Last Door"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [41, 31]
+  },
+  {
+   "at": [21.5, 36.6]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "bran",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "bran": {
+   "actor": "folk_bran",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.bran.name",
+   "color": "#f2b8e6"
+  },
+  "villager": {
+   "actor": "folk_villager",
+   "at": "guest",
+   "face": "bran",
+   "height": 1.6,
+   "name": "npc.villager.name",
+   "color": "#ffd98a"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0],
+  "guest": [1.9, 0, -0.55],
+  "guest2": [-1.9, 0, -0.65]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["bran", "leo_at", "villager"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["bran", "leo_at", "villager"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "bran"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["bran", "leo", "villager"], "turn": -12}
+   ],
+   "actors": [
+    {"at": 100, "who": "villager", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "bran", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "villager", "text": {"zh_TW": "布蘭。燒掉的房子，每一家都有門了。", "en": "Bran. Every house that burned has a door again."}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["bran", "leo"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "bran", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "bran", "text": {"zh_TW": "……還有一扇。", "en": "...There is one more."}}
+   ]
+  },
+  {
+   "id": "line3",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["bran", "leo", "villager"], "turn": -12}
+   ],
+   "actors": [
+    {"at": 100, "who": "villager", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "bran", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "villager", "text": {"zh_TW": "對。那扇，是我們做的。在你家。大家一起做的，有點歪。", "en": "Yes. That one we made. It is on your house. All of us together. It is a little crooked."}}
+   ]
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["bran", "leo", "villager"], "turn": 12}
+   ],
+   "actors": [
+    {"at": 100, "who": "bran", "do": "clip", "clip": "kneel"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "bran", "text": {"zh_TW": "……給我的？", "en": "...For me?"}}
+   ]
+  },
+  {
+   "id": "line5",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["bran", "leo", "villager"], "turn": -12}
+   ],
+   "actors": [
+    {"at": 100, "who": "leo", "do": "clip", "clip": "win"},
+    {"at": 0, "who": "bran", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "舅舅，門沒有鎖。永遠都不會鎖。", "en": "It is not locked, Uncle. It never will be."}}
+   ]
+  },
+  {
+   "id": "line6",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["bran", "leo", "villager"], "turn": 12}
+   ],
+   "actors": [
+    {"at": 100, "who": "bran", "do": "clip", "clip": "cheer"},
+    {"at": 150, "who": "bran", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "bran", "text": {"zh_TW": "……謝謝。……我回來了。", "en": "...Thank you. ...I am home."}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["bran", "leo", "villager"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "bran", "do": "clip", "clip": "cheer"},
+    {"at": 250, "who": "bran", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"},
+    {"at": 300, "who": "villager", "do": "clip", "clip": "cheer"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_win", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst_big", "on": "bran", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_bran", "folk_villager"],
+  "places": ["town"],
+  "effects": ["star_burst_big"],
+  "sounds": ["sfx.battle_win"],
+  "music": [],
+  "monsters": []
+ }
+}

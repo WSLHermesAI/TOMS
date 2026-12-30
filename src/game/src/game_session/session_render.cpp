@@ -24,6 +24,8 @@ void f_ApplyGfx(const ::cGame& l_oG, uint32_t l_uW, uint32_t l_uH, cBattleStage:
     const toms::gfx::sResolved l_oGfx = l_oG.f_Gfx();
     l_oG.f_Gfx3DSize(l_uW, l_uH, l_oCam.m_uTargetW, l_oCam.m_uTargetH);
     l_oCam.m_bSimpleLight = l_oGfx.m_bSimpleLight;
+    l_oCam.m_bLiteShader = l_oG.f_IsPhone() || l_oGfx.m_bSimpleLight;
+    l_oCam.m_fLodPixels = l_oCam.m_bLiteShader ? 4.0f : 1.0f;   // (a phone's pixels are small)
     l_oCam.m_bShadows = l_oGfx.m_bShadows;
     l_oCam.m_iEdgeSamples = l_oGfx.m_iEdgeSamples;
     l_oCam.m_bHdr = l_oGfx.m_bHdr;

@@ -44,6 +44,7 @@
 #endif
 #if defined(TOMS_SHADER_HAS_DXBC)
 #include "dxbc/fs_mesh.sc.bin.h"
+#include "dxbc/fs_mesh_lite.sc.bin.h"
 #endif
 #if defined(TOMS_SHADER_HAS_DXBC)
 #include "dxbc/vs_line.sc.bin.h"
@@ -66,6 +67,7 @@
 #include "glsl/vs_mesh_inst.sc.bin.h"
 #include "glsl/vs_mesh_animtex.sc.bin.h"
 #include "glsl/fs_mesh.sc.bin.h"
+#include "glsl/fs_mesh_lite.sc.bin.h"
 #include "glsl/vs_line.sc.bin.h"
 #include "glsl/fs_line.sc.bin.h"
 #include "glsl/fs_shadow.sc.bin.h"
@@ -94,6 +96,7 @@
 #include "spirv/vs_mesh_inst.sc.bin.h"
 #include "spirv/vs_mesh_animtex.sc.bin.h"
 #include "spirv/fs_mesh.sc.bin.h"
+#include "spirv/fs_mesh_lite.sc.bin.h"
 #include "spirv/vs_line.sc.bin.h"
 #include "spirv/fs_line.sc.bin.h"
 #include "spirv/fs_shadow.sc.bin.h"
@@ -122,6 +125,7 @@
 #include "essl/vs_mesh_inst.sc.bin.h"
 #include "essl/vs_mesh_animtex.sc.bin.h"
 #include "essl/fs_mesh.sc.bin.h"
+#include "essl/fs_mesh_lite.sc.bin.h"
 #include "essl/vs_line.sc.bin.h"
 #include "essl/fs_line.sc.bin.h"
 #include "essl/fs_shadow.sc.bin.h"
@@ -152,6 +156,7 @@
 #include "wgsl/vs_mesh_inst.sc.bin.h"
 #include "wgsl/vs_mesh_animtex.sc.bin.h"
 #include "wgsl/fs_mesh.sc.bin.h"
+#include "wgsl/fs_mesh_lite.sc.bin.h"
 #include "wgsl/vs_line.sc.bin.h"
 #include "wgsl/fs_line.sc.bin.h"
 #include "wgsl/fs_shadow.sc.bin.h"
@@ -222,6 +227,8 @@ struct sProgramBlobs { sBlob m_oVs, m_oFs; };
     case eShaderProgram::RmlUi:  l_oOut = { TOMS_BLOB(vs_rml_##ext),    TOMS_BLOB(fs_rml_##ext) };    break;\
     case eShaderProgram::Mesh:   l_oOut = { TOMS_BLOB(vs_mesh_##ext),   TOMS_BLOB(fs_mesh_##ext) };   break;\
     case eShaderProgram::MeshInstanced: l_oOut = { TOMS_BLOB(vs_mesh_inst_##ext), TOMS_BLOB(fs_mesh_##ext) }; break;\
+    case eShaderProgram::MeshLite: l_oOut = { TOMS_BLOB(vs_mesh_##ext), TOMS_BLOB(fs_mesh_lite_##ext) }; break;\
+    case eShaderProgram::MeshLiteInstanced: l_oOut = { TOMS_BLOB(vs_mesh_inst_##ext), TOMS_BLOB(fs_mesh_lite_##ext) }; break;\
     case eShaderProgram::Line:   l_oOut = { TOMS_BLOB(vs_line_##ext),   TOMS_BLOB(fs_line_##ext) };   break;\
     case eShaderProgram::MeshShadow: l_oOut = { TOMS_BLOB(vs_mesh_##ext), TOMS_BLOB(fs_shadow_##ext) }; break;\
     case eShaderProgram::MeshShadowInstanced: l_oOut = { TOMS_BLOB(vs_mesh_inst_##ext), TOMS_BLOB(fs_shadow_##ext) }; break;\

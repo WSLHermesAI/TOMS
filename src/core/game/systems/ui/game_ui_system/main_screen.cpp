@@ -16,6 +16,7 @@
 #include "shop_state.h"
 #include "story_system.h"
 #include "town_view.h"
+#include "town_work.h"
 #include "text_keys.h"   // toms::<GROUP>_TEXT: every line of text by its key
 #include "time_text.h"   // toms::f_MinSec
 #include "tower_run.h"
@@ -77,7 +78,7 @@ void toms::cGameUi::f_OnMainAction(const toms::sMainAction& l_oA) {
     switch (l_oA.m_eKind) {
         case toms::eMainAction::StartClimb: m_oStory.f_StartClimb(l_oA.m_strId); break;
         case toms::eMainAction::OpenBag:    f_OpenPlayerMenu((int)eMenuTab::Items); break;
-        case toms::eMainAction::OpenQuests: f_OpenPlayerMenu((int)eMenuTab::Events); break;
+        case toms::eMainAction::OpenQuests: m_oWork.f_Open(m_oTown.f_IsOpen() ? 0 : 1); break;   // the board: the town's tab in the town, else the first tower's
         case toms::eMainAction::OpenShop:   f_OpenStore(); break;
         case toms::eMainAction::Village: {
             const std::vector<std::string> l_vIds = m_oStory.f_VillagePlaces();

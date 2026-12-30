@@ -10,6 +10,7 @@
 #include "game.h"
 #include "game_ui.h"
 #include "rml_ui.h"
+#include "town_work.h"
 #include "ui_names.h"
 
 #include <algorithm>
@@ -99,6 +100,15 @@ bool cGameSession::f_ReadKeys(const sInputState& l_oRaw, int l_iDtMs) {
         if (l_oK.m_bEnter || l_oK.m_bSpace) l_oScene.f_Press();
         l_oG.f_SetMoveHeldX(0);
         l_oG.f_SetMoveHeldY(0);
+    } else if (l_oG.f_WorkOn()) {   // the town's board or a job (docs/gameplay/50)
+        toms::cTownWork& l_oWork = l_oG.f_Work();
+        l_oG.f_SetMoveHeldX(0);
+        l_oG.f_SetMoveHeldY(0);
+        l_oG.f_TownHold(0, 0, 0);
+        l_oWork.f_Steer((l_oIn.f_IsDown(eKey::Right) || l_oIn.f_IsDown(eKey::D) ? 1 : 0) - (l_oIn.f_IsDown(eKey::Left) || l_oIn.f_IsDown(eKey::A) ? 1 : 0));
+        l_oWork.f_Move((l_oK.m_bRight ? 1 : 0) - (l_oK.m_bLeft ? 1 : 0), (l_oK.m_bDown ? 1 : 0) - (l_oK.m_bUp ? 1 : 0));
+        if (l_oK.m_bEnter || l_oK.m_bSpace) l_oWork.f_Confirm();
+        if (l_oK.m_bEsc) l_oWork.f_Back();
     } else if (!l_oG.f_TitleOpen() && !l_oG.f_FileGateOn() && !l_oG.f_Replaying() && !l_oG.f_TunePaused() && !l_oG.f_AutoPaused()) {
         f_KeysMenus(l_oIn, l_oK);
         f_KeysWalk(l_oRaw);

@@ -1,0 +1,191 @@
+{
+ "id": "chest_peddler_100",
+ "title": {
+  "zh_TW": "合夥人",
+  "en": "Partners"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [12, 25]
+  },
+  {
+   "at": [22.5, 29.9]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "chest_peddler",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "chest_peddler": {
+   "actor": "folk_chest_peddler",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.chest_peddler.name",
+   "color": "#ffc27a"
+  },
+  "weapon_master": {
+   "actor": "folk_weapon_master",
+   "at": "guest",
+   "face": "chest_peddler",
+   "height": 1.6,
+   "name": "npc.old_hero.name",
+   "color": "#ffb3a1"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0],
+  "guest": [1.9, 0, -0.55],
+  "guest2": [-1.9, 0, -0.65]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["chest_peddler", "leo_at", "weapon_master"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["chest_peddler", "leo_at", "weapon_master"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "chest_peddler"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["chest_peddler"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "chest_peddler", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "chest_peddler", "text": {"zh_TW": "里歐，看招牌！我換了新的！", "en": "Leo, look at the sign! I had it changed!"}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["leo"], "side": 1}
+   ],
+   "actors": [
+    {"at": 150, "who": "leo", "do": "sign", "sign": "…", "ms": 1500},
+    {"at": 0, "who": "chest_peddler", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "「皮普與里歐商行」……", "en": "\"Pip and Leo, Traders\"..."}}
+   ]
+  },
+  {
+   "id": "line3",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["chest_peddler", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "chest_peddler", "do": "clip", "clip": "hop"},
+    {"at": 150, "who": "chest_peddler", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "chest_peddler", "text": {"zh_TW": "你的名字比較小，因為我付的油漆錢。", "en": "Your name is smaller, because I paid for the paint."}}
+   ]
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["weapon_master"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "weapon_master", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "chest_peddler", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "weapon_master", "text": {"zh_TW": "他昨天擦掉重寫了三次。本來你的比較大。", "en": "He wiped it off three times yesterday. Yours was bigger at first."}}
+   ]
+  },
+  {
+   "id": "line5",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["chest_peddler", "leo"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "chest_peddler", "do": "clip", "clip": "scared"},
+    {"at": 150, "who": "chest_peddler", "do": "sign", "sign": "!", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "chest_peddler", "text": {"zh_TW": "不要說出來啊！", "en": "You were not supposed to tell!"}}
+   ]
+  },
+  {
+   "id": "line6",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["chest_peddler", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "chest_peddler", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "chest_peddler", "text": {"zh_TW": "咳。合夥人的紅利，拿去。……不收手續費。真的。", "en": "Ahem. A partner's share. ...No fee. Truly."}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["chest_peddler", "leo", "weapon_master"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "chest_peddler", "do": "clip", "clip": "cheer"},
+    {"at": 250, "who": "chest_peddler", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"},
+    {"at": 300, "who": "weapon_master", "do": "clip", "clip": "cheer"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_win", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst_big", "on": "chest_peddler", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_chest_peddler", "folk_weapon_master"],
+  "places": ["town"],
+  "effects": ["star_burst_big"],
+  "sounds": ["sfx.battle_win"],
+  "music": [],
+  "monsters": []
+ }
+}

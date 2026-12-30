@@ -1,0 +1,160 @@
+{
+ "id": "farmer_wife_70",
+ "title": {
+  "zh_TW": "媽媽也會累",
+  "en": "Mom Gets Tired, Too"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [9.5, 51.8],
+   "people": 10
+  },
+  {
+   "at": [22.5, 29.9]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "farmer_wife",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "farmer_wife": {
+   "actor": "folk_farmer_wife",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.farmer_wife.name",
+   "color": "#ffc27a"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["farmer_wife", "leo_at"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["farmer_wife", "leo_at"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "farmer_wife"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 0, "who": "farmer_wife", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "媽，今天你坐著。我來煮。", "en": "Mom, you sit down today. I will cook."}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["farmer_wife", "leo"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "farmer_wife", "do": "clip", "clip": "scared"},
+    {"at": 150, "who": "farmer_wife", "do": "sign", "sign": "!", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "farmer_wife", "text": {"zh_TW": "你？你上次把水煮焦了！", "en": "You? Last time you burned water!"}}
+   ]
+  },
+  {
+   "id": "line3",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["leo", "farmer_wife"]}
+   ],
+   "actors": [
+    {"at": 0, "who": "farmer_wife", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "我練過了。旅店的湯，我偷看了好幾次。", "en": "I practised. I have watched a lot of soup being made."}}
+   ]
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["farmer_wife"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "farmer_wife", "do": "clip", "clip": "look"},
+    {"at": 150, "who": "farmer_wife", "do": "sign", "sign": "…", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "farmer_wife", "text": {"zh_TW": "……（喝了一口。）……", "en": "...(Takes a sip.) ..."}}
+   ]
+  },
+  {
+   "id": "line5",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["farmer_wife", "leo"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "farmer_wife", "do": "clip", "clip": "hop"},
+    {"at": 150, "who": "farmer_wife", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "farmer_wife", "text": {"zh_TW": "很鹹。非常鹹。是我這輩子喝過最好喝的湯。", "en": "Salty. Very salty. The best soup of my life."}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["farmer_wife", "leo"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "farmer_wife", "do": "clip", "clip": "cheer"},
+    {"at": 250, "who": "farmer_wife", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_perfect", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst", "on": "farmer_wife", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_farmer_wife"],
+  "places": ["town"],
+  "effects": ["star_burst"],
+  "sounds": ["sfx.battle_perfect"],
+  "music": [],
+  "monsters": []
+ }
+}

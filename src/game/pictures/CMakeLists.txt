@@ -12,3 +12,9 @@ toms_target_defaults(toms_pictures)
 target_include_directories(toms_pictures PRIVATE ${TOMS_THIRD_PARTY_DIR}/stb)
 target_link_libraries(toms_pictures PRIVATE glm::glm)
 set_target_properties(toms_pictures PROPERTIES FOLDER "toms")
+
+# Lighter copies of a mesh when a model loads (src/core/engine/gltf/gltf_lod.cpp): meshoptimizer's simplifier (MIT), from bgfx's
+# own copy of it; a detailed model takes too long unoptimised, so it is here.
+add_library(toms_meshopt OBJECT ${bgfx_SOURCE_DIR}/bgfx/3rdparty/meshoptimizer/src/simplifier.cpp
+                                ${bgfx_SOURCE_DIR}/bgfx/3rdparty/meshoptimizer/src/allocator.cpp)
+set_target_properties(toms_meshopt PROPERTIES FOLDER "toms")

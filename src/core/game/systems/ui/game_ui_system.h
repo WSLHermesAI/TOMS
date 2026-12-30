@@ -77,6 +77,7 @@ struct sGameUiData {
     toms::cDungeonRun& m_oDungeon;
     toms::cTownView& m_oTown;
     toms::cControlsScreen& m_oControlsScreen;
+    toms::cTownWork& m_oWork;
 };
 
 class cBattleUi;
@@ -191,9 +192,15 @@ public:
     // into storeItems_ that belong to the current storeTab_ (0=potions,1=weapons,2=armor,3=talents).
     std::vector<int> f_StoreTabIndices() const;
     void f_BuyStoreItem(int l_iIdx);
+    void f_GetStoreItem(const sStoreItemDef& l_oD);
+    std::string f_BuildNeedLines(const sStoreItemDef& l_oD) const;
+    bool f_AskDebugBuy(int l_iIdx);
+    void f_AnswerDebugBuy(bool l_bYes);
+    void f_FillDebugBuy(sUiStairs& l_oS) const;
     // A weapon built from a material (store_build.h): locked until its monster gives it; that monster's event gives it here.
     bool f_StoreLocked(const sStoreItemDef& l_oD) const;
     void f_UnlockStoreWeapon(const std::string& l_strWeapon);
+    std::vector<sWorkTower> f_TowerQuests() const;   // the board's tabs of the towers (tower_quests.cpp)
     std::vector<std::string> f_SellRows() const;
     int f_SellPrice(const std::string& l_strId) const;
     void f_SellItem(int l_iRow);

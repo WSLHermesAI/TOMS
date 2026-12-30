@@ -1,0 +1,164 @@
+{
+ "id": "bran_50",
+ "title": {
+  "zh_TW": "面具",
+  "en": "The Mask"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [41, 31]
+  },
+  {
+   "at": [21.5, 36.6]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "bran",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "bran": {
+   "actor": "folk_bran",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.bran.name",
+   "color": "#f2b8e6"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["bran", "leo_at"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["bran", "leo_at"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "bran"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["bran", "leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "bran", "do": "clip", "clip": "look"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "bran", "text": {"zh_TW": "……面具，我沒有丟。埋在那棵樹下。", "en": "...I did not throw the mask away. It is buried under that tree."}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "choice",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["bran", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "bran", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "bran", "text": {"zh_TW": "……你會怕我嗎？", "en": "...Are you afraid of me?"}}
+   ],
+   "choices": [
+    {"label": {"zh_TW": "不會。你是我舅舅。", "en": "No. You are my uncle."}, "next": "answer1"},
+    {"label": {"zh_TW": "以前會。", "en": "I was, once."}, "next": "answer2"}
+   ]
+  },
+  {
+   "id": "answer1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["bran", "leo"], "turn": 12}
+   ],
+   "actors": [
+    {"at": 100, "who": "bran", "do": "clip", "clip": "kneel"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "bran", "text": {"zh_TW": "……嗯。……嗯。", "en": "...Mm. ...Mm."}}
+   ],
+   "next": "line4"
+  },
+  {
+   "id": "answer2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["bran", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "bran", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "bran", "text": {"zh_TW": "……謝謝你說實話。我也怕他。", "en": "...Thank you for the truth. I was afraid of him, too."}}
+   ],
+   "next": "line4"
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["bran", "leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "bran", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "bran", "text": {"zh_TW": "……樹長高了。根會把它壓碎的。慢慢的。", "en": "...The tree has grown. Its roots will break the mask. Slowly."}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["bran", "leo"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "bran", "do": "clip", "clip": "nod"},
+    {"at": 250, "who": "bran", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_perfect", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst", "on": "bran", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_bran"],
+  "places": ["town"],
+  "effects": ["star_burst"],
+  "sounds": ["sfx.battle_perfect"],
+  "music": [],
+  "monsters": []
+ }
+}

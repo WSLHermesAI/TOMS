@@ -5,6 +5,7 @@
 #include "town_people.h"
 #include "town_plan.h"
 #include "town_walk_map.h"
+#include "town_work_book.h"
 
 #include "game_names.h"
 #include "vfs.h"
@@ -198,7 +199,8 @@ void f_TestFavors(const nlohmann::json& l_jFile, const toms::sTownPeople& l_oPeo
 }  // namespace
 
 int main() {
-    const nlohmann::json l_jTown = f_Read("data/town.json");
+    const nlohmann::json l_jWhole = f_Read("data/town.json");
+    const nlohmann::json l_jTown = toms::cTownWorkBook::f_BuiltTown(l_jWhole, [](const std::string&) { return false; });   // before any of the town's quests
     g_jHub = f_Read("data/hub.json");
     toms::sTownPeople l_oPeople;
     CHECK(l_oPeople.f_Load(f_Read("data/town_people.json")), "data/town_people.json");
@@ -218,6 +220,10 @@ int main() {
         CHECK(l_fArea >= l_fWas, "the town only grows");
         l_fWas = l_fArea;
         f_TestMap(l_oPeople, l_oBook, l_oPlan, std::to_string(l_oBook.f_Rescued()) + " rescued");
+        // the same size with everything the town's quests build
+        toms::cTownPlan l_oFull;
+        CHECK(l_oFull.f_Load(l_jWhole, l_oBook.f_Rescued()), "data/town.json, all built");
+        f_TestMap(l_oPeople, l_oBook, l_oFull, std::to_string(l_oBook.f_Rescued()) + " rescued, all built");
     }
     CHECK(l_setStages.size() == 3, "it grows twice: " + std::to_string(l_setStages.size()));
     for (size_t l_nI = 0; l_nI < l_oPeople.m_vPeople.size(); l_nI++) CHECK(l_oBook.f_Rows()[l_nI].m_bHome && !l_oBook.f_Rows()[l_nI].m_bMet, l_oPeople.m_vPeople[l_nI].m_strId + " is home in the end");
@@ -227,6 +233,8 @@ int main() {
     int l_iMet = 0;
     for (const toms::sRescued& l_oR : l_oBook.f_Rows()) l_iMet += l_oR.m_bMet ? 1 : 0;
     CHECK(l_iMet == 1, "one was talked to");
+    f_TestLife(l_oPeople, l_oBook, l_oPlan);
+    CHECK(l_oPlan.f_Load(l_jWhole, l_oBook.f_Rescued()), "data/town.json, all built");
     f_TestLife(l_oPeople, l_oBook, l_oPlan);
     f_TestFavors(f_Read("data/town_people.json"), l_oPeople);
     if (g_iFail) { std::printf("%d check(s) failed\n", g_iFail); return 1; }

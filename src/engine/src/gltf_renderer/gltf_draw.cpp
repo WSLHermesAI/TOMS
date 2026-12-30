@@ -3,6 +3,9 @@
 
 #include "color_space.h"   // TOMS_GAMMA_SPACE: the 2D atlases are no sRGB textures on the web and Android
 
+#include "view_box.h"      // toms::f_BoxInView, f_MoveBox, f_PixelsPerUnit
+#include "gltf/gltf_lod.h" // gltf::f_PickLod
+
 #include <glm/gtc/type_ptr.hpp>
 
 #include <algorithm>
@@ -11,12 +14,60 @@
 
 namespace toms::next {
 
+namespace {
+
+// The box round a primitive before it is placed: its own, or a skinned one's as its joints stand now (each vertex is a mix of
+// places its joints put it at, so it is inside the box of all of them).
+void f_LocalBox(const gltf::sPrimitive& l_oP, const std::vector<glm::mat4>* l_pJoints, float l_fSway, glm::vec3& l_v3Min, glm::vec3& l_v3Max) {
+    l_v3Min = l_oP.m_v3BoundsMin;
+    l_v3Max = l_oP.m_v3BoundsMax;
+    if (l_pJoints && !l_pJoints->empty()) {
+        glm::vec3 l_v3Lo(1e30f), l_v3Hi(-1e30f);
+        for (const glm::mat4& l_mat4J : *l_pJoints) {
+            glm::vec3 l_v3A, l_v3B;
+            toms::f_MoveBox(l_mat4J, l_oP.m_v3BoundsMin, l_oP.m_v3BoundsMax, l_v3A, l_v3B);
+            l_v3Lo = glm::min(l_v3Lo, l_v3A);
+            l_v3Hi = glm::max(l_v3Hi, l_v3B);
+        }
+        l_v3Min = l_v3Lo;
+        l_v3Max = l_v3Hi;
+    }
+    l_v3Min -= l_fSway;   // (the wind bends it this far at most)
+    l_v3Max += l_fSway;
+}
+
+}  // namespace
+
+bool cGltfRenderer::sImpl::f_InPass(int l_iPass, const glm::vec3& l_v3Min, const glm::vec3& l_v3Max) const {
+    return toms::f_BoxInView(l_iPass == m_iColourPass ? m_mat4ViewProj : m_arrTileViewProj[l_iPass], l_v3Min, l_v3Max);
+}
+
+// How far its middle is, and half its size on top: a wide thing (the ground, a castle) lies mostly behind the small ones near it.
+float cGltfRenderer::sImpl::f_SolidOrder(const glm::vec3& l_v3Min, const glm::vec3& l_v3Max) const {
+    return glm::length((l_v3Min + l_v3Max) * 0.5f - m_oFrame.m_v3Eye) + glm::length(l_v3Max - l_v3Min) * 0.5f;
+}
+
+bool cGltfRenderer::sImpl::f_Lite(const gltf::sMaterial& l_oMat) const {
+    if (!m_oFrame.m_bLiteShader || m_pLook || m_fFogKind != 0.0f || m_bSeeThroughPass || m_oFrame.m_iDebug != 0 || m_v4SunAreas.x > 1.5f) return false;
+    if (l_oMat.m_eAlphaMode != gltf::eAlphaMode::Opaque || l_oMat.m_bUnlit || l_oMat.m_bAdditive || l_oMat.m_fTransmission > 0.0f) return false;
+    if (l_oMat.m_oSpecularTex.f_Valid() || l_oMat.m_oSpecularColorTex.f_Valid()) return false;
+    return m_oFrame.m_v4SeeThrough.w <= 0.0f || m_fTop <= 0.05f;   // (the see-through cone cuts what stands up, not the ground)
+}
+
 void cGltfRenderer::f_DrawSeeThrough(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const glm::mat4& l_mat4Placement) {
     sImpl& l_oR = *m_upImpl;
     if (l_oR.m_oFrame.m_v4SeeThrough.w <= 0.0f) return;
     l_oR.m_bSeeThroughPass = true;
     f_Draw(l_oGpu, l_oPose, l_mat4Placement, false);
     l_oR.m_bSeeThroughPass = false;
+}
+
+void cGltfRenderer::f_DrawShadow(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const glm::mat4& l_mat4Placement) {
+    sImpl& l_oR = *m_upImpl;
+    if (l_oR.m_iTiles <= 0) return;
+    l_oR.m_bShadowOnly = true;
+    f_Draw(l_oGpu, l_oPose, l_mat4Placement, true);
+    l_oR.m_bShadowOnly = false;
 }
 
 void cGltfRenderer::f_DrawFigure(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const glm::mat4& l_mat4Placement, const sFigureLook& l_oLook) {
@@ -79,23 +130,56 @@ void cGltfRenderer::f_Draw(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const 
             // Placement: skinned vertices come out of the joints in model space; instances multiply in.
             const bool l_bSkinned = l_bSkinNode && l_oP.f_Skinned();
             const glm::mat4 l_mat4Base = l_bSkinned ? l_mat4Placement : l_mat4World;
-            const size_t l_nInstances = l_oNode.m_vInstances.size();
-            bgfx::InstanceDataBuffer l_oIdb{};
-            bool l_bInstanced = false;
-            if (l_nInstances > 0 && bgfx::isValid(l_oR.m_oMeshInst)) {
-                if (bgfx::getAvailInstanceDataBuffer((uint32_t)l_nInstances, 64) < l_nInstances) continue;
-                bgfx::allocInstanceDataBuffer(&l_oIdb, (uint32_t)l_nInstances, 64);
-                glm::mat4* l_pOut = (glm::mat4*)l_oIdb.data;
-                for (size_t l_nK = 0; l_nK < l_nInstances; l_nK++) l_pOut[l_nK] = l_mat4Base * l_oNode.m_vInstances[l_nK];
-                l_bInstanced = true;
-                m_oStats.m_iInstances += (int)l_nInstances;
-            }
+            const bool l_bInstanced = !l_oNode.m_vInstances.empty() && bgfx::isValid(l_oR.m_oMeshInst);
+            glm::vec3 l_v3BoxMin, l_v3BoxMax;
+            f_LocalBox(l_oP, l_bSkinned ? &l_oR.m_vJoints : nullptr, l_oMat.m_fSway, l_v3BoxMin, l_v3BoxMax);
+            float l_fOrder = 0.0f, l_fThis = 0.0f, l_fTop = 0.0f;   // the nearest one's, of what a pass sees; the last asked for; how high
+            float l_fPixels = 0.0f;   // ... and how many pixels a unit of it is at most (only asked when it has lighter copies)
+            const bool l_bLods = l_oF.m_fLodPixels > 0.0f && !(l_oG.m_vLodStart.empty() && l_oG.m_vShadowLodStart.empty());
+            auto l_fnSeen = [&](int l_iPass, const glm::mat4& l_mat4At) {
+                glm::vec3 l_v3Min, l_v3Max;
+                toms::f_MoveBox(l_mat4At, l_v3BoxMin, l_v3BoxMax, l_v3Min, l_v3Max);
+                if (!l_oG.m_bMorph && !l_oR.f_InPass(l_iPass, l_v3Min, l_v3Max)) return false;   // (a morphing shape has no box that always holds it)
+                l_fThis = l_oR.f_SolidOrder(l_v3Min, l_v3Max);
+                l_fOrder = std::min(l_fOrder, l_fThis);
+                l_fTop = std::max(l_fTop, l_v3Max.y);
+                if (l_bLods) {
+                    const bool l_bEye = l_iPass == sImpl::m_iColourPass;
+                    const float l_fScale = std::max({glm::length(glm::vec3(l_mat4At[0])), glm::length(glm::vec3(l_mat4At[1])), glm::length(glm::vec3(l_mat4At[2]))});
+                    l_fPixels = std::max(l_fPixels, l_fScale * toms::f_PixelsPerUnit(l_bEye ? l_oR.m_mat4ViewProj : l_oR.m_arrTileViewProj[l_iPass], l_v3Min, l_v3Max,
+                                                                                     l_bEye ? l_oR.m_fViewPixels : l_oR.m_fTilePixels));
+                }
+                return true;
+            };
             const glm::vec4 l_v4MeshFlags(l_bSkinned ? 1.0f : 0.0f, l_oMat.m_fSway, 0, 0);
             const glm::vec4 l_v4Wind(l_oF.m_v2WindWay, l_oF.m_fWind, l_oF.m_fWindTime);
             const uint16_t l_u16JointCount = (uint16_t)std::min<size_t>(l_oR.m_vJoints.size(), gltf::g_iMaxJoints);
-            auto l_fnGeometry = [&] {   // what the colour and the shadow draws share
-                if (l_bInstanced) bgfx::setInstanceDataBuffer(&l_oIdb);
-                else bgfx::setTransform(glm::value_ptr(l_mat4Base));
+            auto l_fnGeometry = [&](int l_iPass) {   // what the colour and the shadow draws share; false: none of it is seen there
+                l_fOrder = 1e6f;
+                l_fTop = -1e6f;
+                l_fPixels = 0.0f;
+                if (l_bInstanced) {
+                    std::vector<std::pair<float, glm::mat4>>& l_vSeen = l_oR.m_vPassInstances;
+                    l_vSeen.clear();
+                    for (const glm::mat4& l_mat4I : l_oNode.m_vInstances) {
+                        if (l_mat4I[3][3] == 0.0f) continue;   // (a place of nothing: glm::mat4(0))
+                        const glm::mat4 l_mat4At = l_mat4Base * l_mat4I;
+                        if (l_fnSeen(l_iPass, l_mat4At)) l_vSeen.emplace_back(l_fThis, l_mat4At);
+                    }
+                    const uint32_t l_uSeen = (uint32_t)l_vSeen.size();
+                    if (l_uSeen == 0 || bgfx::getAvailInstanceDataBuffer(l_uSeen, 64) < l_uSeen) return false;
+                    bgfx::InstanceDataBuffer l_oIdb;
+                    bgfx::allocInstanceDataBuffer(&l_oIdb, l_uSeen, 64);
+                    if (l_iPass == sImpl::m_iColourPass && l_uSeen <= 1024)   // near to far (a big meadow: as it comes)
+                        std::sort(l_vSeen.begin(), l_vSeen.end(), [](const auto& l_oA, const auto& l_oB) { return l_oA.first < l_oB.first; });
+                    glm::mat4* l_pOut = (glm::mat4*)l_oIdb.data;
+                    for (uint32_t l_uK = 0; l_uK < l_uSeen; l_uK++) l_pOut[l_uK] = l_vSeen[l_uK].second;
+                    bgfx::setInstanceDataBuffer(&l_oIdb);
+                    if (l_iPass == sImpl::m_iColourPass) m_oStats.m_iInstances += (int)l_uSeen;
+                } else {
+                    if (!l_fnSeen(l_iPass, l_mat4Base)) return false;
+                    bgfx::setTransform(glm::value_ptr(l_mat4Base));
+                }
                 if (l_bSkinned) bgfx::setUniform(l_oR.m_oUJoints, l_oR.m_vJoints.data(), l_u16JointCount);
                 bgfx::setUniform(l_oR.m_oUMeshFlags, &l_v4MeshFlags);
                 if (l_v4MeshFlags.y > 0.0f) {
@@ -104,7 +188,14 @@ void cGltfRenderer::f_Draw(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const 
                 }
                 if (bgfx::isValid(l_oG.m_oDvb)) bgfx::setVertexBuffer(0, l_oG.m_oDvb);
                 else bgfx::setVertexBuffer(0, l_oG.m_oVb);
-                bgfx::setIndexBuffer(l_oG.m_oIb, 0, l_oG.m_uIndexCount);
+                const bool l_bShadow = l_iPass != sImpl::m_iColourPass;
+                const std::vector<gltf::sMeshLod>& l_vLods = l_bShadow ? l_oP.m_vShadowLods : l_oP.m_vLods;
+                const int l_iLod = l_bLods ? gltf::f_PickLod(l_vLods, l_fPixels, l_oF.m_fLodPixels) : -1;
+                if (l_iLod >= 0) bgfx::setIndexBuffer(l_oG.m_oIb, (l_bShadow ? l_oG.m_vShadowLodStart : l_oG.m_vLodStart)[(size_t)l_iLod], (uint32_t)l_vLods[(size_t)l_iLod].m_vIndices.size());
+                else bgfx::setIndexBuffer(l_oG.m_oIb, 0, l_oG.m_uIndexCount);
+                l_oR.m_uSolidOrder = (uint32_t)(l_fOrder * 1000.0f);
+                l_oR.m_fTop = l_fTop;
+                return true;
             };
             f_SubmitPrimitive(l_oGpu, l_oP, l_oMat, l_fnGeometry, l_bInstanced ? l_oR.m_oMeshInst : l_oR.m_oMesh, l_bInstanced ? l_oR.m_oShadowInst : l_oR.m_oShadow, l_mat4Base, l_bMirrored,
                             l_bCastShadows, l_bSkinned);
@@ -113,8 +204,9 @@ void cGltfRenderer::f_Draw(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const 
 }
 
 // One primitive's shadow casts (into every tile) and its colour draw: the material, the lights and the state.
-// `geometry` binds what the draws share (vertex / index buffers, the transform or the instance data, joints).
-void cGltfRenderer::f_SubmitPrimitive(sGpuModel& l_oGpu, const gltf::sPrimitive& l_oP, const gltf::sMaterial& l_oMat, const std::function<void()>& l_fnGeometry,
+// `geometry` binds what the draws share (vertex / index buffers, the transform or the instance data, joints) for a pass (the
+// camera's or a shadow tile's), or says false, having bound nothing, when none of it is in that pass's view: no draw then.
+void cGltfRenderer::f_SubmitPrimitive(sGpuModel& l_oGpu, const gltf::sPrimitive& l_oP, const gltf::sMaterial& l_oMat, const std::function<bool(int)>& l_fnGeometry,
                                    bgfx::ProgramHandle l_oColourProg, bgfx::ProgramHandle l_oShadowProg, const glm::mat4& l_mat4SortBase,
                                    bool l_bMirrored, bool l_bCastShadows, bool l_bSkinned, float l_fSortDistance) {
     sImpl& l_oR = *m_upImpl;
@@ -126,14 +218,15 @@ void cGltfRenderer::f_SubmitPrimitive(sGpuModel& l_oGpu, const gltf::sPrimitive&
     if (l_bCastShadows && l_oR.m_iTiles > 0 && !l_bBlend && l_oP.m_eTopology == gltf::eTopology::Triangles) {
         const bgfx::ProgramHandle l_oSp = l_oShadowProg;
         for (int l_iK = 0; l_iK < l_oR.m_iTiles; l_iK++) {
-            l_fnGeometry();
+            if (!l_fnGeometry(l_iK)) { m_oStats.m_iShadowOutOfView++; continue; }
             bgfx::setState(BGFX_STATE_WRITE_Z | BGFX_STATE_DEPTH_TEST_LESS);   // both faces: thin parts cast too
             bgfx::submit(uint16_t(l_oR.m_u16Base + l_iK), l_oSp);
             m_oStats.m_iShadowDraws++;
         }
     }
 
-    l_fnGeometry();
+    if (l_oR.m_bShadowOnly) return;
+    if (!l_fnGeometry(sImpl::m_iColourPass)) { m_oStats.m_iOutOfView++; return; }
     if (l_bSkinned) m_oStats.m_iSkinnedDraws++;
 
     // Material.
@@ -234,14 +327,18 @@ void cGltfRenderer::f_SubmitPrimitive(sGpuModel& l_oGpu, const gltf::sPrimitive&
     else l_u64State |= BGFX_STATE_WRITE_A | BGFX_STATE_WRITE_Z;
     bgfx::setState(l_u64State);
 
-    const bgfx::ProgramHandle l_oProg = l_oColourProg;
+    bgfx::ProgramHandle l_oProg = l_oColourProg;
+    if (!l_bBlend && (l_oColourProg.idx == l_oR.m_oMesh.idx || l_oColourProg.idx == l_oR.m_oMeshInst.idx) && l_oR.f_Lite(l_oMat)) {
+        const bgfx::ProgramHandle l_oLite = l_oColourProg.idx == l_oR.m_oMesh.idx ? l_oR.m_oMeshLite : l_oR.m_oMeshLiteInst;
+        if (bgfx::isValid(l_oLite)) l_oProg = l_oLite;
+    }
     if (l_bBlend) {   // the second view sorts these far to near
         const glm::vec3 l_v3Cc = glm::vec3(l_mat4SortBase * glm::vec4((l_oP.m_v3BoundsMin + l_oP.m_v3BoundsMax) * 0.5f, 1.0f));
         // (the see-through pass: nearest of all, so drawn last, over the hero)
         const float l_fDist = l_oR.m_bSeeThroughPass ? 0.0f : l_fSortDistance >= 0.0f ? l_fSortDistance : glm::length(l_v3Cc - l_oF.m_v3Eye);
         bgfx::submit(uint16_t(l_oR.m_u16View + 1), l_oProg, (uint32_t)std::min(l_fDist * 1000.0f, 4.0e9f));
     } else {
-        bgfx::submit(l_oR.m_u16View, l_oProg);
+        bgfx::submit(l_oR.m_u16View, l_oProg, l_oR.m_uSolidOrder);
     }
     m_oStats.m_iDrawCalls++;
 }
@@ -275,12 +372,13 @@ void cGltfRenderer::f_DrawCrowd(sGpuModel& l_oGpu, const sAnimTextureGpu& l_oAni
             bgfx::InstanceDataBuffer l_oIdb;
             bgfx::allocInstanceDataBuffer(&l_oIdb, l_uCount, sizeof(gltf::sCrowdGpuInstance));
             std::memcpy(l_oIdb.data, l_vInstances.data(), l_uCount * sizeof(gltf::sCrowdGpuInstance));
-            auto l_fnGeometry = [&] {
+            auto l_fnGeometry = [&](int) {   // (a crowd: all of it, always)
                 bgfx::setInstanceDataBuffer(&l_oIdb);
                 bgfx::setTexture(6, l_oR.m_oSAnimTex, l_oAnim.m_oTex);
                 if (bgfx::isValid(l_oG.m_oDvb)) bgfx::setVertexBuffer(0, l_oG.m_oDvb);
                 else bgfx::setVertexBuffer(0, l_oG.m_oVb);
                 bgfx::setIndexBuffer(l_oG.m_oIb, 0, l_oG.m_uIndexCount);
+                return true;
             };
             f_SubmitPrimitive(l_oGpu, l_oP, l_oMat, l_fnGeometry, l_oR.m_oMeshAnimTex, l_oR.m_oShadowAnimTex, l_mat4SortBase, false, l_bCastShadows, true);
             m_oStats.m_iInstances += (int)l_uCount;
@@ -351,11 +449,12 @@ void cGltfRenderer::f_DrawSprites(const sSprites& l_oS) {
     gltf::sPrimitive l_oP;   // triangles, no tangents (no normal map: the plane's normal)
     const glm::mat4 l_mat4I(1.0f);
     const glm::vec4 l_v4MeshFlags(0.0f);
-    auto l_fnGeometry = [&] {
+    auto l_fnGeometry = [&](int) {   // (the game left out what is not seen: view_cull.h)
         bgfx::setTransform(glm::value_ptr(l_mat4I));
         bgfx::setUniform(l_oR.m_oUMeshFlags, &l_v4MeshFlags);
         bgfx::setVertexBuffer(0, &l_oTvb);
         bgfx::setIndexBuffer(&l_oTib);
+        return true;
     };
     l_oR.m_uSpriteSampler = l_oS.m_bLinear ? BGFX_SAMPLER_UVW_CLAMP : (BGFX_SAMPLER_POINT | BGFX_SAMPLER_UVW_CLAMP);
     l_oR.m_fFogKind = l_oS.m_iFogKind == 1 ? 2.0f : 1.0f;   // (the shader's: 1 a sprite like the floor, 2 only in sight)

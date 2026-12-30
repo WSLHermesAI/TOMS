@@ -63,6 +63,7 @@ struct sTowerStory {
     std::string m_strTitle;              // a text key
     bool m_bChallenge = false;           // its chapters are challenges (no story)
     bool m_bDeveloperOpen = false;       // open at once in a developer's run (docs/gameplay/49 Q313)
+    std::vector<std::string> m_vEventFolders;   // whose events are its own: data/events folders beginning so (the rest: the first story's)
     std::vector<sTowerChapter> m_vChapters;
 };
 

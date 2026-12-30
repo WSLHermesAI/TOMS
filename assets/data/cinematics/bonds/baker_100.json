@@ -1,0 +1,192 @@
+{
+ "id": "baker_100",
+ "title": {
+  "zh_TW": "里歐麵包",
+  "en": "The Leo Loaf"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [-4.8, 13.6],
+   "people": 4
+  },
+  {
+   "at": [22.5, 29.9]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "baker",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "baker": {
+   "actor": "folk_baker",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.baker.name",
+   "color": "#b9e7a0"
+  },
+  "villager": {
+   "actor": "folk_villager",
+   "at": "guest",
+   "face": "baker",
+   "height": 1.6,
+   "name": "npc.villager.name",
+   "color": "#ffd98a"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0],
+  "guest": [1.9, 0, -0.55],
+  "guest2": [-1.9, 0, -0.65]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["baker", "leo_at", "villager"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["baker", "leo_at", "villager"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "baker"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["baker"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "baker", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "baker", "text": {"zh_TW": "各位！今天我要宣布一種新麵包！", "en": "Everybody! Today I present a new bread!"}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["villager"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "villager", "do": "clip", "clip": "look"},
+    {"at": 150, "who": "villager", "do": "sign", "sign": "…", "ms": 1500},
+    {"at": 0, "who": "baker", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "villager", "text": {"zh_TW": "好大……這要怎麼吃？", "en": "So big... how does one eat it?"}}
+   ]
+  },
+  {
+   "id": "line3",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["baker", "leo", "villager"], "turn": -12}
+   ],
+   "actors": [
+    {"at": 100, "who": "baker", "do": "clip", "clip": "cheer"},
+    {"at": 150, "who": "baker", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "baker", "text": {"zh_TW": "外面硬硬的，裡面很軟，而且怎麼摔都不會壞。它叫做——里歐麵包！", "en": "Hard outside, soft inside, and you can drop it as often as you like. It is called the Leo Loaf!"}}
+   ]
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["leo"], "side": 1}
+   ],
+   "actors": [
+    {"at": 150, "who": "leo", "do": "sign", "sign": "!", "ms": 1500},
+    {"at": 0, "who": "baker", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "我裡面才不軟！", "en": "I am not soft inside!"}}
+   ]
+  },
+  {
+   "id": "line5",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["baker", "leo", "villager"], "turn": -12}
+   ],
+   "actors": [
+    {"at": 100, "who": "villager", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "baker", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "villager", "text": {"zh_TW": "他很軟。", "en": "He is."}}
+   ]
+  },
+  {
+   "id": "line6",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["baker", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "baker", "do": "clip", "clip": "wave"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "baker", "text": {"zh_TW": "只要這家店還開著，你就永遠有一條。謝謝你，讓我又有地方烤麵包。", "en": "As long as this shop stands, one of them is yours. Thank you for giving me back a place to bake."}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["baker", "leo", "villager"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "baker", "do": "clip", "clip": "cheer"},
+    {"at": 250, "who": "baker", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"},
+    {"at": 300, "who": "villager", "do": "clip", "clip": "cheer"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_win", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst_big", "on": "baker", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_baker", "folk_villager"],
+  "places": ["town"],
+  "effects": ["star_burst_big"],
+  "sounds": ["sfx.battle_win"],
+  "music": [],
+  "monsters": []
+ }
+}

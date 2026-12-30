@@ -32,6 +32,7 @@ struct sShopState {
     bool m_bStoreFromMenu = false;   // the store was opened from the System tab: closing it goes back there
     std::string m_strToastMsg;        // transient message ("金錢不足")
     std::string m_strToastGood;       // the last good news (green): the toast is green while it is this one
+    int m_iDebugBuy = -1;          // a developer's run: "get it for free?" is asked about this item (-1: not)
     int m_iToastTimer = 0;         // ms remaining for toast
     int m_iShakeTimer = 0;         // ms remaining for "not enough gold" shake
     // Raw json (string or {code:text}) from store.json, resolved via Locale::field() at draw

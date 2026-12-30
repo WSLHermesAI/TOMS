@@ -44,6 +44,7 @@ struct sEventDef {
     std::string m_strTextKey;                  // "text"
     sEventPickup m_oPickup;                    // what stepping on its tile gives or costs, each time
     bool m_bInLog = true;
+    std::string m_strFolder;                   // its folder of data/events ("ch03", "later1"): whose story it is
 };
 
 // Q7: a stair an event opens (event id -> these, m_mapStairUnlocks)

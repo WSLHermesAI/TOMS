@@ -259,6 +259,7 @@ void toms::cGameUi::f_LoadEventDefs() {
         l_oD.m_oPickup = toms::f_EventPickup(l_jE);
         auto l_itK = l_mapKindInLog.find(l_oD.m_strKind);
         l_oD.m_bInLog = l_jE.value(toms::field::g_pszInLog, l_itK == l_mapKindInLog.end() ? true : l_itK->second);
+        l_oD.m_strFolder = l_oFile.m_strFolder;
         m_oData.m_mapEventDefs[l_strId] = l_oD;
     }
     // The events bound to NPCs (trigger "talk"), in menu order (docs/gameplay/event_editor/08_NPC_DIALOGUE.md).

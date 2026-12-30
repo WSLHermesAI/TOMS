@@ -147,6 +147,7 @@ public:
     // The pointer: 0 down, 1 move (held), 2 up; design pixels.
     void f_Pointer(int l_iPhase, float l_fX, float l_fY);
     void f_Update(int l_iDtMs);
+    void f_AgeMarks(int l_iDtMs);   // the marks fade on their own clock, every frame of a fight (the play itself may wait)
     std::vector<sHit> f_TakeHits() { std::vector<sHit> l_vH; l_vH.swap(m_vHits); return l_vH; }
 
     bool f_Running() const { return m_bRunning && !m_bDone; }

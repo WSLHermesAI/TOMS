@@ -3,24 +3,12 @@ change a number, run make_actors_3d.py folk. The clips' names are what they do i
 talk, and a work's motion: nod, sway, hop; what the story's cinematics need (docs/gameplay/48): tied, struggle (as tied: a rope fits both),
 scared, kneel, cheer, wave, run.
 """
-from hero_poses import BASE, breathe, step
+from gait import gait
+from hero_poses import BASE, breathe
 
 # At ease: the hands beside the hips, clear of a wide body
 FOLK = dict(BASE, hip=(0, 0, -0.012), r=(0.04, -0.185, 0.445), l=(0.04, 0.185, 0.445), rw=(1, 0.15, 0.1), lw=(1, -0.15, 0.1),
             rf=(0.02, -0.085, 0.07), lf=(-0.02, 0.085, 0.07), rt=(0, -12, 0), lt=(0, 12, 0))
-
-
-def walk(seconds):
-    """The hero's walk, a little shorter, the hands lower and wider."""
-    whole, loops, keys = step(FOLK, seconds, False)
-    out = []
-    for t, pose in keys:
-        p = dict(pose)
-        for hand, side in (('r', -1), ('l', 1)):
-            x, _, z = p[hand]
-            p[hand] = (x * 0.8 + 0.01, side * 0.19, z - 0.03)
-        out.append((t, p))
-    return (whole, loops, out)
 
 
 _left = dict(head=(-4, 48, 0), chest=(0, 12, 0), turn=(0, 5, 0))
@@ -63,7 +51,7 @@ def _stir(side):
 
 CLIPS = {'folk': (FOLK, {
     'idle': breathe(FOLK, 2.4),
-    'walk': walk(1.0),
+    'walk': gait(False, wide=0.02),
     'look': (5.2, True, [(0, {}), (0.7, _left), (1.9, _left), (2.7, _right), (4.1, _right), (5.2, {})]),
     'talk': (2.6, True, [(0, _shut), (0.45, _open), (0.95, _open), (1.35, _shut), (1.75, dict(_open, r=(0.24, -0.17, 0.68), head=(-6, -4, -2))), (2.15, _shut), (2.6, _shut)]),
     'tied': (2.2, True, [(0, _bound(1)), (0.5, _bound(-1, 0.01)), (0.8, _bound(0.7)), (1.15, _bound(-0.4)), (1.6, _bound(-0.6)), (2.2, _bound(1))]),
@@ -72,7 +60,7 @@ CLIPS = {'folk': (FOLK, {
     'kneel': (2.0, True, [(0, _kneel), (1.0, _kneel_out), (2.0, _kneel)]),
     'cheer': (0.9, True, [(0, _fists_low), (0.25, _fists_high), (0.45, _fists_low), (0.68, _fists_high), (0.9, _fists_low)]),
     'wave': (1.0, True, [(0, _hail(1)), (0.25, _hail(-1)), (0.5, _hail(1)), (0.75, _hail(-1)), (1.0, _hail(1))]),
-    'run': step(FOLK, 0.58, True),
+    'run': gait(True, wide=0.015),
     'nod': (1.25, True, [(0, _up), (0.35, _up), (0.6, _down), (0.8, _down), (1.25, _up)]),
     'sway': (1.8, True, [(0, _stir(1)), (0.9, _stir(-1)), (1.8, _stir(1))]),
     'hop': (0.63, True, [(0, dict(hip=(0, 0, -0.07), r=(0.05, -0.23, 0.52), l=(0.05, 0.23, 0.52))),

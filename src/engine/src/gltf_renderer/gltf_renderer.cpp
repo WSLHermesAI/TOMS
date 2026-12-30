@@ -11,6 +11,21 @@ namespace toms::next {
 
 bool cGltfRenderer::f_OriginBottomLeft() { return bgfx::getCaps()->originBottomLeft; }
 
+namespace {
+
+// The depth of a picture drawn into: the first of these the GPU has. Not every GPU has D24S8 (AMD's, with Vulkan); without a
+// depth format there was no picture, and 3D resolution, smooth edges and film light were left out unseen (2026-12-30).
+bgfx::TextureFormat::Enum f_DepthFormat(uint64_t l_u64Flags) {
+    for (const bgfx::TextureFormat::Enum l_eF : {bgfx::TextureFormat::D24S8, bgfx::TextureFormat::D32F, bgfx::TextureFormat::D16})
+        if (bgfx::isTextureValid(0, false, 1, l_eF, l_u64Flags)) return l_eF;
+    static bool g_bSaid = false;
+    if (!g_bSaid) std::fprintf(stderr, "[gltf] no depth format for a picture: the 3D resolution and smooth edges cannot be used\n");
+    g_bSaid = true;
+    return bgfx::TextureFormat::Unknown;
+}
+
+}  // namespace
+
 void cGltfRenderer::sImpl::f_ReleaseTarget() {
     if (bgfx::isValid(m_oTargetFb)) bgfx::destroy(m_oTargetFb);   // destroys its textures too (it owns them)
     m_oTargetFb = BGFX_INVALID_HANDLE;
@@ -26,9 +41,12 @@ bool cGltfRenderer::sImpl::f_EnsureTarget(uint32_t l_uW, uint32_t l_uH, bool l_b
     // More samples a pixel (smooth edges): bgfx puts them together when the picture is read.
     const uint64_t l_u64Rt = l_iSamples >= 4 ? BGFX_TEXTURE_RT_MSAA_X4 : l_iSamples >= 2 ? BGFX_TEXTURE_RT_MSAA_X2 : BGFX_TEXTURE_RT;
     const uint64_t l_u64Flags = l_u64Rt | BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP | (l_bSrgb && !l_bHdr ? BGFX_TEXTURE_SRGB : 0);
+    const uint64_t l_u64DepthFlags = BGFX_TEXTURE_RT_WRITE_ONLY | (l_iSamples >= 2 ? l_u64Rt : 0);
+    const bgfx::TextureFormat::Enum l_eDepth = f_DepthFormat(l_u64DepthFlags);
+    if (l_eDepth == bgfx::TextureFormat::Unknown) return false;
     bgfx::TextureHandle l_arrT[2] = {
         bgfx::createTexture2D((uint16_t)l_uW, (uint16_t)l_uH, false, 1, l_bHdr ? bgfx::TextureFormat::RGBA16F : bgfx::TextureFormat::RGBA8, l_u64Flags),
-        bgfx::createTexture2D((uint16_t)l_uW, (uint16_t)l_uH, false, 1, bgfx::TextureFormat::D24S8, BGFX_TEXTURE_RT_WRITE_ONLY | (l_iSamples >= 2 ? l_u64Rt : 0))};
+        bgfx::createTexture2D((uint16_t)l_uW, (uint16_t)l_uH, false, 1, l_eDepth, l_u64DepthFlags)};
     if (!bgfx::isValid(l_arrT[0]) || !bgfx::isValid(l_arrT[1])) {
         for (bgfx::TextureHandle l_oT : l_arrT) if (bgfx::isValid(l_oT)) bgfx::destroy(l_oT);
         return false;
@@ -86,6 +104,8 @@ bool cGltfRenderer::f_Init() {
     if (l_oR.m_bReady) return true;
     l_oR.m_oMesh = f_CreateEmbeddedProgram(eShaderProgram::Mesh);
     l_oR.m_oMeshInst = f_CreateEmbeddedProgram(eShaderProgram::MeshInstanced);
+    l_oR.m_oMeshLite = f_CreateEmbeddedProgram(eShaderProgram::MeshLite);
+    l_oR.m_oMeshLiteInst = f_CreateEmbeddedProgram(eShaderProgram::MeshLiteInstanced);
     l_oR.m_oLine = f_CreateEmbeddedProgram(eShaderProgram::Line);
     l_oR.m_oShadow = f_CreateEmbeddedProgram(eShaderProgram::MeshShadow);
     l_oR.m_oShadowInst = f_CreateEmbeddedProgram(eShaderProgram::MeshShadowInstanced);
@@ -202,7 +222,7 @@ void cGltfRenderer::f_Shutdown() {
     l_oR.f_ReleaseTarget();
     l_oR.m_oPost.f_Shutdown();
     f_ClearEnvironment();
-    for (bgfx::ProgramHandle l_oP : {l_oR.m_oMesh, l_oR.m_oMeshInst, l_oR.m_oLine, l_oR.m_oShadow, l_oR.m_oShadowInst, l_oR.m_oMeshAnimTex, l_oR.m_oShadowAnimTex, l_oR.m_oSky,
+    for (bgfx::ProgramHandle l_oP : {l_oR.m_oMesh, l_oR.m_oMeshInst, l_oR.m_oMeshLite, l_oR.m_oMeshLiteInst, l_oR.m_oLine, l_oR.m_oShadow, l_oR.m_oShadowInst, l_oR.m_oMeshAnimTex, l_oR.m_oShadowAnimTex, l_oR.m_oSky,
                                      l_oR.m_oCopy})
         if (bgfx::isValid(l_oP)) bgfx::destroy(l_oP);
     l_oR.m_oCopy = BGFX_INVALID_HANDLE;

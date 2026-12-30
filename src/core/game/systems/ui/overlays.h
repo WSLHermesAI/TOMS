@@ -22,6 +22,7 @@ struct sOverlaysData {
     toms::cMainScreenNode& m_oMain;
     toms::sTowerState& m_oTower;
     toms::sCinemaState& m_oCinemaState;
+    toms::sTownWorkState& m_oWorkState;
 };
 
 class cOverlays : private sOverlaysData {

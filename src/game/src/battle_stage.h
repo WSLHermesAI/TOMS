@@ -66,6 +66,8 @@ public:
         // simple light (no detail textures), the moon's shadows.
         uint32_t m_uTargetW = 0, m_uTargetH = 0;
         bool m_bSimpleLight = false, m_bShadows = true;
+        bool m_bLiteShader = false;    // a phone, or simple light: the scenery by the light shader
+        float m_fLodPixels = 1.0f;     // how wrong, in pixels, a far building's lighter copy may be (docs/gameplay/24 §8.5)
         int m_iEdgeSamples = 0;         // Settings > Graphics > Smooth edges
         bool m_bContactShade = true, m_bSunAreas = true;   // Settings > Graphics > Contact shading, Sun shadows (sharp)
         bool m_bHdr = true, m_bHaze = true;   // Settings > Graphics > Film light, Distant haze: for a stage whose row has "finish", "haze"

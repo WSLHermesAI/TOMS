@@ -1,0 +1,161 @@
+{
+ "id": "baker_10",
+ "title": {
+  "zh_TW": "歪掉的麵包",
+  "en": "The Crooked Loaf"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [-4.8, 13.6],
+   "people": 4
+  },
+  {
+   "at": [22.5, 29.9]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "baker",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "baker": {
+   "actor": "folk_baker",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.baker.name",
+   "color": "#b9e7a0"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["baker", "leo_at"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["baker", "leo_at"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "baker"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["baker"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "baker", "do": "clip", "clip": "scared"},
+    {"at": 150, "who": "baker", "do": "sign", "sign": "!", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "baker", "text": {"zh_TW": "里歐！別看！這條麵包……歪了。", "en": "Leo! Do not look! This loaf came out... crooked."}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["leo", "baker"], "side": 1}
+   ],
+   "actors": [
+    {"at": 150, "who": "leo", "do": "sign", "sign": "…", "ms": 1500},
+    {"at": 0, "who": "baker", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "看起來像一隻睡著的史萊姆。", "en": "It looks like a sleeping slime."}}
+   ]
+  },
+  {
+   "id": "line3",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["baker", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "baker", "do": "clip", "clip": "hop"},
+    {"at": 150, "who": "baker", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "baker", "text": {"zh_TW": "……史萊姆麵包！你是天才！", "en": "...Slime bread! You are a genius!"}}
+   ]
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["leo"], "side": 1}
+   ],
+   "actors": [
+    {"at": 0, "who": "baker", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "不要真的放史萊姆喔。", "en": "Just do not put real slime in it."}}
+   ]
+  },
+  {
+   "id": "line5",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["baker", "leo"], "turn": -12}
+   ],
+   "actors": [
+    {"at": 100, "who": "baker", "do": "clip", "clip": "cheer"},
+    {"at": 150, "who": "baker", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "baker", "text": {"zh_TW": "第一條給你！剩下的我要排隊賣！", "en": "The first one is yours! For the rest, people will queue!"}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["baker", "leo"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "baker", "do": "clip", "clip": "nod"},
+    {"at": 250, "who": "baker", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_perfect", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst", "on": "baker", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_baker"],
+  "places": ["town"],
+  "effects": ["star_burst"],
+  "sounds": ["sfx.battle_perfect"],
+  "music": [],
+  "monsters": []
+ }
+}

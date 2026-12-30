@@ -81,7 +81,7 @@ PARTS.update({
     'boss_chronoknight_shield': [part(rough=(0.10, 0.18), even=0.25, bright=0.8), gold(metal=0.3)],
     'boss_cragmaul': [
         part(rough=(0.48, 0.70)),
-        part({'metal': (0.7, 1.0), 'rough': (0.0, 0.72), 'val': (0.12, 1.0), 'hue': (8, 60)}, 1.0, (0.32, 0.50), even=0.35, bright=0.65),    # his bronze
+        part({'metal': (0.7, 1.0), 'rough': (0.0, 0.72), 'val': (0.12, 1.0), 'sat': (0.52, 1.0), 'hue': (8, 60)}, 1.0, (0.32, 0.50), even=0.35, bright=0.65),    # his bronze
         glass(2.2, hue=(8, 42), sat=(0.72, 1.0), val=(0.6, 1.0)),                                                # the fire stones
     ],
     'boss_cragtortle': [

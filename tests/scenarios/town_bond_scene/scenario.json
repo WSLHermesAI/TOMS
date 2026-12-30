@@ -1,0 +1,19 @@
+{
+  "_comment": "The villagers' affinity (docs/gameplay/51_TOWN_BONDS.md): the baker at 50 with the first two steps seen: the scene of 50 plays in the real town with its question, then the reward (3 potions and 80 gold) comes with its dialog; the step is marked.",
+  "scene": "main",
+  "actors3d": true,
+  "battle3d": true,
+  "player": { "gold": 100 },
+  "flags": ["hub.village", "home.baker", "town.bond.baker.10", "town.bond.baker.30"],
+  "vars": { "town.errands.baker": 5 },
+  "test": {
+    "frames": 330,
+    "acts": "main_town@5,cin_skip_now@90,cin_choose:1@120,cin_skip_now@170"
+  },
+  "expect": {
+    "scene": "notice",
+    "cinematic": "",
+    "gold": 180,
+    "flags": ["town.bond.baker.50"]
+  }
+}

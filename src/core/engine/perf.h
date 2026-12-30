@@ -52,6 +52,8 @@ inline constexpr const char g_pszRenderStageWalk[]     = "render.stage3d_walk"; 
 inline constexpr const char g_pszRenderStageSprites[]  = "render.stage3d_sprites"; // the sprites standing in the 3D scene
 inline constexpr const char g_pszRenderTitleScene[]    = "render.title_scene";     // the title's 3D scene
 inline constexpr const char g_pszRenderUi[]            = "render.ui";              // RmlUi's documents
+inline constexpr const char g_pszRenderUiImage[]       = "render.ui_image";        // ...a picture read and decoded, at its first showing
+inline constexpr const char g_pszRenderUiOutline[]     = "render.ui_outline";      // ...the outlines of new letters (rml_sharp_font.cpp)
 inline constexpr const char g_pszRenderImgui[]         = "render.imgui";           // the debug windows
 inline constexpr const char g_pszFramePresent[]        = "frame.present";          // bgfx::frame(): waiting for the GPU and the screen
 }  // namespace section

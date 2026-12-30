@@ -19,7 +19,7 @@ namespace toms {
 namespace {
 
 constexpr float g_fWalkSpeed = 1.4f, g_fRunSpeed = 3.4f;     // metres a second
-constexpr float g_fWalkStride = 0.85f, g_fRunStride = 1.9f;  // the clips' own pace, in heights a second
+constexpr float g_fWalkStride = 0.85f, g_fRunStride = 1.9f;  // a clip whose actor has no "pace" (the bosses): in heights a second
 constexpr float g_fFadeMs = 350.0f, g_fTurnPerMs = 0.011f;
 constexpr float g_fFeet = 0.02f;                             // over the ground, so the soles do not flicker with it
 
@@ -36,8 +36,9 @@ cSceneCast::~cSceneCast() = default;
 
 void cSceneCast::f_Clear() { m_vPeople.clear(); m_vFx.clear(); m_jMarks = nlohmann::json(); }
 
-void cSceneCast::f_Start(const sScene& l_oScene, const std::string& l_strWeapon) {
+void cSceneCast::f_Start(const sScene& l_oScene, const std::string& l_strWeapon, const glm::vec3& l_v3Origin) {
     f_Clear();
+    m_v3Origin = l_v3Origin;
     m_jMarks = l_oScene.m_jMarks;
     m_strWeapon = l_strWeapon;
     for (const auto& [l_strId, l_jC] : l_oScene.m_jCast.items()) {
@@ -55,8 +56,9 @@ void cSceneCast::f_Start(const sScene& l_oScene, const std::string& l_strWeapon)
     }
     for (sScenePerson& l_oP : m_vPeople) {   // (one may stand at another's place: after all are there)
         sSceneBody l_oAt;
+        l_oP.m_oBody.m_v3Feet = m_v3Origin;
         const nlohmann::json l_jAt = l_oP.m_jData.value(field::g_pszAt, nlohmann::json());
-        if (l_jAt.is_array()) l_oP.m_oBody.m_v3Feet = f_Three(l_jAt);
+        if (l_jAt.is_array()) l_oP.m_oBody.m_v3Feet = m_v3Origin + f_Three(l_jAt);
         else if (l_jAt.is_string() && f_Where(l_jAt.get<std::string>(), l_oAt)) l_oP.m_oBody.m_v3Feet = l_oAt.m_v3Feet;
     }
     for (sScenePerson& l_oP : m_vPeople)
@@ -93,7 +95,7 @@ bool cSceneCast::f_Where(const std::string& l_strId, sSceneBody& l_oOut) const {
     if (const sScenePerson* l_pP = f_Find(l_strId)) { l_oOut = l_pP->m_oBody; return true; }
     if (!m_jMarks.is_object() || !m_jMarks.contains(l_strId)) return false;
     l_oOut = sSceneBody{};
-    l_oOut.m_v3Feet = f_Three(m_jMarks[l_strId]);
+    l_oOut.m_v3Feet = m_v3Origin + f_Three(m_jMarks[l_strId]);
     return true;
 }
 
@@ -161,7 +163,7 @@ void cSceneCast::f_Pose(sScenePerson& l_oP, float l_fMs) {
         const char* l_pszGo = l_oP.m_bRun && l_pA->f_Has(state::g_pszRun) ? state::g_pszRun : state::g_pszWalk;
         if (l_pA->f_Has(l_pszGo)) {
             l_pA->f_Play(l_pszGo, false);
-            l_pA->f_SetSpeed(std::clamp(l_oP.m_fSpeed / ((l_pszGo == state::g_pszRun ? g_fRunStride : g_fWalkStride) * l_oP.m_oBody.m_fHeight), 0.4f, 2.6f));
+            if (!l_pA->f_PaceTo(l_oP.m_fSpeed, 0.4f, 2.6f)) l_pA->f_SetSpeed(std::clamp(l_oP.m_fSpeed / ((l_pszGo == state::g_pszRun ? g_fRunStride : g_fWalkStride) * l_oP.m_oBody.m_fHeight), 0.4f, 2.6f));
         } else {   // no walk of its own (a monster): it hops along
             l_pA->f_Play(state::g_pszIdle, false);
             l_oP.m_fStepMs += l_fMs;

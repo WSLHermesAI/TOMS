@@ -1,0 +1,191 @@
+{
+ "id": "healer_100",
+ "title": {
+  "zh_TW": "門口的燈",
+  "en": "The Lamp at the Door"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [51.5, 13.6],
+   "people": 4
+  },
+  {
+   "at": [22.5, 29.9]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "healer",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "healer": {
+   "actor": "folk_healer",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.healer.name",
+   "color": "#f2b8e6"
+  },
+  "villager": {
+   "actor": "folk_villager",
+   "at": "guest",
+   "face": "healer",
+   "height": 1.6,
+   "name": "npc.villager.name",
+   "color": "#ffd98a"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0],
+  "guest": [1.9, 0, -0.55],
+  "guest2": [-1.9, 0, -0.65]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["healer", "leo_at", "villager"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["healer", "leo_at", "villager"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "healer"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["healer"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "healer", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "healer", "text": {"zh_TW": "從今天起，診所門口的燈，晚上不會熄了。", "en": "From today the lamp at the clinic's door will burn all night."}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["villager"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "villager", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "healer", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "villager", "text": {"zh_TW": "這樣誰受了傷，都找得到路。", "en": "So anybody who is hurt can find the way."}}
+   ]
+  },
+  {
+   "id": "line3",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["healer", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "healer", "do": "clip", "clip": "look"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "healer", "text": {"zh_TW": "在塔裡，我最怕的不是黑。是黑的時候，沒有人來。", "en": "What I feared in the tower was not the dark. It was that nobody came in the dark."}}
+   ]
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["healer"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "healer", "do": "clip", "clip": "wave"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "healer", "text": {"zh_TW": "然後你來了。拿著一把比你還高的劍，還有一個麵包。", "en": "And then you came. With a sword taller than you, and a piece of bread."}}
+   ]
+  },
+  {
+   "id": "line5",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["healer", "leo", "villager"], "turn": -12}
+   ],
+   "actors": [
+    {"at": 150, "who": "leo", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "healer", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "麵包是要給你的，可是我路上咬了一口！", "en": "The bread was for you, but I took a bite on the way!"}}
+   ]
+  },
+  {
+   "id": "line6",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["healer", "leo", "villager"], "turn": 12}
+   ],
+   "actors": [
+    {"at": 100, "who": "healer", "do": "clip", "clip": "cheer"},
+    {"at": 150, "who": "healer", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "healer", "text": {"zh_TW": "我知道。那是我吃過最好吃的麵包。", "en": "I know. It was the best bread I ever ate."}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["healer", "leo", "villager"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "healer", "do": "clip", "clip": "cheer"},
+    {"at": 250, "who": "healer", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"},
+    {"at": 300, "who": "villager", "do": "clip", "clip": "cheer"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_win", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst_big", "on": "healer", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_healer", "folk_villager"],
+  "places": ["town"],
+  "effects": ["star_burst_big"],
+  "sounds": ["sfx.battle_win"],
+  "music": [],
+  "monsters": []
+ }
+}

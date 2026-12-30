@@ -50,6 +50,7 @@
     {
       "id": "dungeon",
       "title": "tower.story_dungeon",
+      "eventFolders": ["dungeon"],
       "chapters": [
         { "id": "d_01", "title": "tower.dungeon_01", "fromFloor": 1, "after": "" },
         { "id": "d_02", "title": "tower.dungeon_02", "fromFloor": 2, "after": "d_boss_01" },
@@ -67,6 +68,7 @@
     {
       "id": "later",
       "title": "tower.story_later",
+      "eventFolders": ["later"],
       "developerOpen": true,
       "chapters": [
         { "id": "n_01", "title": "tower.later_1", "list": ["N01", "N02", "N03", "N04", "N05"], "after": "ch_07", "level": 28, "fromLevel": 25, "expX": 2.5, "goldX": 8 },

@@ -1,0 +1,172 @@
+{
+ "id": "dwarf_100",
+ "title": {
+  "zh_TW": "石頭上的名字",
+  "en": "Names in Stone"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [40.2, 25.8]
+  },
+  {
+   "at": [22.5, 29.9]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "dwarf",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "dwarf": {
+   "actor": "folk_dwarf",
+   "at": "self",
+   "face": "leo",
+   "height": 1.2,
+   "name": "npc.dwarf.name",
+   "color": "#f2b8e6"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["dwarf", "leo_at"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["dwarf", "leo_at"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "dwarf"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["dwarf"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "dwarf", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "dwarf", "text": {"zh_TW": "矮人不隨便認兄弟。要先一起做一件東西。", "en": "A dwarf does not take a brother lightly. First they make a thing together."}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["leo", "dwarf"], "side": 1}
+   ],
+   "actors": [
+    {"at": 0, "who": "dwarf", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "我們做了什麼？", "en": "What did we make?"}}
+   ]
+  },
+  {
+   "id": "line3",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["dwarf", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "dwarf", "do": "clip", "clip": "look"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "dwarf", "text": {"zh_TW": "抬頭看看。這個村子。每塊石頭，不是我放的，就是你帶回來的人放的。", "en": "Look around. This village. Every stone was laid by me, or by somebody you brought home."}}
+   ]
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["dwarf", "leo"], "turn": 12}
+   ],
+   "actors": [
+    {"at": 100, "who": "dwarf", "do": "clip", "clip": "kneel"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "dwarf", "text": {"zh_TW": "所以，照規矩來。里歐，我的兄弟。", "en": "So let it be done properly. Leo, my brother."}}
+   ]
+  },
+  {
+   "id": "line5",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["leo", "dwarf"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "leo", "do": "clip", "clip": "win"},
+    {"at": 0, "who": "dwarf", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "兄弟！", "en": "Brother!"}}
+   ]
+  },
+  {
+   "id": "line6",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["dwarf", "leo"], "turn": 12}
+   ],
+   "actors": [
+    {"at": 100, "who": "dwarf", "do": "clip", "clip": "cheer"},
+    {"at": 150, "who": "dwarf", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "dwarf", "text": {"zh_TW": "喝一杯！……你喝牛奶！", "en": "A drink! ...Milk for you!"}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["dwarf", "leo"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "dwarf", "do": "clip", "clip": "cheer"},
+    {"at": 250, "who": "dwarf", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_win", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst_big", "on": "dwarf", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_dwarf"],
+  "places": ["town"],
+  "effects": ["star_burst_big"],
+  "sounds": ["sfx.battle_win"],
+  "music": [],
+  "monsters": []
+ }
+}

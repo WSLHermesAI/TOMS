@@ -1,0 +1,232 @@
+@innkeeper|inn,square|potion_blue|mat_mana_shard|mat_star_dust|maxhp 15
+e|water|湯鍋空了！快，兩桶水！|The soup pot is empty! Quick, two buckets!
+e|fruit|客人說想吃甜的，摘點水果來！|My guests want something sweet. Bring some fruit!
+=|碗底|The Bottom of the Bowl
+S|t|喝完！碗底要看得到花！|Finish it! I want to see the flower at the bottom!
+L|s|老闆娘，這已經第四碗了……|Ma'am, this is my fourth bowl...
+S|n|第四碗才看得到花。前三碗的碗沒有花。|The flower is in the fourth bowl. The other three have none.
+L|f|你早說嘛！|You could have told me!
+S|h|早說你就不喝了！來，路上的份也帶著。|Then you would not have eaten! Here, take some for the road.
+=|留給誰的房間|The Kept Room
+L|t|二樓那間房，為什麼一直空著？|Why is that room upstairs always empty?
+S|l|那是留的。總會有人半夜敲門，又冷又累。|It is kept. Sooner or later somebody knocks at midnight, cold and tired.
+L|t|要是沒有人來呢？|And if nobody comes?
+S|n|那就更好啦！表示大家都到家了。|All the better! Then everybody is home.
+S|t|棉被我天天曬。這個給你，也是曬過的。|I air the blankets every day. Here, this is for you.
+=|難吃的湯|The Awful Soup
+S|t|新口味！魚、藍莓，還有一點點起司！老實說，怎麼樣？|A new flavour! Fish, blueberries and a little cheese! Be honest, how is it?
+?|……很有勇氣的味道。|...It tastes brave.|S|h|哈哈哈！連難吃都講得這麼好聽！|Ha ha ha! You make even "awful" sound nice!
+?|好難喝！|It is awful!|S|c|謝天謝地！大家都說好喝，我還以為我的舌頭壞了！|Thank heavens! Everybody said it was good. I thought my tongue was broken!
+S|n|會說實話的客人，是店裡的寶。這頓我請。|A guest who tells the truth is a treasure. This one is on the house.
+=|狗頭人的食譜|The Kobold's Recipe
+S|t|還記得塔裡那隻偷吃我燉肉的狗頭人嗎？|Remember the kobold that ate my stew in the tower?
+L|n|牠把整鍋都吃光了。|It ate the whole pot.
+S|l|今天早上，門口有一袋蘑菇。袋子上都是咬痕，還有一張紙條：「還妳。好吃。」|This morning there was a bag of mushrooms at the door, full of tooth marks, with a note: "For you. Was good."
+L|h|牠會寫字！|It can write!
+S|h|而且字比你漂亮！做飯的人，最喜歡空的鍋子了。|And better than you! A cook loves nothing more than an empty pot.
+=|滿座|A Full House|villager,weapon_master
+villager|c|老闆娘！再來一碗！|Another bowl, please!
+weapon_master|n|我也是。|Me too.
+S|l|你看，里歐。每張椅子都有人坐。|Look, Leo. Somebody on every chair.
+S|l|我在塔裡閉上眼睛的時候，看到的就是這個。|When I closed my eyes in the tower, this is what I saw.
+L|n|比夢裡的好嗎？|Is it better than the dream?
+S|c|吵多了！也髒多了！……好太多了。|Far louder! And dirtier! ...And so much better.
+@scholar|library,square|potion_mp|mat_mana_shard|mat_star_dust|def 2
+e|chop|書架撐不住了。需要木板，還有原諒。|My shelves gave way. I need boards, and forgiveness.
+e|water|我把茶打翻在第三章。請給我水，和一條布。|I spilled my tea on chapter three. Water, please, and a cloth.
+=|借書證|The Library Card
+S|t|恭喜，你是本圖書館第一位會員。|Congratulations. You are our library's first member.
+L|h|可以借幾本？|How many books may I borrow?
+S|l|理論上三本。實際上……我捨不得。|In theory, three. In practice... I cannot bear to part with them.
+L|t|那會員可以做什麼？|Then what may a member do?
+S|n|可以站在門口，聞書的味道。非常享受。|He may stand at the door and smell the books. It is delightful.
+=|第三百零七頁|Page 307
+L|t|你為什麼每次都在看第三百零七頁？|Why are you always reading page 307?
+S|l|被抓走的時候，我正好讀到這一頁。後來，我每天都在猜下一頁寫什麼。|I was on this page when they took me. After that I guessed every day what came next.
+L|h|那現在可以翻了呀！|But now you can turn it!
+S|f|我猜了四十種結局。萬一，真的那個比較差呢？|I thought of forty endings. What if the real one is worse?
+L|n|那你就寫第四十一種。|Then write the forty-first.
+=|笨問題|A Silly Question
+S|t|學者最怕的，是沒有人問問題。來，隨便問一個，愈笨愈好。|What a scholar fears most is that nobody asks. Go on, any question. The sillier the better.
+?|魚會口渴嗎？|Do fish get thirsty?|S|l|……我讀了四百本書。沒有一本寫這個。太棒了！|...I have read four hundred books. Not one of them says. Wonderful!
+?|你為什麼不怕死掉？|Why are you not afraid to die?|S|n|我怕的。所以我寫字。字比我耐放。|I am. That is why I write. Words keep better than I do.
+S|c|這個問題我要寫進書裡，還要註明：里歐問的！|This goes into my book, and I shall note: asked by Leo!
+=|翻過去|Turning the Page
+S|s|我翻了。第三百零八頁。|I turned it. Page 308.
+L|f|寫什麼？|What does it say?
+S|l|空白的。後面全部都是空白的。印刷廠弄錯了。|Blank. All the rest is blank. A printer's mistake.
+L|f|……你還好嗎？|...Are you all right?
+S|h|我笑了一整個早上！四十種結局，原來都是我的！|I laughed all morning! Forty endings, and every one of them mine!
+=|一本新書|A New Book|villager
+S|t|書寫完了。《一個拿水桶當頭盔的村子》。|The book is finished. "The Village with a Bucket for a Helmet."
+villager|l|我在第幾頁？|What page am I on?
+S|n|每一頁。你的鬍子太長了。|All of them. Your beard is very long.
+L|t|最後一頁寫什麼？|What is on the last page?
+S|t|「第三百零八頁。里歐推開了門。」後面，我留了很多白紙。|"Page 308. Leo opened the door." And after it I left many blank ones.
+S|w|是要給你的。慢慢寫，不急。|They are for you. Take your time.
+@dwarf|smith,square|potion_red|mat_iron_ore|mat_steel_ingot|def 2
+e|chop|坑道要撐木！粗的！|Pit props! Thick ones!
+e|water|石頭上有灰，沖一沖才看得到紋路。|There is dust on the rock. Rinse it, or you cannot read the grain.
+=|高個子的問題|A Tall One's Problem
+S|t|高個子，幫我拿架上那個。|Tall one, get me that from the shelf.
+L|n|我是全村第三矮的耶……|I am the third shortest in the village, you know...
+S|l|在矮人眼裡，你是一座塔。|To a dwarf you are a tower.
+L|h|從來沒有人叫我高個子！|Nobody has ever called me tall!
+S|h|哈！那以後我天天叫！|Ha! Then I shall do it every day!
+=|聽石頭|Listening to Stone
+S|t|噓。耳朵貼地上。聽到沒？|Shh. Put your ear to the ground. Hear it?
+L|k|……什麼都沒有。|...Nothing.
+S|n|沒錯。這叫安靜的石頭，蓋房子最好。|Right. That is quiet stone. The best to build on.
+S|l|塔底下的石頭不安靜。它在哭。我挖了三個月，也聽了三個月。|The stone under the tower is not quiet. It weeps. I dug for three months and listened for three months.
+L|t|你現在晚上睡得著嗎？|Can you sleep at night now?
+S|h|打呼的聲音，比哭聲大！|My snoring is louder than any weeping!
+=|矮人的眼淚|A Dwarf's Tears
+S|l|太陽太刺眼了。我的眼睛才會一直流水。|The sun is too bright. That is why my eyes keep watering.
+L|l|可是現在是陰天……|But it is cloudy...
+?|（遞給他一條手帕。）|(Hand him a handkerchief.)|S|n|……擦汗用的。對吧。擦汗。|...For the sweat. Right? Sweat.
+?|對，太陽真的好大！|Yes, the sun is terribly bright!|S|h|哈哈！你這小子，是塊好料！|Ha ha! You are good ore, lad!
+S|t|我想起地底的家。……下次，帶你去看。|I was thinking of home, down below. ...One day I will show you.
+=|歪一度|One Degree Off
+S|t|昨天那面牆，我拆掉重砌了。|That wall from yesterday: I tore it down and built it again.
+L|f|為什麼？很漂亮啊！|Why? It was beautiful!
+S|n|歪了一度。沒有人看得出來。可是牆知道。|One degree off. Nobody could see it. But the wall knows.
+L|l|那你花了一整晚？|And that took you all night?
+S|t|住在牆後面的，是小孩子。一度都不能差。|Children live behind that wall. Not one degree.
+=|石頭上的名字|Names in Stone
+S|t|矮人不隨便認兄弟。要先一起做一件東西。|A dwarf does not take a brother lightly. First they make a thing together.
+L|t|我們做了什麼？|What did we make?
+S|l|抬頭看看。這個村子。每塊石頭，不是我放的，就是你帶回來的人放的。|Look around. This village. Every stone was laid by me, or by somebody you brought home.
+S|k|所以，照規矩來。里歐，我的兄弟。|So let it be done properly. Leo, my brother.
+L|w|兄弟！|Brother!
+S|c|喝一杯！……你喝牛奶！|A drink! ...Milk for you!
+@archer_scout|tower,square|potion_red|mat_bowstring|mat_eagle_feather|atk 2
+e|chop|箭桿用完了。要直的木頭。|I am out of arrow shafts. I need straight wood.
+e|fruit|守夜的時候會餓。蘋果，不會有聲音的那種。|I get hungry on watch. Apples. The quiet kind.
+=|不要出聲|Not a Sound
+S|l|噓。|Shh.
+L|f|（小聲）敵人嗎？|(Whispers) An enemy?
+S|n|兔子。剛生了四隻小的。|A rabbit. She has four little ones.
+L|h|在哪裡在哪裡！|Where? Where?
+S|t|……你一點都不適合當斥候。|...You would make a terrible scout.
+=|空的箭袋|The Empty Quiver
+S|t|你知道我被抓的時候，箭袋裡還有幾支箭嗎？|Do you know how many arrows I had left when they caught me?
+L|t|沒有了？|None?
+S|l|十一支。我一支都沒射。他們拿村民擋在前面。|Eleven. I did not shoot one. They held villagers in front of them.
+L|n|……那你做對了。|...Then you did right.
+S|n|我每天晚上都在想這件事。謝謝你說出來。|I think about it every night. Thank you for saying it.
+=|靶心|Bullseye
+S|t|閉上眼睛射，才射得準。不是用眼睛，是用——|You shoot best with your eyes closed. Not with the eyes, but with...
+?|用心！|With the heart!|S|n|用耳朵。……不過，心也可以。|With the ears. ...But the heart will do.
+?|用運氣！|With luck!|S|h|噗。……第一箭是運氣，沒錯。不要跟別人說。|Pff. ...The first one was. Tell nobody.
+S|t|這根弦給你。聽它的聲音，就知道你準不準。|Take this string. Its sound tells you whether you will hit.
+=|一起守夜|Two on Watch
+S|l|今晚很安靜。|A quiet night.
+L|s|（打哈欠）我可以……一直……守……|(Yawns) I can... keep... watch...
+S|n|斥候的規矩：一個人睡，一個人看。你先睡。|A scout's rule: one sleeps, one watches. You sleep first.
+L|t|那你什麼時候睡？|Then when do you sleep?
+S|t|以前沒有第二個人，所以我不睡。……現在，可以睡了。|There never was a second one, so I did not. ...Now I can.
+=|不是敵人|No Enemy|weapon_master
+S|l|今天有一百二十七個人，從我的箭前面走過去。|Today a hundred and twenty-seven people walked past my arrow.
+weapon_master|t|敵人呢？|And enemies?
+S|h|零。是零，師父！|None. None, sir!
+S|t|我第一次把弓弦鬆開，放在家裡。|For the first time I unstrung my bow and left it at home.
+L|c|那你今天要做什麼？|So what will you do today?
+S|c|去看兔子。你也來。小聲一點就好。|Visit the rabbits. Come along. Just be quiet about it.
+@miller|mill,square|potion_red|mat_iron_ore|mat_steel_ingot|maxhp 15
+e|water|水車乾轉不行，幫我倒點水！|A mill wheel must not run dry. Pour me some water!
+e|chop|水車的葉片斷了一片，要新木頭。|One paddle of the wheel broke. I need new wood.
+=|白色的鬼|The White Ghost
+L|f|鬼啊！|A ghost!
+S|h|是我！是麵粉！|It is me! It is flour!
+L|l|你從頭到腳都是白的……|You are white from head to toe...
+S|n|今天袋子破了三個。我打了一個噴嚏，全村下雪。|Three sacks burst today. I sneezed, and it snowed on the whole village.
+S|t|這些乾淨的給你。大概乾淨。|These are clean. More or less.
+=|會唱歌的水車|The Singing Wheel|fisherman
+S|l|聽。嘎——嘰，嘎——嘰。|Listen. Creak, squeak. Creak, squeak.
+L|t|要不要上點油？|Should we oil it?
+S|f|千萬不要！那是它的歌！|Never! That is its song!
+S|l|在塔裡聽不到它，我就自己唱。嘎——嘰。隔壁的人叫我閉嘴。|In the tower I could not hear it, so I sang it myself. Creak, squeak. My neighbours told me to stop.
+fisherman|n|就是我。|That was me.
+=|秤|The Scales
+S|t|有人說我的秤不準，每袋都多了一點。|They say my scales are wrong. Every sack has a little too much.
+?|你是故意的吧？|You do it on purpose, don't you?|S|h|噓！商人聽到會昏倒的！|Shh! A trader would faint!
+?|要不要我幫你修？|Shall I mend them for you?|S|n|不用不用。它壞得剛剛好。|No, no. They are broken exactly right.
+S|t|飢荒那年，我爸爸也是用這個秤。沒有人餓死。|My father used these scales in the year of the famine. Nobody starved.
+=|停下來的一天|The Day It Stopped
+S|l|昨天沒有風，水也停了。磨坊一整天沒有聲音。|Yesterday there was no wind, and the water stood still. The mill was silent all day.
+L|t|你很擔心？|Were you worried?
+S|n|以前會。昨天，我坐在門口曬太陽，第一次聽到鳥叫。|I used to be. Yesterday I sat at the door in the sun and heard the birds for the first time.
+S|h|原來牠們一直都在，是我太吵了！|They had been there all along. I was too loud!
+=|第一袋麵粉|The First Sack|fisherman
+S|t|這一季的第一袋麵粉，照規矩要給村子裡最重要的人。|The first sack of the season goes to the most important person in the village. That is the rule.
+fisherman|t|給我？|To me?
+S|n|你去旁邊。|Step aside, you.
+S|t|里歐。你把手伸進去摸摸看。是溫的，對吧？|Leo. Put your hand in. It is warm, isn't it?
+L|n|好軟喔……|So soft...
+S|c|整個夏天的太陽，都在裡面！是你的了！|The whole summer's sun is in there! It is yours!
+@weaver|weavers,square|potion_mp|mat_bowstring|mat_star_dust|def 2
+e|water|染布要很多水，藍色的那缸又見底了。|Dyeing takes a lot of water, and the blue vat is empty again.
+e|fruit|紫色要用莓果染。幫我摘一籃好嗎？|Purple comes from berries. Would you pick me a basket?
+=|披風上的洞|The Hole in the Cloak
+S|t|別動，你的披風破了。這是……咬的？|Stand still, your cloak is torn. Is that... a bite?
+L|n|一隻狼。|A wolf.
+S|l|這個呢？|And this one?
+L|f|……我自己。那時候我很餓。|...Me. I was very hungry.
+S|h|好，我用加厚的布，還有不好吃的線！|Right. Thicker cloth, then, and thread that tastes bad!
+=|一條線|One Thread
+S|t|在塔裡，我身上只剩一條線。我每天打一個結。|In the tower all I had left was one thread. I tied a knot in it every day.
+L|t|用來數日子？|To count the days?
+S|l|用來記人。每個結，是一個我想再見到的人。|To count people. Each knot was somebody I wanted to see again.
+L|t|有幾個結？|How many knots?
+S|n|線太短了。我只好打得很小、很小。|The thread was too short. I had to tie them very, very small.
+=|村旗的顏色|The Colours of the Flag
+S|t|新的村旗，藍色和金色。可是中間要畫什麼？|The new village flag is blue and gold. But what goes in the middle?
+?|一棵樹。|A tree.|S|n|根在土裡，手在天上。……就是它了。|Roots in the ground, arms in the sky. ...That is it.
+?|一個水桶！|A bucket!|S|h|全天下都會笑我們！……好，我喜歡。|The whole world will laugh at us! ...Good. I like it.
+S|c|剩下的金線，我縫在你的衣領裡面。只有你知道。|I sewed the rest of the gold thread inside your collar. Only you know.
+=|剪不斷|It Will Not Break|tailor
+tailor|t|這塊布我剪不動。剪刀都鈍了！|I cannot cut this cloth. My scissors have gone blunt!
+S|n|那是用塔裡那條線織的。|It is woven with the thread from the tower.
+L|l|那條打了很多結的？|The one with all the knots?
+S|t|我把結都解開了。大家都回來了，不用記了。|I untied them all. They came home, so I need not count any more.
+tailor|n|……好吧。這塊，我不剪。|...Very well. This one stays whole.
+=|旗子升起來|The Flag Goes Up|miller,tailor
+S|t|來，里歐，這條繩子你來拉。|Here, Leo. You pull the rope.
+L|n|（用力一拉。）|(Pulls hard.)
+miller|c|升起來了！|Up it goes!
+tailor|c|一個針腳都沒歪！|Not a stitch out of place!
+S|l|以前燒掉的那面，是我媽媽織的。她說，旗子是村子的手，在對遠方的人招手。|My mother wove the one that burned. She said a flag is a village's hand, waving to those far away.
+S|w|以後你在塔頂，也看得到我們在招手。|From the top of the tower you will see us waving, too.
+@fisherman|pond,meadow|potion_blue|mat_bowstring|mat_eagle_feather|maxhp 15
+e|chop|釣竿又被拖走了。給我一根結實的木頭。|A fish took my rod again. I need a sturdy piece of wood.
+e|fruit|魚吃膩了蟲。試試看水果！|The fish are tired of worms. Let us try fruit!
+=|這麼大|This Big
+S|t|昨天那條魚，有這——麼大！|The fish yesterday was thiiis big!
+L|l|前天不是這——樣嗎？|Wasn't it only this big the day before?
+S|n|牠一直在長大。|It keeps growing.
+L|t|牠不是跑掉了嗎？|Didn't it get away?
+S|h|就是跑掉了，才會長大啊！|That is exactly why it can grow!
+=|等|Waiting
+L|s|好無聊喔……魚怎麼還不來？|This is boring... why does no fish come?
+S|n|噓。我們不是在等魚。|Shh. We are not waiting for fish.
+L|t|那在等什麼？|Then what for?
+S|l|在等自己安靜下來。安靜了，魚就來了。|For ourselves to grow quiet. Once we are, the fish come.
+L|h|……來了！來了！啊，跑掉了。|...There! There! Oh. It got away.
+=|放回去|Let It Go
+S|h|釣到了！全村最大的一條！老大！我追了你十年！|Got it! The biggest one of all! Old Boss! Ten years I chased you!
+S|l|……你看牠的眼睛。牠也認得我。|...Look at its eyes. It knows me, too.
+?|放牠走吧。|Let it go.|S|n|……嗯。沒有牠，我明天要來等誰？|...Yes. Without it, who would I wait for tomorrow?
+?|烤來吃！|Let us grill it!|S|h|你這小鬼！……不行。十年的朋友，不能配檸檬。|You rascal! ...No. One does not serve a friend of ten years with lemon.
+S|w|再見啦，老大！明天見！|Goodbye, Old Boss! See you tomorrow!
+=|破網|The Torn Net|weaver
+S|t|這張網，補了兩百多次。原來的線，一條都不剩了。|I have mended this net more than two hundred times. Not one of the first threads is left.
+L|l|那它還是原來那張網嗎？|Then is it still the same net?
+weaver|n|我也想知道。線都是我給的。|I would like to know, too. All the thread was mine.
+S|n|它還是會抓魚，還是有海的味道。人也一樣，補一補，還是自己。|It still catches fish, and still smells of the sea. People are the same. Mended, they are still themselves.
+=|小船|The Little Boat|miller
+S|t|我造了一艘船。你看，名字寫在船頭。|I built a boat. Look, the name is on the bow.
+L|l|「里歐號」……好小喔。|"The Leo"... it is so small.
+miller|h|坐兩個人就會沉！|Two people and it sinks!
+S|t|小船才好。小船哪裡都去得了，而且一定會回來。|Small is good. A small boat can go anywhere, and it always comes back.
+L|n|因為不能帶太多東西？|Because it cannot carry much?
+S|c|因為裝不下「不回來」這三個字！|Because there is no room in it for "never coming back"!

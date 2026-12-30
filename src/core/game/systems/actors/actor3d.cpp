@@ -106,14 +106,24 @@ bool cActor3D::f_Play(const std::string& l_strClip, bool l_bRestart) {
         for (size_t l_nK = 0; l_nK < l_nN; l_nK++) m_vFrom[l_nK] = {m_oBody.m_oPose.f_Translation((int)l_nK), m_oBody.m_oPose.f_Scale((int)l_nK), m_oBody.m_oPose.f_Rotation((int)l_nK)};
         m_fBlendMs = 0.0f;
     } else m_vFrom.clear();
+    // from a walk into a run and back: the same foot goes on
+    const auto l_fnSteps = [&](int l_iC) { return l_iC >= 0 && m_oDef.m_mapPace.count(m_oBody.m_vClips[(size_t)l_iC].m_strName) > 0; };
+    const float l_fPart = l_fnSteps(m_iClip) && l_fnSteps(l_iI) ? m_fMs / std::max(1.0f, m_oBody.m_vClips[(size_t)m_iClip].m_fDuration * 1000.0f) : 0.0f;
     m_strClip = l_strClip;
     m_iClip = l_iI;
-    m_fMs = 0.0f;
+    m_fMs = l_fPart * m_oBody.m_vClips[(size_t)l_iI].m_fDuration * 1000.0f;
     m_fSpeed = 1.0f;
     m_fOverMs = 0.0f;
     m_bNocked = false;   // (a clip that starts with an arrow on the string says so at 0 ms)
     f_Pose();
     f_FireEvents(-1.0f, 0.0f);
+    return true;
+}
+
+bool cActor3D::f_PaceTo(float l_fMetresPerS, float l_fLeast, float l_fMost) {
+    const auto l_itP = m_oDef.m_mapPace.find(f_Playing());
+    if (l_itP == m_oDef.m_mapPace.end() || l_itP->second <= 0.0f) return false;
+    m_fSpeed = std::clamp(l_fMetresPerS / (l_itP->second * std::max(0.1f, m_fHeight)), l_fLeast, l_fMost);
     return true;
 }
 

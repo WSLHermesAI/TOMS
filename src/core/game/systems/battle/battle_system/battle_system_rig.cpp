@@ -104,6 +104,7 @@ void toms::cBattleSystem::f_UpdateBattleRig(int l_iDtMs) {
     // An attack or a miss plays to its end; then his turn decides: Attack chosen and waiting for the play = charge (the bow is
     // pulled once and held), else idle (the command menu, recovering).
     const bool l_bShooting = (m_oBView.m_strBattleRigState == toms::state::g_pszAttack || m_oBView.m_strBattleRigState == toms::state::g_pszMiss || m_oBView.m_strBattleRigState == toms::state::g_pszHurtBig ||
+                              m_oBView.m_strBattleRigState == toms::state::g_pszHurt ||
                               m_oBView.m_strBattleRigState == toms::state::g_pszLand || m_oBView.m_strBattleRigState == toms::state::g_pszJumpBack) && !m_oBView.m_upHero->f_Finished();
     // the end: a win lets the last attack finish first; a fall starts at once
     if (m_oCs.m_bWinPending && m_oCs.m_iSlowMs <= 0 && (!l_bShooting || m_oCs.m_bLosePending)) {

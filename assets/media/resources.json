@@ -17,6 +17,8 @@
     "anim.npc_idle":       { "type": "anim",     "path": "anim/npc_idle.anim", "preload": true },
     "anim.map_hint":       { "type": "anim",     "path": "anim/map_hint.anim", "preload": true },
     "anim.door_open":      { "type": "anim",     "path": "anim/door_open.anim", "preload": true },
+    "fx.town_work": { "type": "particle", "path": "fx/town_work.particle" },
+    "atlas.work": { "type": "atlas", "path": "atlas/work.atlas" },
     "fx.battle":           { "type": "particle", "path": "fx/battle.particle" },
     "styles.index":        { "type": "json",     "path": "styles/styles.json" },
     "sfx.battle_block":     { "type": "file",     "path": "sfx/battle_block.ogg" },
@@ -156,6 +158,7 @@
     "ui.main":             { "type": "file",     "path": "ui/main.rml" },
     "ui.player":           { "type": "file",     "path": "ui/player.rml" },
     "ui.controls":         { "type": "file",     "path": "ui/controls.rml" },
+    "ui.work":             { "type": "file",     "path": "ui/work.rml" },
     "ui.cinema":         { "type": "file",     "path": "ui/cinema.rml" },
     "ui.saveload":         { "type": "file",     "path": "ui/saveload.rml" },
     "ui.dialogs":          { "type": "file",     "path": "ui/dialogs.rml" },
@@ -174,6 +177,8 @@
     "data.stage3d":        { "type": "json",     "path": "../data/stage3d.json" },
     "data.town":           { "type": "json",     "path": "../data/town.json" },
     "data.town_people":    { "type": "json",     "path": "../data/town_people.json" },
+    "data.town_bonds":     { "type": "json",     "path": "../data/town_bonds.json" },
+    "data.town_work":      { "type": "json",     "path": "../data/town_work.json" },
     "data.actors3d":       { "type": "json",     "path": "../data/actors3d.json" },
     "data.weapon_play":    { "type": "json",     "path": "../data/weapon_play.json" },
     "data.weapon_trial":   { "type": "json",     "path": "../data/weapon_trial.json" },
@@ -220,6 +225,8 @@
     "dialogue":    "../data/dialogue/{id}.json",
     "chapter":     "../data/story/chapters/{id}.json",
     "cinematic":   "../data/cinematics/{id}.json",
+    "job_place":   "work/{id}.webp",
+    "job_place_soft": "work/{id}_soft.webp",
     "style_atlas": "styles/{id}/atlas/game.atlas"
   }
 }

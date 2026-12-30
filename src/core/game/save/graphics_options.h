@@ -78,13 +78,29 @@ inline int f_DefaultChoice(int l_iOption, bool l_bPhone, bool l_bWeb = g_bWeb) {
 
 // Settings > Graphics quality (the owner, 2026-12-28: "high, medium, low, each selection will change related settings"):
 // one choice sets every option below it (not the text's size, which is for reading) and, where the game downloads, which
-// files come (cGraphicsLevel). High is the PC's, the same on the web; Low is a phone's.
+// files come (cGraphicsLevel). High is the PC's, the same on the web; Low is a phone's defaults. A phone has a High and a
+// Medium of its own (2026-12-30, docs/engine/27 §1.3): the PC's took it about 5 times longer to draw than Low.
 enum eLevel : int { g_iLevelHigh = 0, g_iLevelMedium, g_iLevelLow, g_iLevelAuto, g_iLevelCount };
 inline constexpr int g_iLevelCustom = -1;   // an option was changed by itself: none of the levels
 
 // The choice a level makes for an option: an index, or -1 (the device's default).
-inline int f_LevelChoice(int l_iLevel, int l_iOption) {
+inline int f_LevelChoice(int l_iLevel, int l_iOption, bool l_bPhone) {
     if (l_iLevel < g_iLevelHigh || l_iLevel >= g_iLevelAuto || l_iOption == g_iTextSize) return -1;
+    if (l_bPhone && l_iLevel != g_iLevelLow) {   // a phone: the full light and colours, on fewer pixels, with the costly parts small
+        const bool l_bHigh = l_iLevel == g_iLevelHigh;
+        switch (l_iOption) {
+            case g_iRes3D: return 2;                       // 720
+            case g_iStairLights: return 1;                 // one lamp
+            case g_iFrameRate: return l_bHigh ? 0 : 1;     // the screen's; 60
+            case g_iShadows: return l_bHigh ? 0 : 1;       // the only shadows a phone's levels have
+            case g_iEdges: return 1;                       // 2 samples
+            case g_iGlow: return l_bHigh ? 0 : 1;          // full; half
+            case g_iShade: return 1;                       // no contact shading
+            case g_iSunShadows: return 1;                  // simple: one area
+            case g_iGrass: return 2;                       // few
+            default: return 0;                             // full light, smooth fog, bright light, haze
+        }
+    }
     if (l_iLevel == g_iLevelHigh) return f_DefaultChoice(l_iOption, false, false);
     if (l_iLevel == g_iLevelLow) return l_iOption == g_iFrameRate ? 1 : f_DefaultChoice(l_iOption, true, true);
     switch (l_iOption) {   // medium
@@ -103,13 +119,22 @@ inline int f_LevelChoice(int l_iLevel, int l_iOption) {
 inline int f_LevelBattle3D(int l_iLevel) { return l_iLevel == g_iLevelLow ? 1 : 0; }
 
 // The level the options are at now, or g_iLevelCustom.
-inline int f_LevelOf(const int* l_pChosen, int l_iBattle3D) {
+inline int f_LevelOf(const int* l_pChosen, int l_iBattle3D, bool l_bPhone) {
     for (int l_iL = 0; l_iL < g_iLevelCount; ++l_iL) {
         bool l_bSame = l_iBattle3D == f_LevelBattle3D(l_iL);
-        for (int l_iO = 0; l_iO < g_iCount && l_bSame; ++l_iO) l_bSame = l_iO == g_iTextSize || l_pChosen[l_iO] == f_LevelChoice(l_iL, l_iO);
+        for (int l_iO = 0; l_iO < g_iCount && l_bSame; ++l_iO) l_bSame = l_iO == g_iTextSize || l_pChosen[l_iO] == f_LevelChoice(l_iL, l_iO, l_bPhone);
         if (l_bSame) return l_iL;
     }
     return g_iLevelCustom;
+}
+
+// Settings saved on a phone before it had levels of its own: the PC's High or Medium becomes the phone's. True: changed.
+inline bool f_PcLevelToPhone(int* l_pChosen, int l_iBattle3D) {
+    const int l_iLevel = f_LevelOf(l_pChosen, l_iBattle3D, false);
+    if (l_iLevel != g_iLevelHigh && l_iLevel != g_iLevelMedium) return false;
+    for (int l_iO = 0; l_iO < g_iCount; ++l_iO)
+        if (l_iO != g_iTextSize) l_pChosen[l_iO] = f_LevelChoice(l_iLevel, l_iO, true);
+    return true;
 }
 
 // The text's default also follows the picture's size: the UI is laid out 768 high, so under that its letters have fewer

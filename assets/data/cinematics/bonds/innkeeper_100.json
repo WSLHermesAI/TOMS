@@ -1,0 +1,207 @@
+{
+ "id": "innkeeper_100",
+ "title": {
+  "zh_TW": "滿座",
+  "en": "A Full House"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [-10.4, 26.2],
+   "people": 4
+  },
+  {
+   "at": [22.5, 29.9]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "innkeeper",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "innkeeper": {
+   "actor": "folk_innkeeper",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.innkeeper.name",
+   "color": "#ffb3a1"
+  },
+  "villager": {
+   "actor": "folk_villager",
+   "at": "guest",
+   "face": "innkeeper",
+   "height": 1.6,
+   "name": "npc.villager.name",
+   "color": "#ffd98a"
+  },
+  "weapon_master": {
+   "actor": "folk_weapon_master",
+   "at": "guest2",
+   "face": "innkeeper",
+   "height": 1.6,
+   "name": "npc.old_hero.name",
+   "color": "#ffb3a1"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0],
+  "guest": [1.9, 0, -0.55],
+  "guest2": [-1.9, 0, -0.65]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["innkeeper", "leo_at", "villager", "weapon_master"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["innkeeper", "leo_at", "villager", "weapon_master"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "innkeeper"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["innkeeper", "leo", "villager", "weapon_master"], "turn": -12}
+   ],
+   "actors": [
+    {"at": 100, "who": "villager", "do": "clip", "clip": "cheer"},
+    {"at": 150, "who": "villager", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "innkeeper", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "villager", "text": {"zh_TW": "老闆娘！再來一碗！", "en": "Another bowl, please!"}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["weapon_master"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "weapon_master", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "innkeeper", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "weapon_master", "text": {"zh_TW": "我也是。", "en": "Me too."}}
+   ]
+  },
+  {
+   "id": "line3",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["innkeeper", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "innkeeper", "do": "clip", "clip": "look"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "innkeeper", "text": {"zh_TW": "你看，里歐。每張椅子都有人坐。", "en": "Look, Leo. Somebody on every chair."}}
+   ]
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["innkeeper"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "innkeeper", "do": "clip", "clip": "look"},
+    {"at": 150, "who": "innkeeper", "do": "sign", "sign": "…", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "innkeeper", "text": {"zh_TW": "我在塔裡閉上眼睛的時候，看到的就是這個。", "en": "When I closed my eyes in the tower, this is what I saw."}}
+   ]
+  },
+  {
+   "id": "line5",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["innkeeper", "leo", "villager", "weapon_master"], "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "innkeeper", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "比夢裡的好嗎？", "en": "Is it better than the dream?"}}
+   ]
+  },
+  {
+   "id": "line6",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["innkeeper", "leo", "villager", "weapon_master"], "turn": 12}
+   ],
+   "actors": [
+    {"at": 100, "who": "innkeeper", "do": "clip", "clip": "cheer"},
+    {"at": 150, "who": "innkeeper", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "innkeeper", "text": {"zh_TW": "吵多了！也髒多了！……好太多了。", "en": "Far louder! And dirtier! ...And so much better."}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["innkeeper", "leo", "villager", "weapon_master"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "innkeeper", "do": "clip", "clip": "cheer"},
+    {"at": 250, "who": "innkeeper", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"},
+    {"at": 300, "who": "villager", "do": "clip", "clip": "cheer"},
+    {"at": 300, "who": "weapon_master", "do": "clip", "clip": "cheer"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_win", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst_big", "on": "innkeeper", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_innkeeper", "folk_villager", "folk_weapon_master"],
+  "places": ["town"],
+  "effects": ["star_burst_big"],
+  "sounds": ["sfx.battle_win"],
+  "music": [],
+  "monsters": []
+ }
+}

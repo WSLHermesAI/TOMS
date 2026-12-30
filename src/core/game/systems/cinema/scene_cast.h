@@ -43,7 +43,8 @@ public:
     cSceneCast();
     ~cSceneCast();
 
-    void f_Start(const sScene& l_oScene, const std::string& l_strWeapon);
+    // origin: where the scene's 0, 0, 0 is (a spot in the town)
+    void f_Start(const sScene& l_oScene, const std::string& l_strWeapon, const glm::vec3& l_v3Origin = glm::vec3(0.0f));
     void f_Clear();
     // The figures made as their files arrive; true: everybody who has one is here (or has none and never will)
     bool f_Ready(cActorCast& l_oCast);
@@ -71,6 +72,7 @@ private:
 
     std::vector<sScenePerson> m_vPeople;
     nlohmann::json m_jMarks;
+    glm::vec3 m_v3Origin{0.0f};
     std::string m_strWeapon;
     std::vector<std::unique_ptr<sPlaying>> m_vFx;
 };

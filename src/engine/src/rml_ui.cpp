@@ -4,6 +4,7 @@
 #include "embedded_shaders.h"
 
 #include "../../core/engine/image_decode.h"
+#include "../../core/engine/perf.h"
 #include "../../core/engine/vfs.h"   // vfsReadAll: APK entries on Android, stdio elsewhere
 #include "shared_textures.h"         // the sprite atlas the map renderer lends to the UI
 #include <RmlUi/Debugger.h>
@@ -146,6 +147,7 @@ public:
                 Rml::Log::Message(Rml::Log::LT_INFO, "%s: the map's texture, shared (%dx%d)", l_strSource.c_str(), l_pS->m_iW, l_pS->m_iH);
             return l_u64T;
         }
+        toms::perf::cScope l_oP(toms::perf::section::g_pszRenderUiImage);
         int l_iW = 0, l_iH = 0;
         std::string l_strFile;   // vfs: APK entries on Android
         unsigned char* l_pPx = toms::f_VfsReadAll(l_strSource, l_strFile)   // (WebP too: the web's small download)
@@ -161,7 +163,9 @@ public:
         l_oDimensions = {l_iW, l_iH};
         // Images are the game's pixel art: point sampling keeps them crisp when scaled up. sRGB like
         // the game's own atlases (bgfx_renderer.cpp), so icons look the same in both UIs.
-        uint64_t l_u64Flags = BGFX_SAMPLER_POINT | BGFX_SAMPLER_UVW_CLAMP;
+        // A photo-like picture (a folder named "photo") is smoothed instead.
+        uint64_t l_u64Flags = BGFX_SAMPLER_UVW_CLAMP;
+        if (l_strSource.find("/photo/") == std::string::npos) l_u64Flags |= BGFX_SAMPLER_POINT;
 #if !TOMS_GAMMA_SPACE
         l_u64Flags |= BGFX_TEXTURE_SRGB;
 #endif

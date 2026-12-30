@@ -1,0 +1,15 @@
+{
+  "_comment": "An errand for a villager (docs/gameplay/51_TOWN_BONDS.md): the board's Villagers tab, the baker's errand taken, its job done from the same row, handed in: the affinity reaches 10 and the scene of 10 plays.",
+  "scene": "main",
+  "actors3d": true,
+  "battle3d": true,
+  "player": { "gold": 100 },
+  "flags": ["hub.village", "home.baker"],
+  "test": {
+    "frames": 330,
+    "acts": "main_town@5,main_quests@40,work_tab:5@60,work_row:0@80,work_row:0@100,finishJob:90@120,work_quit@140,work_row:0@160"
+  },
+  "expect": {
+    "scene": "cinematic"
+  }
+}

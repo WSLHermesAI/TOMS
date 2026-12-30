@@ -213,6 +213,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
         m_oStory.f_ActivateHubLocation(l_strPlace, [this, l_strId](nlohmann::json& l_jTalk) { m_oTown.f_Dress(l_jTalk, l_strId); });   // (their gift or request first)
     });
     m_oTown.f_SetItems([this](const std::string& l_strItem) { return (int)std::count(m_oPl.m_vInv.begin(), m_oPl.m_vInv.end(), l_strItem); }, [this](const std::string& l_strItem) { return m_oItems.f_Name(l_strItem, m_oLocale); });
+    f_SetUpWork();   // data/town_work.json: the town's jobs and quests (docs/gameplay/50)
     m_oWalkView.f_SetModelFiles([this](const std::string& l_strPath) { return m_upRes->f_Resolve(l_strPath); });
     m_oWalkView.f_LoadStage3DView();    // its values the walking scene reads every frame, read once
     f_SetUpGameplayDebug();   // its "fog" and "firstPerson" cameras: System > Debug: gameplay's defaults (docs/gameplay/28, 29)

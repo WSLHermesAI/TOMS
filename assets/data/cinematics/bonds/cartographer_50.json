@@ -1,0 +1,166 @@
+{
+ "id": "cartographer_50",
+ "title": {
+  "zh_TW": "空白的地方",
+  "en": "The Blank Spot"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [47.2, 26.4],
+   "people": 4
+  },
+  {
+   "at": [41, 31]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "cartographer",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "cartographer": {
+   "actor": "folk_cartographer",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.cartographer.name",
+   "color": "#ffd98a"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["cartographer", "leo_at"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["cartographer", "leo_at"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "cartographer"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["cartographer", "leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "cartographer", "do": "clip", "clip": "look"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "cartographer", "text": {"zh_TW": "每張地圖都有一塊空白。別人會畫一條龍，寫「小心」。", "en": "Every map has a blank spot. Others draw a dragon there and write \"Beware\"."}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "choice",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["cartographer", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "cartographer", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "cartographer", "text": {"zh_TW": "我從來不知道該寫什麼。你覺得呢？", "en": "I never know what to write. What do you think?"}}
+   ],
+   "choices": [
+    {"label": {"zh_TW": "寫「還沒去過」。", "en": "Write \"Not yet\"."}, "next": "answer1"},
+    {"label": {"zh_TW": "還是畫龍吧，帥！", "en": "Draw the dragon. It looks great!"}, "next": "answer2"}
+   ]
+  },
+  {
+   "id": "answer1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["cartographer", "leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "cartographer", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "cartographer", "text": {"zh_TW": "「還沒」……這兩個字真好。它在等人。", "en": "\"Not yet\"... what good words. They are waiting for somebody."}}
+   ],
+   "next": "line4"
+  },
+  {
+   "id": "answer2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["cartographer", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "cartographer", "do": "clip", "clip": "hop"},
+    {"at": 150, "who": "cartographer", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "cartographer", "text": {"zh_TW": "好！但牠要戴帽子，看起來比較友善。", "en": "Very well! But it gets a hat, so it looks friendlier."}}
+   ],
+   "next": "line4"
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["cartographer", "leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "cartographer", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "cartographer", "text": {"zh_TW": "以後你走到哪裡，就回來告訴我。我們一起把它填滿。", "en": "From now on, tell me wherever you have been. We will fill it in together."}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["cartographer", "leo"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "cartographer", "do": "clip", "clip": "nod"},
+    {"at": 250, "who": "cartographer", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_perfect", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst", "on": "cartographer", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_cartographer"],
+  "places": ["town"],
+  "effects": ["star_burst"],
+  "sounds": ["sfx.battle_perfect"],
+  "music": [],
+  "monsters": []
+ }
+}

@@ -110,6 +110,7 @@ void cBattleStage::f_DrawMeadow(const glm::mat4& l_mat4ViewProj, float l_fThick)
         m_spWoods->m_oField.f_Choose(l_oNear.m_oModel, l_oFar.m_oModel, m_v3Eye, l_mat4ViewProj, 0.5f + 0.5f * l_fThick);
         m_oRenderer.f_Draw(*l_oNear.m_spGpu, l_oNear.m_oPose, glm::mat4(1.0f), true);
         m_oRenderer.f_Draw(*l_oFar.m_spGpu, l_oFar.m_oPose, glm::mat4(1.0f), false);
+        if (m_spWoods->m_oField.f_ChooseShade(l_oNear.m_oModel, m_v3Eye, 0.5f + 0.5f * l_fThick)) m_oRenderer.f_DrawShadow(*l_oNear.m_spGpu, l_oNear.m_oPose);
     }
     if (!m_spMeadow || l_fThick <= 0.0f) return;
     sModel& l_oKit = *m_spMeadow->m_spKit;

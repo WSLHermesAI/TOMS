@@ -50,6 +50,7 @@
 #include "text_keys.h"
 #include "title_screen.h"
 #include "tower_state.h"
+#include "town_work.h"
 #include "travel_state.h"
 #include "ui_names.h"
 #include "ui_signals.h"
@@ -191,7 +192,7 @@ void toms::cGameUi::f_BuildUiState(toms::sUiState& l_oU) const {
     const bool l_bNews = m_oOverlays.f_NewsOpen();   // alone in the middle: the other boxes wait for its OK
     const bool l_bShowWalk = !l_bShowStore && !l_bShowBattle && !l_bShowTalk;
 
-    f_FillMainUi(l_oU.m_oMain);   // the main screen, a climb's tally, the no-stamina box (docs/gameplay/27 §6)
+    if (!m_oWork.f_On()) f_FillMainUi(l_oU.m_oMain);   // the main screen, a climb's tally, the no-stamina box (docs/gameplay/27 §6); not behind the town's board or a job
     if (l_bShowWalk) {
         m_upScreensUi->f_Hud(l_oU.m_oHud);
         if (m_oTravel.m_bStairsConfirmOpen && !l_bNews) m_upScreensUi->f_Stairs(l_oU.m_oStairs);
@@ -202,6 +203,8 @@ void toms::cGameUi::f_BuildUiState(toms::sUiState& l_oU) const {
     if (m_oMiniGame.m_bOpen && !l_bNews) m_upScreensUi->f_MiniGame(l_oU.m_oMinigame);
     if (l_bShowTalk) m_upScreensUi->f_Dialogue(l_oU.m_oDialogue);
     if (m_oShop.m_bStoreOpen) m_upScreensUi->f_Store(l_oU.m_oStore);
+    if (m_oShop.m_bStoreOpen && m_oShop.m_iDebugBuy >= 0 && !l_bNews) f_FillDebugBuy(l_oU.m_oStairs);
+    m_oWork.f_Build(l_oU.m_oWork);   // the town's board, or a job (docs/gameplay/50)
     if (l_bNews) {
         l_oU.m_oNotice.m_bVisible = true;
         l_oU.m_oNotice.m_strTitle = m_oTravel.m_vNotices.front().m_strTitle;
@@ -235,6 +238,7 @@ void toms::cGameUi::f_BuildUiState(toms::sUiState& l_oU) const {
 void toms::cGameUi::f_UiEvent(const std::string& l_strName, int l_iArg) {
     if (m_oFileGate.f_FileGateEvent(l_strName)) return;   // the download box's Retry / Back to the title (docs/engine/26 §4.2)
     if (m_oControlsScreen.f_Event(l_strName, l_iArg)) return;
+    if (m_oWork.f_Event(l_strName, l_iArg)) return;   // the town's board and jobs (docs/gameplay/50)
     // ---- title ----
     if (l_strName == toms::ui::g_pszTitleRow)     { if (m_oTitle.f_IsOpen()) f_HandleTitleAction(m_oTitle.f_ClickRow(l_iArg)); return; }
     if (l_strName == toms::ui::g_pszTitleHover)   { if (m_oTitle.f_IsOpen()) m_oTitle.f_HoverRow(l_iArg); return; }
@@ -306,6 +310,7 @@ void toms::cGameUi::f_UiEvent(const std::string& l_strName, int l_iArg) {
     if (l_strName == toms::ui::g_pszMenuConfirm) { if (m_oMenuState.m_bInGameLangConfirmOpen) { m_oMenuState.m_bInGameLangConfirmYes = l_iArg != 0; f_InGameMenuActivate(); } return; }
     if (l_strName == toms::ui::g_pszNoticeOk) { m_oFloorRules.f_DismissNotice(); return; }
     // ---- stairs ----
+    if (l_strName == toms::ui::g_pszStairs && m_oShop.m_iDebugBuy >= 0) { f_AnswerDebugBuy(l_iArg != 0); return; }
     if (l_strName == toms::ui::g_pszStairs) { if (m_oTravel.m_bStairsConfirmOpen) { m_oBus.f_Publish(sStairsAnswered{l_iArg != 0}); } return; }
     // ---- stage select ----
     if (l_strName == toms::ui::g_pszStagePick) {

@@ -163,6 +163,8 @@ void cGltfRenderer::sImpl::f_SetShadowViews(const sShadowPlan& l_oPlan) {
             l_mat4Tile[0][0] = l_fS;
             l_mat4Tile[1][1] = l_fS;
             l_mat4Tile[3] = glm::vec4(l_fU0, l_fV0, 0.0f, 1.0f);
+            m_fTilePixels = (float)l_iTilePx;
+            m_arrTileViewProj[l_iK] = l_vJobs[(size_t)l_iK].m_mat4Proj * l_vJobs[(size_t)l_iK].m_mat4View;
             m_arrShadowMtx[l_iK] = l_mat4Tile * l_mat4Crop * l_vJobs[(size_t)l_iK].m_mat4Proj * l_vJobs[(size_t)l_iK].m_mat4View;
             m_arrShadowRect[l_iK] = glm::vec4(l_fU0, l_fV0, l_fU0 + l_fS, l_fV0 + l_fS);
         }
@@ -193,6 +195,7 @@ int cGltfRenderer::sImpl::f_SetColourViews(uint32_t l_uWidth, uint32_t l_uHeight
         bgfx::setViewRect(l_u16V, 0, 0, (uint16_t)m_uDrawW, (uint16_t)m_uDrawH);
         bgfx::setViewTransform(l_u16V, glm::value_ptr(m_oFrame.m_mat4View), glm::value_ptr(m_oFrame.m_mat4Proj));
     }
+    bgfx::setViewMode(m_u16View, bgfx::ViewMode::DepthAscending);                  // solid: near to far (f_SolidOrder)
     bgfx::setViewMode(uint16_t(m_u16View + 1), bgfx::ViewMode::DepthDescending);   // blended: far to near
     bgfx::touch(m_u16View);
     if (m_bHdr) return m_oPost.f_Submit(uint16_t(m_u16View + 3), m_oTargetColor, l_uW, l_uH, l_uWidth, l_uHeight, m_oFrame.m_oFinish, m_oFrame.m_mat4Proj, m_oFrame.m_bSrgbOut);
@@ -261,7 +264,7 @@ int cGltfRenderer::sImpl::f_DrawSky() {
         bgfx::setTexture(9, m_oSEnv, m_oEnvTex);
         bgfx::setVertexBuffer(0, m_oSkyVb);
         bgfx::setState(BGFX_STATE_WRITE_RGB | BGFX_STATE_DEPTH_TEST_LEQUAL);   // at depth 1: only where nothing is drawn
-        bgfx::submit(m_u16View, m_oSky);
+        bgfx::submit(m_u16View, m_oSky, m_uSkyOrder);
         l_iDraws++;
     }
     return l_iDraws;
@@ -272,6 +275,8 @@ void cGltfRenderer::begin(uint16_t l_u16ViewId, const sFrame& l_oFrame, uint32_t
     l_oR.m_u16Base = l_u16ViewId;
     l_oR.m_u16View = uint16_t(l_u16ViewId + m_iMaxShadowTiles);
     l_oR.m_oFrame = l_oFrame;
+    l_oR.m_mat4ViewProj = l_oFrame.m_mat4Proj * l_oFrame.m_mat4View;
+    l_oR.m_fViewPixels = (float)l_uHeight;
     m_oStats = sStats();
 
     const sImpl::sShadowPlan l_oPlan = l_oR.f_SetLights();

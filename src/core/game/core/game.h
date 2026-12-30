@@ -164,6 +164,14 @@ public:
     void f_TownHold(int l_iDx, int l_iDy, int l_iTurn);
     void f_SceneWheel(float l_fSteps);   // the 3D scene's: the town's zoom, or the walking camera's level
     void f_TownEnter();
+    bool f_WorkOn() const;                              // the town's board or a job: the keys and the finger are its own (docs/gameplay/50)
+    toms::cTownWork& f_Work();
+    bool f_WorkPointer(int l_iPhase, float l_fX, float l_fY);
+    void f_SetUpWork();
+    void f_StepWork(int l_iDtMs);
+    void f_StepBonds(int l_iDtMs);                      // the villagers' affinity: a step's scene, then its reward (docs/gameplay/51)
+    void f_GiveBond();
+    void f_SetSceneSpot(const nlohmann::json& l_jScene);
     sWalk3DCamera f_Walk3DCamera(float l_fDtSeconds);
     void f_SetWalk3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4DesignInDevice);
     std::vector<glm::vec4> f_Walk3DShadows() const;

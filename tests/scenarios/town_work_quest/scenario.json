@@ -1,0 +1,24 @@
+{
+  "_comment": "The town's quests (docs/gameplay/50_TOWN_WORK.md): the main screen's Quests button opens the notice board, the benches are taken, wood is chopped twice, and the quest is handed in: its pay, its dialog, and the benches stand in the town.",
+  "scene": "main",
+  "actors3d": true,
+  "player": {
+    "gold": 100
+  },
+  "test": {
+    "frames": 260,
+    "acts": "main_town@5,main_quests@40,work_row:3@60,work_job_chop@80,finishJob:90@100,work_again@120,finishJob:90@140,work_quit@160,work_row:3@180"
+  },
+  "expect": {
+    "scene": "notice",
+    "flags": [
+      "town.quest_on.benches",
+      "town.quest_done.benches"
+    ],
+    "tower": {
+      "town": "town",
+      "workPage": 1,
+      "workRows": 18
+    }
+  }
+}

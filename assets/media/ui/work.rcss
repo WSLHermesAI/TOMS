@@ -1,0 +1,127 @@
+/* work.rcss -- the town's notice board and its jobs (work.rml; docs/gameplay/50 §6). Alone on the screen (the town and the main screen are not drawn), under the
+   talk's choices, the news and the yes/no box. Photo-like: a board of oak, papers pinned on it. Design space 1024x768. */
+body { z-index: 28; }
+
+/* ---- the pictures ---- */
+.place_chop, .chop { decorator: image( photo/work/card_chop.webp cover ); }
+.place_water, .water { decorator: image( photo/work/card_water.webp cover ); }
+.place_fruit, .fruit { decorator: image( photo/work/card_fruit.webp cover ); }
+.pic.build  { decorator: image( photo/work/card_build.webp cover ); }
+.pic.help   { decorator: image( photo/work/card_help.webp cover ); }
+.pic.weapon { decorator: image( photo/work/card_weapon.webp cover ); }
+.pic.who_villager { decorator: image( photo/work/who_villager.webp cover ); }
+.pic.who_weapon_master { decorator: image( photo/work/who_weapon_master.webp cover ); }
+.pic.who_baker { decorator: image( photo/work/who_baker.webp cover ); }
+.pic.who_healer { decorator: image( photo/work/who_healer.webp cover ); }
+.pic.who_village_boy { decorator: image( photo/work/who_village_boy.webp cover ); }
+.pic.who_chest_peddler { decorator: image( photo/work/who_chest_peddler.webp cover ); }
+.pic.who_blacksmith { decorator: image( photo/work/who_blacksmith.webp cover ); }
+.pic.who_cartographer { decorator: image( photo/work/who_cartographer.webp cover ); }
+.pic.who_innkeeper { decorator: image( photo/work/who_innkeeper.webp cover ); }
+.pic.who_scholar { decorator: image( photo/work/who_scholar.webp cover ); }
+.pic.who_dwarf { decorator: image( photo/work/who_dwarf.webp cover ); }
+.pic.who_archer_scout { decorator: image( photo/work/who_archer_scout.webp cover ); }
+.pic.who_miller { decorator: image( photo/work/who_miller.webp cover ); }
+.pic.who_weaver { decorator: image( photo/work/who_weaver.webp cover ); }
+.pic.who_fisherman { decorator: image( photo/work/who_fisherman.webp cover ); }
+.pic.who_tailor { decorator: image( photo/work/who_tailor.webp cover ); }
+.pic.who_mira { decorator: image( photo/work/who_mira.webp cover ); }
+.pic.who_bran { decorator: image( photo/work/who_bran.webp cover ); }
+.pic.who_farmer { decorator: image( photo/work/who_farmer.webp cover ); }
+.pic.who_farmer_wife { decorator: image( photo/work/who_farmer_wife.webp cover ); }
+.pic.who_children { decorator: image( photo/work/who_children.webp cover ); }
+.pic.tower  { decorator: image( photo/work/card_tower.webp cover ); }
+
+/* ---- the board ---- */
+#board { position: absolute; left: 50%; margin-left: -470px; top: 24px; bottom: 24px; width: 940px; border: 3px #2b1c10; border-radius: 8px; decorator: image( photo/work/board.webp cover ); }
+#b-title { position: absolute; left: 28px; top: 16px; font-size: 32px; color: #ffe9b8; font-effect: shadow( 2px 2px #000000c0 ); }
+#b-gold  { position: absolute; right: 178px; top: 26px; font-size: 20dp; color: #ffdf7a; font-effect: shadow( 1px 2px #000000d0 ); }
+.wbtn { display: block; cursor: pointer; text-align: center; border-radius: 6px; background-color: #7a4a1ff2; border: 2px #d9a75a; color: #fff3d6; font-size: 19dp; }
+.wbtn:hover { background-color: #96602bf8; }
+.wbtn.plain { background-color: #4a4038f2; border-color: #a3927c; }
+#b-close { position: absolute; right: 20px; top: 14px; width: 134px; height: 46px; line-height: 44px; }
+
+#tabs { position: absolute; left: 24px; right: 20px; top: 76px; height: 48px; }
+.tabw { display: inline-block; }
+.wtab { display: block; margin-right: 10px; padding: 0 20px; height: 46px; line-height: 46px; font-size: 19dp; cursor: pointer; white-space: nowrap; color: #f0dfc0; background-color: #2a1a0ed8; border-radius: 6px; }
+.wtab:hover { background-color: #4c321cf0; }
+.wtab.selected { background-color: #e7d3a6; color: #3a2512; }
+
+#rows { position: absolute; left: 24px; right: 14px; top: 134px; bottom: 16px; overflow: hidden auto; padding-right: 14px; }
+.section { margin: 12px 0 8px 4px; font-size: 20dp; color: #ffe3a3; font-effect: shadow( 1px 2px #000000d0 ); }
+/* a paper pinned on the board */
+.wrow { position: relative; display: block; margin-bottom: 10px; padding: 12px 14px; border: 3px #00000000; border-radius: 4px; color: #33241a; decorator: image( photo/work/paper.webp cover ); }
+.wrow.selected { border-color: #ffc64d; }
+.pic  { float: left; width: 172px; height: 116px; margin-right: 18px; border: 2px #5d452c; }
+.side { float: right; width: 140px; margin-left: 14px; }
+.wbtn.do { height: 50px; line-height: 48px; margin-top: 32px; }
+.wstate { margin-top: 42px; text-align: center; font-size: 19dp; color: #6b4a22; }
+/* (its margins: the picture left of it and the button right of it) */
+.words { display: block; min-height: 120px; margin-left: 194px; margin-right: 154px; }
+.name   { font-size: 24px; color: #2b1a0d; }
+.desc   { margin-top: 5px; font-size: 18dp; line-height: 1.3; }
+.goal   { margin-top: 5px; font-size: 18dp; line-height: 1.3; color: #7a2f10; }
+.reward { margin-top: 3px; font-size: 18dp; line-height: 1.3; color: #1f5a2a; }
+/* a villager's affinity, with a mark at each step */
+.bond { position: relative; display: block; height: 14px; margin: 7px 0 3px 0; border: 2px #5d452c; border-radius: 7px; background-color: #cdb58a; }
+.bond .fill { position: absolute; left: 0; top: 0; height: 14px; border-radius: 5px; background-color: #d8476a; }
+.tick { position: absolute; top: 0; width: 2px; height: 14px; background-color: #5d452cc0; }
+.t10 { left: 10%; } .t30 { left: 30%; } .t50 { left: 50%; } .t70 { left: 70%; }
+.wrow.ready { border-color: #58b35c; }
+.wrow.ready.selected { border-color: #ffc64d; }
+.wrow.done, .wrow.locked { opacity: 0.72; }
+.wrow.done .wstate { color: #1f6a2c; }
+
+/* ---- a job: the game draws it under this, over the whole screen (job_view.cpp); here only its words ---- */
+#job { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+#j-title { position: absolute; left: 28px; top: 18px; font-size: 30px; color: #ffe9b8; font-effect: outline( 2px #1c0f06d0 ); }
+#j-count { position: absolute; left: 0; right: 0; top: 12px; text-align: center; font-size: 42px; color: #ffffff; font-effect: outline( 3px #1c0f06e0 ); }
+#j-quit  { position: absolute; right: 24px; top: 14px; width: 190px; height: 46px; line-height: 44px; }
+#shout { position: absolute; left: 0; right: 0; top: 26%; text-align: center; font-size: 64px; color: #ff9d8a; font-effect: outline( 4px #2a0f08 ); }
+#shout.good { color: #ffe27a; }
+#wait  { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 84%; max-width: 640px; padding: 22px 28px 24px 28px; box-sizing: border-box; border: 3px #2b1c10; border-radius: 10px; text-align: center; color: #33241a; decorator: image( photo/work/paper.webp cover ); }
+#how   { font-size: 22dp; line-height: 1.45; }
+#begin { margin-top: 14px; font-size: 32px; color: #8a3410; }
+
+/* ---- what it brought ---- */
+#result { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 88%; max-width: 600px; padding: 22px 26px 24px 26px; box-sizing: border-box; border: 3px #2b1c10; border-radius: 8px; text-align: center; color: #33241a; decorator: image( photo/work/paper.webp cover ); }
+#r-pic { height: 200px; border: 2px #5d452c; }
+#r-title { margin-top: 14px; font-size: 34px; color: #2b1a0d; }
+#r-score { margin-top: 2px; font-size: 26px; color: #7a2f10; }
+#r-lines { margin-top: 10px; font-size: 20dp; line-height: 1.5; white-space: pre-line; }
+#r-buttons { margin-top: 18px; }
+#r-buttons .wbtn { display: inline-block; width: 210px; height: 52px; line-height: 50px; margin: 0 10px; }
+
+/* ---- a phone: words and buttons for a thumb ---- */
+body.phone #b-gold { font-size: 26px; right: 216px; }
+body.phone #b-close { width: 170px; height: 60px; line-height: 58px; font-size: 26px; top: 8px; }
+body.phone .wtab { height: 60px; line-height: 60px; font-size: 25px; }
+body.phone #tabs { height: 62px; }
+body.phone #rows { top: 150px; }
+body.phone .section { font-size: 26px; }
+body.phone .name { font-size: 30px; }
+body.phone .desc, body.phone .goal, body.phone .reward { font-size: 24px; }
+body.phone .side { width: 170px; }
+body.phone .words { margin-right: 184px; }
+body.phone .wstate { font-size: 24px; }
+body.phone .wbtn.do { height: 72px; line-height: 70px; font-size: 26px; }
+body.phone #how { font-size: 28px; }
+body.phone #j-quit { width: 230px; height: 56px; line-height: 54px; font-size: 25px; top: 10px; }
+body.phone #r-lines { font-size: 27px; }
+body.phone #r-buttons .wbtn { height: 72px; line-height: 70px; font-size: 27px; }
+
+/* ---- portrait: 768 wide (docs/gameplay/12) ---- */
+@media (orientation: portrait) {
+    #board { left: 12px; margin-left: 0; width: 738px; }
+    #tabs { height: 104px; }
+    .wtab { padding: 0 14px; margin-bottom: 6px; }
+    #rows { top: 190px; }
+    .pic { width: 132px; height: 96px; margin-right: 14px; }
+    .side { width: 120px; }
+    .words { margin-left: 150px; margin-right: 134px; }
+    body.phone #tabs { height: 134px; }
+    body.phone #rows { top: 218px; }
+    body.phone .side { width: 150px; }
+    #j-count { top: 66px; }
+    #shout { top: 50%; margin-top: -330px; }
+}

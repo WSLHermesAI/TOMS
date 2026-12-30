@@ -1,0 +1,14 @@
+{
+  "_comment": "The notice board from the main screen (docs/gameplay/50 §5): it opens on the first tower's quests; another tab shows the town's.",
+  "scene": "main",
+  "test": {
+    "frames": 80,
+    "acts": "main_quests@10,work_tab:0@40"
+  },
+  "expect": {
+    "tower": {
+      "workPage": 1,
+      "workRows": 18
+    }
+  }
+}

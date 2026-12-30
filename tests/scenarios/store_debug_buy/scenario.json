@@ -1,0 +1,16 @@
+{
+  "_comment": "A developer's run (started from Visual Studio): an item that cannot be bought is asked about and given for nothing. The Sword needs a material and the purse is empty; Yes puts it in the bag, the gold stays.",
+  "scene": "store",
+  "developer": true,
+  "player": {
+    "gold": 3
+  },
+  "test": {
+    "frames": 90,
+    "acts": "store_tab:1@10,store_buy:5@25,stairs:1@50"
+  },
+  "expect": {
+    "gold": 3,
+    "equipped": "sword"
+  }
+}

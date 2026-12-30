@@ -79,6 +79,34 @@ in the editor.
 **To change a model:** any model works with the same animations if its bones have the same names. The unit test says so if one is
 missing.
 
+### 3b. Walking and running (2026-12-30)
+
+The hero's and the town's people's `walk` and `run` are worked out step by step in `tools/model3d/gait.py`, one pose for every frame.
+Before, each was four poses with bent knees and high fists, played at one speed whatever the ground did, so the feet slid.
+
+- **The foot** lands on its heel, lies flat, rolls over its ball and lets go with the toes. While it is on the ground it moves back at the ground's speed.
+- **The hips** are lowest just after a foot lands and highest over the standing leg, and move over that leg. The shoulders turn against them.
+- **The arms** hang and swing, bent only for running. The arm with the weapon swings less: the sword low and forward, the bow level at
+  his side, the staff upright as a walking staff (`sword_arm`, `staff_arm`, `bow_arm` in `hero_poses.py`).
+- **Speed:** `"pace"` in `actors3d.json` says how many of his heights a clip carries him in a second (walk 0.95, run 2.25; the numbers
+  `PACE` in `gait.py`). `cActor3D::f_PaceTo` plays the clip faster or slower by it, in the town, on the floors and in the cinematics.
+  After changing a stride or a time in `gait.py`, write the new `PACE` there.
+- From the walk into the run the same foot goes on.
+- The bosses keep their own heavy walk (`step` in `hero_poses.py`, `stomp` in `boss_poses.py`).
+
+### 3c. Two sword clips made from text (2026-12-30)
+
+The hero's `attack` and `hurt` with the sword (also the knife, hammer, daggers and bare hands, which share that file) come from Kimodo
+([28](28_AI_3D_MODELS.md) §9), not from key poses. His bow and staff and all of Leo's clips are as before.
+
+- **The motions:** `tools/model3d/motions/hero_slash.json` and `hero_hit.json`, the picked part of one try each. Kimodo is not needed to make the clips again.
+- **The fitting:** `"motions"` of the hero in `make_actors_3d.py`; `motion.py` says what each number is. The swing is sped up so the blade is in
+  front at 0.18 s, where the game's blow is, and both end in the sword's stance. In `hurt` the hands are the stance's, moved by 45% of what the motion's hands do.
+- **Back to the key poses:** take `"motions"` out and run `make_actors_3d.py hero`.
+- **A blow on the standing hero now plays `hurt`,** with every weapon (`f_ShowDamage` in `battle_system_fx.cpp`). Before, no blow played it: he was only pushed.
+  His own attack, his aim, a jump and a fall go on. `scenario.battle_hero_hurt` checks it.
+- **Not seen in every attack:** during a tap prompt on a small monster the camera is close on the monster, and the hero is out of the picture as he is hit.
+
 ## 4. What binds them together
 
 ### 4.1 The data: `assets/data/actors3d.json`
@@ -261,7 +289,7 @@ All 21 people walk the town as 3D figures since 2026-12-27 ([doc 40](../gameplay
 ![The sixteen 3D bosses](models_3d/bosses.jpg)
 
 Every boss with a painted look fights as a 3D figure: 25 looks for 37 monsters, besides the Thicketoad. **They all play the same file,
-`boss_clips.glb`** (0.3 MB, the Thicketoad's 13 animation names and hit times). A boss's own file is only the model: 14,000 triangles
+`boss_clips.glb`** (0.3 MB, the Thicketoad's 13 animation names and hit times). A boss's own file is only the model: 20,000 triangles (14,000 before 2026-12-31, [28](28_AI_3D_MODELS.md) §10)
 and a 2048 texture, because a boss stands near the camera.
 
 | 3D model | Monsters that use it |

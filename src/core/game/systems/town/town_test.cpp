@@ -40,7 +40,7 @@ void f_TestTerrain(const nlohmann::json& l_jFile) {
         CHECK(l_oPlan.f_Load(l_jFile, l_iPeople), "the town loads");
         const nlohmann::json l_jT = l_oPlan.f_Terrain(l_jFile, l_iPeople);
         CHECK(l_jT.contains("grass") && l_jT.contains("meadow"), "the ground has its pictures and its grass");
-        CHECK(l_jT["blocks"].size() == l_oPlan.f_Plots().size(), "a building keeps the grass out");
+        CHECK((long)l_jT["blocks"].size() == std::count_if(l_oPlan.f_Plots().begin(), l_oPlan.f_Plots().end(), [](const toms::sTownPlot& l_oP) { return l_oP.m_v2Block.x > 0.0f; }), "a building keeps the grass out");   // (a job's sign is no building)
         CHECK(l_jT["ground"].size() > l_nRoads, "a bigger town has more roads");
         l_nRoads = l_jT["ground"].size();
     }
@@ -89,7 +89,7 @@ void f_TestPlan(const toms::cTownPlan& l_oPlan) {
         const int l_iNear = l_oPlan.f_DoorNear(l_v2At);
         CHECK(l_iNear >= 0 && l_oPlan.f_Plots()[(size_t)l_iNear].m_strAct == l_oP.m_strAct, "...and stands at its door");
     }
-    CHECK(l_iDoors == 5, "five places to go in");
+    CHECK(l_iDoors == 8, "five places to go in, and three jobs");
     const toms::sTownPlot& l_oC = l_oPlan.f_Plots()[0];
     const glm::vec2 l_v2By(l_oC.m_v2At.x, l_oC.m_v2At.y + l_oC.m_v2Block.y * 0.5f + 0.4f);
     CHECK(l_oPlan.f_Walk(l_v2By, glm::vec2(0.0f, -30.0f)).y > l_oC.m_v2At.y, "a long step does not pass through a building");

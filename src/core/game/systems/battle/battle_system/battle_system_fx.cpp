@@ -323,6 +323,9 @@ void toms::cBattleSystem::f_ShowDamage(int l_iDmg, int l_iWho, const std::string
         const glm::vec3 l_v3Way = f_HeroGround() - f_Battle3DMark(std::clamp(m_oCs.m_iTarget, 0, std::max(0, (int)m_oCs.m_vFoes.size() - 1)));
         const nlohmann::json l_jR = f_BlowRules().value(toms::field::g_pszHeroRecoil, nlohmann::json::object());
         l_pHero->f_Knock(glm::normalize(glm::vec3(l_v3Way.x, 0.0f, l_v3Way.z + 0.001f)) * l_jR.value(toms::field::g_pszPushM, 0.0f), l_jR.value(toms::field::g_pszLeanDeg, 0.0f), (float)l_jR.value(toms::field::g_pszMs, 0));
+        // standing, he shows it with his body too; his own attack, his aim, a jump and a fall go on
+        const bool l_bStands = m_oBView.m_strBattleRigState == toms::state::g_pszIdle || m_oBView.m_strBattleRigState == toms::state::g_pszHurt;
+        if (l_bStands && !m_oCs.m_bLosePending && m_oCs.m_iPlayerHP > 0 && l_pHero->f_Has(toms::state::g_pszHurt)) f_SetBattleRigState(toms::state::g_pszHurt, true);
     }
     // the monster flinches as the number appears (a fallen one keeps falling)
     if (l_iWho >= 0 && l_iWho < (int)m_oBView.m_vFoeRigs.size() && l_iWho < (int)m_oCs.m_vFoes.size() && l_iDmg > 0 &&

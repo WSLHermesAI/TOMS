@@ -13,6 +13,7 @@ import bpy
 from mathutils import Matrix, Quaternion, Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
+import motion
 
 FPS = 30
 S = json.loads(Path(sys.argv[sys.argv.index('--') + 1]).read_text(encoding='utf-8'))
@@ -491,19 +492,26 @@ def main():
         bones, rest = bow_parts(held['bow'], S['weapons']['bow'])
         bow = {'rest': rest, 'full': rest + S['weapons']['bow']['pull']}
     worst, made, made_bow = {}, {}, {}
+    motions = S.get('motions', {})   # clips made from text instead of key poses (motion.py)
     for family, (base, clips) in CLIPS.items():
         for clip, (seconds, loops, keys) in clips.items():
             with_bow = bow if family == 'bow' else None
             tracks = [(hero.arm, new_action(hero.arm, family + '_' + clip))]
             if with_bow:
                 tracks.append((bones, new_action(bones, 'bow_' + clip)))
+            spec = motions.get(family, {}).get(clip)
+            seconds = spec['seconds'] if spec else seconds
             count = round(seconds * FPS)
             arm_bones = BONES['arm_l'][1:] + BONES['arm_r'][1:]
             solved = []
             for _, change in keys:
                 D, _ = hero.solve({k: as_vector(change.get(k, v)) for k, v in base.items()}, with_bow)
                 solved.append({n: D[n].copy() for n in arm_bones})
-            for n in range(count + 1):
+            if spec:
+                stance = hero.solve({k: as_vector(v) for k, v in base.items()}, None)
+                for n, (D, P) in enumerate(motion.clip(hero, BONES, spec, stance, frame, S['splay'])):
+                    hero.key(D, P, n)
+            for n in range(0 if spec else count + 1):
                 t = seconds * n / count
                 pose = {k: spline(keys, t, k, base) for k in base}
                 i, u = between(keys, t)

@@ -51,18 +51,25 @@ int main() {
     CHECK(f_Next(g_iGrass, 3) == -1, "no grass -> auto");
 
     // Settings > Graphics quality: a level sets every option but the text's size.
-    for (int l_iL = 0; l_iL < g_iLevelCount; ++l_iL) {
+    for (const bool l_bPhone : {false, true}) for (int l_iL = 0; l_iL < g_iLevelCount; ++l_iL) {
         int l_arrL[g_iCount];
-        for (int l_iO = 0; l_iO < g_iCount; ++l_iO) l_arrL[l_iO] = f_LevelChoice(l_iL, l_iO);
+        for (int l_iO = 0; l_iO < g_iCount; ++l_iO) l_arrL[l_iO] = f_LevelChoice(l_iL, l_iO, l_bPhone);
         const int l_iB = f_LevelBattle3D(l_iL);
-        CHECK(f_LevelOf(l_arrL, l_iB) == l_iL, "a level is known by its options");
+        CHECK(f_LevelOf(l_arrL, l_iB, l_bPhone) == l_iL, "a level is known by its options");
         l_arrL[g_iTextSize] = 1;
-        CHECK(f_LevelOf(l_arrL, l_iB) == l_iL, "the text's size is not part of it");
+        CHECK(f_LevelOf(l_arrL, l_iB, l_bPhone) == l_iL, "the text's size is not part of it");
         l_arrL[g_iHaze] = 1;
-        CHECK(f_LevelOf(l_arrL, l_iB) == g_iLevelCustom, "one option changed: custom");
-        l_arrL[g_iHaze] = f_LevelChoice(l_iL, g_iHaze);
-        CHECK(f_LevelOf(l_arrL, 2) == g_iLevelCustom, "no 3D battle: custom");
-        // the same picture on every device, except Auto
+        CHECK(f_LevelOf(l_arrL, l_iB, l_bPhone) == g_iLevelCustom, "one option changed: custom");
+        l_arrL[g_iHaze] = f_LevelChoice(l_iL, g_iHaze, l_bPhone);
+        CHECK(f_LevelOf(l_arrL, 2, l_bPhone) == g_iLevelCustom, "no 3D battle: custom");
+        if (l_bPhone) {   // a phone's own High and Medium
+            const sResolved l_oP = f_Resolve(l_arrL, true, true);
+            CHECK(l_oP.m_iRes3DShort == 720 && l_oP.m_iStairLights == 1 && l_oP.m_iEdgeSamples == 2 && !l_oP.m_bSunAreas && !l_oP.m_bShade, "a phone: 720, never the costly parts");
+            CHECK(l_oP.m_bShadows == (l_iL == g_iLevelHigh), "a phone: shadows at High only");
+            if (l_iL <= g_iLevelMedium) CHECK(l_oP.m_bHdr && !l_oP.m_bSimpleLight, "a phone's High and Medium: the full light");
+            continue;
+        }
+        // the same picture on a PC and on the web, except Auto
         const sResolved l_oA = f_Resolve(l_arrL, false, false), l_oB = f_Resolve(l_arrL, true, true);
         const bool l_bSame = l_oA.m_iRes3DShort == l_oB.m_iRes3DShort && l_oA.m_bShadows == l_oB.m_bShadows && l_oA.m_iGlow == l_oB.m_iGlow &&
                              l_oA.m_bSunAreas == l_oB.m_bSunAreas && l_oA.m_fGrass == l_oB.m_fGrass && l_oA.m_iEdgeSamples == l_oB.m_iEdgeSamples;
@@ -70,6 +77,14 @@ int main() {
         if (l_iL == g_iLevelHigh)
             CHECK(l_oB.m_iRes3DShort == 0 && l_oB.m_bShadows && l_oB.m_bSunAreas && l_oB.m_bShade && l_oB.m_iGlow == 2 && l_oB.m_fGrass == 1.0f, "high: all of it");
         if (l_iL == g_iLevelLow) CHECK(l_oA.m_iRes3DShort == 720 && l_oA.m_bSimpleLight && !l_oA.m_bShadows && l_oA.m_iFps == 60, "low: a phone's");
+    }
+
+    for (int l_iL = 0; l_iL < g_iLevelCount; ++l_iL) {   // saved on a phone before it had its own levels
+        int l_arrOld[g_iCount];
+        for (int l_iO = 0; l_iO < g_iCount; ++l_iO) l_arrOld[l_iO] = f_LevelChoice(l_iL, l_iO, false);
+        l_arrOld[g_iTextSize] = 1;
+        CHECK(f_PcLevelToPhone(l_arrOld, f_LevelBattle3D(l_iL)) == (l_iL <= g_iLevelMedium), "only the PC's High and Medium change");
+        CHECK(f_LevelOf(l_arrOld, f_LevelBattle3D(l_iL), true) == l_iL && l_arrOld[g_iTextSize] == 1, "the same level, now the phone's; the text as it was");
     }
 
     // The UI's text: a phone's largest, a window under 768 high larger, else as laid out; a choice wins.

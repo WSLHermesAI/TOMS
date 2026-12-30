@@ -16,6 +16,7 @@
 #include "battle_tuning.h"
 #include "battle_view_state.h"
 #include "cinema_state.h"
+#include "town_work_state.h"
 #include "combat_system.h"
 #include "controls.h"
 #include "controls_screen.h"
@@ -98,6 +99,8 @@ struct sGameParts {
     std::unique_ptr<toms::cBattleSystem> f_MakeBattleSys();
     std::unique_ptr<toms::cWalkView3D> f_MakeWalkView();
     std::unique_ptr<toms::cTownView> f_MakeTown();
+    std::unique_ptr<toms::cTownWork> f_MakeWork();
+    std::unique_ptr<toms::cJobView> f_MakeJobView();
     std::unique_ptr<toms::cStorySystem> f_MakeStory();
     std::unique_ptr<toms::cCinemaSystem> f_MakeCinema();
     std::unique_ptr<toms::cFileGate> f_MakeFileGate();
@@ -157,6 +160,7 @@ struct sGameParts {
     toms::sSaveState m_oSave;            // the slot in use, the play time, the autosave
     toms::sScenarioState m_oScenario;    // a test scenario: what it expects, its overrides
     toms::sPreviewState m_oPreviews;     // the developer previews (--anim, --fx, --mesh-test)
+    toms::sTownWorkState m_oWorkState;   // the town's board or a job on the screen (docs/gameplay/50)
     toms::sCinemaState m_oCinemaState;   // a story cinematic plays (docs/gameplay/48)
     toms::sSpriteSheet m_oSprites;       // the sprite layers, the prebuilt atlas, the art styles
 
@@ -353,6 +357,12 @@ struct sGameParts {
     // ---- cTownView (town_view.h): the 3D town outside the tower (docs/gameplay/39)
     std::unique_ptr<toms::cTownView> m_upTown = f_MakeTown();
     toms::cTownView& m_oTown = *m_upTown;
+    // ---- cTownWork (town_work.h): the town's jobs and quests (docs/gameplay/50); game_work.cpp answers it
+    std::unique_ptr<toms::cTownWork> m_upWork = f_MakeWork();
+    toms::cTownWork& m_oWork = *m_upWork;
+    toms::sBondRun m_oBondRun;               // the affinity scene on the screen (docs/gameplay/51)
+    std::unique_ptr<toms::cJobView> m_upJobView = f_MakeJobView();   // ... drawn (job_view.h)
+    toms::cJobView& m_oJobView = *m_upJobView;
     // ---- cCinemaSystem (cinema_system.h): the story's cinematics (docs/gameplay/48); game_cinema.cpp answers it
     std::unique_ptr<toms::cCinemaSystem> m_upCinema = f_MakeCinema();
     toms::cCinemaSystem& m_oCinema = *m_upCinema;

@@ -1,0 +1,191 @@
+{
+ "id": "villager_100",
+ "title": {
+  "zh_TW": "新的村長？",
+  "en": "A New Elder?"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [22.5, 18.6]
+  },
+  {
+   "at": [22.5, 29.9]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "villager",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "villager": {
+   "actor": "folk_villager",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.villager.name",
+   "color": "#ffd98a"
+  },
+  "weapon_master": {
+   "actor": "folk_weapon_master",
+   "at": "guest",
+   "face": "villager",
+   "height": 1.6,
+   "name": "npc.old_hero.name",
+   "color": "#ffb3a1"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0],
+  "guest": [1.9, 0, -0.55],
+  "guest2": [-1.9, 0, -0.65]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["villager", "leo_at", "weapon_master"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["villager", "leo_at", "weapon_master"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "villager"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["villager"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "villager", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "villager", "text": {"zh_TW": "我想過了。等我走不動的那天，名冊要交給你。", "en": "I have thought about it. The day I cannot walk any more, the book goes to you."}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["weapon_master"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "weapon_master", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "weapon_master", "text": {"zh_TW": "我投他一票。", "en": "He has my vote."}}
+   ]
+  },
+  {
+   "id": "line3",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["villager", "leo", "weapon_master"], "turn": -12}
+   ],
+   "actors": [
+    {"at": 150, "who": "leo", "do": "sign", "sign": "!", "ms": 1500},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "我？可是我連自己的襪子都找不到！", "en": "Me? I cannot even find my own socks!"}}
+   ]
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["villager"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "villager", "do": "clip", "clip": "hop"},
+    {"at": 150, "who": "villager", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "villager", "text": {"zh_TW": "我也找不到，六十年了。村長要會找的，是人。", "en": "Neither can I, for sixty years. What an elder has to find is people."}}
+   ]
+  },
+  {
+   "id": "line5",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["villager", "leo", "weapon_master"], "turn": -12}
+   ],
+   "actors": [
+    {"at": 100, "who": "leo", "do": "clip", "clip": "win"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "那這個我會！", "en": "That, I can do!"}}
+   ]
+  },
+  {
+   "id": "line6",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["villager", "leo", "weapon_master"], "turn": 12}
+   ],
+   "actors": [
+    {"at": 100, "who": "villager", "do": "clip", "clip": "cheer"},
+    {"at": 150, "who": "villager", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "villager", "text": {"zh_TW": "你早就會了，孩子。這個給你，爺爺的爺爺傳下來的。", "en": "You always could, child. This is yours: it came down from my grandfather's grandfather."}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["villager", "leo", "weapon_master"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "villager", "do": "clip", "clip": "cheer"},
+    {"at": 250, "who": "villager", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"},
+    {"at": 300, "who": "weapon_master", "do": "clip", "clip": "cheer"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_win", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst_big", "on": "villager", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_villager", "folk_weapon_master"],
+  "places": ["town"],
+  "effects": ["star_burst_big"],
+  "sounds": ["sfx.battle_win"],
+  "music": [],
+  "monsters": []
+ }
+}

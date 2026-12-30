@@ -121,6 +121,8 @@ public:
         // view. Simple light: no detail textures (metal/rough, normal, occlusion, specular): the base colour, the lights.
         uint32_t m_uTargetW = 0, m_uTargetH = 0;
         bool m_bSimpleLight = false;            // (a figure keeps its normal map: it is close, docs/engine/30)
+        bool m_bLiteShader = false;             // the solid scenery by the light shader (fs_mesh_lite.sc): a phone's
+        float m_fLodPixels = 1.0f;              // a mesh's lighter copy is drawn when it is less than this wrong (0: never)
         sFinish m_oFinish;
         sHaze m_oHaze;
         // The wind (materials with m_fSway): the way it blows (x, z), how strong, the seconds; what is walked through bends away
@@ -138,6 +140,7 @@ public:
     };
     struct sStats {
         int m_iDrawCalls = 0, m_iInstances = 0, m_iSkinnedDraws = 0, m_iMorphUploads = 0, m_iShadowTiles = 0, m_iShadowDraws = 0;
+        int m_iOutOfView = 0, m_iShadowOutOfView = 0;   // draws left out: wholly outside the camera's view, a shadow picture's
         int m_iCrowdInstances = 0;              // drawn through drawCrowd (also counted in instances)
     };
 
@@ -189,6 +192,8 @@ public:
         float m_fShine = 0.0f;                         // a bright window above the camera, seen in its glossy parts (of the rim's colour)
         int m_iFogKind = 0;                            // sSprites'
     };
+    // Only its shadow: what is not drawn because it stands before the camera (docs/gameplay/39 §9.10).
+    void f_DrawShadow(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const glm::mat4& l_mat4Placement = glm::mat4(1.0f));
     void f_DrawFigure(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const glm::mat4& l_mat4Placement, const sFigureLook& l_oLook);
     // Every instance of the model's meshes skinned by the texture's skin, animated from the texture: one
     // instanced draw per primitive (plus its shadow casts). Primitives of other skins / unskinned ones are not
@@ -228,7 +233,7 @@ public:
     void f_DrawSize(uint32_t& l_uW, uint32_t& l_uH) const;
 
 private:
-    void f_SubmitPrimitive(sGpuModel& l_oGpu, const gltf::sPrimitive& l_oP, const gltf::sMaterial& l_oMat, const std::function<void()>& l_fnGeometry,
+    void f_SubmitPrimitive(sGpuModel& l_oGpu, const gltf::sPrimitive& l_oP, const gltf::sMaterial& l_oMat, const std::function<bool(int)>& l_fnGeometry,
                          bgfx::ProgramHandle l_oColourProg, bgfx::ProgramHandle l_oShadowProg, const glm::mat4& l_mat4SortBase, bool l_bMirrored,
                          bool l_bCastShadows, bool l_bSkinned, float l_fSortDistance = -1.0f);
     struct sImpl;

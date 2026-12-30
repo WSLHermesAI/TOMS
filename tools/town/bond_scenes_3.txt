@@ -1,0 +1,203 @@
+@tailor|weavers,square|potion_mp|mat_bowstring|mat_eagle_feather|def 2
+e|chop|晾衣服的架子倒了，要新的木頭。|My drying rack fell over. I need new wood.
+e|water|這件外套有三種湯的味道。水，很多水。|This coat smells of three kinds of soup. Water. Lots of it.
+=|站直|Stand Straight
+S|t|站直！手舉高！不要呼吸！|Stand straight! Arms up! Do not breathe!
+L|f|（憋氣中）……|(Holding his breath) ...
+S|n|肩膀……嗯。比上個月寬了。可以呼吸了。|Shoulders... mm. Wider than last month. You may breathe.
+L|h|哈——！我長高了嗎？|Haah! Did I grow?
+S|t|長高了兩根針。我都有記。|By two pins. I write everything down.
+=|第十二顆鈕扣|The Twelfth Button
+S|l|十一……還是少一顆。第十二顆鈕扣呢？|Eleven... still one short. Where is the twelfth button?
+L|l|那隻羊剛剛好像在嚼什麼……|That sheep seemed to be chewing something...
+S|f|不！那是貝殼做的！|No! That one is made of shell!
+L|n|我去等牠。……可能要等到明天。|I will wait for it. ...It may take until tomorrow.
+S|k|算了。讓牠留著吧。牠戴起來也好看。|Never mind. Let it keep the button. It suits the sheep.
+=|兩個口袋|Two Pockets
+S|t|我在你的外套裡縫了一個秘密口袋。你想放什麼？|I sewed a secret pocket into your coat. What will you keep in it?
+?|吃的。|Food.|S|h|實際！那我縫防水的，還有防羊的！|Practical! Then I make it waterproof. And sheepproof!
+?|大家的名字。|Everybody's names.|S|n|……那要縫在左邊。離心近一點。|...Then it belongs on the left. Nearer the heart.
+S|t|口袋是空的，衣服才會想出門。拿去吧。|An empty pocket makes a coat want to go out. Here you are.
+=|沒做完的衣服|The Unfinished Dress
+S|l|這件，我做了八年。是給我女兒的。她在很遠的城裡。|I have worked on this for eight years. It is for my daughter. She lives in a town far away.
+L|t|為什麼還沒做完？|Why is it not finished?
+S|t|因為我不知道她現在多高。每年，我就猜，然後改大一點。|Because I do not know how tall she is now. Every year I guess, and let it out a little.
+L|n|寫信問她呀！我幫你送去驛站！|Write and ask her! I will take it to the post!
+S|n|……量別人的時候，我都叫他們站直。輪到自己，就彎腰了。好，我寫。|...I tell everybody to stand straight. And I am the one who stoops. Very well. I will write.
+=|回信|The Answer|weaver,miller
+weaver|c|快打開！大家都等不及了！|Open it! We cannot wait any longer!
+S|s|我的手……會抖。里歐，你唸。|My hands... are shaking. You read it, Leo.
+L|t|「爸爸，我一百六十三公分。春天，我會自己穿著它回來。」|"Father, I am one metre sixty-three. In spring I will come home wearing it."
+miller|c|她要回來了！|She is coming home!
+S|k|一百六十三……我猜一百六十二。只差一根針。|One sixty-three... I guessed one sixty-two. One pin off.
+S|t|這件給你。我用同一塊布做的。你也是我家的孩子。|This is for you, made from the same cloth. You are a child of my house, too.
+@mira|training,square|potion_red|mat_iron_ore|mat_eagle_feather|atk 2
+e|chop|哥哥說練劍要先劈柴。你去劈，我監督。|My brother says swordplay begins with splitting wood. You split, I supervise.
+e|water|喝水比賽！要先有水。|A drinking contest! First we need water.
+=|湯匙|The Spoon
+S|t|你看！我挖地道用的湯匙！|Look! The spoon I dug my tunnel with!
+L|l|都彎了……你挖了多久？|It is all bent... how long did you dig?
+S|n|四十天。然後發現方向反了，又挖了四十天。|Forty days. Then I found I was going the wrong way, and dug forty more.
+L|f|你都沒有放棄？|And you never gave up?
+S|h|我只有湯匙，又沒有別的事可以做！|I had a spoon and nothing else to do!
+=|信|The Letter
+S|l|哥哥又寫信來了。整整三頁，都在問我有沒有穿襪子。|My brother wrote again. Three whole pages asking whether I wear socks.
+L|t|他很擔心你。|He worries about you.
+S|t|我知道啊。所以我回他：「有。一隻。」|I know. So I wrote back: "Yes. One."
+L|h|他會騎馬衝回來的！|He will come galloping back!
+S|c|對！這樣他就回來了！|Exactly! And then he is here!
+=|認真的比試|A Real Match
+S|t|你每次跟我比劍都放水。今天不准。|You always go easy on me. Not today.
+?|好，認真來。|All right. In earnest.|S|n|……哇。好快。輸了，可是好開心！|...Whoa. Fast. I lost, and I love it!
+?|我沒有放水！|I never went easy!|S|h|騙人！你上次一邊吃麵包一邊跟我打！|Liar! Last time you ate bread while you fought me!
+S|t|大家都說「小心一點」。只有你會真的揮劍。謝啦。|Everybody says "be careful". Only you really swing. Thanks.
+=|還是會夢到|Still Dreaming
+S|l|里歐，你會夢到塔嗎？|Leo, do you dream of the tower?
+L|n|會。|I do.
+S|k|我會夢到我還在挖。挖出去，外面又是牢房。|I dream that I am still digging. I get out, and it is another cell.
+L|t|下次夢到，就往左邊挖。我在那邊等你，我帶鏟子。|Next time, dig to the left. I will wait there. With a shovel.
+S|h|……噗。好。往左邊。說好了喔。|...Pff. All right. To the left. Promise.
+=|湯匙騎士團|The Order of the Spoon|weapon_master
+S|t|我宣布！湯匙騎士團，今天成立！|I declare the Order of the Spoon founded today!
+weapon_master|l|團員呢？|And its members?
+S|n|我，還有里歐。你可以申請，師父。|Me and Leo. You may apply, sir.
+weapon_master|n|……我會認真考慮。|...I shall give it serious thought.
+L|h|我們的誓詞是什麼？|What is our oath?
+S|c|「不管挖錯幾次，都要挖出去，然後回來帶大家走！」|"However often you dig the wrong way, get out, and come back for the others!"
+L|w|不管挖錯幾次！|However often!
+@bran|east_edge,meadow|potion_red|mat_iron_ore|mat_steel_ingot|atk 2
+e|chop|……柴。一起劈？|...Wood. Split it together?
+e|water|……種了樹。要水。|...Planted trees. They need water.
+=|早|Morning
+S|n|……早。|...Morning.
+L|h|舅舅，早！你在做什麼？|Good morning, Uncle! What are you making?
+S|l|……門。|...A door.
+L|t|給誰的？|For whom?
+S|t|……燒掉的那家。我欠的，第七扇。|...The house that burned. I owe them. The seventh one.
+S|n|……這個。給你。|...This. For you.
+=|木馬|The Wooden Horse
+L|t|你以前真的做過一隻木馬給我？|Did you really carve me a wooden horse once?
+S|n|……嗯。你把耳朵咬掉了。|...Mm. You bit its ear off.
+L|f|我？|I did?
+S|l|你那時候，這麼小。咬完，還對我笑。|You were this small. You bit it, and then you smiled at me.
+S|t|……十年。我靠那個笑，活過來的。|...Ten years. That smile kept me alive.
+=|面具|The Mask
+S|l|……面具，我沒有丟。埋在那棵樹下。|...I did not throw the mask away. It is buried under that tree.
+S|t|……你會怕我嗎？|...Are you afraid of me?
+?|不會。你是我舅舅。|No. You are my uncle.|S|k|……嗯。……嗯。|...Mm. ...Mm.
+?|以前會。|I was, once.|S|n|……謝謝你說實話。我也怕他。|...Thank you for the truth. I was afraid of him, too.
+S|t|……樹長高了。根會把它壓碎的。慢慢的。|...The tree has grown. Its roots will break the mask. Slowly.
+=|第一次笑|The First Laugh
+L|a|看我劈——啊！|Watch me split this... whoa!
+L|f|（斧頭卡住，里歐掛在上面。）|(The axe is stuck, and Leo hangs from it.)
+S|h|……噗。|...Pff.
+L|h|你笑了！舅舅笑了！|You laughed! Uncle laughed!
+S|l|……沒有。是咳嗽。|...No. A cough.
+S|n|……再劈一次。我想再咳一下。|...Do it again. I would like to cough once more.
+=|最後一扇門|The Last Door|villager
+villager|t|布蘭。燒掉的房子，每一家都有門了。|Bran. Every house that burned has a door again.
+S|n|……還有一扇。|...There is one more.
+villager|n|對。那扇，是我們做的。在你家。大家一起做的，有點歪。|Yes. That one we made. It is on your house. All of us together. It is a little crooked.
+S|k|……給我的？|...For me?
+L|w|舅舅，門沒有鎖。永遠都不會鎖。|It is not locked, Uncle. It never will be.
+S|c|……謝謝。……我回來了。|...Thank you. ...I am home.
+@farmer|family,meadow|potion_red|mat_iron_ore|mat_steel_ingot|maxhp 20
+e|chop|籬笆倒了一段，兒子，來搭把手。|Part of the fence is down, son. Lend me a hand.
+e|water|菜苗渴了。澆水，要輕輕的。|The seedlings are thirsty. Gently, now.
+=|歪歪的犁溝|A Crooked Furrow
+S|t|你小時候第一次犁田，犁出一個圓圈。|The first time you ploughed, you ploughed a circle.
+L|f|牛自己要轉彎的！|The ox wanted to turn!
+S|h|後來那塊地，長出來的蘿蔔最甜。|And that patch grew the sweetest radishes.
+L|t|真的？|Really?
+S|n|真的。所以我年年都犁歪一點。|Really. So I have ploughed a little crooked ever since.
+=|爸爸的手|Dad's Hands
+L|l|爸，你的手好粗喔。|Dad, your hands are so rough.
+S|l|你的也是了。……讓我看看。|So are yours, now. ...Let me see.
+S|t|這是握劍的繭。我本來希望，是拿鋤頭的。|These come from a sword. I had hoped for a hoe.
+L|t|等塔的事結束，我就回來種田。|When the tower is done, I will come back and farm.
+S|n|種什麼都好。在哪裡都好。爸爸只要知道，這雙手有好好洗過。|Grow whatever you like, wherever you like. All I ask is that you wash these hands.
+=|你從哪裡來|Where You Came From|farmer_wife
+S|l|那天晚上，你媽媽抱著一個會發光的娃娃走進來。|That night your mother walked in with a baby that glowed.
+farmer_wife|n|他說：「晚上不用點燈了。」|He said: "Well, no need for a lamp tonight."
+?|你們不怕嗎？|Were you not afraid?|S|n|怕啊。怕奶不夠熱，怕搖籃不夠軟。別的，沒想過。|We were. That the milk was too cold, that the cradle was too hard. Nothing else crossed our minds.
+?|我是撿來的……|So I was found...|S|t|種子也是風吹來的。長在我的田裡，就是我的。|The wind brings seeds, too. What grows in my field is mine.
+farmer_wife|w|你是我們選的，每一天都再選一次。|We chose you. And we choose you again every day.
+=|那一天|That Day
+S|l|他們把我們帶走的時候，我在心裡罵自己。我應該更強的。|When they took us, I cursed myself. I should have been stronger.
+L|t|爸，你抓著他的腿不放，被踢了三次！|Dad, you held on to his leg and would not let go. He kicked you three times!
+S|n|……你看到了？|...You saw that?
+L|n|所以我才敢上去的。我在學你。|That is why I dared to go up. I was copying you.
+S|k|……過來，兒子。|...Come here, son.
+=|第一棵蘋果樹|The First Apple Tree|farmer_wife
+S|t|這棵樹，是你一歲那年種的。今年，第一次結果。|I planted this tree when you were one. This year it bears fruit for the first time.
+farmer_wife|h|只有一顆！我每天趕鳥！|Just one! I chase the birds off it every day!
+L|l|只有一顆，那要給誰吃？|Only one? Then who gets to eat it?
+S|n|切三份。家人，就是把一顆蘋果切三份，還每個人都覺得自己拿到最大的。|We cut it in three. A family is one apple cut in three, where everybody thinks they got the biggest piece.
+farmer_wife|t|我的真的比較大喔。|Mine really is bigger, you know.
+L|w|好甜！|It is so sweet!
+@farmer_wife|family,square|potion_blue|mat_mana_shard|mat_star_dust|maxhp 20
+e|chop|燉肉要小火慢慢燒，柴不夠了。|A stew needs a slow fire, and the wood has run out.
+e|fruit|媽媽想做果醬，摘一籃回來好嗎？|I would like to make jam. Bring me a basketful, dear?
+=|圍巾|The Scarf
+S|t|過來，圍巾圍好。|Come here, let me fix your scarf.
+L|s|媽，現在是夏天……|Mom, it is summer...
+S|n|塔上風大。|It is windy up in the tower.
+L|f|大家都在看啦！|Everybody is looking!
+S|h|讓他們看！我兒子最好看了！……這個也帶著。|Let them! I have the handsomest son of all! ...And take this, too.
+=|數盤子|Counting Plates
+S|l|有時候，我還是會擺三個盤子，然後站在那裡發呆。|Sometimes I still lay three plates and then just stand there.
+L|t|三個沒錯啊？|Three is right, isn't it?
+S|n|對，三個沒錯。在上面的時候，我每天都數錯。|Yes. Three is right. Up there I got it wrong every day.
+L|h|那今天擺四個！我想吃兩份！|Then lay four today! I want two helpings!
+S|c|好！擺五個！|Good! Five, then!
+=|搖籃曲|The Lullaby
+S|t|你小時候睡不著，我就唱那首歌。你還記得嗎？|When you could not sleep, I sang you that song. Do you remember?
+?|記得。（輕輕哼起來。）|I do. (Hums it softly.)|S|k|……音都不準。跟我教的一模一樣。|...All out of tune. Just as I taught you.
+?|忘記了，再唱一次。|I forgot. Sing it again.|S|n|騙人的時候，你的耳朵會紅。……好，再唱一次。|Your ears go red when you fib. ...All right. Once more.
+S|s|「星星睡了，羊睡了，發光的小寶貝，也睡了……」|"The stars are asleep, the sheep are asleep, and my glowing little one sleeps, too..."
+=|媽媽也會累|Mom Gets Tired, Too
+L|t|媽，今天你坐著。我來煮。|Mom, you sit down today. I will cook.
+S|f|你？你上次把水煮焦了！|You? Last time you burned water!
+L|n|我練過了。旅店的湯，我偷看了好幾次。|I practised. I have watched a lot of soup being made.
+S|l|……（喝了一口。）……|...(Takes a sip.) ...
+S|h|很鹹。非常鹹。是我這輩子喝過最好喝的湯。|Salty. Very salty. The best soup of my life.
+=|會發光的孩子|The Child Who Glows|farmer
+S|l|里歐，你現在還是會發光喔。只有媽媽看得到。|You still glow, you know, Leo. Only your mother can see it.
+farmer|t|我也看得到。|I see it, too.
+S|n|好啦，爸爸也看得到。|All right. Dad, too.
+L|t|是神的力量嗎？|Is it the god's power?
+S|t|不是。你幫小托撿水桶的時候會亮，睡著流口水的時候也會亮。|No. It shines when you pick up Tobi's bucket, and when you drool in your sleep.
+S|w|去吧。不管多高的地方，我們都看得到你。|Go on. However high you are, we can see you.
+@children|meadow,square|potion_red|junk_rusty_coin|mat_eagle_feather|def 2
+e|fruit|蘋果！蘋果！我們要吃蘋果！|Apples! Apples! We want apples!
+e|chop|我們要蓋樹屋！大哥哥幫忙！|We are building a tree house! Help us, Leo!
+=|當鬼|You Are It
+S|h|大哥哥當鬼！數到一百！|You are it, Leo! Count to a hundred!
+L|t|一、二、五、十、一百！|One, two, five, ten, a hundred!
+S|f|作弊！我們還沒躲好！|Cheater! We are not hidden yet!
+L|h|抓到你了！|Got you!
+S|c|再一次！再一次！這次數到一千！|Again! Again! To a thousand this time!
+=|寫名字|Writing a Name
+S|t|我今天學會寫名字了！你看！|I learned to write my name today! Look!
+L|l|哇……這個字，寫得好漂亮。|Wow... what a beautiful letter.
+S|n|以前別人寫過我的名字，在一本很壞的本子裡。|Somebody else wrote my name once. In a very bad book.
+S|h|現在我自己寫！寫在牆上，寫在地上，寫在羊身上！|Now I write it myself! On the wall, on the ground, on the sheep!
+L|f|羊？！|The sheep?!
+=|會不會再來|Will They Come Back
+S|k|大哥哥……壞人還會再來嗎？|Leo... will the bad people come back?
+?|來了，我會打跑他們。|If they do, I will chase them off.|S|n|嗯！那我負責大叫！我叫得很大聲！|All right! Then I do the screaming! I am very loud!
+?|我不知道。可是我會在。|I do not know. But I will be here.|S|n|……這樣就好。拉勾勾。|...That is enough. Pinky swear.
+S|c|我們把寶物分你一半！朋友都要分一半！|You get half of our treasure! Friends always share!
+=|大人的事|Grown-Up Business
+S|t|大哥哥，我長大要當你。|Leo, when I grow up, I want to be you.
+L|l|當我很累喔。要爬很多樓梯。|Being me is tiring. There are a lot of stairs.
+S|l|那我要當有電梯的你。|Then I will be you with a lift.
+L|f|什麼是電梯？|What is a lift?
+S|h|不知道！學者說以後會有！|No idea! The scholar says there will be one someday!
+=|大家的畫|The Picture|villager
+S|c|送給你！我們一起畫的！|For you! We all drew it together!
+L|l|這個是村長，鬍子好長……這個是塔……|That is the elder, what a beard... and that is the tower...
+villager|h|把我畫得真像！|It looks just like me!
+L|t|這個黃黃的、最大的，是太陽嗎？|And the big yellow one, is that the sun?
+S|n|不是。是你。你來開門的時候，後面很亮。|No. That is you. When you opened the door, it was so bright behind you.
+S|w|所以我們一直以為，你就是早上。|So we always thought you were the morning.

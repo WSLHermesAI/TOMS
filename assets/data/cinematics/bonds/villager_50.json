@@ -1,0 +1,166 @@
+{
+ "id": "villager_50",
+ "title": {
+  "zh_TW": "名冊",
+  "en": "The Village Book"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [22.5, 18.6]
+  },
+  {
+   "at": [22.5, 29.9]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "villager",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "villager": {
+   "actor": "folk_villager",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.villager.name",
+   "color": "#ffd98a"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["villager", "leo_at"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["villager", "leo_at"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "villager"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["villager", "leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "villager", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "villager", "text": {"zh_TW": "這是村子的名冊。每個人出生的時候，我都會寫上名字。", "en": "This is the village book. I write every name in it on the day somebody is born."}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "choice",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["villager", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "villager", "do": "clip", "clip": "look"},
+    {"at": 150, "who": "villager", "do": "sign", "sign": "…", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "villager", "text": {"zh_TW": "火災那晚，我抱著它跑出來，別的什麼都沒拿。你知道為什麼嗎？", "en": "On the night of the fire I ran out with it and nothing else. Do you know why?"}}
+   ],
+   "choices": [
+    {"label": {"zh_TW": "因為名字比房子重要。", "en": "Because names matter more than houses."}, "next": "answer1"},
+    {"label": {"zh_TW": "因為餅乾夾在裡面？", "en": "Because your biscuit was in it?"}, "next": "answer2"}
+   ]
+  },
+  {
+   "id": "answer1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["villager", "leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "villager", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "villager", "text": {"zh_TW": "對。房子可以再蓋。名字丟了，就沒有人記得回家的路。", "en": "Yes. A house can be built again. Lose a name, and nobody remembers the way home."}}
+   ],
+   "next": "line4"
+  },
+  {
+   "id": "answer2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["villager", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "villager", "do": "clip", "clip": "hop"},
+    {"at": 150, "who": "villager", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "villager", "text": {"zh_TW": "哈哈哈！……也有一點點是這樣。", "en": "Ha ha ha! ...That too, a little."}}
+   ],
+   "next": "line4"
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["villager", "leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "villager", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "villager", "text": {"zh_TW": "你的名字旁邊，我多寫了一行字：「他把大家帶回來了。」", "en": "Beside your name I wrote one more line: \"He brought them back.\""}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["villager", "leo"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "villager", "do": "clip", "clip": "nod"},
+    {"at": 250, "who": "villager", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_perfect", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst", "on": "villager", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_villager"],
+  "places": ["town"],
+  "effects": ["star_burst"],
+  "sounds": ["sfx.battle_perfect"],
+  "music": [],
+  "monsters": []
+ }
+}

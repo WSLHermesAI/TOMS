@@ -1,0 +1,223 @@
+{
+  "_doc": [
+    "The town's jobs and quests (docs/gameplay/50_TOWN_WORK.md), on the town's notice board.",
+    "paidTimes: jobs paid between two climbs (more can be played, and still count for quests); passScore: from this score (0..100) a job is paid, counts for a quest and brings a find; perChapter: the pay grows by this share with each of the first story's chapters cleared.",
+    "jobs: play (chop, water, fruit: job_play.h), gold [at the pass score, at 100], rules of its play (work_names.h says each), finds: one of them by weight, from minScore on.",
+    "quests: kind build (what it builds stands in town.json with \"quest\": its id), help (a villager's), weapon (its material, for the store to build the weapon: store.json \"build\"). goals: a job done well so many times since it was taken, or items handed in. gold, items: the reward. after: open once this chapter was cleared; afterQuest: once that quest was done. friend, affinity: whose affinity it raises, by how much (town_bonds.json)."
+  ],
+  "paidTimes": 5,
+  "passScore": 50,
+  "perChapter": 0.25,
+  "jobs": [
+    {
+      "id": "chop",
+      "play": "chop",
+      "title": {"zh_TW": "砍柴", "en": "Chop wood"},
+      "desc": {"zh_TW": "村子過冬要用的木柴，愈多愈好。", "en": "Firewood for the village's winter: the more the better."},
+      "how": {"zh_TW": "白線走到綠色範圍時點一下（或按 Enter／空白鍵）。正中間最好！", "en": "Tap (or press Enter / Space) while the white mark is over the green part. The middle is best!"},
+      "gold": [6, 16],
+      "rules": {"logs": 8, "good": [0.26, 0.14], "perfect": 0.34, "swingMs": [1900, 1200], "limitMs": 5000},
+      "finds": [
+        {"item": "junk_bat_wing", "weight": 4},
+        {"item": "junk_bone", "weight": 4},
+        {"item": "mat_bowstring", "weight": 3},
+        {"item": "mat_eagle_feather", "weight": 1, "minScore": 90}
+      ]
+    },
+    {
+      "id": "water",
+      "play": "water",
+      "title": {"zh_TW": "挑水", "en": "Carry water"},
+      "desc": {"zh_TW": "從井邊把水挑回村裡，別灑出來。", "en": "From the well back to the village, without spilling it."},
+      "how": {"zh_TW": "按住畫面左邊或右邊（或 ← →），讓扁擔保持水平。", "en": "Hold the left or right side of the picture (or ← →) to keep the pole level."},
+      "gold": [6, 16],
+      "rules": {"seconds": 15, "lean": 2.4, "push": 1.5, "steer": 4.2, "safe": 0.34, "spill": 0.3},
+      "finds": [
+        {"item": "junk_slime_gel", "weight": 4},
+        {"item": "mat_iron_ore", "weight": 3},
+        {"item": "mat_mana_shard", "weight": 3},
+        {"item": "mat_star_dust", "weight": 1, "minScore": 90}
+      ]
+    },
+    {
+      "id": "fruit",
+      "play": "fruit",
+      "title": {"zh_TW": "撿水果", "en": "Pick fruit"},
+      "desc": {"zh_TW": "果園的蘋果熟了，快用籃子接住。", "en": "The orchard's apples are ripe: catch them in the basket."},
+      "how": {
+        "zh_TW": "拖曳籃子（或 ← →）接住蘋果。金蘋果算三顆，爛蘋果會扣一顆。",
+        "en": "Drag the basket (or ← →) under the apples. A golden one counts three, a rotten one takes one away."
+      },
+      "gold": [6, 16],
+      "rules": {"seconds": 16, "everyMs": 780, "fallMs": 1700, "golden": 0.12, "rotten": 0.2},
+      "finds": [
+        {"item": "potion_red", "weight": 4},
+        {"item": "potion_mp", "weight": 3},
+        {"item": "junk_rusty_coin", "weight": 3},
+        {"item": "potion_blue", "weight": 2},
+        {"item": "potion_str", "weight": 1, "minScore": 90}
+      ]
+    }
+  ],
+  "quests": [
+    {
+      "id": "benches",
+      "kind": "build",
+      "friend": "villager", "affinity": 10,
+      "title": {"zh_TW": "廣場的長椅", "en": "Benches for the square"},
+      "desc": {"zh_TW": "噴泉旁想多放兩張長椅，需要劈好的木頭。", "en": "Two more benches by the fountain; they need split wood."},
+      "goals": [{"job": "chop", "count": 2}],
+      "gold": 15,
+      "items": [{"item": "potion_red", "count": 1}]
+    },
+    {
+      "id": "flowers",
+      "kind": "build",
+      "friend": "healer", "affinity": 10,
+      "title": {"zh_TW": "路邊的花木", "en": "Green by the road"},
+      "desc": {"zh_TW": "新種的花木每天都要澆水。", "en": "The young trees by the road need water every day."},
+      "goals": [{"job": "water", "count": 2}],
+      "gold": 15,
+      "items": [{"item": "potion_mp", "count": 1}]
+    },
+    {
+      "id": "stall",
+      "kind": "build",
+      "friend": "chest_peddler", "affinity": 10,
+      "title": {"zh_TW": "新的市集攤位", "en": "A new market stall"},
+      "desc": {"zh_TW": "搭一個攤位，再擺上新鮮水果，市集就開張了。", "en": "Build a stall and fill it with fresh fruit: the market is open."},
+      "goals": [{"job": "chop", "count": 2}, {"job": "fruit", "count": 2}],
+      "gold": 25,
+      "items": [{"item": "mat_iron_ore", "count": 2}],
+      "afterQuest": "benches"
+    },
+    {
+      "id": "orchard",
+      "kind": "build",
+      "friend": "farmer", "affinity": 10,
+      "title": {"zh_TW": "東邊的小果園", "en": "The little east orchard"},
+      "desc": {"zh_TW": "在東邊的空地種幾棵果樹：先翻土澆水，再留下好種子。", "en": "Fruit trees on the empty ground in the east: water it, and keep the good seeds."},
+      "goals": [{"job": "water", "count": 2}, {"job": "fruit", "count": 2}],
+      "gold": 25,
+      "items": [{"item": "mat_mana_shard", "count": 2}],
+      "afterQuest": "flowers"
+    },
+    {
+      "id": "lamps",
+      "kind": "build",
+      "friend": "cartographer", "affinity": 10,
+      "title": {"zh_TW": "南邊夜路的燈", "en": "Lamps for the south road"},
+      "desc": {"zh_TW": "晚上回家的路太暗了。燈柱要木頭，燈芯要魔力碎片。", "en": "The way home is too dark. The posts need wood, the lights a mana shard each."},
+      "goals": [{"job": "chop", "count": 2}, {"item": "mat_mana_shard", "count": 2}],
+      "gold": 40,
+      "items": [{"item": "potion_blue", "count": 2}],
+      "afterQuest": "stall"
+    },
+    {
+      "id": "elder_wood",
+      "kind": "help",
+      "friend": "villager", "affinity": 20,
+      "title": {"zh_TW": "長老過冬的木柴", "en": "The elder's firewood"},
+      "desc": {"zh_TW": "村長老說：「我劈不動了，年輕人幫個忙吧。」", "en": "The elder: \"I cannot swing an axe any more. Would you?\""},
+      "goals": [{"job": "chop", "count": 3}],
+      "gold": 30,
+      "items": [{"item": "potion_blue", "count": 1}]
+    },
+    {
+      "id": "baker_water",
+      "kind": "help",
+      "friend": "baker", "affinity": 20,
+      "title": {"zh_TW": "麵包店要用的水", "en": "Water for the baker"},
+      "desc": {"zh_TW": "揉麵團要很多水，天亮前就要送到。", "en": "Dough takes a lot of water, before sunrise."},
+      "goals": [{"job": "water", "count": 3}],
+      "gold": 30,
+      "items": [{"item": "bread_loaf", "count": 1}]
+    },
+    {
+      "id": "inn_fruit",
+      "kind": "help",
+      "friend": "innkeeper", "affinity": 20,
+      "title": {"zh_TW": "旅店的水果籃", "en": "The inn's fruit basket"},
+      "desc": {"zh_TW": "今晚客人很多，廚房缺水果。", "en": "A full house tonight, and no fruit in the kitchen."},
+      "goals": [{"job": "fruit", "count": 3}],
+      "gold": 30,
+      "items": [{"item": "potion_mp", "count": 2}]
+    },
+    {
+      "id": "smith_ore",
+      "kind": "help",
+      "friend": "blacksmith", "affinity": 20,
+      "title": {"zh_TW": "鐵匠缺的鐵礦", "en": "Ore for the smith"},
+      "desc": {"zh_TW": "鐵匠願意用好價錢換兩塊鐵礦。", "en": "The smith pays well for two pieces of iron ore."},
+      "goals": [{"item": "mat_iron_ore", "count": 2}],
+      "gold": 60,
+      "items": [{"item": "potion_str", "count": 1}]
+    },
+    {
+      "id": "w_sword",
+      "kind": "weapon",
+      "friend": "bran", "affinity": 20,
+      "title": {"zh_TW": "被偷走的好鋼", "en": "The stolen steel"},
+      "desc": {"zh_TW": "樵夫在林子裡撿到一塊好鋼，幫他把木柴劈完就送你。", "en": "A woodcutter found a piece of fine steel in the forest. Finish his firewood and it is yours."},
+      "goals": [{"job": "chop", "count": 3}, {"item": "mat_iron_ore", "count": 2}],
+      "weapon": "sword",
+      "material": "mat_stolen_steel",
+      "after": "ch_01"
+    },
+    {
+      "id": "w_staff",
+      "kind": "weapon",
+      "friend": "farmer_wife", "affinity": 20,
+      "title": {"zh_TW": "向陽木的木心", "en": "The heart of a sunwood"},
+      "desc": {"zh_TW": "老園丁的向陽木快枯了，把它救活，他願意分你一段木心。", "en": "The gardener's sunwood is drying out. Save it, and he will share a piece of its heart."},
+      "goals": [{"job": "water", "count": 3}, {"item": "mat_mana_shard", "count": 2}],
+      "weapon": "staff",
+      "material": "mat_sunwood_core",
+      "after": "ch_02"
+    },
+    {
+      "id": "w_memory_blade",
+      "kind": "weapon",
+      "friend": "scholar", "affinity": 20,
+      "title": {"zh_TW": "井底的回音水晶", "en": "The echo crystal in the well"},
+      "desc": {"zh_TW": "井底有東西在唱歌。把井水挑乾，就拿得到它。", "en": "Something sings at the bottom of the well. Carry the water out and take it."},
+      "goals": [{"job": "water", "count": 3}, {"item": "mat_mana_shard", "count": 3}],
+      "weapon": "memory_blade",
+      "material": "mat_echo_crystal",
+      "after": "ch_03"
+    },
+    {
+      "id": "w_long_bow",
+      "kind": "weapon",
+      "friend": "archer_scout", "affinity": 20,
+      "title": {"zh_TW": "獵人的老弓筋", "en": "The hunter's old sinew"},
+      "desc": {"zh_TW": "退休的獵人想吃水果，也願意把珍藏的弓筋送人。", "en": "The old hunter longs for fruit, and has a sinew he no longer needs."},
+      "goals": [{"job": "fruit", "count": 4}, {"item": "mat_bowstring", "count": 2}],
+      "weapon": "long_bow",
+      "material": "mat_tithe_sinew",
+      "after": "ch_03"
+    },
+    {
+      "id": "w_war_hammer",
+      "kind": "weapon",
+      "friend": "blacksmith", "affinity": 20,
+      "title": {"zh_TW": "沉重的舊鐵砧", "en": "The heavy old anvil"},
+      "desc": {"zh_TW": "鐵匠要換新鐵砧，需要木柴燒爐、鐵礦打底。", "en": "The smith wants a new anvil: wood for the furnace, ore for the base. The old one is yours."},
+      "goals": [{"job": "chop", "count": 4}, {"item": "mat_iron_ore", "count": 3}],
+      "weapon": "war_hammer",
+      "material": "mat_warden_anvil",
+      "after": "ch_04"
+    },
+    {
+      "id": "w_greatsword",
+      "kind": "weapon",
+      "friend": "dwarf", "affinity": 20,
+      "title": {"zh_TW": "巨人的鋼錠", "en": "The giant's ingot"},
+      "desc": {"zh_TW": "要熔開這塊巨大的鋼錠，得燒三天三夜的火。", "en": "It takes three days of fire to melt this giant ingot free."},
+      "goals": [{"job": "chop", "count": 4}, {"job": "water", "count": 4}, {"item": "mat_steel_ingot", "count": 1}],
+      "weapon": "greatsword",
+      "material": "mat_giant_ingot",
+      "after": "ch_06"
+    }
+  ]
+}

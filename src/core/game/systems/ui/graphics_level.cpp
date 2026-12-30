@@ -17,7 +17,7 @@ int toms::cGraphicsLevel::f_Download(int l_iLevel) const {
 }
 
 int toms::cGraphicsLevel::f_Current() const {
-    const int l_iLevel = toms::gfx::f_LevelOf(m_oSettings.m_arrGfx.data(), m_oSettings.m_iBattle3D);
+    const int l_iLevel = toms::gfx::f_LevelOf(m_oSettings.m_arrGfx.data(), m_oSettings.m_iBattle3D, m_bPhone);
     // (Auto with a download chosen before there were levels stays Auto)
     const bool l_bOtherFiles = l_iLevel >= 0 && l_iLevel != toms::gfx::g_iLevelAuto && f_NeedsRestart(l_iLevel);
     return l_bOtherFiles ? toms::gfx::g_iLevelCustom : l_iLevel;
@@ -43,7 +43,7 @@ void toms::cGraphicsLevel::f_Apply(int l_iLevel) {
     if (l_iLevel < 0 || l_iLevel >= f_RowCount()) return;
     const bool l_bFiles = m_oFileGate.f_DownloadUnchosen() || f_NeedsRestart(l_iLevel);
     for (int l_iO = 0; l_iO < toms::gfx::g_iCount; ++l_iO)
-        if (l_iO != toms::gfx::g_iTextSize) m_oSettings.m_arrGfx[(size_t)l_iO] = toms::gfx::f_LevelChoice(l_iLevel, l_iO);
+        if (l_iO != toms::gfx::g_iTextSize) m_oSettings.m_arrGfx[(size_t)l_iO] = toms::gfx::f_LevelChoice(l_iLevel, l_iO, m_bPhone);
     m_oSettings.m_iBattle3D = toms::gfx::f_LevelBattle3D(l_iLevel);
     toms::f_EnsureSaveDir(toms::f_DefaultSaveDir());
     toms::f_SaveGameSettings(toms::f_SettingsPath(), m_oSettings);

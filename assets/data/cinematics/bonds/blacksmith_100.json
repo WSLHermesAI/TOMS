@@ -1,0 +1,192 @@
+{
+ "id": "blacksmith_100",
+ "title": {
+  "zh_TW": "他的名字",
+  "en": "A Name in the Steel"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [40.2, 25.8]
+  },
+  {
+   "at": [22.5, 29.9]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "blacksmith",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "blacksmith": {
+   "actor": "folk_blacksmith",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.blacksmith.name",
+   "color": "#d5c4ff"
+  },
+  "villager": {
+   "actor": "folk_villager",
+   "at": "guest",
+   "face": "blacksmith",
+   "height": 1.6,
+   "name": "npc.villager.name",
+   "color": "#ffd98a"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0],
+  "guest": [1.9, 0, -0.55],
+  "guest2": [-1.9, 0, -0.65]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["blacksmith", "leo_at", "villager"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["blacksmith", "leo_at", "villager"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "blacksmith"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["blacksmith"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "blacksmith", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "blacksmith", "text": {"zh_TW": "好刀，鐵匠會刻上自己的名字。", "en": "On a good blade a smith cuts his name."}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["villager"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "villager", "do": "clip", "clip": "look"},
+    {"at": 150, "who": "villager", "do": "sign", "sign": "…", "ms": 1500},
+    {"at": 0, "who": "blacksmith", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "villager", "text": {"zh_TW": "這一把，刻的是別人的。", "en": "This one bears another name."}}
+   ]
+  },
+  {
+   "id": "line3",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["blacksmith", "leo", "villager"], "turn": -12}
+   ],
+   "actors": [
+    {"at": 150, "who": "leo", "do": "sign", "sign": "!", "ms": 1500},
+    {"at": 0, "who": "blacksmith", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "「里歐」……為什麼是我？", "en": "\"Leo\"... why me?"}}
+   ]
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["blacksmith"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "blacksmith", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "blacksmith", "text": {"zh_TW": "鐵是我打的。可是火，是你帶回來的。", "en": "The iron is my work. But you brought back the fire."}}
+   ]
+  },
+  {
+   "id": "line5",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["blacksmith", "leo", "villager"], "turn": -12}
+   ],
+   "actors": [
+    {"at": 100, "who": "villager", "do": "clip", "clip": "cheer"},
+    {"at": 150, "who": "villager", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "blacksmith", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "villager", "text": {"zh_TW": "他今年說的話，都在剛剛那兩句裡了！", "en": "Those were all his words for this year!"}}
+   ]
+  },
+  {
+   "id": "line6",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["blacksmith", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "blacksmith", "do": "clip", "clip": "hop"},
+    {"at": 150, "who": "blacksmith", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "villager", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "blacksmith", "text": {"zh_TW": "哈！……閉嘴，老頭。", "en": "Ha! ...Quiet, old man."}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["blacksmith", "leo", "villager"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "blacksmith", "do": "clip", "clip": "cheer"},
+    {"at": 250, "who": "blacksmith", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"},
+    {"at": 300, "who": "villager", "do": "clip", "clip": "cheer"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_win", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst_big", "on": "blacksmith", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_blacksmith", "folk_villager"],
+  "places": ["town"],
+  "effects": ["star_burst_big"],
+  "sounds": ["sfx.battle_win"],
+  "music": [],
+  "monsters": []
+ }
+}

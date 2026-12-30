@@ -267,6 +267,7 @@ int toms::cBattleSystem::f_BattleFrame(int l_iDtMs) {
         m_oCs.m_iGuardLockMs = std::max(0, m_oCs.m_iGuardLockMs - l_iDtMs);
     }
     m_oCs.m_iCamMs = std::max(0, m_oCs.m_iCamMs - l_iDtMs);
+    m_oCs.m_oTouch.f_AgeMarks(l_iDtMs);   // each answer's mark fades on, also in a hit's pause and after the last blow (the bow's yellow ring stayed)
     f_StepApproach(l_iDtMs);
     f_StepShots(l_iDtMs);
     m_oCs.m_iCellsPopMs += l_iDtMs;

@@ -1,0 +1,160 @@
+{
+ "id": "fisherman_70",
+ "title": {
+  "zh_TW": "破網",
+  "en": "The Torn Net"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [47.5, 45.6],
+   "people": 10
+  },
+  {
+   "at": [21.5, 36.6]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "fisherman",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "fisherman": {
+   "actor": "folk_fisherman",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.fisherman.name",
+   "color": "#ffd98a"
+  },
+  "weaver": {
+   "actor": "folk_weaver",
+   "at": "guest",
+   "face": "fisherman",
+   "height": 1.6,
+   "name": "npc.weaver.name",
+   "color": "#d5c4ff"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0],
+  "guest": [1.9, 0, -0.55],
+  "guest2": [-1.9, 0, -0.65]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["fisherman", "leo_at", "weaver"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["fisherman", "leo_at", "weaver"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "fisherman"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["fisherman"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "fisherman", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "weaver", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "fisherman", "text": {"zh_TW": "這張網，補了兩百多次。原來的線，一條都不剩了。", "en": "I have mended this net more than two hundred times. Not one of the first threads is left."}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["leo"], "side": 1}
+   ],
+   "actors": [
+    {"at": 150, "who": "leo", "do": "sign", "sign": "…", "ms": 1500},
+    {"at": 0, "who": "fisherman", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "weaver", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "那它還是原來那張網嗎？", "en": "Then is it still the same net?"}}
+   ]
+  },
+  {
+   "id": "line3",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["fisherman", "leo", "weaver"], "turn": -12}
+   ],
+   "actors": [
+    {"at": 100, "who": "weaver", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "fisherman", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "weaver", "text": {"zh_TW": "我也想知道。線都是我給的。", "en": "I would like to know, too. All the thread was mine."}}
+   ]
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["fisherman"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "fisherman", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "weaver", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "fisherman", "text": {"zh_TW": "它還是會抓魚，還是有海的味道。人也一樣，補一補，還是自己。", "en": "It still catches fish, and still smells of the sea. People are the same. Mended, they are still themselves."}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["fisherman", "leo", "weaver"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "fisherman", "do": "clip", "clip": "cheer"},
+    {"at": 250, "who": "fisherman", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"},
+    {"at": 300, "who": "weaver", "do": "clip", "clip": "cheer"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_perfect", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst", "on": "fisherman", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_fisherman", "folk_weaver"],
+  "places": ["town"],
+  "effects": ["star_burst"],
+  "sounds": ["sfx.battle_perfect"],
+  "music": [],
+  "monsters": []
+ }
+}

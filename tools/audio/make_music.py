@@ -10,10 +10,12 @@ Change --seed for another take of the same words. Runs entirely on this PC.
 
 It starts the ComfyUI of AIGamestyle/_comfyui if nothing answers at 127.0.0.1:8188, and stops it again afterwards.
 --model: xl-sft (ACE-Step 1.5 XL SFT, the default: 50 steps, slower, better), stable3 (Stable Audio 3 Medium: instrumental only, up to
-6 minutes; --bpm and --key are written into its words) or turbo (the first ACE-Step 1.5). Their files: MODELS below.
+6 minutes; --bpm and --key are written into its words), ace-flash (ACE-Music-V1-Flash: the game's music since 2026-12-30; it needs a newer
+ComfyUI, a second one: NEW_COMFY below) or turbo (the first ACE-Step 1.5). Their files: MODELS below.
 """
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
@@ -33,10 +35,12 @@ MODELS = {   # each file: the folder of ComfyUI's models it is in, its name
     'xl-sft': [('diffusion_models', 'acestep_v1.5_xl_sft_bf16.safetensors'), ('text_encoders', 'qwen_0.6b_ace15.safetensors'),
                ('text_encoders', 'qwen_1.7b_ace15.safetensors'), ('vae', 'ace_1.5_vae.safetensors')],
     'stable3': [('checkpoints', 'stable_audio_3_medium.safetensors'), ('text_encoders', 't5gemma_b_b_ul2.safetensors')],
+    'ace-flash': [('checkpoints', 'ace_music_v1_flash_int8_convrot.safetensors')],
     'turbo': [('checkpoints', 'ace_step_1.5_turbo_aio.safetensors')],
 }
 SAVE_DB = -9   # the model's sound can go over full scale, and a FLAC cuts that flat (a harsh sound): it is saved this much quieter
 SERVER = 'http://127.0.0.1:8188'
+NEW_COMFY = Path(os.environ.get('TOMS_NEW_COMFY', 'D:/Work/AI/ComfyUI-d3d'))   # ComfyUI 0.50 or newer, at port 8190 (docs/engine/22 section 9)
 OUT = ROOT / 'Build' / 'art_out' / 'audio' / 'music'
 LOOP_FADE_S = 1.5
 EXTRA_S = 6.0
@@ -50,11 +54,19 @@ def answering():
         return False
 
 
+def use_new_comfy():
+    """From now on the second, newer ComfyUI: it runs every model here, ace-flash only there."""
+    global SERVER, COMFY, VENV_PY
+    SERVER, COMFY, VENV_PY = 'http://127.0.0.1:8190', NEW_COMFY, NEW_COMFY / '.venv' / 'Scripts' / 'python.exe'
+    if not VENV_PY.is_file():
+        sys.exit(f'the newer ComfyUI is not in {NEW_COMFY}: see docs/engine/22_AUDIO_GENERATION.md section 9')
+
+
 def start_server():
     print('starting ComfyUI (hidden) ...', flush=True)
     # --disable-all-custom-nodes: music needs none of the art add-ons, and they start slowly.
     log = open(ROOT / 'Build' / 'art_out' / 'audio' / 'comfyui.log', 'w', encoding='utf-8', errors='replace')
-    process = subprocess.Popen([str(VENV_PY), 'main.py', '--disable-auto-launch', '--port', '8188', '--disable-all-custom-nodes'], cwd=COMFY, stdout=log, stderr=log,
+    process = subprocess.Popen([str(VENV_PY), 'main.py', '--disable-auto-launch', '--port', SERVER.rsplit(':', 1)[1], '--disable-all-custom-nodes'], cwd=COMFY, stdout=log, stderr=log,
                                creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
     end = time.time() + 240
     while time.time() < end:
@@ -92,6 +104,18 @@ def graph(args, seed, seconds):
             '6': {'class_type': 'KSampler', 'inputs': {
                 'model': ['1', 0], 'positive': ['3', 0], 'negative': ['4', 0], 'latent_image': ['5', 0], 'seed': seed,
                 'steps': args.steps or 8, 'cfg': 1.0, 'sampler_name': 'lcm', 'scheduler': 'simple', 'denoise': args.change if start else 1.0}},
+            **save_nodes(['1', 2]), **save}
+    if args.model == 'ace-flash':   # (audio_ace_music_flash): it writes a score first, then the music
+        said = {'clip': ['1', 1], 'caption': f'{args.tags}, {args.bpm} BPM, 4/4, {args.key}. Instrumental game soundtrack, no lead vocals, no lyrics.', 'lyrics': '', 'duration': seconds, 'seed': seed}
+        return {
+            '1': {'class_type': 'CheckpointLoaderSimple', 'inputs': {'ckpt_name': MODELS['ace-flash'][0][1]}},
+            '2': {'class_type': 'AceMusicFlashGenerateABC', 'inputs': {**said, 'max_abc_tokens': 8192, 'plan_mode': 'generate', 'plan_mode.plan_temperature': 1.0, 'plan_mode.plan_top_k': 30, 'plan_mode.plan_top_p': 0.9}},
+            '3': {'class_type': 'TextEncodeAceMusicFlash', 'inputs': {**said, 'use_abc': False, 'plan_mode': 'use supplied plan', 'plan_mode.plan': ['2', 1], 'abc': ['2', 0]}},
+            '4': {'class_type': 'ConditioningZeroOut', 'inputs': {'conditioning': ['3', 0]}},
+            '5': {'class_type': 'EmptyAceMusicFlashLatentAudio', 'inputs': {'seconds': ['3', 1], 'batch_size': 1}},
+            '6': {'class_type': 'KSampler', 'inputs': {
+                'model': ['1', 0], 'positive': ['3', 0], 'negative': ['4', 0], 'latent_image': ['5', 0], 'seed': seed,
+                'steps': args.steps or 15, 'cfg': 1.0, 'sampler_name': 'ab3', 'scheduler': 'simple', 'denoise': 1.0}},
             **save_nodes(['1', 2]), **save}
     if args.model == 'xl-sft':
         files = MODELS['xl-sft']
@@ -213,6 +237,8 @@ def main():
     args = p.parse_args()
 
     OUT.mkdir(parents=True, exist_ok=True)
+    if args.model == 'ace-flash':
+        use_new_comfy()
     made_server = None if answering() else start_server()
     try:
         for folder, name in MODELS[args.model]:   # (asked of ComfyUI: its models can be in several folders)

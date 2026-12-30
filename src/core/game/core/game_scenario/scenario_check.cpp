@@ -17,12 +17,14 @@
 #include "overlays.h"
 #include "story_system.h"
 #include "town_view.h"
+#include "town_work.h"
 #include "mini_map.h"
 #include "walk_camera.h"
 #include "walk_view3d.h"
 #include "battle_system.h"
 #include "game_internal.h"
 #include "game_names.h"
+#include "work_names.h"
 #include "game_settings.h"
 #include "game_state.h"
 #include "mission_system.h"
@@ -413,6 +415,12 @@ void cGame::f_CheckBattle(toms::sScenarioReport& l_oRep) const {
         if (l_jT.contains(toms::field::g_pszTown)) {   // the 3D town: "" closed, "town" all of it, "hero" the camera behind him (docs/gameplay/39)
             const std::string l_strHas = !m_oTown.f_IsOpen() ? std::string() : std::string(m_oTown.f_OnHero() ? toms::field::g_pszHero : toms::field::g_pszTown);
             if (l_strHas != l_jT[toms::field::g_pszTown].get<std::string>()) l_oRep.f_Fail("the town shows \"" + l_strHas + "\", expected \"" + l_jT[toms::field::g_pszTown].get<std::string>() + "\"");
+        }
+        if (const int l_iPage = (int)m_oWorkState.m_ePage; l_iPage != l_jT.value(toms::field::g_pszWorkPage, l_iPage)) l_oRep.f_Fail("the town's board is on page " + std::to_string(l_iPage) + ", expected " + l_jT[toms::field::g_pszWorkPage].dump());   // docs/gameplay/50
+        if (l_jT.contains(toms::field::g_pszWorkRows)) {
+            toms::sUiWork l_oUi;
+            m_oWork.f_Build(l_oUi);
+            if ((int)l_oUi.m_vRows.size() < l_jT[toms::field::g_pszWorkRows].get<int>()) l_oRep.f_Fail("the board shows " + std::to_string(l_oUi.m_vRows.size()) + " rows, expected " + l_jT[toms::field::g_pszWorkRows].dump() + " or more");
         }
         const toms::cTownCrowd& l_oCrowd = m_oTown.f_Crowd();   // its people (docs/gameplay/40): how many live there; at least so many out; one talked to
         int l_iLive = 0;

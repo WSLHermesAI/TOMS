@@ -119,10 +119,19 @@ std::shared_ptr<cGltfRenderer::sGpuModel> cGltfRenderer::f_Upload(const gltf::sM
                 l_oG.m_oVb = bgfx::createVertexBuffer(l_pMem, m_upImpl->m_oLayout);
             }
             const bool l_bBig = l_oP.m_vPosition.size() > 65535;
+            std::vector<uint32_t> l_vI32 = l_oP.m_vIndices;   // the full mesh's, then each lighter copy's (gltf/gltf_lod.h)
+            const auto l_fnAppend = [&](const std::vector<gltf::sMeshLod>& l_vLods, std::vector<uint32_t>& l_vStart) {
+                for (const gltf::sMeshLod& l_oLod : l_vLods) {
+                    l_vStart.push_back((uint32_t)l_vI32.size());
+                    l_vI32.insert(l_vI32.end(), l_oLod.m_vIndices.begin(), l_oLod.m_vIndices.end());
+                }
+            };
+            l_fnAppend(l_oP.m_vLods, l_oG.m_vLodStart);
+            l_fnAppend(l_oP.m_vShadowLods, l_oG.m_vShadowLodStart);
             if (l_bBig) {
-                l_oG.m_oIb = bgfx::createIndexBuffer(bgfx::copy(l_oP.m_vIndices.data(), uint32_t(l_oP.m_vIndices.size() * 4)), BGFX_BUFFER_INDEX32);
+                l_oG.m_oIb = bgfx::createIndexBuffer(bgfx::copy(l_vI32.data(), uint32_t(l_vI32.size() * 4)), BGFX_BUFFER_INDEX32);
             } else {
-                std::vector<uint16_t> l_vI16(l_oP.m_vIndices.begin(), l_oP.m_vIndices.end());
+                std::vector<uint16_t> l_vI16(l_vI32.begin(), l_vI32.end());
                 l_oG.m_oIb = bgfx::createIndexBuffer(bgfx::copy(l_vI16.data(), uint32_t(l_vI16.size() * 2)));
             }
             l_oG.m_uIndexCount = (uint32_t)l_oP.m_vIndices.size();

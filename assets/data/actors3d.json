@@ -89,7 +89,8 @@
    "blendMs": 110,
    "loops": ["idle", "charge", "walk", "run", "ease"],
    "aliases": {"attack_2": "attack", "attack_3": "attack", "attack_4": "attack_big", "win_big": "win", "win_par": "win", "lose": "die", "parry": "hurt"},
-   "hitMs": {"attack": 180, "attack_big": 620}
+   "hitMs": {"attack": 180, "attack_big": 620},
+   "pace": {"walk": 0.95, "run": 2.25}
   },
   "hero_sword": {
    "base": "hero",
@@ -328,7 +329,8 @@
    "scale": 0.947,
    "fxAt": "bone_5",
    "blendMs": 220,
-   "loops": ["idle", "walk", "look", "talk", "nod", "sway", "hop", "tied", "struggle", "scared", "kneel", "cheer", "wave", "run"]
+   "loops": ["idle", "walk", "look", "talk", "nod", "sway", "hop", "tied", "struggle", "scared", "kneel", "cheer", "wave", "run"],
+   "pace": {"walk": 0.95, "run": 2.25}
   },
   "folk_baker": {"base": "folk", "model": "actors3d/folk_baker.glb", "scale": 0.876},
   "folk_baker_tied": {"base": "folk_baker", "attach": [{"name": "rope", "model": "actors3d/prop_rope_baker.glb", "bone": "bone_2", "at": [0.0466, -0.618, -0.1442], "turn": [11.33, -12.21, 3.35]}]},

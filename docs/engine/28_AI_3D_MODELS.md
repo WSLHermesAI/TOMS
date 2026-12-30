@@ -162,3 +162,41 @@ Vorkath's UniRig files are kept in `Build/art_out/models/unirig_kept/`, on the o
 
 - **Switching to the lighter copy** when a building is far from the camera.
 - **One shared texture** for the pieces of a town level.
+
+## 9. Motions from text: Kimodo, a trial (2026-12-30)
+
+NVIDIA's Kimodo makes a human motion from a sentence. `kimodo.cpp` (localai-org, Apache-2.0) runs it without Python or CUDA. Two of its motions are the
+hero's sword attack and hit since the same day ([29](29_3D_HERO.md) §3c); the owner: "new one is better".
+
+- **Where:** `D:\Work\AI\kimodo.cpp`, 9.1 GB with the models; `build_windows.cmd` there builds it. Changed for Windows: `src/ggml_weights.cpp` (`setenv`),
+  `CMakeLists.txt` (the library is static). Set `GGML_VK_DISABLE_COOPMAT`, `GGML_VK_DISABLE_COOPMAT2` and `GGML_VK_DISABLE_F16` to 1: the program does so itself on Linux only.
+- **Cost on the RTX 4070:** 10 to 15 seconds for 2 to 4 seconds of motion, about 2 GB of graphics memory for one and up to 3.9 GB after 16 in a row (`KIMODO_TEXT_LAYER_CHUNK=8`).
+- **Licence:** only the SOMA models (NVIDIA Open Model License, commercial use allowed); never the SMPL-X ones (research only). The text model is under Meta's Llama 3 terms.
+- **The trial:** a walk, a sword swing (two sentences) and being hit, four tries each, moved from its 30-joint skeleton to the hero's in Blender.
+- **Left to do for real use:** cut and time each clip to the game's hit moments, begin and end in the game's stance, close the walk's loop, take out the way he moves.
+  It knows nothing of the weapon: only the hand moves it, and a try can swing with the wrong arm. Bow, staff, people and monsters were not tried.
+
+## 10. Sharper models: Direct3D-V3 1.1, in use (2026-12-31)
+
+Direct3D-V3 1.1 (DreamTechAI, MIT; its picture reader is Meta's DINOv3, under Meta's own licence) does not make a model from nothing. It takes
+the TRELLIS.2 model and the same front picture, and makes the shape and the colours again, finer. Tried on the hero
+and Cragmaul on 2026-12-30; the owner chose it, and the hero, Leo at 22 and all 25 bosses were made again with it. The low-poly monsters and the town's people were not.
+
+`python tools/model3d/refine_model.py <names>`, then `metal_parts.py` and `make_actors_3d.py`. The new model stands exactly where the old one did, on the same
+skeleton, so the clips and settings stay. What it replaced is in `Build/art_out/models/before_refine/`.
+
+- **Where it is:** a ComfyUI of its own, `D:\Work\AI\ComfyUI-d3d` (0.50.0, port 8190); the working one stays at 0.44.2. The models are in
+  `D:\Work\AI\models`. The colour step is not in ComfyUI yet: pull request #18720 (still a draft) is applied to that copy only.
+- **What it costs on the RTX 4070:** 161 to 172 s for the hero and 431 s for Cragmaul, after TRELLIS.2's 66 to 77 s. The card was at 11 to 11.9 GB of
+  12 (other programs included), so close other programs that use the card.
+- **Better:** the hero's face is real shape (TRELLIS.2 leaves it nearly blank, so §4's `--face` paints one on); cloth folds, buckle, emblem,
+  hem; Cragmaul's fur, brow, teeth, crystal and chains.
+- **It follows the picture closely.** The first hero frowned because `a_2.png` does; the friendly face had to be put into the picture first. Light
+  painted into the picture stays too: Cragmaul's back came out bright blue from the picture's blue rim light. Use evenly lit pictures.
+- **Sides and back:** it gets pictures of the old model from the back, left and right, with their colours matched to the painted front. For seven bosses
+  (`BY_HISTOGRAM` in the script) that put wrong colours on the back, such as yellow on the slime king's white fur; they use a gentler matching (histogram, half strength).
+- **The skin must be closed, finely.** Straight from the model it has gaps, and `lighten.py --detail 700` then loses the body. ComfyUI's
+  "Remesh" step (`solid`) closes it, but at its template's 384 the face is gone: use 1024.
+- **The light copy:** 30,000 triangles straight from the fine shape, with its detail baked into a normal map, looked better than `lighten.py`.
+- **Size in the game:** 30,000 triangles for the hero and Leo, 20,000 for a boss (it was 14,000). The 27 files are 86.0 MB together, they were 83.1 MB.
+- **Colours that moved:** the hive bear's hat (orange to yellow), the bell warden (green to bronze), Astrowl's wings (bluer), Vorkath's face (whiter).

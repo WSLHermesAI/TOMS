@@ -14,7 +14,7 @@ namespace toms {
 namespace {
 constexpr float g_fJump = 2.5f;          // metres: farther than this he was put there (a stair, a door): no walk
 constexpr float g_fStillMs = 120.0f;     // his legs stop this long after he does (a held arrow steps again sooner)
-constexpr float g_fRunFrom = 2.6f;       // metres a second
+constexpr float g_fRunFrom = 2.6f, g_fWalkFrom = 2.2f;   // metres a second: above the first he runs, below the second he walks again
 }  // namespace
 
 cWalkHero3D::cWalkHero3D() = default;
@@ -54,9 +54,11 @@ bool cWalkHero3D::f_Draw(cActorCast& l_oCast, cIRenderer* l_pRen, const sWalkHer
     m_dClockMs = l_oF.m_dClockMs;
     f_Move(l_oF, l_fMs);
     const bool l_bGoing = m_fStillMs < g_fStillMs && m_fSpeed > 0.05f;
-    m_upActor->f_Play(!l_bGoing ? state::g_pszIdle : m_fSpeed >= g_fRunFrom ? state::g_pszRun : state::g_pszWalk, false);
+    const bool l_bRun = m_fSpeed >= (m_upActor->f_Clip() == state::g_pszRun ? g_fWalkFrom : g_fRunFrom);
+    m_upActor->f_Play(!l_bGoing ? state::g_pszIdle : l_bRun ? state::g_pszRun : state::g_pszWalk, false);
     if (!l_bGoing) m_fSpeed = 0.0f;
     m_upActor->f_Stand(m_v3Feet, m_fYaw, l_oF.m_fHeight);
+    if (l_bGoing) m_upActor->f_PaceTo(m_fSpeed, 0.6f, 1.6f);   // (his feet do not slide)
     m_upActor->f_Update(l_fMs);
     m_upActor->f_Draw(l_pRen, glm::vec4(1.0f, 1.0f, 1.0f, l_oF.m_fAlpha));
     return true;

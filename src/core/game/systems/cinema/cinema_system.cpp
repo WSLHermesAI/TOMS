@@ -4,6 +4,7 @@
 #include "Audio.h"
 #include "actor_cast.h"
 #include "battle_view_state.h"
+#include "bond_names.h"
 #include "cinema_names.h"
 #include "field_keys.h"
 #include "game_names.h"
@@ -53,7 +54,8 @@ bool cCinemaSystem::f_Start(const nlohmann::json& l_jScene, int l_iStep, const s
     if (!l_pPlace) return false;
     m_jStage = *l_pPlace;
     m_strFor = l_strFor;
-    m_oPeople.f_Start(l_oScene, m_oGear.f_Equipped().m_strWeaponId);
+    m_bTown = l_oScene.m_strPlace == cinema_word::g_pszTown;
+    m_oPeople.f_Start(l_oScene, m_oGear.f_Equipped().m_strWeaponId, m_bTown ? m_v3TownSpot : glm::vec3(0.0f));
     m_oCamera.f_Reset();
     m_bReady = m_bShown = m_bSkipKey = m_bSkipButton = false;
     m_iWaitedMs = 0;
@@ -103,6 +105,7 @@ void cCinemaSystem::f_Stop() {
     m_oPreview = sPreview{};
     m_bOwnView = m_bShown = false;
     m_jStage = nlohmann::json();
+    m_bTown = false;
 }
 
 void cCinemaSystem::f_End(bool l_bSeen) {
@@ -261,8 +264,8 @@ void cCinemaSystem::f_FillUi(sUiCinema& l_oU, bool l_bBlack) const {
 
 // ---- the host ----
 
-const nlohmann::json* cCinemaSystem::f_Stage() const { return f_ShowsPlace() && m_jStage.is_object() ? &m_jStage : nullptr; }
-nlohmann::json cCinemaSystem::f_StageAhead() const { return m_oCinemaState.m_bOn && m_jStage.is_object() ? m_jStage : nlohmann::json(); }
+const nlohmann::json* cCinemaSystem::f_Stage() const { return f_ShowsPlace() && !m_bTown && m_jStage.is_object() ? &m_jStage : nullptr; }
+nlohmann::json cCinemaSystem::f_StageAhead() const { return m_oCinemaState.m_bOn && !m_bTown && m_jStage.is_object() ? m_jStage : nlohmann::json(); }
 
 sBattle3DCamera cCinemaSystem::f_Camera(const glm::vec2& l_v2Device, const glm::vec4& l_v4Canvas) {
     m_oCamera.f_SetPicture(l_v4Canvas.z, l_v4Canvas.w);
@@ -272,6 +275,17 @@ sBattle3DCamera cCinemaSystem::f_Camera(const glm::vec2& l_v2Device, const glm::
     l_oC.m_v3Look = l_oV.m_v3Look;
     l_oC.m_fFovYDeg = l_oV.m_fFovY;   // the canvas's height; the window may be higher than it
     if (l_v4Canvas.w > 0.0f) l_oC.m_fFovYDeg = std::min(120.0f, glm::degrees(2.0f * std::atan(std::tan(glm::radians(l_oV.m_fFovY) * 0.5f) * l_v2Device.y / l_v4Canvas.w)));
+    return l_oC;
+}
+
+sWalk3DCamera cCinemaSystem::f_TownCamera() {   // (for the window as the last frame had it)
+    const glm::vec2 l_v2Screen(m_pRen ? (float)m_pRen->f_Width() : 16.0f, m_pRen ? (float)m_pRen->f_Height() : 9.0f);
+    const bool l_bSeen = m_v2Device.y > 0.0f;
+    const sBattle3DCamera l_oB = f_Camera(l_bSeen ? m_v2Device : l_v2Screen, l_bSeen ? m_v4Design : glm::vec4(0.0f, 0.0f, l_v2Screen));
+    sWalk3DCamera l_oC;
+    l_oC.m_v3Eye = l_oC.m_v3EyeTarget = l_oB.m_v3Eye;
+    l_oC.m_v3Look = l_oC.m_v3LookTarget = l_oB.m_v3Look;
+    l_oC.m_fFovYDeg = l_oB.m_fFovYDeg;
     return l_oC;
 }
 

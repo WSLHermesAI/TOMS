@@ -4,6 +4,8 @@
 
 #include "cinema_names.h"
 #include "field_keys.h"
+#include "bond_names.h"
+#include "work_names.h"
 #include "ui_names.h"   // toms::ui: the names the .rml / .rcss files use
 #include "ui_state.h"
 
@@ -44,6 +46,41 @@ void f_RegisterMenuTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszY, &sUiSceneSign::m_fY);
     }
     l_oC.RegisterArray<std::vector<sUiSceneSign>>();
+    if (auto l_oS = l_oC.RegisterStruct<sUiWorkRow>()) {
+        l_oS.RegisterMember(toms::ui::g_pszSection, &sUiWorkRow::m_strSection);
+        l_oS.RegisterMember(toms::ui::g_pszPic, &sUiWorkRow::m_strPic);
+        l_oS.RegisterMember(toms::ui::g_pszWorkLook, &sUiWorkRow::m_strLook);
+        l_oS.RegisterMember(toms::ui::g_pszTitle, &sUiWorkRow::m_strTitle);
+        l_oS.RegisterMember(toms::ui::g_pszDesc, &sUiWorkRow::m_strDesc);
+        l_oS.RegisterMember(toms::ui::g_pszGoal, &sUiWorkRow::m_strGoal);
+        l_oS.RegisterMember(toms::ui::g_pszReward, &sUiWorkRow::m_strReward);
+        l_oS.RegisterMember(toms::ui::g_pszState, &sUiWorkRow::m_strState);
+        l_oS.RegisterMember(toms::ui::g_pszButton, &sUiWorkRow::m_strButton);
+        l_oS.RegisterMember(toms::ui::g_pszBar, &sUiWorkRow::m_strBar);
+        l_oS.RegisterMember(toms::ui::g_pszSelected, &sUiWorkRow::m_bSelected);
+    }
+    l_oC.RegisterArray<std::vector<sUiWorkRow>>();
+    if (auto l_oS = l_oC.RegisterStruct<sUiWork>()) {
+        l_oS.RegisterMember(toms::ui::g_pszVisible, &sUiWork::m_bVisible);
+        l_oS.RegisterMember(toms::ui::g_pszPage, &sUiWork::m_iPage);
+        l_oS.RegisterMember(toms::ui::g_pszTitle, &sUiWork::m_strTitle);
+        l_oS.RegisterMember(toms::ui::g_pszNoteLine, &sUiWork::m_strNoteLine);
+        l_oS.RegisterMember(toms::ui::g_pszCloseText, &sUiWork::m_strCloseText);
+        l_oS.RegisterMember(toms::ui::g_pszBackText, &sUiWork::m_strBackText);
+        l_oS.RegisterMember(toms::ui::g_pszTabs, &sUiWork::m_vTabs);
+        l_oS.RegisterMember(toms::ui::g_pszRows, &sUiWork::m_vRows);
+        l_oS.RegisterMember(toms::ui::g_pszPlace, &sUiWork::m_strPlace);
+        l_oS.RegisterMember(toms::ui::g_pszHowText, &sUiWork::m_strHowText);
+        l_oS.RegisterMember(toms::ui::g_pszInfo, &sUiWork::m_strInfo);
+        l_oS.RegisterMember(toms::ui::g_pszCount, &sUiWork::m_strCount);
+        l_oS.RegisterMember(toms::ui::g_pszShout, &sUiWork::m_strShout);
+        l_oS.RegisterMember(toms::ui::g_pszShoutGood, &sUiWork::m_bShoutGood);
+        l_oS.RegisterMember(toms::ui::g_pszShoutSize, &sUiWork::m_fShoutSize);
+        l_oS.RegisterMember(toms::ui::g_pszResultTitle, &sUiWork::m_strResultTitle);
+        l_oS.RegisterMember(toms::ui::g_pszResultScore, &sUiWork::m_strResultScore);
+        l_oS.RegisterMember(toms::ui::g_pszResultLines, &sUiWork::m_strResultLines);
+        l_oS.RegisterMember(toms::ui::g_pszAgainText, &sUiWork::m_strAgainText);
+    }
     if (auto l_oS = l_oC.RegisterStruct<sUiCinema>()) {
         l_oS.RegisterMember(toms::ui::g_pszVisible, &sUiCinema::m_bVisible);
         l_oS.RegisterMember(toms::ui::g_pszBars, &sUiCinema::m_bBars);
@@ -276,6 +313,7 @@ void f_RegisterScreenTypes(Rml::DataModelConstructor& l_oC) {
     if (auto l_oS = l_oC.RegisterStruct<sUiStairs>()) {
         l_oS.RegisterMember(toms::ui::g_pszVisible, &sUiStairs::m_bVisible);
         l_oS.RegisterMember(toms::ui::g_pszQuestion, &sUiStairs::m_strQuestion);
+        l_oS.RegisterMember(toms::ui::g_pszBody, &sUiStairs::m_strBody);
         l_oS.RegisterMember(toms::ui::g_pszYesLabel, &sUiStairs::m_strYesLabel);
         l_oS.RegisterMember(toms::ui::g_pszNoLabel, &sUiStairs::m_strNoLabel);
     }

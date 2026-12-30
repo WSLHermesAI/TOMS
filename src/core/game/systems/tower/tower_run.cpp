@@ -1,6 +1,7 @@
 // tower_run.cpp -- see tower_run.h (docs/gameplay/27 §3).
 #include "tower_run.h"
 #include "field_keys.h"
+#include "work_names.h"
 #include "tower_names.h"
 #include <json.hpp>
 #include <algorithm>
@@ -93,6 +94,7 @@ sTowerRunRules f_TowerRunFromJson(const nlohmann::json& l_jJ) {
         sTowerStory l_oSt;
         l_oSt.m_strId = l_jSt.value(field::g_pszId, std::string());
         l_oSt.m_strTitle = l_jSt.value(field::g_pszTitle, std::string());
+        l_oSt.m_vEventFolders = l_jSt.value(field::g_pszEventFolders, std::vector<std::string>());
         l_oSt.m_bChallenge = l_jSt.value(field::g_pszChallenge, false);
         l_oSt.m_bDeveloperOpen = l_jSt.value(field::g_pszDeveloperOpen, false);
         std::string l_strPrev;

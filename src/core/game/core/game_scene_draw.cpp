@@ -5,6 +5,7 @@
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "imgui_scale.h"   // toms::imgui_scale: the windows' text by the screen
 #include "game_internal.h"
+#include "job_view.h"
 #include "file_gate.h"
 #include "overlays.h"
 #include "previews.h"
@@ -33,8 +34,10 @@ void cGame::f_Draw() {
     // M7 (first slice): an active ending takes over the whole screen the same way the title does
     // -- nothing behind it is meaningful once a run has actually ended (see triggerEnding()).
     if (m_oOverlays.f_EndingActive()) { m_oPreviewSys.f_DrawPreviewAnim(); f_EndSprites(); return; }
+    if (m_oCinema.f_InTown()) { m_pRen->f_SetNode(NODE_STAGE); m_oCinema.f_Draw(); m_oWalkView.f_DrawLoadingCircle(); f_EndSprites(); return; }   // a scene in the town (docs/gameplay/51)
     if (m_oOverlays.f_MainOpen()) {   // the main screen (docs/gameplay/27 §6): outside the tower, no floor behind it, or the 3D town
-        if (f_TownShown()) { m_pRen->f_SetNode(NODE_STAGE); m_oTown.f_Draw(); m_oWalkView.f_DrawLoadingCircle(); }
+        if (m_oWorkState.f_On()) { m_pRen->f_SetNode(NODE_STAGE); m_oJobView.f_Draw(); }   // a job or the board: only that (docs/gameplay/50)
+        else if (f_TownShown()) { m_pRen->f_SetNode(NODE_STAGE); m_oTown.f_Draw(); m_oWalkView.f_DrawLoadingCircle(); }
         f_EndSprites();
         return;
     }

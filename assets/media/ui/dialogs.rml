@@ -9,8 +9,9 @@
 <body data-model="game">
     <div data-if="stairs.visible">
         <div class="fill" id="stairs-dim"></div>
-        <div id="stairs" class="box">
+        <div id="stairs" class="box" data-class-tall="stairs.body != ''">
             <div class="question">{{stairs.question}}</div>
+            <div class="body" data-if="stairs.body != ''">{{stairs.body}}</div>
             <div class="answers">
                 <div class="btn btn-yes" data-event-click="act('stairs', 1)">{{stairs.yes_label}}</div>
                 <div class="btn btn-no" data-event-click="act('stairs', 0)">{{stairs.no_label}}</div>

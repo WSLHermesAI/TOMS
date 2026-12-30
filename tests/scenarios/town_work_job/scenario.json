@@ -1,0 +1,18 @@
+{
+  "_comment": "A job at its sign in the town (docs/gameplay/50 §2): it opens at once; not played (nothing pressed) every log is missed, so it ends with no pay and says what was needed.",
+  "scene": "main",
+  "actors3d": true,
+  "player": {
+    "gold": 100
+  },
+  "test": {
+    "frames": 120,
+    "acts": "main_town@5,work_job_water@30,finishJob:20@70"
+  },
+  "expect": {
+    "gold": 100,
+    "tower": {
+      "workPage": 3
+    }
+  }
+}

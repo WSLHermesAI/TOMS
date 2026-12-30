@@ -1,0 +1,206 @@
+{
+ "id": "mira_100",
+ "title": {
+  "zh_TW": "湯匙騎士團",
+  "en": "The Order of the Spoon"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [40.2, 25.8]
+  },
+  {
+   "at": [22.5, 29.9]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "mira",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "mira": {
+   "actor": "folk_mira",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.mira.name",
+   "color": "#b9e7a0"
+  },
+  "weapon_master": {
+   "actor": "folk_weapon_master",
+   "at": "guest",
+   "face": "mira",
+   "height": 1.6,
+   "name": "npc.old_hero.name",
+   "color": "#ffb3a1"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0],
+  "guest": [1.9, 0, -0.55],
+  "guest2": [-1.9, 0, -0.65]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["mira", "leo_at", "weapon_master"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["mira", "leo_at", "weapon_master"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "mira"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["mira"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "mira", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "mira", "text": {"zh_TW": "我宣布！湯匙騎士團，今天成立！", "en": "I declare the Order of the Spoon founded today!"}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["weapon_master"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "weapon_master", "do": "clip", "clip": "look"},
+    {"at": 150, "who": "weapon_master", "do": "sign", "sign": "…", "ms": 1500},
+    {"at": 0, "who": "mira", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "weapon_master", "text": {"zh_TW": "團員呢？", "en": "And its members?"}}
+   ]
+  },
+  {
+   "id": "line3",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["mira", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "mira", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "mira", "text": {"zh_TW": "我，還有里歐。你可以申請，師父。", "en": "Me and Leo. You may apply, sir."}}
+   ]
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["weapon_master"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "weapon_master", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "mira", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "weapon_master", "text": {"zh_TW": "……我會認真考慮。", "en": "...I shall give it serious thought."}}
+   ]
+  },
+  {
+   "id": "line5",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["mira", "leo", "weapon_master"], "turn": -12}
+   ],
+   "actors": [
+    {"at": 150, "who": "leo", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "mira", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "我們的誓詞是什麼？", "en": "What is our oath?"}}
+   ]
+  },
+  {
+   "id": "line6",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["mira", "leo", "weapon_master"], "turn": 12}
+   ],
+   "actors": [
+    {"at": 100, "who": "mira", "do": "clip", "clip": "cheer"},
+    {"at": 150, "who": "mira", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "mira", "text": {"zh_TW": "「不管挖錯幾次，都要挖出去，然後回來帶大家走！」", "en": "\"However often you dig the wrong way, get out, and come back for the others!\""}}
+   ]
+  },
+  {
+   "id": "line7",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["mira", "leo", "weapon_master"], "turn": -12}
+   ],
+   "actors": [
+    {"at": 100, "who": "leo", "do": "clip", "clip": "win"},
+    {"at": 0, "who": "mira", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "weapon_master", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "不管挖錯幾次！", "en": "However often!"}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["mira", "leo", "weapon_master"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "mira", "do": "clip", "clip": "cheer"},
+    {"at": 250, "who": "mira", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"},
+    {"at": 300, "who": "weapon_master", "do": "clip", "clip": "cheer"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_win", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst_big", "on": "mira", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_mira", "folk_weapon_master"],
+  "places": ["town"],
+  "effects": ["star_burst_big"],
+  "sounds": ["sfx.battle_win"],
+  "music": [],
+  "monsters": []
+ }
+}

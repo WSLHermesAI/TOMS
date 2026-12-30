@@ -15,6 +15,7 @@ inline constexpr const char g_pszAnimMonsterIdle[]      = "anim.monster_idle";  
 inline constexpr const char g_pszAnimNpcIdle[]          = "anim.npc_idle";           // anim anim/npc_idle.anim
 inline constexpr const char g_pszAtlasFx[]              = "atlas.fx";                // atlas atlas/fx.atlas
 inline constexpr const char g_pszAtlasGame[]            = "atlas.game";              // atlas atlas/game.atlas
+inline constexpr const char g_pszAtlasWork[]            = "atlas.work";              // atlas atlas/work.atlas
 inline constexpr const char g_pszBalanceAdjustable[]    = "balance.adjustable";      // file ../../docs/gameplay/balance/adjustableParameters.json
 inline constexpr const char g_pszDataActives[]          = "data.actives";            // json ../data/actives.json
 inline constexpr const char g_pszDataActors3d[]         = "data.actors3d";           // json ../data/actors3d.json
@@ -50,7 +51,9 @@ inline constexpr const char g_pszDataStoryVars[]        = "data.story.vars";    
 inline constexpr const char g_pszDataText[]             = "data.text";               // json ../data/text.json
 inline constexpr const char g_pszDataTowerRun[]         = "data.tower_run";          // json ../data/tower_run.json
 inline constexpr const char g_pszDataTown[]             = "data.town";               // json ../data/town.json
+inline constexpr const char g_pszDataTownBonds[]        = "data.town_bonds";         // json ../data/town_bonds.json
 inline constexpr const char g_pszDataTownPeople[]       = "data.town_people";        // json ../data/town_people.json
+inline constexpr const char g_pszDataTownWork[]         = "data.town_work";          // json ../data/town_work.json
 inline constexpr const char g_pszDataVersion[]          = "data.version";            // json ../data/version.json
 inline constexpr const char g_pszDataWeaponUpgrade[]    = "data.weaponUpgrade";      // json ../data/weapon_upgrade.json
 inline constexpr const char g_pszDataWeaponPlay[]       = "data.weapon_play";        // json ../data/weapon_play.json
@@ -63,6 +66,7 @@ inline constexpr const char g_pszFolderFloors[]         = "folder.floors";      
 inline constexpr const char g_pszFolderNpcs[]           = "folder.npcs";             // folder ../data/npcs
 inline constexpr const char g_pszFolderStages[]         = "folder.stages";           // folder ../data/stages
 inline constexpr const char g_pszFxBattle[]             = "fx.battle";               // particle fx/battle.particle
+inline constexpr const char g_pszFxTownWork[]           = "fx.town_work";            // particle fx/town_work.particle
 inline constexpr const char g_pszMusicBattleCave[]      = "music.battle_cave";       // file music/battle_cave.ogg
 inline constexpr const char g_pszMusicBattleCrypt[]     = "music.battle_crypt";      // file music/battle_crypt.ogg
 inline constexpr const char g_pszMusicBattleCrystal[]   = "music.battle_crystal";    // file music/battle_crystal.ogg
@@ -207,6 +211,7 @@ inline constexpr const char g_pszUiSaveload[]           = "ui.saveload";        
 inline constexpr const char g_pszUiStageSelect[]        = "ui.stage_select";         // file ui/stage_select.rml
 inline constexpr const char g_pszUiStore[]              = "ui.store";                // file ui/store.rml
 inline constexpr const char g_pszUiTitle[]              = "ui.title";                // file ui/title.rml
+inline constexpr const char g_pszUiWork[]               = "ui.work";                 // file ui/work.rml
 inline constexpr const char g_pszWebFiles[]             = "web.files";               // file web_files.json
 // every key, for the test that keeps this file and the manifest the same
 inline constexpr const char* g_arrAll[] = {
@@ -216,6 +221,7 @@ inline constexpr const char* g_arrAll[] = {
     g_pszAnimNpcIdle,
     g_pszAtlasFx,
     g_pszAtlasGame,
+    g_pszAtlasWork,
     g_pszBalanceAdjustable,
     g_pszDataActives,
     g_pszDataActors3d,
@@ -251,7 +257,9 @@ inline constexpr const char* g_arrAll[] = {
     g_pszDataText,
     g_pszDataTowerRun,
     g_pszDataTown,
+    g_pszDataTownBonds,
     g_pszDataTownPeople,
+    g_pszDataTownWork,
     g_pszDataVersion,
     g_pszDataWeaponUpgrade,
     g_pszDataWeaponPlay,
@@ -264,6 +272,7 @@ inline constexpr const char* g_arrAll[] = {
     g_pszFolderNpcs,
     g_pszFolderStages,
     g_pszFxBattle,
+    g_pszFxTownWork,
     g_pszMusicBattleCave,
     g_pszMusicBattleCrypt,
     g_pszMusicBattleCrystal,
@@ -408,22 +417,27 @@ inline constexpr const char* g_arrAll[] = {
     g_pszUiStageSelect,
     g_pszUiStore,
     g_pszUiTitle,
+    g_pszUiWork,
     g_pszWebFiles,
 };
 }  // namespace key
 
 namespace pattern {
-inline constexpr const char g_pszChapter[]    = "chapter";         // ../data/story/chapters/{id}.json
-inline constexpr const char g_pszCinematic[]  = "cinematic";       // ../data/cinematics/{id}.json
-inline constexpr const char g_pszDialogue[]   = "dialogue";        // ../data/dialogue/{id}.json
-inline constexpr const char g_pszFloorStage[] = "floor_stage";     // ../data/story/floors/{id}.stage.json
-inline constexpr const char g_pszStage[]      = "stage";           // ../data/stages/{id}.json
-inline constexpr const char g_pszStyleAtlas[] = "style_atlas";     // styles/{id}/atlas/game.atlas
+inline constexpr const char g_pszChapter[]      = "chapter";         // ../data/story/chapters/{id}.json
+inline constexpr const char g_pszCinematic[]    = "cinematic";       // ../data/cinematics/{id}.json
+inline constexpr const char g_pszDialogue[]     = "dialogue";        // ../data/dialogue/{id}.json
+inline constexpr const char g_pszFloorStage[]   = "floor_stage";     // ../data/story/floors/{id}.stage.json
+inline constexpr const char g_pszJobPlace[]     = "job_place";       // work/{id}.webp
+inline constexpr const char g_pszJobPlaceSoft[] = "job_place_soft";  // work/{id}_soft.webp
+inline constexpr const char g_pszStage[]        = "stage";           // ../data/stages/{id}.json
+inline constexpr const char g_pszStyleAtlas[]   = "style_atlas";     // styles/{id}/atlas/game.atlas
 inline constexpr const char* g_arrAll[] = {
     g_pszChapter,
     g_pszCinematic,
     g_pszDialogue,
     g_pszFloorStage,
+    g_pszJobPlace,
+    g_pszJobPlaceSoft,
     g_pszStage,
     g_pszStyleAtlas,
 };

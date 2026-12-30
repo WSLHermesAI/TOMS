@@ -161,7 +161,7 @@ bool cGameSession::f_Start(const sSessionOptions& l_oOpts, std::string& l_strErr
         std::string l_strWhy;
 #if defined(__EMSCRIPTEN__) || defined(__ANDROID__)   // one thread on the web, a phone's GPU: "low"; Graphics quality High: "medium"
         const auto& l_oSet = m_upGame->f_Settings();
-        const int l_iSea = toms::gfx::f_LevelOf(l_oSet.m_arrGfx.data(), l_oSet.m_iBattle3D) == toms::gfx::g_iLevelHigh ? 1 : 2;
+        const int l_iSea = toms::gfx::f_LevelOf(l_oSet.m_arrGfx.data(), l_oSet.m_iBattle3D, l_oOpts.m_bPhone) == toms::gfx::g_iLevelHigh ? 1 : 2;
 #else
         const int l_iSea = 0;   // "high"
 #endif

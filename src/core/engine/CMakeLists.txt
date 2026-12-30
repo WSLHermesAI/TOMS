@@ -66,7 +66,7 @@ add_library(toms_engine STATIC
     ${E}/perf_window.cpp    # the performance checker's window (F4), its own object (docs/engine/25)
     ${E}/singletons.cpp     # releaseSingletons() at the end of main (docs/engine/15_LEAK_CHECK.md)
     ${E}/gltf_anim_texture.cpp ${E}/gltf_pick.cpp ${E}/gltf_clip_import.cpp ${E}/ocean_sim.cpp
-    ${E}/gltf/gltf_model.cpp ${E}/gltf/mesh_refine.cpp ${E}/gltf/gltf_pose.cpp   # a glTF model: its data, its pose
+    ${E}/gltf/gltf_model.cpp ${E}/gltf/mesh_refine.cpp ${E}/gltf/gltf_lod.cpp ${E}/gltf/gltf_pose.cpp   # a glTF model: its data, its pose
     ${E}/gltf/gltf_file.cpp ${E}/gltf/packed_model.cpp ${E}/gltf/gltf_material_read.cpp ${E}/gltf/gltf_mesh_read.cpp   # reading one, a part each
     ${E}/gltf/gltf_scene_read.cpp ${E}/gltf/gltf_physics_read.cpp
     ${E}/image_decode.cpp   # PNG/JPG (stb_image) and WebP (libwebp: the web build's atlas pages)
@@ -76,10 +76,11 @@ add_library(toms_engine STATIC
     ${E}/md5.cpp ${E}/downloads.cpp)   # the web's files downloaded when needed (docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md)
 toms_target_defaults(toms_engine)
 add_subdirectory(${TOMS_SRC_DIR}/game/pictures ${CMAKE_CURRENT_BINARY_DIR}/pictures)   # decoding pictures, a sky's light: optimised in Debug too
-target_sources(toms_engine PRIVATE $<TARGET_OBJECTS:toms_pictures>)
+target_sources(toms_engine PRIVATE $<TARGET_OBJECTS:toms_pictures> $<TARGET_OBJECTS:toms_meshopt>)
 target_include_directories(toms_engine PUBLIC ${TOMS_THIRD_PARTY_DIR}/stb
                                        PRIVATE ${libwebp_SOURCE_DIR}/src   # <webp/decode.h>
-                                               ${cgltf_SOURCE_DIR})        # cgltf (gltf/gltf_read.h): one header
+                                               ${cgltf_SOURCE_DIR}         # cgltf (gltf/gltf_read.h): one header
+                                               ${bgfx_SOURCE_DIR}/bgfx/3rdparty/meshoptimizer/src)   # gltf/gltf_lod.cpp
 target_link_libraries(toms_engine PUBLIC toms_fx toms_imgui PRIVATE webpdecoder)
 if(NOT EMSCRIPTEN)   # the job system's worker threads (the web gets -pthread from the root CMakeLists)
     find_package(Threads REQUIRED)

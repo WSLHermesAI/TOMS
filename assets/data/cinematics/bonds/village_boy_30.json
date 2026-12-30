@@ -1,0 +1,158 @@
+{
+ "id": "village_boy_30",
+ "title": {
+  "zh_TW": "膽小鬼",
+  "en": "A Coward"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [21.5, 36.6]
+  },
+  {
+   "at": [22.5, 29.9]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "village_boy",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "village_boy": {
+   "actor": "folk_village_boy",
+   "at": "self",
+   "face": "leo",
+   "height": 1.15,
+   "name": "npc.village_boy.name",
+   "color": "#a9e3e0"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["village_boy", "leo_at"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["village_boy", "leo_at"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "village_boy"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["village_boy", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "village_boy", "do": "clip", "clip": "look"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "village_boy", "text": {"zh_TW": "里歐……在塔裡的時候，我躲在木桶裡，一直哭。", "en": "Leo... in the tower I hid in a barrel and cried the whole time."}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["village_boy", "leo"], "turn": 12}
+   ],
+   "actors": [
+    {"at": 100, "who": "village_boy", "do": "clip", "clip": "kneel"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "village_boy", "text": {"zh_TW": "騎士才不會哭。", "en": "Knights do not cry."}}
+   ]
+  },
+  {
+   "id": "line3",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["leo", "village_boy"], "side": 1}
+   ],
+   "actors": [
+    {"at": 0, "who": "village_boy", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "我每次上塔都會怕。上次還被自己的影子嚇到。", "en": "I am scared every time I climb. Last time my own shadow made me jump."}}
+   ]
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["village_boy", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "village_boy", "do": "clip", "clip": "hop"},
+    {"at": 150, "who": "village_boy", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "village_boy", "text": {"zh_TW": "真的？影子有很大嗎？", "en": "Really? Was it a big shadow?"}}
+   ]
+  },
+  {
+   "id": "line5",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 150, "who": "leo", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "village_boy", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "超大！跟我一樣大！", "en": "Huge! As big as me!"}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["village_boy", "leo"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "village_boy", "do": "clip", "clip": "nod"},
+    {"at": 250, "who": "village_boy", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_perfect", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst", "on": "village_boy", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_village_boy"],
+  "places": ["town"],
+  "effects": ["star_burst"],
+  "sounds": ["sfx.battle_perfect"],
+  "music": [],
+  "monsters": []
+ }
+}

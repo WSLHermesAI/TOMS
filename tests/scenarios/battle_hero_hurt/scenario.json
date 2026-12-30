@@ -1,0 +1,18 @@
+{
+  "_comment": "A blow on the standing hero shows on his body (docs/engine/29 §3c): the golem's heavy blow is not guarded, and his own \"hurt\" clip plays as the number appears.",
+  "scene": "battle",
+  "battle3d": true,
+  "actors3d": true,
+  "player": { "equip": ["sword"] },
+  "battle": {
+    "command": "wait",
+    "enemy": "golem",
+    "hp": 9999,
+    "atk_interval_ms": 800,
+    "moves": ["heavy"],
+    "events": [],
+    "rules": { "guard": { "mode": "timing" } }
+  },
+  "test": { "frames": 275 },
+  "expect": { "scene": "battle", "battleEvents": { "hit": 1 }, "battleClip": "hurt" }
+}

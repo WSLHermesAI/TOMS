@@ -60,9 +60,11 @@ private:
     int m_iTitleScrollFrames = 0;
     std::string m_strControlsSelKey;   // Settings > Controls: the same
     int m_iControlsScrollFrames = 0;
+    std::string m_strWorkSelKey;       // the town's board: the same
+    int m_iWorkScrollFrames = 0;
     int m_iInfoScroll = 0;             // the weapon details' steps down done so far (the player menu)
     int m_iInfoResetFrames = 0;        // just opened: shown from its top, once it is laid out
-    static constexpr size_t m_nScreens = 16;
+    static constexpr size_t m_nScreens = 17;
     bool m_arrWasShown[m_nScreens] = {};   // each screen on show last frame (f_Sync dirties a shown or just closed one)
     bool m_bDirtiedOnce = false;           // the first frame dirties every screen
     int m_iScrollFrames = 0;      // frames left to bring it into view (it is laid out a frame later)

@@ -71,6 +71,9 @@ quest walk in town". Main screen > **Town** (城鎮). Today's main screen stays 
   | Release build, first time | 0.9 s | 0.4 s |
   | Release build, later | 0.14 s | 0.15 s |
 
+- **He walks, then runs** (2026-12-30): he sets out walking (1.7 m a second), runs after 1.5 seconds when the way is still long
+  (3.9 m a second), and walks the last 2.5 m. `town.json` `"hero"`: `walkSpeed`, `runAfterMs`, `speed`. A very large `runAfterMs` makes
+  him always walk. His steps: [29](../engine/29_3D_HERO.md) §3b.
 - **People and growing:** built later the same day, doc [40](40_TOWN_PEOPLE.md). Two sizes more, at 4 and 10 rescued people.
 - **Not yet:** places that change their look by level (§4.2), the cyberpunk part, the camera going to a place by its button (Q241), two fingers to zoom.
   The hero is seen only with 3D fighters on; without them a "You" sign marks him.
@@ -533,7 +536,8 @@ the small download. **No real phone has been tried yet** (V5).
   The houses stand closer together than before.
 - **Trees, woods and hills:** trees between the houses, woods all round, mountains at the horizon. A tree stands where a house will
   come and makes room for it when the town grows (`"until"` in `town.json`). Nobody walks through a trunk. A tree close to the camera is not drawn while
-  the camera is inside its leaves.
+  the camera is inside its leaves. **Its shadow stays** (2026-12-30, `cTreeField::f_ChooseShade`, `cGltfRenderer::f_DrawShadow`), and so does that of a lamp or signpost
+  left out because it is right before the camera; before, the shadow went out and came back as the hero walked. The woods throw shadows 24 m farther than their full trees (56 m).
 - **The mill's sails turn** (`"spin"`).
 - **Everybody is in 3D** (Q258): 17 new people, 21 in all ([40](40_TOWN_PEOPLE.md)).
 

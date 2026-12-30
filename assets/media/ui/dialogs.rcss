@@ -14,6 +14,12 @@ body { z-index: 50; }
 #stairs .answers { position: absolute; left: 50px; bottom: 24px; }
 #stairs .answers .btn { display: inline-block; width: 130px; margin-right: 20px; }
 
+/* a question with more to say (stairs.body): as tall as its lines */
+#stairs.tall { margin-left: 0px; margin-top: 0px; transform: translate(-50%, -50%); width: 88%; max-width: 600px; height: auto; padding: 24px 30px 84px 30px; box-sizing: border-box; }
+#stairs.tall .question, #stairs.tall .body { position: relative; left: 0px; right: 0px; top: 0px; }
+#stairs.tall .body { margin-top: 14px; white-space: pre-line; line-height: 1.4; }
+#stairs.tall .answers { left: 30px; bottom: 24px; }
+
 #unlock { left: 50%; top: 50%; margin-left: -210px; margin-top: -90px; width: 420px; height: 180px; }
 #unlock .question { color: #fff3ba; }
 #unlock-ok { position: absolute; right: 24px; bottom: 20px; width: 120px; }
@@ -34,6 +40,7 @@ body.phone .btn      { height: 72px; line-height: 72px; font-size: 32px; }
 body.phone #stairs { margin-left: -310px; margin-top: -130px; width: 620px; height: 260px; }
 body.phone #stairs .answers { left: 70px; bottom: 36px; }
 body.phone #stairs .answers .btn { width: 210px; margin-right: 40px; }
+body.phone #stairs.tall { margin-left: 0px; margin-top: 0px; width: 94%; max-width: 860px; height: auto; padding: 32px 44px 134px 44px; }
 body.phone #unlock { margin-left: -340px; margin-top: -150px; width: 680px; height: 300px; }
 body.phone #unlock-ok { right: 36px; bottom: 32px; width: 200px; }
 body.phone #notice { width: 94%; max-width: 900px; min-height: 260px; padding: 32px 44px 108px 44px; }

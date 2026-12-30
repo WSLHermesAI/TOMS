@@ -33,6 +33,11 @@ weapon", and "the new monster please check DQReference's DQ3 boss monsters, make
   drop it. Buying pays the gold and uses all of them. The monster's unlock dialog adds what is still to collect.
 - A weapon already owned (the weapon trial's pick) is never locked.
 
+**Free for a developer (2026-12-30).** When the game is started from Visual Studio, Buy on anything that cannot be bought (a material or gold is
+missing) asks "Debug: get it for free?" and lists what is missing. Yes gives the item; no gold and no material is taken. Nobody else sees it.
+
+**A second way to a material (2026-12-30):** each of the six special materials also comes from a quest in the town, [50](50_TOWN_WORK.md) §4.
+
 ## 2. The monsters
 
 Each is our own design that takes the **role** of one of Dragon Quest III's bosses (`DQReference/dq3_by_strength.md`:

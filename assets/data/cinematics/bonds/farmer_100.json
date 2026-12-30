@@ -1,0 +1,190 @@
+{
+ "id": "farmer_100",
+ "title": {
+  "zh_TW": "第一棵蘋果樹",
+  "en": "The First Apple Tree"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [9.5, 51.8],
+   "people": 10
+  },
+  {
+   "at": [21.5, 36.6]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "farmer",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "farmer": {
+   "actor": "folk_farmer",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.farmer.name",
+   "color": "#a9e3e0"
+  },
+  "farmer_wife": {
+   "actor": "folk_farmer_wife",
+   "at": "guest",
+   "face": "farmer",
+   "height": 1.6,
+   "name": "npc.farmer_wife.name",
+   "color": "#ffc27a"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0],
+  "guest": [1.9, 0, -0.55],
+  "guest2": [-1.9, 0, -0.65]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["farmer", "leo_at", "farmer_wife"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["farmer", "leo_at", "farmer_wife"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "farmer"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["farmer"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "farmer", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "farmer_wife", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "farmer", "text": {"zh_TW": "這棵樹，是你一歲那年種的。今年，第一次結果。", "en": "I planted this tree when you were one. This year it bears fruit for the first time."}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["farmer_wife"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "farmer_wife", "do": "clip", "clip": "hop"},
+    {"at": 150, "who": "farmer_wife", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "farmer", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "farmer_wife", "text": {"zh_TW": "只有一顆！我每天趕鳥！", "en": "Just one! I chase the birds off it every day!"}}
+   ]
+  },
+  {
+   "id": "line3",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["farmer", "leo", "farmer_wife"], "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "farmer", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "farmer_wife", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "只有一顆，那要給誰吃？", "en": "Only one? Then who gets to eat it?"}}
+   ]
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["farmer"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "farmer", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "farmer_wife", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "farmer", "text": {"zh_TW": "切三份。家人，就是把一顆蘋果切三份，還每個人都覺得自己拿到最大的。", "en": "We cut it in three. A family is one apple cut in three, where everybody thinks they got the biggest piece."}}
+   ]
+  },
+  {
+   "id": "line5",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["farmer", "leo", "farmer_wife"], "turn": -12}
+   ],
+   "actors": [
+    {"at": 100, "who": "farmer_wife", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "farmer", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "farmer_wife", "text": {"zh_TW": "我的真的比較大喔。", "en": "Mine really is bigger, you know."}}
+   ]
+  },
+  {
+   "id": "line6",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["leo"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "leo", "do": "clip", "clip": "win"},
+    {"at": 0, "who": "farmer", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "farmer_wife", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "好甜！", "en": "It is so sweet!"}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["farmer", "leo", "farmer_wife"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "farmer", "do": "clip", "clip": "cheer"},
+    {"at": 250, "who": "farmer", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"},
+    {"at": 300, "who": "farmer_wife", "do": "clip", "clip": "cheer"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_win", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst_big", "on": "farmer", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_farmer", "folk_farmer_wife"],
+  "places": ["town"],
+  "effects": ["star_burst_big"],
+  "sounds": ["sfx.battle_win"],
+  "music": [],
+  "monsters": []
+ }
+}

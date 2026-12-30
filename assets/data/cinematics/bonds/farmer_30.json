@@ -1,0 +1,158 @@
+{
+ "id": "farmer_30",
+ "title": {
+  "zh_TW": "爸爸的手",
+  "en": "Dad's Hands"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [9.5, 51.8],
+   "people": 10
+  },
+  {
+   "at": [21.5, 36.6]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "farmer",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "farmer": {
+   "actor": "folk_farmer",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.farmer.name",
+   "color": "#a9e3e0"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["farmer", "leo_at"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["farmer", "leo_at"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "farmer"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["leo", "farmer"]}
+   ],
+   "actors": [
+    {"at": 0, "who": "farmer", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "爸，你的手好粗喔。", "en": "Dad, your hands are so rough."}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["farmer"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "farmer", "do": "clip", "clip": "look"},
+    {"at": 150, "who": "farmer", "do": "sign", "sign": "…", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "farmer", "text": {"zh_TW": "你的也是了。……讓我看看。", "en": "So are yours, now. ...Let me see."}}
+   ]
+  },
+  {
+   "id": "line3",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["farmer", "leo"], "side": 1}
+   ],
+   "actors": [
+    {"at": 100, "who": "farmer", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "farmer", "text": {"zh_TW": "這是握劍的繭。我本來希望，是拿鋤頭的。", "en": "These come from a sword. I had hoped for a hoe."}}
+   ]
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["leo", "farmer"]}
+   ],
+   "actors": [
+    {"at": 0, "who": "farmer", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "等塔的事結束，我就回來種田。", "en": "When the tower is done, I will come back and farm."}}
+   ]
+  },
+  {
+   "id": "line5",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "close", "of": ["farmer"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "farmer", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "farmer", "text": {"zh_TW": "種什麼都好。在哪裡都好。爸爸只要知道，這雙手有好好洗過。", "en": "Grow whatever you like, wherever you like. All I ask is that you wash these hands."}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["farmer", "leo"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "farmer", "do": "clip", "clip": "nod"},
+    {"at": 250, "who": "farmer", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_perfect", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst", "on": "farmer", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_farmer"],
+  "places": ["town"],
+  "effects": ["star_burst"],
+  "sounds": ["sfx.battle_perfect"],
+  "music": [],
+  "monsters": []
+ }
+}

@@ -1,0 +1,56 @@
+<rml>
+<head>
+    <title>Quests and jobs</title>
+    <link type="text/rcss" href="common.rcss"/>
+    <link type="text/rcss" href="work.rcss"/>
+</head>
+<!-- The town's notice board and its jobs (docs/gameplay/50_TOWN_WORK.md), alone on the screen. work.page: 1 the board,
+     2 a job, 3 what it brought. The job itself and what is behind the board: systems/town/job_view.h, under this. Data: work.* (sUiWork). Buttons: act('work_...') -> toms::cTownWork::f_Event; the taps on a job
+     go to the game (cTownWork::f_Pointer). The pictures: photo/work/, by tools/art/make_work_art.py. -->
+<body data-model="game">
+    <div id="board" data-if="work.page == 1">
+        <div id="b-title">{{work.title}}</div>
+        <div id="b-gold">{{work.note_line}}</div>
+        <div id="b-close" class="wbtn" data-event-click="act('work_close')">{{work.close_text}}</div>
+        <div id="tabs"><div class="tabw" data-for="t, i : work.tabs"><div class="wtab" data-class-selected="t.selected" data-event-click="act('work_tab', i)">{{t.label}}</div></div></div>
+        <div id="rows">
+            <div data-for="r, i : work.rows">
+                <div class="section" data-if="r.section != ''">{{r.section}}</div>
+                <div data-attr-class="'wrow ' + r.look" data-class-selected="r.selected" data-event-click="act('work_hover', i)" data-event-mouseover="act('work_hover', i)">
+                    <div data-attr-class="'pic ' + r.pic"></div>
+                    <div class="side">
+                        <div class="wstate" data-if="r.state != ''">{{r.state}}</div>
+                        <div class="wbtn do" data-if="r.button != ''" data-event-click="act('work_row', i)">{{r.button}}</div>
+                    </div>
+                    <div class="words">
+                        <div class="name">{{r.title}}</div>
+                        <div class="bond" data-if="r.bar != ''"><div class="fill" data-style-width="r.bar"></div><div class="tick t10"></div><div class="tick t30"></div><div class="tick t50"></div><div class="tick t70"></div></div>
+                        <div class="desc" data-if="r.desc != ''">{{r.desc}}</div>
+                        <div class="goal" data-if="r.goal != ''">{{r.goal}}</div>
+                        <div class="reward" data-if="r.reward != ''">{{r.reward}}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="job" data-if="work.page == 2">
+        <div id="j-title">{{work.title}}</div>
+        <div id="j-count">{{work.count}}</div>
+        <div id="j-quit" class="wbtn" data-event-click="act('work_quit')">{{work.back_text}}</div>
+        <div id="shout" data-if="work.shout != ''" data-class-good="work.shout_good" data-style-transform="'scale(' + work.shout_size + ')'">{{work.shout}}</div>
+        <div id="wait" data-if="work.info != ''"><div id="how">{{work.how_text}}</div><div id="begin">{{work.info}}</div></div>
+    </div>
+
+    <div id="result" data-if="work.page == 3">
+        <div id="r-pic" data-attr-class="work.place"></div>
+        <div id="r-title">{{work.result_title}}</div>
+        <div id="r-score">{{work.result_score}}</div>
+        <div id="r-lines">{{work.result_lines}}</div>
+        <div id="r-buttons">
+            <div class="wbtn" data-event-click="act('work_again')">{{work.again_text}}</div>
+            <div class="wbtn plain" data-event-click="act('work_quit')">{{work.back_text}}</div>
+        </div>
+    </div>
+</body>
+</rml>

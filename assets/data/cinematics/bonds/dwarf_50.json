@@ -1,0 +1,165 @@
+{
+ "id": "dwarf_50",
+ "title": {
+  "zh_TW": "矮人的眼淚",
+  "en": "A Dwarf's Tears"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [40.2, 25.8]
+  },
+  {
+   "at": [22.5, 29.9]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "dwarf",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "dwarf": {
+   "actor": "folk_dwarf",
+   "at": "self",
+   "face": "leo",
+   "height": 1.2,
+   "name": "npc.dwarf.name",
+   "color": "#f2b8e6"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["dwarf", "leo_at"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["dwarf", "leo_at"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "dwarf"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["dwarf", "leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "dwarf", "do": "clip", "clip": "look"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "dwarf", "text": {"zh_TW": "太陽太刺眼了。我的眼睛才會一直流水。", "en": "The sun is too bright. That is why my eyes keep watering."}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "choice",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["leo", "dwarf"]}
+   ],
+   "actors": [
+    {"at": 150, "who": "leo", "do": "sign", "sign": "…", "ms": 1500},
+    {"at": 0, "who": "dwarf", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 250, "who": "leo", "text": {"zh_TW": "可是現在是陰天……", "en": "But it is cloudy..."}}
+   ],
+   "choices": [
+    {"label": {"zh_TW": "（遞給他一條手帕。）", "en": "(Hand him a handkerchief.)"}, "next": "answer1"},
+    {"label": {"zh_TW": "對，太陽真的好大！", "en": "Yes, the sun is terribly bright!"}, "next": "answer2"}
+   ]
+  },
+  {
+   "id": "answer1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["dwarf", "leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "dwarf", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "dwarf", "text": {"zh_TW": "……擦汗用的。對吧。擦汗。", "en": "...For the sweat. Right? Sweat."}}
+   ],
+   "next": "line4"
+  },
+  {
+   "id": "answer2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["dwarf", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "dwarf", "do": "clip", "clip": "hop"},
+    {"at": 150, "who": "dwarf", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "dwarf", "text": {"zh_TW": "哈哈！你這小子，是塊好料！", "en": "Ha ha! You are good ore, lad!"}}
+   ],
+   "next": "line4"
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["dwarf", "leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "dwarf", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "dwarf", "text": {"zh_TW": "我想起地底的家。……下次，帶你去看。", "en": "I was thinking of home, down below. ...One day I will show you."}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["dwarf", "leo"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "dwarf", "do": "clip", "clip": "nod"},
+    {"at": 250, "who": "dwarf", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_perfect", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst", "on": "dwarf", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_dwarf"],
+  "places": ["town"],
+  "effects": ["star_burst"],
+  "sounds": ["sfx.battle_perfect"],
+  "music": [],
+  "monsters": []
+ }
+}

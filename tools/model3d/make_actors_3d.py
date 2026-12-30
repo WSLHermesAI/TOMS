@@ -46,6 +46,13 @@ ACTORS = {
         'fist': [0.293, -0.070, 0.546],   # the middle of the left fist at rest
         'sockets': {'aim': ['bone_3', [0, -0.08, 0.62]], 'head_top': ['bone_5', [0, 0, 0.98]]},
         'splay': 14,                      # how far the feet point outward in the picture
+        # clips made from text (motion.py says what each number is)
+        'motions': {'sword': {
+            'attack': {'motion': 'hero_slash', 'seconds': 0.75, 'times': [[0, 30], [0.18, 40.5], [0.34, 44], [0.75, 45]], 'back': 0.32,
+                       'turn': 0, 'anchor': 40, 'hips': [0.08, 0]},
+            'hurt': {'motion': 'hero_hit', 'seconds': 0.7, 'times': [[0, 19], [0.12, 27], [0.35, 37], [0.7, 48]], 'start': 0.1, 'back': 0.34,
+                     'turn': 0, 'anchor': 19, 'hips': [0, 0], 'stay': 0.75, 'arms': 0.45},
+        }},
         # tip: the model's direction to the weapon's upper end; side: its wide side, or the bow's string side
         'weapons': {
             'sword': {'model': str(MODELS / 'hero_sword_1500.glb'), 'tip': [0, -1, 0], 'side': [1, 0, 0], 'grip': [0, 0.31, 0], 'length': 0.62},
@@ -168,7 +175,7 @@ BOSSES = {
     'inner_qingxiao': {'head': [0.60, 0.63]},
 }
 for _name, _boss in BOSSES.items():
-    BOSSES[_name] = {'model': str(MODELS / ('boss_%s_rigged.glb' % _name)), 'triangles': 14000, 'arms_out': 8, **_boss}
+    BOSSES[_name] = {'model': str(MODELS / ('boss_%s_rigged.glb' % _name)), 'triangles': 20000, 'arms_out': 8, **_boss}
 
 # Common monsters with very few triangles (make_low_poly.py; docs/engine/31): the bosses' skeleton and clips
 MONSTERS = {

@@ -253,6 +253,44 @@ void f_TestAhead(const nlohmann::json& l_jFile) {
     CHECK(!l_oCast.f_Coming(l_pDef), "and none is still coming");
 }
 
+// Walking and running at any speed, a foot that is flat on the ground stays where it is (tools/model3d/gait.py, "pace")
+void f_TestPace(const cActorBook& l_oBook, toms::cActorModels& l_oModels) {
+    struct sGait { const char* m_pszClip; float m_fFrom, m_fTo; };   // the part of the clip the right foot is flat
+    for (const char* l_pszWho : {"hero_sword", "hero_staff", "hero_bow", "hero_bow_walk", "leo_bow", "folk"})   // name-ok
+        for (const sGait& l_oG : {sGait{toms::state::g_pszWalk, 0.12f, 0.30f}, sGait{toms::state::g_pszRun, 0.07f, 0.14f}})
+            for (float l_fRate : {0.7f, 1.0f, 1.4f}) {
+                const sActorDef& l_oD = *l_oBook.f_Find(l_pszWho);
+                const std::unique_ptr<cActor3D> l_upA = cActor3D::f_Make(l_oD, l_oModels);
+                const auto l_itP = l_oD.m_mapPace.find(l_oG.m_pszClip);
+                CHECK(l_upA && l_itP != l_oD.m_mapPace.end(), std::string(l_pszWho) + " has a pace for its " + l_oG.m_pszClip);
+                if (!l_upA || l_itP == l_oD.m_mapPace.end()) return;
+                l_upA->f_Stand(glm::vec3(0.0f), 0.0f, 1.6f);
+                const float l_fSpeed = l_itP->second * l_upA->f_Height() * l_fRate;
+                l_upA->f_Play(l_oG.m_pszClip, true);
+                CHECK(l_upA->f_PaceTo(l_fSpeed, 0.1f, 3.0f), "it plays by its pace");
+                float l_fLeast = 1e6f, l_fMost = -1e6f, l_fZ = 0.0f;
+                const float l_fLong = (float)l_upA->f_LengthMs(l_oG.m_pszClip);
+                while (l_upA->f_TimeMs() < l_fLong * l_oG.m_fTo) {
+                    l_upA->f_Update(4.0f);
+                    l_upA->f_Stand(glm::vec3(0.0f, 0.0f, l_fZ += l_fSpeed * 0.004f), 0.0f, 1.6f);
+                    glm::vec3 l_v3Foot(0.0f);
+                    CHECK(l_upA->f_Point("bone_26", glm::vec3(0.0f), l_v3Foot), "its right ankle");   // name-ok
+                    if (l_upA->f_TimeMs() < l_fLong * l_oG.m_fFrom) continue;
+                    l_fLeast = std::min(l_fLeast, l_v3Foot.z);
+                    l_fMost = std::max(l_fMost, l_v3Foot.z);
+                }
+                CHECK(l_fMost - l_fLeast < 0.03f, std::string(l_pszWho) + " " + l_oG.m_pszClip + ": the foot slides " + std::to_string(l_fMost - l_fLeast) + " m");
+            }
+    // from the walk into the run with the same foot in front
+    const std::unique_ptr<cActor3D> l_upA = cActor3D::f_Make(*l_oBook.f_Find("hero_bow"), l_oModels);   // name-ok
+    l_upA->f_Play(toms::state::g_pszWalk, true);
+    l_upA->f_Update((float)l_upA->f_LengthMs(toms::state::g_pszWalk) * 0.5f);
+    l_upA->f_Play(toms::state::g_pszRun, false);
+    CHECK(std::fabs(l_upA->f_TimeMs() / (float)l_upA->f_LengthMs(toms::state::g_pszRun) - 0.5f) < 0.02f, "the run goes on from the walk's step");
+    l_upA->f_Play(toms::state::g_pszIdle, false);
+    CHECK(l_upA->f_TimeMs() == 0.0f && !l_upA->f_PaceTo(1.0f, 0.5f, 2.0f), "standing starts at its beginning and has no pace");
+}
+
 int main() {
     nlohmann::json l_jFile;
     std::ifstream l_oIn("data/actors3d.json");   // name-ok: run in assets/
@@ -268,6 +306,7 @@ int main() {
         f_TestNames(l_oBook, l_oModels);
         f_TestShot(l_oBook, l_oModels);
         f_TestStep(l_oBook, l_oModels);
+        f_TestPace(l_oBook, l_oModels);
     }
     f_TestLate();
     f_TestAhead(l_jFile);

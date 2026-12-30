@@ -1,0 +1,276 @@
+@villager|castle,square|potion_blue|mat_mana_shard|mat_star_dust|maxhp 15
+e|chop|屋裡的爐火快沒了，能不能劈一點柴來？|The stove at home is nearly out. Would you split a little wood?
+e|water|老骨頭挑不動水了，幫我提兩桶吧。|These old bones cannot carry water any more. Two buckets, if you would.
+=|鬍子裡的秘密|The Secret in the Beard
+S|t|里歐，你過來。別告訴別人——我的鬍子裡，藏著一塊餅乾。|Leo, come here. Tell nobody: there is a biscuit in my beard.
+L|l|……放多久了？|...How long has it been there?
+S|n|從去年冬天。緊急的時候吃的。|Since last winter. It is for emergencies.
+L|h|村長，我去幫你拿新的！|Elder, I will get you a new one!
+S|t|好孩子。那我也給你一點正經的東西。|Good child. Then let me give you something proper, too.
+=|村子的第一塊石頭|The First Stone
+S|l|你腳下這塊石頭，是我爺爺的爺爺放的。村子就是從它開始的。|The stone under your feet was laid by my grandfather's grandfather. The village began with it.
+L|l|就這麼小一塊？|This little thing?
+S|n|大的東西，都是從小的開始的。你第一次上塔的時候，劍都拿反了。|Big things begin small. The first time you went up, you held your sword the wrong way round.
+L|h|才沒有！……只有一下下。|I did not! ...Only for a moment.
+S|t|哈哈。這個拿去，它會替你照路。|Ha ha. Take this, it will light your way.
+=|名冊|The Village Book
+S|t|這是村子的名冊。每個人出生的時候，我都會寫上名字。|This is the village book. I write every name in it on the day somebody is born.
+S|l|火災那晚，我抱著它跑出來，別的什麼都沒拿。你知道為什麼嗎？|On the night of the fire I ran out with it and nothing else. Do you know why?
+?|因為名字比房子重要。|Because names matter more than houses.|S|n|對。房子可以再蓋。名字丟了，就沒有人記得回家的路。|Yes. A house can be built again. Lose a name, and nobody remembers the way home.
+?|因為餅乾夾在裡面？|Because your biscuit was in it?|S|h|哈哈哈！……也有一點點是這樣。|Ha ha ha! ...That too, a little.
+S|t|你的名字旁邊，我多寫了一行字：「他把大家帶回來了。」|Beside your name I wrote one more line: "He brought them back."
+=|老人的害怕|What the Old Man Fears
+S|l|里歐，我也有害怕的事。每次你上塔，我就坐在這裡數。|I have fears too, Leo. Each time you climb, I sit here and count.
+L|t|數什麼？|Count what?
+S|t|數你走了多久。數到一千，再從頭數。我不敢數完。|How long you have been gone. I count to a thousand and start again. I dare not finish.
+L|n|那我以後走快一點。你數到九百，我就回來。|Then I will walk faster. I will be back by nine hundred.
+S|n|……好。九百。說定了。|...Good. Nine hundred. That is a promise.
+=|新的村長？|A New Elder?|weapon_master
+S|t|我想過了。等我走不動的那天，名冊要交給你。|I have thought about it. The day I cannot walk any more, the book goes to you.
+weapon_master|n|我投他一票。|He has my vote.
+L|f|我？可是我連自己的襪子都找不到！|Me? I cannot even find my own socks!
+S|h|我也找不到，六十年了。村長要會找的，是人。|Neither can I, for sixty years. What an elder has to find is people.
+L|w|那這個我會！|That, I can do!
+S|c|你早就會了，孩子。這個給你，爺爺的爺爺傳下來的。|You always could, child. This is yours: it came down from my grandfather's grandfather.
+@weapon_master|training,square|potion_red|mat_iron_ore|mat_steel_ingot|atk 2
+e|chop|練劍的木樁又斷了。去劈幾根新的。|The training post broke again. Split me some new ones.
+e|water|練完要喝水。先挑，才有得喝。|You drink after training. Carry it first, then drink it.
+=|第一課|The First Lesson
+S|t|劍最重要的是什麼？|What matters most about a sword?
+L|t|要夠利！|That it is sharp!
+S|n|錯。最重要的是，握著它的那個人有沒有吃早餐。|Wrong. What matters most is whether the one holding it had breakfast.
+L|f|（肚子咕嚕咕嚕叫。）|(His stomach growls.)
+S|t|今天的課上完了。去吃飯，這個帶著。|That is the end of the lesson. Go and eat, and take this.
+=|腳步|Footwork
+S|t|來，砍我。|Come, strike at me.
+L|a|喝！|Hah!
+S|n|手很好。腳在睡覺。|The hand is fine. The feet are asleep.
+L|a|喝！喝！……呼、呼……|Hah! Hah! ...Phew...
+S|h|醒了。看到沒？連你的腳都認得你了。|Awake now. You see? Even your feet know you.
+S|t|好腳步，要配好材料。拿去。|Good feet deserve good material. Here.
+=|為什麼退休|Why He Stopped
+L|t|師父，你這麼強，為什麼不自己上塔？|Master, you are so strong. Why not climb the tower yourself?
+S|l|我爬過。二十年前，我們五個人上去。|I did. Twenty years ago five of us went up.
+S|l|下來的，只有我。|I came down alone.
+?|（安靜地站在他旁邊。）|(Stand quietly beside him.)|S|n|……對。有時候，這樣就夠了。|...Yes. Sometimes that is enough.
+?|他們一定很高興你回來了。|They must be glad that you came back.|S|k|……二十年了，沒有人這樣跟我說過。|...Twenty years, and nobody ever told me that.
+S|t|所以我教你的不是怎麼贏。是怎麼回家。|So what I teach you is not how to win. It is how to come home.
+=|五把劍|Five Swords
+S|l|我把他們的劍磨了二十年。今天早上，我第一次沒有磨。|For twenty years I sharpened their swords. This morning, for the first time, I did not.
+L|f|忘記了嗎？|Did you forget?
+S|n|不。我在看你教孩子們怎麼握木棍，看到忘了時間。|No. I was watching you show the children how to hold a stick, and lost track of time.
+L|h|他們拿反了！|They held it the wrong way round!
+S|h|跟你當初一模一樣。這塊鋼，是他們會想給你的。|Just as you did. This steel is what my friends would have wanted you to have.
+=|最後一課|The Last Lesson|villager
+S|t|最後一課。用全力，來。|The last lesson. Everything you have. Come.
+L|a|喝啊——！|Haaah!
+S|k|……呵。這把老骨頭，被打中了。|...Heh. These old bones have been hit.
+villager|c|打中了！我看到了！|He hit you! I saw it!
+L|f|師父！你沒事吧？|Master! Are you all right?
+S|n|我等這一下，等了二十年。沒有別的可以教你了。|I waited twenty years for that blow. I have nothing left to teach you.
+S|c|從今天起，叫我朋友。|From today, call me friend.
+@baker|bakery,square|potion_red|mat_mana_shard|mat_star_dust|maxhp 15
+e|water|麵團又渴了，幫我挑點水！|The dough is thirsty again. Some water, please!
+e|fruit|想烤蘋果派，就差蘋果了。|I want to bake an apple pie. All I need is apples.
+=|歪掉的麵包|The Crooked Loaf
+S|f|里歐！別看！這條麵包……歪了。|Leo! Do not look! This loaf came out... crooked.
+L|l|看起來像一隻睡著的史萊姆。|It looks like a sleeping slime.
+S|h|……史萊姆麵包！你是天才！|...Slime bread! You are a genius!
+L|n|不要真的放史萊姆喔。|Just do not put real slime in it.
+S|c|第一條給你！剩下的我要排隊賣！|The first one is yours! For the rest, people will queue!
+=|天亮以前|Before Sunrise
+S|t|你知道嗎，麵包師是全村最早起床的人。|You know, a baker is the first in the village to get up.
+L|s|（打哈欠）……我知道，我就站在這裡。|(Yawns) ...I know. I am standing right here.
+S|l|在塔裡的時候，我每天還是那時候醒來。沒有烤爐，我就在空氣裡揉麵。|In the tower I still woke at that hour. There was no oven, so I kneaded the air.
+L|t|揉出什麼了？|What did it turn into?
+S|n|希望吧。揉久了，會膨脹的。|Hope, I suppose. Knead it long enough and it rises.
+=|秘方|The Secret Recipe
+S|l|我奶奶的食譜被燒掉了。只剩最後一行：「最後，放一點……」|My grandmother's recipe burned. Only the last line is left: "And finally, a pinch of..."
+S|t|放一點什麼？里歐，你覺得呢？|A pinch of what? What do you think, Leo?
+?|鹽！|Salt!|S|n|鹽……對，她總說眼淚也是鹹的，所以日子要烤甜一點。|Salt... yes. She used to say tears are salty too, so bake the days a little sweeter.
+?|史萊姆！|Slime!|S|h|不行！……不過我會想一想。|No! ...But I will think about it.
+S|c|不管了，從今天起，這是我們的食譜！最後一行：「放一點里歐的意見。」|Never mind, from today it is our recipe! The last line: "a pinch of Leo's opinion."
+=|空的籃子|The Empty Basket
+S|l|今天有個孩子來買麵包，手裡只有一顆鈕扣。|Today a child came to buy bread, with nothing but a button.
+L|t|你怎麼辦？|What did you do?
+S|n|我說：剛剛好，一顆鈕扣一條麵包。結果下午來了十二個孩子，十二顆鈕扣。|I said: just right, one button, one loaf. In the afternoon twelve children came with twelve buttons.
+L|h|麵包店要倒了！|Your shop will go broke!
+S|h|才不會！裁縫把鈕扣都買回去了，他說那是他外套上的。|Never! The tailor bought them all back. He says they are from his coat.
+=|里歐麵包|The Leo Loaf|villager
+S|t|各位！今天我要宣布一種新麵包！|Everybody! Today I present a new bread!
+villager|l|好大……這要怎麼吃？|So big... how does one eat it?
+S|c|外面硬硬的，裡面很軟，而且怎麼摔都不會壞。它叫做——里歐麵包！|Hard outside, soft inside, and you can drop it as often as you like. It is called the Leo Loaf!
+L|f|我裡面才不軟！|I am not soft inside!
+villager|n|他很軟。|He is.
+S|w|只要這家店還開著，你就永遠有一條。謝謝你，讓我又有地方烤麵包。|As long as this shop stands, one of them is yours. Thank you for giving me back a place to bake.
+@healer|clinic,square|potion_blue|mat_mana_shard|mat_star_dust|maxhp 20
+e|water|洗繃帶要乾淨的水，愈多愈好。|Clean water for the bandages: the more the better.
+e|fruit|病人要吃水果。你也是。|My patients need fruit. So do you.
+=|手伸出來|Show Me Your Hand
+S|t|手伸出來。|Your hand, please.
+L|f|我沒有受傷！|I am not hurt!
+S|n|這裡、這裡，還有這裡。你都沒發現？|Here, here, and here. You had not noticed?
+L|l|……真的耶。|...Oh. Right.
+S|t|會忘記自己受傷的人，最需要有人記得。拿著，要喝完。|Those who forget their own wounds need somebody to remember them. Take these, and finish them.
+=|小羊的病歷|The Sheep's Record
+S|t|下一位病人：咩咩。症狀：吃了一隻襪子。|Next patient: Baa-baa. Complaint: ate a sock.
+L|f|那是我的襪子！|That is my sock!
+S|n|病因找到了。|We have found the cause.
+L|t|牠會好嗎？|Will it be all right?
+S|h|會的。不過襪子，我不建議你拿回來。|It will. As for the sock, I do not advise you to ask for it back.
+=|救不了的人|The One She Lost
+S|l|我也有救不了的人。每個治療師，心裡都有一張空的床。|I have lost people too. Every healer carries one empty bed inside.
+S|t|所以有人問我，為什麼還不放棄。你會怎麼回答？|So people ask me why I do not give up. What would you say?
+?|因為下一個人還在等。|Because the next one is still waiting.|S|n|……對。就是這句。我找了很久。|...Yes. Those are the words. I looked for them a long time.
+?|累了就休息，換我來。|Rest when you are tired. I will take over.|S|h|你？你連繃帶都綁成蝴蝶結！……不過，謝謝你。|You? You tie bandages into bows! ...But thank you.
+S|t|這是我自己喝的配方。分你一半。|This is the mixture I make for myself. Half of it is yours.
+=|發燒的治療師|The Healer Has a Fever
+S|s|沒事，我只是有點……暈……|It is nothing, I am just a little... dizzy...
+L|f|坐下！手伸出來！|Sit down! Your hand, please!
+S|k|……那是我的台詞。|...That is my line.
+L|t|多喝水，少逞強。這也是你的台詞。|More water, less bravado. That one is yours, too.
+S|n|學得真快。……原來被人照顧，是這種感覺。|You learn fast. ...So this is how it feels to be looked after.
+=|門口的燈|The Lamp at the Door|villager
+S|t|從今天起，診所門口的燈，晚上不會熄了。|From today the lamp at the clinic's door will burn all night.
+villager|n|這樣誰受了傷，都找得到路。|So anybody who is hurt can find the way.
+S|l|在塔裡，我最怕的不是黑。是黑的時候，沒有人來。|What I feared in the tower was not the dark. It was that nobody came in the dark.
+S|w|然後你來了。拿著一把比你還高的劍，還有一個麵包。|And then you came. With a sword taller than you, and a piece of bread.
+L|h|麵包是要給你的，可是我路上咬了一口！|The bread was for you, but I took a bite on the way!
+S|c|我知道。那是我吃過最好吃的麵包。|I know. It was the best bread I ever ate.
+@village_boy|meadow,square|potion_red|mat_eagle_feather|mat_star_dust|atk 2
+e|chop|我要做一把木劍！需要木頭！|I am making a wooden sword! I need wood!
+e|fruit|樹上最高的那顆蘋果，我跳不到……|The apple at the very top... I cannot jump that high.
+=|水桶騎士|The Bucket Knight
+S|h|站住！我是水桶騎士！報上名來！|Halt! I am the Bucket Knight! State your name!
+L|t|里歐。你昨天才在我家吃飯。|Leo. You had dinner at my house yesterday.
+S|l|……水桶太大了，我看不到。|...The bucket is too big. I cannot see.
+L|n|（把水桶轉了半圈。）這樣呢？|(Turns the bucket half around.) And now?
+S|c|哇！有洞！我從來不知道有洞！|Wow! There are holes! I never knew it had holes!
+=|膽小鬼|A Coward
+S|l|里歐……在塔裡的時候，我躲在木桶裡，一直哭。|Leo... in the tower I hid in a barrel and cried the whole time.
+S|k|騎士才不會哭。|Knights do not cry.
+L|t|我每次上塔都會怕。上次還被自己的影子嚇到。|I am scared every time I climb. Last time my own shadow made me jump.
+S|h|真的？影子有很大嗎？|Really? Was it a big shadow?
+L|h|超大！跟我一樣大！|Huge! As big as me!
+=|決鬥|The Duel
+S|t|里歐！我要跟你決鬥！輸的人要當馬！|Leo! I challenge you! The loser has to be the horse!
+S|a|哈！看招！|Ha! Take this!
+?|（假裝被打倒。）|(Pretend to fall.)|S|c|我贏了！……咦，你在笑。你讓我的！沒關係，馬就是馬！|I won! ...Hey, you are laughing. You let me win! Never mind, a horse is a horse!
+?|（認真地躲開。）|(Dodge in earnest.)|S|h|你認真了！你真的把我當騎士！|You meant it! You really took me for a knight!
+S|h|下次我會更強！這個給你，是騎士的約定！|Next time I will be stronger! This is for you: a knight's word!
+=|守夜|The Night Watch
+S|n|昨天晚上，我在村口守夜。|Last night I kept watch at the village gate.
+L|f|一個人？多久？|Alone? For how long?
+S|t|到……月亮走到那棵樹。然後我睡著了，師父把我扛回家。|Until... the moon came to that tree. Then I fell asleep and the master carried me home.
+S|l|他說，會睡著沒關係，會站出來才算數。|He said falling asleep does not matter. Standing there does.
+L|n|他說得對。你比我十二歲的時候勇敢。|He is right. You are braver than I was at your age.
+=|冊封|Knighted|villager,weapon_master
+weapon_master|t|小托，跪下。|Tobi, kneel.
+S|k|是！|Yes, sir!
+villager|n|由村子見證。|The village is your witness.
+L|t|小托，我封你為——水桶騎士。要保護比你小的人，還有……不要把水桶弄丟。|Tobi, I name you the Bucket Knight. Protect those smaller than you, and... do not lose the bucket.
+S|c|我是騎士了！真的騎士！|I am a knight! A real knight!
+S|h|里歐，這是我最寶貝的東西。騎士要送給國王——可是我們沒有國王，就給你！|Leo, this is my greatest treasure. A knight gives it to his king. We have no king, so you get it!
+@chest_peddler|shop,square|potion_mp|mat_iron_ore|mat_steel_ingot|def 2
+e|chop|貨架不夠放了，朋友價，免費幫我劈點木頭！|My shelves are full. A friend's price: split me some wood for free!
+e|fruit|水果！進價零元的商品，最棒了！|Fruit! Goods that cost me nothing are the very best!
+=|免費的東西|Something for Free
+S|t|老朋友！今天有免費的東西給你！|Old friend! Today I have something free for you!
+L|l|你？免費？……你生病了嗎？|You? Free? ...Are you ill?
+S|n|只收包裝費、保管費，還有「免費」這兩個字的使用費。|Only the wrapping fee, the storage fee, and a small charge for using the word "free".
+L|t|那我不要了。|Then I do not want it.
+S|f|等等！好啦！真的免費！……我的心好痛。|Wait! All right! Really free! ...It hurts, right here.
+=|第一枚金幣|The First Coin
+S|t|你看這枚金幣。磨得什麼都看不清楚了，對吧？|Look at this coin. Worn so smooth you cannot read it, eh?
+L|l|這還能用嗎？|Can you still spend it?
+S|n|不能。這是我賺到的第一枚。我五歲，賣了一顆漂亮的石頭。|No. It is the first I ever earned. I was five, and I sold a pretty stone.
+L|t|誰買的？|Who bought it?
+S|l|一個老婆婆。後來我才知道，她家院子裡全是石頭。|An old lady. I found out later that her whole yard was full of stones.
+=|最爛的生意|The Worst Deal
+S|t|有人出三百金幣，要買這個村子的地圖。每條路，每扇門。|Somebody offered me three hundred gold for a map of this village. Every path, every door.
+S|l|三百！里歐，三百耶！你猜我怎麼說？|Three hundred! Leo, three hundred! Guess what I said.
+?|你拒絕了。|You said no.|S|h|……你怎麼知道？我自己都不敢相信！|...How did you know? I can hardly believe it myself!
+?|你要了四百。|You asked for four hundred.|S|n|我要了一千。他走了。……我就是希望他走。|I asked for a thousand. He left. ...I wanted him to leave.
+S|t|有些東西賣掉，就買不回來了。別說出去，會影響我的名聲。|Some things you can sell and never buy back. Tell nobody. I have a name to lose.
+=|帳本|The Ledger
+S|t|我算了一下。跟你做朋友，我總共虧了兩百一十二枚金幣。|I did the sums. Being your friend has cost me two hundred and twelve gold.
+L|f|這麼多！|That much!
+S|n|所以我又算了一次，把「有人記得我生日」也算進去。|So I did them again, and put in "somebody remembered my birthday".
+L|t|結果呢？|And?
+S|c|賺翻了！我這輩子最好的投資！|A fortune! The best investment of my life!
+=|合夥人|Partners|weapon_master
+S|t|里歐，看招牌！我換了新的！|Leo, look at the sign! I had it changed!
+L|l|「皮普與里歐商行」……|"Pip and Leo, Traders"...
+S|h|你的名字比較小，因為我付的油漆錢。|Your name is smaller, because I paid for the paint.
+weapon_master|n|他昨天擦掉重寫了三次。本來你的比較大。|He wiped it off three times yesterday. Yours was bigger at first.
+S|f|不要說出來啊！|You were not supposed to tell!
+S|t|咳。合夥人的紅利，拿去。……不收手續費。真的。|Ahem. A partner's share. ...No fee. Truly.
+@blacksmith|smith,square|potion_red|mat_iron_ore|mat_steel_ingot|atk 2
+e|chop|爐子要吃柴。你劈，我打。|The furnace eats wood. You split, I strike.
+e|water|淬火要水。要冷的。|I need water to quench. Cold.
+=|鐵不會說謊|Iron Does Not Lie
+S|t|你的武器。給我看。|Your weapon. Show me.
+L|t|這裡有一點點缺口……|There is a tiny notch here...
+S|l|這道，你擋得太晚。這道，你在保護別人。|This one: you blocked too late. This one: you were shielding somebody.
+L|f|你怎麼看得出來？|How can you tell?
+S|n|鐵不會說謊。人才會。……第二道，很好。|Iron does not lie. People do. ...The second one is good.
+=|不會說話的人|Few Words
+L|t|你今天好安靜喔。|You are very quiet today.
+S|n|嗯。|Mm.
+L|l|……是不是心情不好？|...Are you in a bad mood?
+S|n|不。|No.
+S|t|心情好。你來了。……這樣說，太長了。|A good one. You came. ...That was too many words.
+=|斷掉的鎚子|The Broken Hammer
+S|l|我父親的鎚子。昨天，斷了。|My father's hammer. It broke yesterday.
+S|t|打了四十年。我在想，要丟掉，還是要修。|Forty years of blows. I wonder whether to throw it away or mend it.
+?|修好它。|Mend it.|S|n|修好就會有疤。……對，有疤的才是真的。|Then it has a scar. ...Yes. The real things have scars.
+?|用它打一把新的。|Forge a new one from it.|S|n|舊的變成新的。……父親會喜歡這個。|The old one becomes the new one. ...Father would like that.
+S|t|你也敲一下。這一下，會留在裡面。|You strike once, too. That blow will stay in it.
+=|鐵匠的花|The Smith's Flower
+S|f|你……什麼都沒看到。|You... saw nothing.
+L|l|那是一朵鐵做的花嗎？好漂亮！|Is that a flower made of iron? It is lovely!
+S|k|塔裡沒有花。所以我打了一朵。每天打一片葉子。|There were no flowers in the tower. So I made one. A leaf a day.
+L|n|放在噴泉旁邊好不好？大家都看得到。|Shall we put it by the fountain? Then everybody can see it.
+S|n|……好。你去放。我害羞。|...Good. You do it. I am shy.
+=|他的名字|A Name in the Steel|villager
+S|t|好刀，鐵匠會刻上自己的名字。|On a good blade a smith cuts his name.
+villager|l|這一把，刻的是別人的。|This one bears another name.
+L|f|「里歐」……為什麼是我？|"Leo"... why me?
+S|t|鐵是我打的。可是火，是你帶回來的。|The iron is my work. But you brought back the fire.
+villager|c|他今年說的話，都在剛剛那兩句裡了！|Those were all his words for this year!
+S|h|哈！……閉嘴，老頭。|Ha! ...Quiet, old man.
+@cartographer|library,east_edge|potion_mp|mat_mana_shard|mat_eagle_feather|def 2
+e|chop|我需要木板當畫板，直的，謝謝。|I need boards to draw on. Straight ones, please.
+e|water|洗筆的水要換了，它現在是「北邊藍」。|The water for my brushes needs changing. It has turned "northern blue".
+=|你在這裡|You Are Here
+S|t|這是新的地圖。你看，這個點是你。|Here is the new map. Look, this dot is you.
+L|l|可是我剛剛走了兩步。|But I just took two steps.
+S|f|不要動！我要重畫了！|Do not move! I have to draw it again!
+L|h|（又走了一步。）|(Takes one more step.)
+S|h|……好，我放棄。你是一個會動的點。|...Fine, I give up. You are a moving dot.
+=|倒掛的時候|Upside Down
+S|t|被藤蔓倒吊的時候，我發現了一件事。|When the vines hung me upside down, I discovered something.
+L|t|什麼事？|What?
+S|n|倒過來看，那座塔是一條往下的路。最高的地方，變成最深的。|Seen the wrong way up, the tower is a road down. The highest place becomes the deepest.
+L|l|好深奧喔。|That is very deep.
+S|h|也可能是因為血都流到頭上了。|Or it was the blood in my head.
+=|空白的地方|The Blank Spot
+S|l|每張地圖都有一塊空白。別人會畫一條龍，寫「小心」。|Every map has a blank spot. Others draw a dragon there and write "Beware".
+S|t|我從來不知道該寫什麼。你覺得呢？|I never know what to write. What do you think?
+?|寫「還沒去過」。|Write "Not yet".|S|n|「還沒」……這兩個字真好。它在等人。|"Not yet"... what good words. They are waiting for somebody.
+?|還是畫龍吧，帥！|Draw the dragon. It looks great!|S|h|好！但牠要戴帽子，看起來比較友善。|Very well! But it gets a hat, so it looks friendlier.
+S|t|以後你走到哪裡，就回來告訴我。我們一起把它填滿。|From now on, tell me wherever you have been. We will fill it in together.
+=|四十二步|Forty-Two Steps
+S|t|從你家到塔門，平常是四十二步。|From your home to the tower's door it is forty-two steps.
+S|l|最近變成五十步了。你走得比較慢。你累了嗎？|Lately it is fifty. You walk more slowly. Are you tired?
+L|n|……有一點。|...A little.
+S|t|那我來改地圖。中間加一張椅子。|Then I will change the map, and put a chair halfway.
+L|h|改地圖就會有椅子嗎？|Does changing the map make a chair?
+S|n|畫下來的東西，總會有人去做的。這就是地圖的魔法。|Once it is drawn, somebody will build it. That is the magic of maps.
+=|回家的地圖|The Map Home|villager
+S|t|這是我一生中最好的地圖。你打開看。|This is the best map of my life. Open it.
+L|l|……只有一個點，和一條線？|...Just one dot and a line?
+villager|t|點是村子。|The dot is the village.
+S|t|線是從任何地方回來的路。不管你在哪裡，照著它走就對了。|The line is the way back from anywhere. Wherever you are, just follow it.
+L|n|……我會一直帶著。|...I will always carry it.
+S|c|不要對折喔！那是我唯一的要求！|But never fold it! That is all I ask!

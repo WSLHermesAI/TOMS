@@ -13,6 +13,8 @@
 //       "loops": [clips]            "aliases": { "<a clip the game asks for>": "<the clip that plays>" }
 //       "hitMs": { clip: ms }       when that clip's blow lands (a monster's attack is started this long before its hit)
 //       "stepM": { clip: metres }   how far a clip carries it to its target as its blow lands, and back
+//       "pace": { clip: heights }   how far a walk or run carries it in a second, in its heights (tools/model3d/gait.py): played by the
+//                                   speed it really goes at, so its feet do not slide
 //       "fadeMs": ms                when it has died: gone after this (0: it stays)
 //       "attach": [ { "name", "model", "clips", "bone", "at", "turn", "scale" } ]
 //       "events": { clip: [ { "ms", "do": "fx" | "sound" | "nock" | "release", "name", "on", "at", "scale", "turn", "follow" } ] }
@@ -71,7 +73,7 @@ struct sActorDef {
     std::vector<std::string> m_vLoops;
     std::map<std::string, std::string> m_mapAliases;
     std::map<std::string, int> m_mapHitMs;
-    std::map<std::string, float> m_mapStepM;
+    std::map<std::string, float> m_mapStepM, m_mapPace;
     int m_iFadeMs = 0;
     int m_iSmooth = 0;                                             // "smooth": the body rounded at load, 0..2 (docs/engine/30)
     float m_fRim = 0.0f, m_fSoft = 0.0f;                           // "rim": light along the outline; "soft": softer light, 0..1

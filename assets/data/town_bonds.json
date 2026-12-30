@@ -1,0 +1,281 @@
+{
+ "_doc": ["town_bonds: the villagers' affinity (docs/gameplay/51_TOWN_BONDS.md). Made by tools/town/make_bond_scenes.py from tools/town/bond_scenes_*.txt.", "bondSteps: at each a scene (cinematics/bonds/<villager>_<step>.json) and a reward. errandPoints: an errand done; requestPoints: a request in the town (town_people.json); a quest on the board says its own (\"friend\", \"affinity\": town_work.json).", "people: errands: in turn, a job of the board done well \"count\" times. rewards: one a step, a dialogue's actions."],
+ "bondSteps": [10, 30, 50, 70, 100],
+ "errandPoints": 10,
+ "requestPoints": 10,
+ "people": {
+  "villager": {
+   "errands": [
+    {"job": "chop", "count": 1, "desc": {"zh_TW": "屋裡的爐火快沒了，能不能劈一點柴來？", "en": "The stove at home is nearly out. Would you split a little wood?"}},
+    {"job": "water", "count": 1, "desc": {"zh_TW": "老骨頭挑不動水了，幫我提兩桶吧。", "en": "These old bones cannot carry water any more. Two buckets, if you would."}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_blue", "count": 2}],
+    [{"type": "give", "itemId": "mat_mana_shard", "count": 2}],
+    [{"type": "give", "itemId": "potion_blue", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_star_dust", "count": 1}],
+    [{"type": "give", "itemId": "mat_star_dust", "count": 1}, {"type": "addStat", "stat": "maxhp", "delta": 15}]
+   ]
+  },
+  "weapon_master": {
+   "errands": [
+    {"job": "chop", "count": 1, "desc": {"zh_TW": "練劍的木樁又斷了。去劈幾根新的。", "en": "The training post broke again. Split me some new ones."}},
+    {"job": "water", "count": 1, "desc": {"zh_TW": "練完要喝水。先挑，才有得喝。", "en": "You drink after training. Carry it first, then drink it."}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_red", "count": 2}],
+    [{"type": "give", "itemId": "mat_iron_ore", "count": 2}],
+    [{"type": "give", "itemId": "potion_red", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_steel_ingot", "count": 1}],
+    [{"type": "give", "itemId": "mat_steel_ingot", "count": 1}, {"type": "addStat", "stat": "atk", "delta": 2}]
+   ]
+  },
+  "baker": {
+   "errands": [
+    {"job": "water", "count": 1, "desc": {"zh_TW": "麵團又渴了，幫我挑點水！", "en": "The dough is thirsty again. Some water, please!"}},
+    {"job": "fruit", "count": 1, "desc": {"zh_TW": "想烤蘋果派，就差蘋果了。", "en": "I want to bake an apple pie. All I need is apples."}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_red", "count": 2}],
+    [{"type": "give", "itemId": "mat_mana_shard", "count": 2}],
+    [{"type": "give", "itemId": "potion_red", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_star_dust", "count": 1}],
+    [{"type": "give", "itemId": "mat_star_dust", "count": 1}, {"type": "addStat", "stat": "maxhp", "delta": 15}]
+   ]
+  },
+  "healer": {
+   "errands": [
+    {"job": "water", "count": 1, "desc": {"zh_TW": "洗繃帶要乾淨的水，愈多愈好。", "en": "Clean water for the bandages: the more the better."}},
+    {"job": "fruit", "count": 1, "desc": {"zh_TW": "病人要吃水果。你也是。", "en": "My patients need fruit. So do you."}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_blue", "count": 2}],
+    [{"type": "give", "itemId": "mat_mana_shard", "count": 2}],
+    [{"type": "give", "itemId": "potion_blue", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_star_dust", "count": 1}],
+    [{"type": "give", "itemId": "mat_star_dust", "count": 1}, {"type": "addStat", "stat": "maxhp", "delta": 20}]
+   ]
+  },
+  "village_boy": {
+   "errands": [
+    {"job": "chop", "count": 1, "desc": {"zh_TW": "我要做一把木劍！需要木頭！", "en": "I am making a wooden sword! I need wood!"}},
+    {"job": "fruit", "count": 1, "desc": {"zh_TW": "樹上最高的那顆蘋果，我跳不到……", "en": "The apple at the very top... I cannot jump that high."}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_red", "count": 2}],
+    [{"type": "give", "itemId": "mat_eagle_feather", "count": 2}],
+    [{"type": "give", "itemId": "potion_red", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_star_dust", "count": 1}],
+    [{"type": "give", "itemId": "mat_star_dust", "count": 1}, {"type": "addStat", "stat": "atk", "delta": 2}]
+   ]
+  },
+  "chest_peddler": {
+   "errands": [
+    {"job": "chop", "count": 1, "desc": {"zh_TW": "貨架不夠放了，朋友價，免費幫我劈點木頭！", "en": "My shelves are full. A friend's price: split me some wood for free!"}},
+    {"job": "fruit", "count": 1, "desc": {"zh_TW": "水果！進價零元的商品，最棒了！", "en": "Fruit! Goods that cost me nothing are the very best!"}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_mp", "count": 2}],
+    [{"type": "give", "itemId": "mat_iron_ore", "count": 2}],
+    [{"type": "give", "itemId": "potion_mp", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_steel_ingot", "count": 1}],
+    [{"type": "give", "itemId": "mat_steel_ingot", "count": 1}, {"type": "addStat", "stat": "def", "delta": 2}]
+   ]
+  },
+  "blacksmith": {
+   "errands": [
+    {"job": "chop", "count": 1, "desc": {"zh_TW": "爐子要吃柴。你劈，我打。", "en": "The furnace eats wood. You split, I strike."}},
+    {"job": "water", "count": 1, "desc": {"zh_TW": "淬火要水。要冷的。", "en": "I need water to quench. Cold."}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_red", "count": 2}],
+    [{"type": "give", "itemId": "mat_iron_ore", "count": 2}],
+    [{"type": "give", "itemId": "potion_red", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_steel_ingot", "count": 1}],
+    [{"type": "give", "itemId": "mat_steel_ingot", "count": 1}, {"type": "addStat", "stat": "atk", "delta": 2}]
+   ]
+  },
+  "cartographer": {
+   "errands": [
+    {"job": "chop", "count": 1, "desc": {"zh_TW": "我需要木板當畫板，直的，謝謝。", "en": "I need boards to draw on. Straight ones, please."}},
+    {"job": "water", "count": 1, "desc": {"zh_TW": "洗筆的水要換了，它現在是「北邊藍」。", "en": "The water for my brushes needs changing. It has turned \"northern blue\"."}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_mp", "count": 2}],
+    [{"type": "give", "itemId": "mat_mana_shard", "count": 2}],
+    [{"type": "give", "itemId": "potion_mp", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_eagle_feather", "count": 1}],
+    [{"type": "give", "itemId": "mat_eagle_feather", "count": 1}, {"type": "addStat", "stat": "def", "delta": 2}]
+   ]
+  },
+  "innkeeper": {
+   "errands": [
+    {"job": "water", "count": 1, "desc": {"zh_TW": "湯鍋空了！快，兩桶水！", "en": "The soup pot is empty! Quick, two buckets!"}},
+    {"job": "fruit", "count": 1, "desc": {"zh_TW": "客人說想吃甜的，摘點水果來！", "en": "My guests want something sweet. Bring some fruit!"}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_blue", "count": 2}],
+    [{"type": "give", "itemId": "mat_mana_shard", "count": 2}],
+    [{"type": "give", "itemId": "potion_blue", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_star_dust", "count": 1}],
+    [{"type": "give", "itemId": "mat_star_dust", "count": 1}, {"type": "addStat", "stat": "maxhp", "delta": 15}]
+   ]
+  },
+  "scholar": {
+   "errands": [
+    {"job": "chop", "count": 1, "desc": {"zh_TW": "書架撐不住了。需要木板，還有原諒。", "en": "My shelves gave way. I need boards, and forgiveness."}},
+    {"job": "water", "count": 1, "desc": {"zh_TW": "我把茶打翻在第三章。請給我水，和一條布。", "en": "I spilled my tea on chapter three. Water, please, and a cloth."}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_mp", "count": 2}],
+    [{"type": "give", "itemId": "mat_mana_shard", "count": 2}],
+    [{"type": "give", "itemId": "potion_mp", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_star_dust", "count": 1}],
+    [{"type": "give", "itemId": "mat_star_dust", "count": 1}, {"type": "addStat", "stat": "def", "delta": 2}]
+   ]
+  },
+  "dwarf": {
+   "errands": [
+    {"job": "chop", "count": 1, "desc": {"zh_TW": "坑道要撐木！粗的！", "en": "Pit props! Thick ones!"}},
+    {"job": "water", "count": 1, "desc": {"zh_TW": "石頭上有灰，沖一沖才看得到紋路。", "en": "There is dust on the rock. Rinse it, or you cannot read the grain."}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_red", "count": 2}],
+    [{"type": "give", "itemId": "mat_iron_ore", "count": 2}],
+    [{"type": "give", "itemId": "potion_red", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_steel_ingot", "count": 1}],
+    [{"type": "give", "itemId": "mat_steel_ingot", "count": 1}, {"type": "addStat", "stat": "def", "delta": 2}]
+   ]
+  },
+  "archer_scout": {
+   "errands": [
+    {"job": "chop", "count": 1, "desc": {"zh_TW": "箭桿用完了。要直的木頭。", "en": "I am out of arrow shafts. I need straight wood."}},
+    {"job": "fruit", "count": 1, "desc": {"zh_TW": "守夜的時候會餓。蘋果，不會有聲音的那種。", "en": "I get hungry on watch. Apples. The quiet kind."}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_red", "count": 2}],
+    [{"type": "give", "itemId": "mat_bowstring", "count": 2}],
+    [{"type": "give", "itemId": "potion_red", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_eagle_feather", "count": 1}],
+    [{"type": "give", "itemId": "mat_eagle_feather", "count": 1}, {"type": "addStat", "stat": "atk", "delta": 2}]
+   ]
+  },
+  "miller": {
+   "errands": [
+    {"job": "water", "count": 1, "desc": {"zh_TW": "水車乾轉不行，幫我倒點水！", "en": "A mill wheel must not run dry. Pour me some water!"}},
+    {"job": "chop", "count": 1, "desc": {"zh_TW": "水車的葉片斷了一片，要新木頭。", "en": "One paddle of the wheel broke. I need new wood."}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_red", "count": 2}],
+    [{"type": "give", "itemId": "mat_iron_ore", "count": 2}],
+    [{"type": "give", "itemId": "potion_red", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_steel_ingot", "count": 1}],
+    [{"type": "give", "itemId": "mat_steel_ingot", "count": 1}, {"type": "addStat", "stat": "maxhp", "delta": 15}]
+   ]
+  },
+  "weaver": {
+   "errands": [
+    {"job": "water", "count": 1, "desc": {"zh_TW": "染布要很多水，藍色的那缸又見底了。", "en": "Dyeing takes a lot of water, and the blue vat is empty again."}},
+    {"job": "fruit", "count": 1, "desc": {"zh_TW": "紫色要用莓果染。幫我摘一籃好嗎？", "en": "Purple comes from berries. Would you pick me a basket?"}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_mp", "count": 2}],
+    [{"type": "give", "itemId": "mat_bowstring", "count": 2}],
+    [{"type": "give", "itemId": "potion_mp", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_star_dust", "count": 1}],
+    [{"type": "give", "itemId": "mat_star_dust", "count": 1}, {"type": "addStat", "stat": "def", "delta": 2}]
+   ]
+  },
+  "fisherman": {
+   "errands": [
+    {"job": "chop", "count": 1, "desc": {"zh_TW": "釣竿又被拖走了。給我一根結實的木頭。", "en": "A fish took my rod again. I need a sturdy piece of wood."}},
+    {"job": "fruit", "count": 1, "desc": {"zh_TW": "魚吃膩了蟲。試試看水果！", "en": "The fish are tired of worms. Let us try fruit!"}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_blue", "count": 2}],
+    [{"type": "give", "itemId": "mat_bowstring", "count": 2}],
+    [{"type": "give", "itemId": "potion_blue", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_eagle_feather", "count": 1}],
+    [{"type": "give", "itemId": "mat_eagle_feather", "count": 1}, {"type": "addStat", "stat": "maxhp", "delta": 15}]
+   ]
+  },
+  "tailor": {
+   "errands": [
+    {"job": "chop", "count": 1, "desc": {"zh_TW": "晾衣服的架子倒了，要新的木頭。", "en": "My drying rack fell over. I need new wood."}},
+    {"job": "water", "count": 1, "desc": {"zh_TW": "這件外套有三種湯的味道。水，很多水。", "en": "This coat smells of three kinds of soup. Water. Lots of it."}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_mp", "count": 2}],
+    [{"type": "give", "itemId": "mat_bowstring", "count": 2}],
+    [{"type": "give", "itemId": "potion_mp", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_eagle_feather", "count": 1}],
+    [{"type": "give", "itemId": "mat_eagle_feather", "count": 1}, {"type": "addStat", "stat": "def", "delta": 2}]
+   ]
+  },
+  "mira": {
+   "errands": [
+    {"job": "chop", "count": 1, "desc": {"zh_TW": "哥哥說練劍要先劈柴。你去劈，我監督。", "en": "My brother says swordplay begins with splitting wood. You split, I supervise."}},
+    {"job": "water", "count": 1, "desc": {"zh_TW": "喝水比賽！要先有水。", "en": "A drinking contest! First we need water."}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_red", "count": 2}],
+    [{"type": "give", "itemId": "mat_iron_ore", "count": 2}],
+    [{"type": "give", "itemId": "potion_red", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_eagle_feather", "count": 1}],
+    [{"type": "give", "itemId": "mat_eagle_feather", "count": 1}, {"type": "addStat", "stat": "atk", "delta": 2}]
+   ]
+  },
+  "bran": {
+   "errands": [
+    {"job": "chop", "count": 1, "desc": {"zh_TW": "……柴。一起劈？", "en": "...Wood. Split it together?"}},
+    {"job": "water", "count": 1, "desc": {"zh_TW": "……種了樹。要水。", "en": "...Planted trees. They need water."}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_red", "count": 2}],
+    [{"type": "give", "itemId": "mat_iron_ore", "count": 2}],
+    [{"type": "give", "itemId": "potion_red", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_steel_ingot", "count": 1}],
+    [{"type": "give", "itemId": "mat_steel_ingot", "count": 1}, {"type": "addStat", "stat": "atk", "delta": 2}]
+   ]
+  },
+  "farmer": {
+   "errands": [
+    {"job": "chop", "count": 1, "desc": {"zh_TW": "籬笆倒了一段，兒子，來搭把手。", "en": "Part of the fence is down, son. Lend me a hand."}},
+    {"job": "water", "count": 1, "desc": {"zh_TW": "菜苗渴了。澆水，要輕輕的。", "en": "The seedlings are thirsty. Gently, now."}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_red", "count": 2}],
+    [{"type": "give", "itemId": "mat_iron_ore", "count": 2}],
+    [{"type": "give", "itemId": "potion_red", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_steel_ingot", "count": 1}],
+    [{"type": "give", "itemId": "mat_steel_ingot", "count": 1}, {"type": "addStat", "stat": "maxhp", "delta": 20}]
+   ]
+  },
+  "farmer_wife": {
+   "errands": [
+    {"job": "chop", "count": 1, "desc": {"zh_TW": "燉肉要小火慢慢燒，柴不夠了。", "en": "A stew needs a slow fire, and the wood has run out."}},
+    {"job": "fruit", "count": 1, "desc": {"zh_TW": "媽媽想做果醬，摘一籃回來好嗎？", "en": "I would like to make jam. Bring me a basketful, dear?"}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_blue", "count": 2}],
+    [{"type": "give", "itemId": "mat_mana_shard", "count": 2}],
+    [{"type": "give", "itemId": "potion_blue", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_star_dust", "count": 1}],
+    [{"type": "give", "itemId": "mat_star_dust", "count": 1}, {"type": "addStat", "stat": "maxhp", "delta": 20}]
+   ]
+  },
+  "children": {
+   "errands": [
+    {"job": "fruit", "count": 1, "desc": {"zh_TW": "蘋果！蘋果！我們要吃蘋果！", "en": "Apples! Apples! We want apples!"}},
+    {"job": "chop", "count": 1, "desc": {"zh_TW": "我們要蓋樹屋！大哥哥幫忙！", "en": "We are building a tree house! Help us, Leo!"}}
+   ],
+   "rewards": [
+    [{"type": "give", "itemId": "potion_red", "count": 2}],
+    [{"type": "give", "itemId": "junk_rusty_coin", "count": 2}],
+    [{"type": "give", "itemId": "potion_red", "count": 3}, {"type": "addStat", "stat": "gold", "delta": 80}],
+    [{"type": "give", "itemId": "mat_eagle_feather", "count": 1}],
+    [{"type": "give", "itemId": "mat_eagle_feather", "count": 1}, {"type": "addStat", "stat": "def", "delta": 2}]
+   ]
+  }
+ }
+}

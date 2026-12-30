@@ -15,6 +15,13 @@
 
 ## ▶ Next Step
 
+**New models and music, work in the town, the villagers' affinity, human walking, lighter on phones** (2026-12-31; [DAILY_2026-12-31.md](DAILY_2026-12-31.md)):
+- **Models** (docs/engine/28 §10): the hero, Leo at 22 and all 25 bosses made again with Direct3D-V3. **Music** (docs/engine/22 §9): all 17 pieces made again with ACE-Music-V1-Flash.
+- **The town** (docs/gameplay/50, 51): a notice board, three jobs, 15 quests, 21 villagers' affinity with 105 scenes. Not played by a person.
+- **Movement** (docs/engine/28 §9, 29 §3b–3c) and **phones** (docs/engine/27 §1.3–1.4; no real phone tried).
+- Windows, changed-only, 72 of 588 tests: 57 passed; 15 ran out of their 90 seconds (Windows holds hidden windows back at 0.27 s a frame) and passed when run again without that limit. 463 more selected ones are switched off. **Online**: web version 51, without most of the new models and the new music, not tested on the web.
+- **Next:** the owner compares old and new models and music, and plays the town.
+
 **Ten Years Later, and the dungeon tower's ten themes and bosses** (2026-12-28, evening; [DAILY_2026-12-28.md](DAILY_2026-12-28.md)):
 - **Ten Years Later** (docs/gameplay/49): the fourth story, 5 chapters (N01–N25), five new bosses and a last one, 4 endings, weapon levels 11–15 with an awakening, monsters that follow a strong hero, Leo at 22 and Nia in 3D. Measured with auto-play, not played by a person. Not built: new music, the town's changes.
 - **The dungeon tower** (docs/gameplay/38 §8d–8f): a theme and a boss on each of its 10 floors; a boss opens the next floor as a start. The bosses' numbers are not measured.

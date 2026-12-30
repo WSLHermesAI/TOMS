@@ -52,6 +52,7 @@ struct cGltfRenderer::sGpuModel {
         bgfx::DynamicVertexBufferHandle m_oDvb = BGFX_INVALID_HANDLE;   // morph targets: rewritten on change
         bgfx::IndexBufferHandle m_oIb = BGFX_INVALID_HANDLE;
         uint32_t m_uIndexCount = 0;
+        std::vector<uint32_t> m_vLodStart, m_vShadowLodStart;   // gltf::sPrimitive::m_vLods, m_vShadowLods: behind the full mesh's triangles in m_oIb
         std::vector<sVertex> m_vVertices;            // morphed primitives only (the rest is uploaded once)
         std::vector<float> m_vLastWeights;
         bool m_bMorph = false;
@@ -83,6 +84,7 @@ struct cGltfRenderer::sAnimTextureGpu {
 
 struct cGltfRenderer::sImpl {
     bgfx::ProgramHandle m_oMesh = BGFX_INVALID_HANDLE, m_oMeshInst = BGFX_INVALID_HANDLE, m_oLine = BGFX_INVALID_HANDLE;
+    bgfx::ProgramHandle m_oMeshLite = BGFX_INVALID_HANDLE, m_oMeshLiteInst = BGFX_INVALID_HANDLE;       // sFrame::m_bLiteShader
     bgfx::ProgramHandle m_oMeshAnimTex = BGFX_INVALID_HANDLE, m_oShadowAnimTex = BGFX_INVALID_HANDLE;   // crowds
     // Image-based lighting: the prefiltered cubemap (or a black 1 x 1 one, so the sampler is always bound), its
     // diffuse terms, and the background (one screen triangle).
@@ -109,6 +111,7 @@ struct cGltfRenderer::sImpl {
     bgfx::TextureHandle m_oFogSeen = BGFX_INVALID_HANDLE, m_oFogNone = BGFX_INVALID_HANDLE;
     int m_iFogW = 0, m_iFogH = 0, m_iFogVersion = -1;
     float m_fFogKind = 0.0f;
+    bool m_bShadowOnly = false;                       // f_DrawShadow is at work
     const sFigureLook* m_pLook = nullptr;      // f_DrawFigure: how this model's materials are changed
     bool m_bNoFog = false;                     // f_SetNoFog
     bool m_bSeeThroughPass = false;            // f_DrawSeeThrough: only the cone's pixels, blended, drawn last
@@ -153,6 +156,19 @@ struct cGltfRenderer::sImpl {
     void f_SetHaze(bool l_bNone);               // its uniforms for the next draw
     int m_iTiles = 0;                           // shadow tiles this frame (views base .. base + tiles - 1)
     glm::mat4 m_arrShadowMtx[m_iMaxShadowTiles];
+    glm::mat4 m_arrTileViewProj[m_iMaxShadowTiles];   // what each shadow picture sees (f_InPass)
+    float m_fTilePixels = 0.0f, m_fViewPixels = 0.0f; // a shadow picture's height, the camera's
+    glm::mat4 m_mat4ViewProj{1.0f};                   // what the camera sees
+    static constexpr int m_iColourPass = -1;          // a pass: the camera's picture, or a shadow tile (0 ..)
+    bool f_InPass(int l_iPass, const glm::vec3& l_v3Min, const glm::vec3& l_v3Max) const;   // a world box: is any of it seen there?
+    // The solid draws go near to far (f_SolidOrder): what a near one hides is then not lit for nothing. This is the
+    // place in that order of what is drawn now; the sky is after everything.
+    uint32_t m_uSolidOrder = 0;
+    float m_fTop = 1e9f;                              // ... and how high it reaches (metres)
+    bool f_Lite(const gltf::sMaterial& l_oMat) const;   // may the light shader draw it? (solid scenery that needs none of what it leaves out)
+    static constexpr uint32_t m_uSkyOrder = UINT32_MAX;
+    float f_SolidOrder(const glm::vec3& l_v3Min, const glm::vec3& l_v3Max) const;   // a world box's place, in metres
+    std::vector<std::pair<float, glm::mat4>> m_vPassInstances;   // f_Draw's scratch: the instances a pass sees, and their order
     glm::vec4 m_arrShadowRect[m_iMaxShadowTiles];
     glm::vec4 m_arrLightPos[m_iMaxLights], m_arrLightDirs[m_iMaxLights], m_arrLightColors[m_iMaxLights], m_arrLightSpot[m_iMaxLights], m_v4LightCount;
 

@@ -420,7 +420,8 @@ body.moment #play, body.moment .fhead, body.moment #chain, body.moment #crit, bo
 /* each monster's head (battle.rml .fhead): placed by the game at the top middle of where it stands; from the top: the
    "!" before its hit, its next move, its name and HP, a short HP bar just over its head */
 .fhead { position: absolute; width: 220px; height: 66px; margin-left: -110px; margin-top: -70px; text-align: center; }
-.fhead.down { opacity: 0.45; }
+.fhead { transition: opacity 0.4s; }
+.fhead.down { opacity: 0; pointer-events: none; }   /* fallen: its name and HP go away as its last blow lands (the owner, 2026-12-30) */
 .fhead .warn { position: absolute; left: 50%; margin-left: -24px; top: -58px; width: 48px; text-align: center; font-size: 56px;
                color: #ffd54a; font-effect: outline(4px #402800); }
 .fhead .intent { position: absolute; left: 25px; top: auto; bottom: 43px; width: 170px; height: auto; }   /* over the name; larger text grows up */

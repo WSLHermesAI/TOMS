@@ -36,6 +36,7 @@
 #include "tower_state.h"
 #include "travel_state.h"
 #include "ui_signals.h"
+#include "ui_state.h"
 #include "vfs.h"
 #include "walk_view3d.h"
 
@@ -88,6 +89,7 @@ void toms::cGameUi::f_OpenStore() {
 
 void toms::cGameUi::f_CloseStore() {
     m_oShop.m_bStoreOpen = false;
+    m_oShop.m_iDebugBuy = -1;
     m_oAudio.f_Play(toms::key::g_pszSfxCloseUi);
     if (m_oShop.m_bStoreFromMenu) { m_oShop.m_bStoreFromMenu = false; f_OpenPlayerMenu((int)eMenuTab::System); }   // back where it was opened
 }
@@ -383,6 +385,7 @@ void toms::cGameUi::f_StoreKey(int l_iKey) {
         return;
     }
     if (!m_oShop.m_bStoreOpen) return;
+    if (m_oShop.m_iDebugBuy >= 0) { if (l_iKey == 13 || l_iKey == 32 || l_iKey == 27) f_AnswerDebugBuy(l_iKey != 27); return; }
     // Milestone 8: storeSel_ is an index into the current tab's filtered list, not storeItems_
     // directly (see storeTabIndices()) -- map through it before buying.
     std::vector<int> l_vIdxList = f_StoreTabIndices();
@@ -404,6 +407,50 @@ void toms::cGameUi::f_StoreKey(int l_iKey) {
     }
 }
 
+// Run from Visual Studio: an item that cannot be bought now can be had for nothing, to test it. False: not such a run.
+bool toms::cGameUi::f_AskDebugBuy(int l_iIdx) {
+    if (!m_oTower.m_bDeveloper) return false;
+    m_oShop.m_iDebugBuy = l_iIdx;
+    m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
+    return true;
+}
+
+void toms::cGameUi::f_AnswerDebugBuy(bool l_bYes) {
+    const int l_iIdx = m_oShop.m_iDebugBuy;
+    m_oShop.m_iDebugBuy = -1;
+    if (l_bYes && l_iIdx >= 0 && l_iIdx < (int)m_oShop.m_vStoreItems.size()) f_GetStoreItem(m_oShop.m_vStoreItems[(size_t)l_iIdx]);
+    else m_oAudio.f_Play(toms::key::g_pszSfxCloseUi);
+}
+
+void toms::cGameUi::f_FillDebugBuy(toms::sUiStairs& l_oS) const {
+    const sStoreItemDef& l_oD = m_oShop.m_vStoreItems[(size_t)m_oShop.m_iDebugBuy];
+    std::string l_strWhy = f_StoreLocked(l_oD) ? f_BuildNeedLines(l_oD) : std::string();
+    if (m_oPl.m_iGold < l_oD.f_LiveCost()) l_strWhy += (l_strWhy.empty() ? "" : "\n") + f_TrParam(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszToastInsufficientGold), toms::field::g_pszCost, std::to_string(l_oD.f_LiveCost()));
+    l_oS.m_bVisible = true;
+    l_oS.m_strQuestion = m_oLocale.f_Tr(toms::STORE_TEXT::g_pszDebugBuyTitle);
+    l_oS.m_strBody = toms::f_FillText(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszDebugBuyBody), {{toms::field::g_pszName, m_oItems.f_Name(l_oD.m_strId, m_oLocale)}, {toms::field::g_pszLines, l_strWhy}});
+    l_oS.m_strYesLabel = m_oLocale.f_Tr(toms::MENU_TEXT::g_pszYes) + " (Enter)";
+    l_oS.m_strNoLabel = m_oLocale.f_Tr(toms::MENU_TEXT::g_pszNo) + " (Esc)";
+}
+
+// What a weapon still needs to be built: an item a line, and which monster has it
+std::string toms::cGameUi::f_BuildNeedLines(const sStoreItemDef& l_oD) const {
+    std::string l_strLines;
+    for (const toms::sStoreBuildMissing& l_oM : toms::f_StoreBuildMissing(l_oD.m_oBuild, m_oPl.m_vInv)) {
+        const auto l_itM = m_oData.m_mapEnemyTpl.find(l_oM.m_oNeed.m_strMonster);
+        const std::string l_strMonster = l_itM != m_oData.m_mapEnemyTpl.end() && l_itM->second.contains(toms::field::g_pszName)
+                                       ? m_oLocale.f_Field(l_itM->second[toms::field::g_pszName]) : l_oM.m_oNeed.m_strMonster;
+        l_strLines += (l_strLines.empty() ? "" : "\n") +
+                      toms::f_FillText(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildNeedLine),
+                                       {{toms::field::g_pszMaterial, m_oItems.f_Name(l_oM.m_oNeed.m_strItem, m_oLocale)},
+                                        {toms::field::g_pszCount, std::to_string(l_oM.m_oNeed.m_iCount)},
+                                        {toms::field::g_pszHave, std::to_string(l_oM.m_iHave)},
+                                        {toms::field::g_pszMonster, l_strMonster},
+                                        {toms::field::g_pszFloor, toms::f_FloorLabel(l_oM.m_oNeed.m_strFloor)}});
+    }
+    return l_strLines;
+}
+
 void toms::cGameUi::f_BuyStoreItem(int l_iIdx) {
     if (l_iIdx < 0 || l_iIdx >= (int)m_oShop.m_vStoreItems.size()) return;
     sStoreItemDef& l_oD = m_oShop.m_vStoreItems[l_iIdx];
@@ -417,28 +464,17 @@ void toms::cGameUi::f_BuyStoreItem(int l_iIdx) {
         return;
     }
     if (f_StoreLocked(l_oD)) {   // built from items not all got yet: a dialog says each one short, and which monster has it
-        std::string l_strLines;
-        for (const toms::sStoreBuildMissing& l_oM : toms::f_StoreBuildMissing(l_oD.m_oBuild, m_oPl.m_vInv)) {
-            const auto l_itM = m_oData.m_mapEnemyTpl.find(l_oM.m_oNeed.m_strMonster);
-            const std::string l_strMonster = l_itM != m_oData.m_mapEnemyTpl.end() && l_itM->second.contains(toms::field::g_pszName)
-                                           ? m_oLocale.f_Field(l_itM->second[toms::field::g_pszName]) : l_oM.m_oNeed.m_strMonster;
-            l_strLines += (l_strLines.empty() ? "" : "\n") +
-                          toms::f_FillText(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildNeedLine),
-                                           {{toms::field::g_pszMaterial, m_oItems.f_Name(l_oM.m_oNeed.m_strItem, m_oLocale)},
-                                            {toms::field::g_pszCount, std::to_string(l_oM.m_oNeed.m_iCount)},
-                                            {toms::field::g_pszHave, std::to_string(l_oM.m_iHave)},
-                                            {toms::field::g_pszMonster, l_strMonster},
-                                            {toms::field::g_pszFloor, toms::f_FloorLabel(l_oM.m_oNeed.m_strFloor)}});
-        }
+        if (f_AskDebugBuy(l_iIdx)) return;
         m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildNeedTitle),
                                          toms::f_FillText(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildNeedBody),
                                                           {{toms::field::g_pszWeapon, m_oItems.f_Name(l_oD.m_strId, m_oLocale)},
-                                                           {toms::field::g_pszLines, l_strLines}})});
+                                                           {toms::field::g_pszLines, f_BuildNeedLines(l_oD)}})});
         m_oAudio.f_Play(toms::key::g_pszSfxDeny);
         return;
     }
     int l_iCost = l_oD.f_LiveCost();
     if (m_oPl.m_iGold < l_iCost) {
+        if (f_AskDebugBuy(l_iIdx)) return;
         // not enough gold -> toast + shake (simple effect), no purchase
         m_oShop.m_strToastMsg = f_TrParam(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszToastInsufficientGold), toms::field::g_pszCost, std::to_string(l_iCost));
         m_oShop.m_iToastTimer = 1600;
@@ -448,12 +484,17 @@ void toms::cGameUi::f_BuyStoreItem(int l_iIdx) {
     }
     m_oPl.m_iGold -= l_iCost;
     toms::f_StoreBuildUseMaterial(l_oD.m_oBuild, m_oPl.m_vInv);   // a weapon built from a material uses it
+    l_oD.m_iPurchases++;
+    f_GetStoreItem(l_oD);
+}
+
+// The item is the hero's now, paid or (a developer's test) not.
+void toms::cGameUi::f_GetStoreItem(const sStoreItemDef& l_oD) {
     // A weapon / armor / talent joins the owned gear and is worn at once (the Equipment tab swaps it
     // later); a consumable is used right away, as the store always did.
     const bool l_bGear = m_oProgress.f_IsGearType(m_oItems.f_Type(l_oD.m_strId));
     if (l_bGear) m_oProgress.f_OwnGear(l_oD.m_strId, true);
     else m_oStory.f_ApplyStats(l_oD.m_strId, m_oItems.f_Stats(l_oD.m_strId));
-    l_oD.m_iPurchases++;
     // gear is worn at once: say so, and where to change it (docs/gameplay/17 I7)
     m_oShop.m_strToastMsg = f_TrParam(m_oLocale.f_Tr(l_bGear ? toms::STORE_TEXT::g_pszToastGearWorn : toms::STORE_TEXT::g_pszToastPurchaseSuccess), toms::field::g_pszName, m_oItems.f_Name(l_oD.m_strId, m_oLocale));
     m_oShop.m_iToastTimer = l_bGear ? 2600 : 1400;

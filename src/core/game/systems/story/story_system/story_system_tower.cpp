@@ -13,6 +13,7 @@
 #include "equipment_system.h"
 #include "event_bus.h"
 #include "field_keys.h"   // toms::field: every data field by its constant
+#include "work_names.h"
 #include "game_art.h"
 #include "game_content.h"
 #include "game_events.h"
@@ -134,6 +135,7 @@ void toms::cStorySystem::f_StartClimb(const std::string& l_strChapter, unsigned 
     if (l_pC->m_iFromFloor > 0) f_BeginDungeon(l_pC->m_iFromFloor, l_uSeed);
     m_oTower.m_oClimb = sClimb{};
     m_oRun.f_SetFlag(toms::run_flag::g_pszTownRest, false);   // home again, somebody in the town may ask for something (docs/gameplay/40 §6)
+    m_oRun.f_SetVar(toms::run_flag::g_pszWorkPaid, 0);   // ... and the jobs are paid again (docs/gameplay/50 §3)
     m_oTower.m_oClimb.m_bOn = true;
     m_oTower.m_oClimb.m_strChapter = l_pC->m_strId;
     m_oTower.m_oClimb.m_vFloors = l_vFloors;

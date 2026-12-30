@@ -6,6 +6,7 @@
 #include "actor_cast.h"
 #include "battle_state.h"
 #include "battle_system.h"
+#include "bond_names.h"
 #include "cinema_names.h"
 #include "cinema_system.h"
 #include "field_keys.h"
@@ -18,6 +19,7 @@
 #include "scene_book.h"
 #include "story_signals.h"
 #include "story_system.h"
+#include "town_view.h"
 
 #include <json.hpp>
 
@@ -41,7 +43,11 @@ nlohmann::json cGame::f_ReadScene(const std::string& l_strScene) const {
 
 void cGame::f_SetUpCinema() {
     toms::sCinemaAnswers l_oA;
-    l_oA.m_fnPlace = [this](const std::string& l_strPlace) { return m_oBattleSys.f_PlaceNamed(l_strPlace); };
+    l_oA.m_fnPlace = [this](const std::string& l_strPlace) {
+        static const nlohmann::json l_jTown = {{toms::field::g_pszId, toms::cinema_word::g_pszTown}};
+        if (l_strPlace == toms::cinema_word::g_pszTown) return m_oTown.f_Has() && !m_oTown.f_Locked() ? &l_jTown : nullptr;
+        return m_oBattleSys.f_PlaceNamed(l_strPlace);
+    };
     l_oA.m_fnLoadFx = [this] { m_oBattleSys.f_LoadBattleFxFile(); };
     l_oA.m_fnNameOf = [this](const std::string& l_strActor) {
         for (const auto& [l_strId, l_jT] : m_oData.m_mapEnemyTpl)
@@ -69,7 +75,9 @@ bool cGame::f_StartScene(const std::string& l_strScene, const std::string& l_str
     const toms::sScene l_oScene = toms::cSceneBook::f_Read(l_jScene);
     std::vector<std::string> l_vParts = {toms::download_part::g_pszScene + l_strScene};   // the web: checked again, as a battle does (another weapon put on since)
     l_vParts.push_back(std::string(toms::download_part::g_pszGear) + m_oGear.f_WeaponKey());
+    if (l_oScene.m_strPlace == toms::cinema_word::g_pszTown) l_vParts.push_back(toms::download_part::g_pszTown);
     m_oFileGate.f_GateOn(l_vParts, true);
+    f_SetSceneSpot(l_jScene);
     m_oCinemaRun = toms::sCinemaRun{};
     f_CancelWalk();
     return m_oCinema.f_Start(l_jScene, m_oRun.f_Flag(toms::run_flag::g_pszSceneAgain + l_oScene.m_strId) ? l_oScene.f_Again() : 0, l_strEvent);
@@ -112,6 +120,12 @@ void cGame::f_SceneFight(const nlohmann::json& l_jMonsters, const std::string& l
 bool cGame::f_FightShown() const { return m_oCs.m_bActive || m_oCs.m_bWon || m_oCs.m_bWinPending || m_oCs.m_iResultPauseMs > 0; }
 bool cGame::f_SceneFightLeft() const { return m_oCinemaState.m_bFight && m_oCinemaRun.m_bFightBegan && !f_FightShown(); }
 
+void cGame::f_SetSceneSpot(const nlohmann::json& l_jScene) {   // a scene in the town: the town as big as its people, its people there
+    if (l_jScene.value(toms::field::g_pszPlace, std::string()) != toms::cinema_word::g_pszTown) return;
+    m_oTown.f_KeepReady(1000);
+    m_oCinema.f_SetTownSpot(m_oTown.f_SceneSpot(l_jScene.value(toms::field::g_pszSpots, nlohmann::json::array())));
+}
+
 void cGame::f_StepCinema(int l_iDtMs) {
     if (m_oCinema.f_On() && m_oTitle.f_IsOpen()) { m_oCinema.f_Stop(); m_oBattleSys.f_AskPlace(std::string()); }
     if (m_oCinemaState.m_bFight) {
@@ -150,6 +164,7 @@ bool cGame::f_ScenarioCinematic(const nlohmann::json& l_jC, std::string& l_strEr
         return false;
     }
     const nlohmann::json l_jScene = f_ReadScene(l_jC.value(toms::field::g_pszScene, std::string()));
+    f_SetSceneSpot(l_jScene);
     const int l_iStep = toms::cSceneBook::f_Read(l_jScene).f_Step(l_jC.value(toms::field::g_pszStep, std::string()));
     if (l_jScene.is_object() && m_oCinema.f_Start(l_jScene, std::max(0, l_iStep), std::string())) return true;
     l_strError = "the cinematic cannot be played (no such scene, or no 3D: \"battle3d\" and \"actors3d\" must be true)";

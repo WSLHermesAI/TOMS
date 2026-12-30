@@ -30,6 +30,13 @@ int main() {
 
     // From above (the follow camera): south of the hero and up, looking down at 55 degrees
     const glm::mat4 l_mat4Above = l_mat4Proj * glm::lookAt(glm::vec3(5.5f, 9.0f, 11.5f), glm::vec3(5.5f, 0.6f, 5.5f), glm::vec3(0.0f, 1.0f, 0.0f));
+    {   // a box moved: a quarter turn round y, twice the size, 10 to the right
+        glm::mat4 l_mat4M(0.0f);
+        l_mat4M[0] = glm::vec4(0, 0, -2, 0); l_mat4M[1] = glm::vec4(0, 2, 0, 0); l_mat4M[2] = glm::vec4(2, 0, 0, 0); l_mat4M[3] = glm::vec4(10, 0, 0, 1);
+        glm::vec3 l_v3Lo, l_v3Hi;
+        toms::f_MoveBox(l_mat4M, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(1.0f, 2.0f, 3.0f), l_v3Lo, l_v3Hi);
+        CHECK(glm::length(l_v3Lo - glm::vec3(10.0f, 0.0f, -2.0f)) < 1e-4f && glm::length(l_v3Hi - glm::vec3(16.0f, 4.0f, 0.0f)) < 1e-4f, "a box turned, scaled and moved");
+    }
     CHECK(toms::f_BoxInView(l_mat4Above, glm::vec3(5.0f, 0.0f, 5.0f), glm::vec3(6.0f, 1.2f, 6.0f)), "from above: the hero's tile is in view");
     CHECK(!toms::f_BoxInView(l_mat4Above, glm::vec3(5.0f, 0.0f, -30.0f), glm::vec3(6.0f, 1.2f, -29.0f)), "from above: 35 tiles north is out");
     CHECK(!toms::f_BoxInView(l_mat4Above, glm::vec3(40.0f, 0.0f, 5.0f), glm::vec3(41.0f, 1.2f, 6.0f)), "from above: 35 tiles east is out");

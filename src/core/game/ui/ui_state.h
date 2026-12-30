@@ -369,7 +369,7 @@ struct sUiMenu {                        // the player menu's System tab (the old
 
 struct sUiStairs {
     bool m_bVisible = false;
-    std::string m_strQuestion, m_strYesLabel, m_strNoLabel;
+    std::string m_strQuestion, m_strBody, m_strYesLabel, m_strNoLabel;   // body: more about it ("": none)
 };
 
 // Q7: an OK popup ("Stairs unlocked" ...), dialogs.rml.
@@ -472,6 +472,23 @@ struct sUiControls {
     std::string m_strCaptureTitle, m_strCaptureBody, m_strCaptureCancel;
 };
 
+struct sUiWorkRow {                    // the town's board (town_work.h): a job, a quest, or a tower's entry
+    std::string m_strSection, m_strPic, m_strLook, m_strTitle, m_strDesc, m_strGoal, m_strReward, m_strState, m_strButton;   // look: work_state
+    std::string m_strBar;                  // a villager's affinity ("40%"); "": no bar
+    bool m_bSelected = false;
+};
+struct sUiWork {
+    bool m_bVisible = false;
+    int m_iPage = 0;                    // eWorkPage
+    std::string m_strTitle, m_strNoteLine, m_strCloseText, m_strBackText;
+    std::vector<sUiRow> m_vTabs;
+    std::vector<sUiWorkRow> m_vRows;
+    std::string m_strPlace, m_strHowText, m_strInfo, m_strCount, m_strShout;   // a job: info: "tap to begin" while it waits
+    bool m_bShoutGood = false;
+    float m_fShoutSize = 1.0f;          // it comes up big
+    std::string m_strResultTitle, m_strResultScore, m_strResultLines, m_strAgainText;
+};
+
 struct sUiSceneSign { std::string m_strText; float m_fX = 0.0f, m_fY = 0.0f; };   // over a head
 struct sUiCinema {                      // a story cinematic (docs/gameplay/48; systems/cinema/cinema_system.h)
     bool m_bVisible = false;
@@ -505,6 +522,7 @@ struct sUiState {
     sUiMiniGame m_oMinigame;
     sUiControls m_oControls;
     sUiCinema m_oCinema;
+    sUiWork m_oWork;
     sUiOverlay m_oOverlay;
 };
 

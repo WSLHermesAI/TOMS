@@ -33,6 +33,7 @@ using namespace toms::scenario;
 
 bool cGame::f_ScenarioScene(const nlohmann::json& l_jSc, std::string& l_strError) {
     const std::string& l_strS = m_oScenario.m_strScenarioScene;
+    m_oTower.m_bDeveloper = l_jSc.value(toms::field::g_pszDeveloper, false);   // (docs/gameplay/49 Q313; the store: docs/gameplay/11)
     if (l_strS == toms::scene::g_pszStage) {
         // the walking scene as it is now
     } else if (l_strS == toms::scene::g_pszBattle || l_strS == toms::scene::g_pszBattleWon) {
@@ -87,14 +88,12 @@ bool cGame::f_ScenarioScene(const nlohmann::json& l_jSc, std::string& l_strError
         if (l_strId.empty()) return f_ScenarioBad(l_strError, "\"ending\": { \"id\": ... } is missing");
         m_oStory.f_TriggerEnding(l_strId);
     } else if (l_strS == toms::field::g_pszMain) {   // the main screen (docs/gameplay/27 §6)
-        m_oTower.m_bDeveloper = l_jSc.value(toms::field::g_pszDeveloper, false);   // (docs/gameplay/49 Q313)
         f_OpenMainScreen();
     } else if (l_strS == toms::field::g_pszClimb) {   // a climb: "climb": { "chapter", "stamina", "cleared": [ids before], "end": "died" | "cleared" }
         const nlohmann::json l_jC = l_jSc.value(toms::field::g_pszClimb, nlohmann::json::object());
         for (const auto& l_jId : l_jC.value(toms::field::g_pszCleared, nlohmann::json::array()))
             if (l_jId.is_string()) m_oRun.f_SetFlag(std::string(toms::key_prefix::g_pszTowerCleared) + l_jId.get<std::string>());
         if (l_jC.contains(toms::field::g_pszStamina)) { m_oTower.m_oStamina.m_iNow = l_jC[toms::field::g_pszStamina].get<int>(); m_oTower.m_oStamina.m_llNextAt = 0; }
-        m_oTower.m_bDeveloper = l_jSc.value(toms::field::g_pszDeveloper, false);
         m_oStory.f_StartClimb(l_jC.value(toms::field::g_pszChapter, std::string("ch_01")), l_jC.value(toms::field::g_pszSeed, 0u));   // ("seed": the dungeon tower's mazes)
         if (!m_oTower.m_oClimb.m_bOn) return f_ScenarioBad(l_strError, "the chapter could not be climbed (unknown, or not open yet)");
         if (l_jC.contains(toms::field::g_pszFloor)) f_LoadStage(l_jC[toms::field::g_pszFloor].get<std::string>());   // straight to a floor of it

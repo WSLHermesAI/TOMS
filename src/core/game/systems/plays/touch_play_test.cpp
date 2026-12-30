@@ -286,6 +286,14 @@ int main() {
         l_oP.f_Pointer(2, 500.0f, 170.0f);
         CHECK(l_oP.f_Done() && l_oP.f_Result().m_iHits == 1, "drawn round: taken");
     }
+    {   // where the arrow landed: its mark fades by its own clock, after the play is over too (the ring that stayed)
+        cTouchPlay l_oP;
+        l_oP.f_Start(ePlayType::eMASH, 1, false, glm::vec4(300, 100, 400, 300), 3, sTouchPlaySettings{});
+        l_oP.f_Pointer(0, 500.0f, 250.0f);
+        CHECK(l_oP.f_Done() && l_oP.f_Marks().size() == 1 && l_oP.f_Marks()[0].m_iAgeMs == 0, "one tap: done, one mark");
+        l_oP.f_AgeMarks(500);
+        CHECK(l_oP.f_Marks()[0].m_iAgeMs == 500, "the play over, its mark still fades");
+    }
     if (g_iFail) { std::printf("touch_play_test: %d failure(s)\n", g_iFail); return 1; }
     std::printf("touch_play_test: all passed\n");
     return 0;

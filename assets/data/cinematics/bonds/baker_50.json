@@ -1,0 +1,167 @@
+{
+ "id": "baker_50",
+ "title": {
+  "zh_TW": "秘方",
+  "en": "The Secret Recipe"
+ },
+ "place": "town",
+ "spots": [
+  {
+   "at": [-4.8, 13.6],
+   "people": 4
+  },
+  {
+   "at": [22.5, 29.9]
+  }
+ ],
+ "cast": {
+  "leo": {
+   "actor": "@hero",
+   "at": "far",
+   "face": "baker",
+   "height": 1.6,
+   "name": {"zh_TW": "里歐", "en": "Leo"},
+   "color": "#9fd4ff"
+  },
+  "baker": {
+   "actor": "folk_baker",
+   "at": "self",
+   "face": "leo",
+   "height": 1.6,
+   "name": "npc.baker.name",
+   "color": "#b9e7a0"
+  }
+ },
+ "marks": {
+  "self": [0.7, 0, 0],
+  "leo_at": [-0.7, 0, 0.1],
+  "far": [-3.3, 0, 1.0]
+ },
+ "steps": [
+  {
+   "id": "come",
+   "end": "time",
+   "ms": 2300,
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["baker", "leo_at"], "cut": true, "dist": 1.35, "turn": -14},
+    {"at": 300, "shot": "wide", "of": ["baker", "leo_at"], "ms": 2000, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "leo_at"},
+    {"at": 2150, "who": "leo", "do": "face", "to": "baker"},
+    {"at": 2150, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 600}
+   ]
+  },
+  {
+   "id": "line1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["baker", "leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "baker", "do": "clip", "clip": "look"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "baker", "text": {"zh_TW": "我奶奶的食譜被燒掉了。只剩最後一行：「最後，放一點……」", "en": "My grandmother's recipe burned. Only the last line is left: \"And finally, a pinch of...\""}}
+   ]
+  },
+  {
+   "id": "line2",
+   "end": "choice",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["baker", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "baker", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "baker", "text": {"zh_TW": "放一點什麼？里歐，你覺得呢？", "en": "A pinch of what? What do you think, Leo?"}}
+   ],
+   "choices": [
+    {"label": {"zh_TW": "鹽！", "en": "Salt!"}, "next": "answer1"},
+    {"label": {"zh_TW": "史萊姆！", "en": "Slime!"}, "next": "answer2"}
+   ]
+  },
+  {
+   "id": "answer1",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "shoulder", "of": ["baker", "leo"], "side": -1}
+   ],
+   "actors": [
+    {"at": 100, "who": "baker", "do": "clip", "clip": "nod"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "baker", "text": {"zh_TW": "鹽……對，她總說眼淚也是鹹的，所以日子要烤甜一點。", "en": "Salt... yes. She used to say tears are salty too, so bake the days a little sweeter."}}
+   ],
+   "next": "line4"
+  },
+  {
+   "id": "answer2",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "two", "of": ["baker", "leo"]}
+   ],
+   "actors": [
+    {"at": 100, "who": "baker", "do": "clip", "clip": "hop"},
+    {"at": 150, "who": "baker", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "baker", "text": {"zh_TW": "不行！……不過我會想一想。", "en": "No! ...But I will think about it."}}
+   ],
+   "next": "line4"
+  },
+  {
+   "id": "line4",
+   "end": "press",
+   "camera": [
+    {"at": 0, "cut": true, "shot": "wide", "of": ["baker", "leo"], "turn": 12}
+   ],
+   "actors": [
+    {"at": 100, "who": "baker", "do": "clip", "clip": "cheer"},
+    {"at": 150, "who": "baker", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 250, "who": "baker", "text": {"zh_TW": "不管了，從今天起，這是我們的食譜！最後一行：「放一點里歐的意見。」", "en": "Never mind, from today it is our recipe! The last line: \"a pinch of Leo's opinion.\""}}
+   ]
+  },
+  {
+   "id": "present",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["baker", "leo"], "cut": true, "deg": 14, "ms": 2500, "turn": -12}
+   ],
+   "actors": [
+    {"at": 0, "who": "baker", "do": "clip", "clip": "nod"},
+    {"at": 250, "who": "baker", "do": "sign", "sign": "♥", "ms": 2200},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "win"}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.battle_perfect", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 300, "fx": "star_burst", "on": "baker", "scale": 0.6},
+    {"at": 2150, "do": "fade", "to": 1, "ms": 400}
+   ]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_baker"],
+  "places": ["town"],
+  "effects": ["star_burst"],
+  "sounds": ["sfx.battle_perfect"],
+  "music": [],
+  "monsters": []
+ }
+}

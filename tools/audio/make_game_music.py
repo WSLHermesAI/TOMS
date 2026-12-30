@@ -33,7 +33,7 @@ import ogg
 
 OUT = mm.ROOT / 'Build' / 'art_out' / 'audio' / 'game_music'
 GAME = mm.ROOT / 'assets' / 'media' / 'music'
-EARLIER = [('The old music 最早的', 'music_before_20261226'), ('The soft one 柔和版', 'music_soft_20261226')]   # beside OUT, on the page
+EARLIER = [('The old music 最早的', 'music_before_20261226'), ('The soft one 柔和版', 'music_soft_20261226'), ('ACE-Step 1.5 and Stable Audio 3 前一版', 'music_before_ace_flash')]   # beside OUT, on the page
 RATE = 48000
 FADE_S = 4.0
 LOUDNESS, PEAK_DB = -18.0, -1.5
@@ -251,7 +251,7 @@ def make_track(name, track, style):
     write_track(name, done)
     if 'second' in track:
         second = track['second']
-        other = make_take(second['name'], track, second['words'] + ', ' + style, seed, start=around(done, FADE_S + 1), change=second['change'])
+        other = make_take(second['name'], {**track, 'model': 'stable3'}, second['words'] + ', ' + style, seed, start=around(done, FADE_S + 1), change=second['change'])
         write_track(second['name'], even_out(close_loop(other, 0, len(done))))
 
 
@@ -278,6 +278,8 @@ def main():
     if unknown:
         sys.exit('not in game_music.json: ' + ', '.join(unknown))
     (OUT / 'takes').mkdir(parents=True, exist_ok=True)
+    if any(track['model'] == 'ace-flash' for track in data['tracks'].values()):
+        mm.use_new_comfy()
     server = None if mm.answering() else mm.start_server()
     made = []
     try:

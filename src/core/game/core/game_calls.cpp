@@ -47,6 +47,7 @@ void cGame::f_BattleTapAttack() { m_oBattleSys.f_BattleTapAttack(); }
 void cGame::f_BattleTapDefense() { m_oBattleSys.f_BattleTapDefense(); }
 void cGame::f_BattleTapSuper() { m_oBattleSys.f_BattleTapSuper(); }
 void cGame::f_BattlePointer(int l_iPhase, float l_fX, float l_fY) {
+    if (f_WorkPointer(l_iPhase, l_fX, l_fY)) return;   // a job in the town (docs/gameplay/50)
     if (f_TownPlays()) { if (l_iPhase == 1) m_oTown.f_Pointer(1, l_fX, l_fY); return; }   // a drag turns the town (its press and release: f_HandleTouch)
     m_oBattleSys.f_BattlePointer(l_iPhase, l_fX, l_fY); }
 void cGame::f_BattleTapActive() { m_oBattleSys.f_BattleTapActive(); }
@@ -90,17 +91,18 @@ std::vector<toms::sBattle3DLight> cGame::f_Battle3DLights() const { return m_oCi
 toms::sBattle3DCamera cGame::f_Battle3DCamera(const glm::vec2& l_v2Device, const glm::vec4& l_v4Canvas) const { return m_oCinema.f_ShowsPlace() ? m_oCinema.f_Camera(l_v2Device, l_v4Canvas) : m_oBattleSys.f_Battle3DCamera(l_v2Device, l_v4Canvas); }
 void cGame::f_SetBattle3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4DesignInDevice) {
     const bool l_bScene = m_oCinema.f_ShowsPlace();
-    m_oCinema.f_SetView(l_bOn && l_bScene, l_mat4ViewProj, l_v2Device, l_v4DesignInDevice);
+    if (!m_oCinema.f_InTown()) m_oCinema.f_SetView(l_bOn && l_bScene, l_mat4ViewProj, l_v2Device, l_v4DesignInDevice);
     m_oBattleSys.f_SetBattle3DView(l_bOn && !l_bScene, l_mat4ViewProj, l_v2Device, l_v4DesignInDevice);
 }
 void cGame::f_SetBattle3DComing(bool l_bComing) { m_oBattleSys.f_SetBattle3DComing(l_bComing); }
 std::vector<glm::vec4> cGame::f_Battle3DShadows() const { return m_oCinema.f_ShowsPlace() ? m_oCinema.f_Shadows() : m_oBattleSys.f_Battle3DShadows(); }
-// the 3D town on the main screen (docs/gameplay/39): the host draws it as a floor
-bool cGame::f_TownShown() const { return m_oTown.f_IsOpen() && m_oOverlays.f_MainOpen() && !m_oTitle.f_IsOpen() && !m_oOverlays.f_EndingActive(); }
+// the 3D town on the main screen (docs/gameplay/39): the host draws it as a floor. Not behind the board or a job (docs/gameplay/50)
+// (a cinematic in the town: the town, from its camera, with only its people: docs/gameplay/51)
+bool cGame::f_TownShown() const { return m_oCinema.f_InTown() ? !m_oTitle.f_IsOpen() : m_oTown.f_IsOpen() && !m_oWorkState.f_On() && m_oOverlays.f_MainOpen() && !m_oTitle.f_IsOpen() && !m_oOverlays.f_EndingActive(); }
 bool cGame::f_TownPlays() const { return f_TownShown() && !m_oOverlays.f_OverMain(); }
 const nlohmann::json& cGame::f_TownStageAhead() const {
     static const nlohmann::json l_jNone;
-    return m_oOverlays.f_MainOpen() && !m_oTitle.f_IsOpen() ? m_oTown.f_StageAhead() : l_jNone;
+    return (m_oOverlays.f_MainOpen() || m_oCinema.f_InTown()) && !m_oTitle.f_IsOpen() ? m_oTown.f_StageAhead() : l_jNone;
 }
 const std::string& cGame::f_TownStageKey() const { return m_oTown.f_StageKey(); }
 void cGame::f_TownHold(int l_iDx, int l_iDy, int l_iTurn) { m_oTown.f_Hold(l_iDx, l_iDy, l_iTurn); }
@@ -109,22 +111,24 @@ void cGame::f_SceneWheel(float l_fSteps) {
     else if (m_oWalk.m_bWalk3DOn && m_oWalkView.f_WalkSceneShown() && !m_oOverlays.f_ModalActive()) m_oWalkView.f_Camera().f_Wheel(l_fSteps);   // (docs/gameplay/45)
 }
 void cGame::f_TownEnter() { m_oTown.f_EnterNear(); }
-const nlohmann::json& cGame::f_Walk3DStage() const { return f_TownShown() ? m_oTown.f_Stage() : m_oWalkView.f_Walk3DStage(); }
+const nlohmann::json& cGame::f_Walk3DStage() const { return m_oCinema.f_InTown() ? m_oTown.f_StageAhead() : f_TownShown() ? m_oTown.f_Stage() : m_oWalkView.f_Walk3DStage(); }
 const std::string& cGame::f_Walk3DStageKey() const { return f_TownShown() ? m_oTown.f_StageKey() : m_oWalkView.f_Walk3DStageKey(); }
 void cGame::f_SetSceneLoading(bool l_bLoading, int l_iDtMs) { m_oWalkView.f_SetSceneLoading(l_bLoading, l_iDtMs); }
 bool cGame::f_WalkSceneShown() const { return f_TownShown() || m_oWalkView.f_WalkSceneShown(); }
 toms::sWalk3DCamera cGame::f_Walk3DCamera(float l_fDtSeconds) {
+    if (m_oCinema.f_InTown()) return m_oCinema.f_TownCamera();
     if (f_TownShown()) return m_oTown.f_Camera(l_fDtSeconds);
     toms::sWalk3DCamera l_oCam = m_oWalkView.f_Walk3DCamera(l_fDtSeconds);
     m_oCinema.f_LeadFloorCamera(l_oCam, l_fDtSeconds);
     return l_oCam;
 }
 void cGame::f_SetWalk3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4DesignInDevice) {
-    const bool l_bTown = f_TownShown();
-    m_oTown.f_SetView(l_bOn && l_bTown, l_mat4ViewProj, l_v2Device, l_v4DesignInDevice);
+    const bool l_bTown = f_TownShown(), l_bScene = m_oCinema.f_InTown();
+    if (l_bScene) m_oCinema.f_SetView(l_bOn, l_mat4ViewProj, l_v2Device, l_v4DesignInDevice);
+    m_oTown.f_SetView(l_bOn && l_bTown && !l_bScene, l_mat4ViewProj, l_v2Device, l_v4DesignInDevice);
     m_oWalkView.f_SetWalk3DView(l_bOn && !l_bTown, l_mat4ViewProj, l_v2Device, l_v4DesignInDevice);
 }
-std::vector<glm::vec4> cGame::f_Walk3DShadows() const { return f_TownShown() ? m_oTown.f_Shadows() : m_oWalkView.f_Walk3DShadows(); }
+std::vector<glm::vec4> cGame::f_Walk3DShadows() const { return m_oCinema.f_InTown() ? m_oCinema.f_Shadows() : f_TownShown() ? m_oTown.f_Shadows() : m_oWalkView.f_Walk3DShadows(); }
 std::vector<toms::sBattle3DLight> cGame::f_Walk3DLights() const { return f_TownShown() ? m_oTown.f_Lights(f_Gfx().m_iStairLights) : m_oWalkView.f_Walk3DLights(); }
 toms::sWalk3DFog cGame::f_Walk3DFog(float l_fDtSeconds) { return f_TownShown() ? toms::sWalk3DFog() : m_oWalkView.f_Walk3DFog(l_fDtSeconds); }
 void cGame::f_FpPadAction(const std::string& l_strAction) { m_oWalkView.f_FpPadAction(l_strAction); }
@@ -187,6 +191,7 @@ bool cGame::f_ReadSettings() {
     toms::f_EnsureSaveDir(toms::f_DefaultSaveDir());
     bool l_bFound = false;
     m_oSettings = toms::f_LoadGameSettings(toms::f_SettingsPath(), &l_bFound);
+    if (m_bPhone && m_oSettings.m_iSchemaVersion < 4) toms::gfx::f_PcLevelToPhone(m_oSettings.m_arrGfx.data(), m_oSettings.m_iBattle3D);   // (saved with the next change)
     m_oControls.f_LoadPlayer(m_oSettings.m_jControls);   // Settings > Controls (docs/gameplay/46)
     m_oGameplayDebug.f_LoadSaved();   // System > Debug: gameplay's, saved (docs/gameplay/29 §2)
     // TOMS_LANGUAGE (the test runners: "en") picks the language without saving it; a saved language that is not

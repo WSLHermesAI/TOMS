@@ -24,13 +24,21 @@ public:
     // Where they all stand. False + why: the kit has no kind of that name.
     bool f_Make(const nlohmann::json& l_jWoods, const nlohmann::json& l_jTrees, const cGroundPlan& l_oPlan, gltf::sModel& l_oKit, std::string& l_strError);
     // What is drawn from this eye. near: the kit of those that throw shadows (the single trees and the near woods), far: the
-    // other woods in view. One whose leaves the eye is in is left out. share: how much of the woods grows (0 .. 1).
+    // other woods in view. One whose leaves the eye is in is left out.
+    // (Its shadow is not: f_ChooseShade.) share: how much of the woods grows (0 .. 1).
     void f_Choose(gltf::sModel& l_oNear, gltf::sModel& l_oFar, const glm::vec3& l_v3Eye, const glm::mat4& l_mat4ViewProj, float l_fShare) const;
+    // Those f_Choose left without a shadow though it may be seen: the ones the eye is in, and the woods a while past "near". Into the
+    // near kit, after it is drawn, for its shadow only. False: none.
+    bool f_ChooseShade(gltf::sModel& l_oNear, const glm::vec3& l_v3Eye, float l_fShare) const;
     size_t f_Count() const { return m_vTrees.size(); }
 
 private:
     struct sKind { std::string m_strName; size_t m_nNode = 0, m_nFar = 0; float m_fRadius = 0.0f, m_fHeight = 0.0f, m_fCrown = 1e9f; };   // m_fCrown: its lowest leaf
     struct sTree { glm::mat4 m_mat4Place{1.0f}; size_t m_nKind = 0; float m_fScale = 1.0f; bool m_bSingle = false; };
+    static void f_Fill(gltf::sModel& l_oKit, const std::vector<sKind>& l_vKinds);   // a node without a place gets one of no size
+    static void f_Empty(gltf::sModel& l_oKit, const std::vector<sKind>& l_vKinds);
+    bool f_EyeInLeaves(const sTree& l_oT, const glm::vec3& l_v3Eye) const;
+    size_t f_Used(float l_fShare) const;
     int f_Kind(const std::string& l_strName) const;
     std::vector<sKind> m_vKinds;
     std::vector<sTree> m_vTrees;    // the single ones first, then the woods in no order

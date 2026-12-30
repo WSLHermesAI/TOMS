@@ -62,6 +62,60 @@ It stands on the title's Settings, in the game's Settings, and is the question b
 - The code: `toms::gfx::eLevel`, `f_LevelChoice`, `f_LevelOf` (`graphics_options.h`) and `cGraphicsLevel` (`systems/ui/graphics_level.h`). A scenario starts at a level with
   `"graphicsLevel": 0` to `3`.
 
+### 1.3 A phone's own High and Medium (2026-12-30)
+
+The owner: "[the] game run on phone performance is not good enough". On a phone High was the PC's: the screen's full resolution, 4x edges, three sun shadow pictures. A phone's screen is
+about 1080 on its short side, so Medium's "1080" saved nothing either. Now, on a phone (§1.1):
+
+| | High | Medium |
+|---|---|---|
+| 3D resolution; smooth edges | 720; 2x | 720; 2x |
+| Lighting, fog | full, smooth | full, smooth |
+| Stair and lamp lights | 1 | 1 |
+| Frame rate | screen | 60 |
+| Shadows; sun shadows | **on**; simple | off |
+| Film light; glow | on; full | on; half |
+| Haze; contact shading; grass | on; off; few | on; off; few |
+
+Low and Auto are as in §1.2. Every option can still be set by itself. A phone's saved PC High or Medium becomes its own once (`settings.json` `schemaVersion` 4, `f_PcLevelToPhone`).
+
+Measured at 2400 × 1080 on this PC's small GPU (the Ryzen 7900X's own, Vulkan), GPU time a frame. It is not a phone: compare the settings with each other.
+
+| | PC's High | PC's Medium | Low | What costs most of High |
+|---|---|---|---|---|
+| Town | 101 ms | 73 ms | 18.5 ms | 720 saves 36, no shadows 35, no smooth edges 26 |
+| Fight | 33 ms | 30 ms | 7.7 ms | 720 saves 13, no shadows 10 |
+| Floor (F01) | 26 ms | 26 ms | 7.7 ms | 720 saves 13, no shadows 9 |
+
+The town with the phone's High: 42 ms; without shadows: 27 ms. To run on that GPU: `VK_LOADER_DRIVERS_SELECT=*amd*` and `--renderer=vulkan`.
+
+**The depth format.** The picture the 3D views are drawn into asked for `D24S8` only. A GPU without it (AMD's with Vulkan; the web always has it) got no picture, so the 3D resolution, smooth
+edges and film light did nothing. `f_DepthFormat` (`gltf_renderer.cpp`) now takes `D24S8`, `D32F` or `D16`, and the log says when there is none.
+
+### 1.4 A light shader for a phone's solid scenery (2026-12-30)
+
+On a phone, and wherever Lighting is "simple", the solid scenery (buildings, ground, walls, props) is drawn by `fs_mesh_lite.sc` in place of `fs_mesh.sc`. Both are `fs_mesh.sh`, with `TOMS_LITE`
+1 or 0. The light one leaves out:
+
+- shadows: 4 reads of the shadow picture, not 9 (each already blends 2x2);
+- lamps after the first light: no shine, only their light;
+- the sky's reflection on dull surfaces (roughness over 0.7): the sky's light all round instead;
+- what such scenery does not use: glass, leaves' holes, figures' outlines, the see-through cone, several sun shadow pictures, debug views.
+
+`cGltfRenderer::sImpl::f_Lite` (`gltf_draw.cpp`) decides for each draw; what needs something from that list keeps the full shader: people, monsters, leaves, glass, and in first person whatever
+stands up while the see-through cone is on. So first person gains little. The PC's High and Medium keep the full shader.
+
+GPU time a frame, as in §1.3, phone High: before anything here -> near things first (docs/gameplay/24 §8.4) -> light shader -> lighter far buildings (§8.5):
+
+| | Before | Near first | Light shader | Far buildings lighter | Phone Low, before -> now |
+|---|---|---|---|---|---|
+| Town | 41.6 ms | 34.8 | 17.3 | **15.4** | 18.4 -> 9.3 ms |
+| Fight | 17.8 ms | 16.4 | 11.8 | **11.3** | 7.7 -> 5.9 ms |
+| Floor F01 | 10.5 ms | 10.4 | 7.4 | **7.4** | 5.2 -> 4.3 ms |
+| Floor F01, first person | 13.2 ms | 13.8 | 13.2 | **13.2** | 7.7 -> 7.5 ms |
+
+Phone Medium now: town 12.5 ms, fight 8.9, floor 6.5. The light shader changes the picture by less than 1 of 255 on average. Not measured on a real phone.
+
 ### 1.1 Which devices are phones
 
 - Android and iOS builds are always phones.

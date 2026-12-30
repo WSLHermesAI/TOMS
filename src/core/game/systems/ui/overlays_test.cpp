@@ -11,6 +11,7 @@
 #include "shop_state.h"
 #include "title_screen.h"
 #include "tower_state.h"
+#include "town_work_state.h"
 #include "travel_state.h"
 
 #include <cstdio>
@@ -31,7 +32,8 @@ int main() {
     toms::cMainScreenNode l_oMain;
     toms::sTowerState l_oTower;
     toms::sCinemaState l_oCinema;
-    const toms::cOverlays l_oO{toms::cOverlays::sData{l_oCs, l_oMini, l_oDlg, l_oShop, l_oTravel, l_oTitle, l_oMenu, l_strEnding, l_oMain, l_oTower, l_oCinema}};
+    toms::sTownWorkState l_oWork;
+    const toms::cOverlays l_oO{toms::cOverlays::sData{l_oCs, l_oMini, l_oDlg, l_oShop, l_oTravel, l_oTitle, l_oMenu, l_strEnding, l_oMain, l_oTower, l_oCinema, l_oWork}};
 
     CHECK(!l_oTitle.f_IsOpen(), "the title starts closed");
     CHECK(!l_oO.f_ModalActive(), "nothing open: the world moves");
@@ -66,6 +68,10 @@ int main() {
     l_oMenu.m_bInGameMenuOpen = true;
     CHECK(l_oO.f_ModalActive(), "the player menu");
     l_oMenu.m_bInGameMenuOpen = false;
+
+    l_oWork.m_ePage = toms::eWorkPage::Board;
+    CHECK(l_oO.f_ModalActive() && l_oO.f_OverMain(), "the town's board");
+    l_oWork.m_ePage = toms::eWorkPage::None;
 
     l_strEnding = "e_01";
     CHECK(l_oO.f_EndingActive() && l_oO.f_ModalActive(), "an ending");
