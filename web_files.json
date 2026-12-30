@@ -77,16 +77,16 @@
    "md5": "d51854394e178d666e827486dafe7fe3"
   },
   "actors3d/boss_cragmaul.full.glb": {
-   "bytes": 1577390,
-   "md5": "a4bfe504aeec5de47e39fc40a7cfc208"
+   "bytes": 1862927,
+   "md5": "bd91afbd9a707b1c3f8af78971f41e3c"
   },
   "actors3d/boss_cragmaul.glb": {
-   "bytes": 463006,
-   "md5": "d67074f6ac268ed29980ea40506b8db2"
+   "bytes": 515682,
+   "md5": "8df6d70ba7995dd6a9ff94d3aa113fa3"
   },
   "actors3d/boss_cragmaul.small.glb": {
-   "bytes": 355485,
-   "md5": "0ee0750afd43feda4e6b2e49a38bd908"
+   "bytes": 408250,
+   "md5": "821916d24560f4dad2bfea0b3e843ed1"
   },
   "actors3d/boss_cragtortle.full.glb": {
    "bytes": 1950618,
@@ -453,8 +453,8 @@
    "md5": "fb85ef4fe78a878cd21c4f3e9b52fd03"
   },
   "actors3d/folk_clips.glb": {
-   "bytes": 85106,
-   "md5": "98dafbf90ab3dbe29ad5c74eec3f79e3"
+   "bytes": 85129,
+   "md5": "14c01b03b6642d43cf3f341a592ed016"
   },
   "actors3d/folk_dwarf.full.glb": {
    "bytes": 518388,
@@ -649,16 +649,16 @@
    "md5": "1500e7edf14103cdab38c02fdfd62b3b"
   },
   "actors3d/hero_bow_clips.glb": {
-   "bytes": 67939,
-   "md5": "30d70581652c0f055e612f9b482b8cfc"
+   "bytes": 67967,
+   "md5": "297a721bed4e453d55e18eab7b607e8d"
   },
   "actors3d/hero_staff_clips.glb": {
-   "bytes": 70603,
-   "md5": "3455605cdc6cb74a276331be61efc851"
+   "bytes": 70629,
+   "md5": "09a296664996201aec7379731bd5e856"
   },
   "actors3d/hero_sword_clips.glb": {
-   "bytes": 82857,
-   "md5": "311a52a64870d1dd00375df41089b43a"
+   "bytes": 87394,
+   "md5": "3fcc51637de2faf7864808b83c9ec1cc"
   },
   "actors3d/hero_walk.full.glb": {
    "bytes": 462302,
@@ -685,16 +685,16 @@
    "md5": "97d342775b2974b3bac26afebfe2782b"
   },
   "actors3d/leo_bow_clips.glb": {
-   "bytes": 67181,
-   "md5": "6d3832663add266847954e7ff5c2a848"
+   "bytes": 66971,
+   "md5": "af1e6b9cbd053ea07820701560736bf1"
   },
   "actors3d/leo_staff_clips.glb": {
-   "bytes": 70609,
-   "md5": "b8f5a44733736b849e1a873bd0f3c80c"
+   "bytes": 70339,
+   "md5": "912e577caa3d5eca15cf6b308c4a454d"
   },
   "actors3d/leo_sword_clips.glb": {
-   "bytes": 83366,
-   "md5": "84f6dc8fffa60c00844bcae669a224ce"
+   "bytes": 83024,
+   "md5": "287a1463296a6b373ce7cc8aeb80cf5f"
   },
   "actors3d/leo_walk.full.glb": {
    "bytes": 476293,
@@ -1983,6 +1983,10 @@
   "sfx/battle_ultimate.ogg": {
    "bytes": 6644,
    "md5": "a912ec7af97484a39db45e7e2fb8a1ce"
+  },
+  "sfx/battle_win.ogg": {
+   "bytes": 7420,
+   "md5": "aa050ab03df0ad86188f6571c3df5b83"
   },
   "sfx/cry_beast_1.ogg": {
    "bytes": 6538,
@@ -4595,6 +4599,559 @@
    "stage3d/looks/wood/wall_c.jpg",
    "stage3d/looks/wood/wall_n.jpg"
   ],
+  "scene/bonds/archer_scout_10": [
+   "actors3d/folk_archer_scout.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/archer_scout_100": [
+   "actors3d/folk_archer_scout.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_weapon_master.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/archer_scout_30": [
+   "actors3d/folk_archer_scout.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/archer_scout_50": [
+   "actors3d/folk_archer_scout.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/archer_scout_70": [
+   "actors3d/folk_archer_scout.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/baker_10": [
+   "actors3d/folk_baker.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/baker_100": [
+   "actors3d/folk_baker.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_villager.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/baker_30": [
+   "actors3d/folk_baker.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/baker_50": [
+   "actors3d/folk_baker.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/baker_70": [
+   "actors3d/folk_baker.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/blacksmith_10": [
+   "actors3d/folk_blacksmith.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/blacksmith_100": [
+   "actors3d/folk_blacksmith.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_villager.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/blacksmith_30": [
+   "actors3d/folk_blacksmith.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/blacksmith_50": [
+   "actors3d/folk_blacksmith.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/blacksmith_70": [
+   "actors3d/folk_blacksmith.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/bran_10": [
+   "actors3d/folk_bran.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/bran_100": [
+   "actors3d/folk_bran.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_villager.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/bran_30": [
+   "actors3d/folk_bran.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/bran_50": [
+   "actors3d/folk_bran.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/bran_70": [
+   "actors3d/folk_bran.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/cartographer_10": [
+   "actors3d/folk_cartographer.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/cartographer_100": [
+   "actors3d/folk_cartographer.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_villager.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/cartographer_30": [
+   "actors3d/folk_cartographer.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/cartographer_50": [
+   "actors3d/folk_cartographer.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/cartographer_70": [
+   "actors3d/folk_cartographer.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/chest_peddler_10": [
+   "actors3d/folk_chest_peddler.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/chest_peddler_100": [
+   "actors3d/folk_chest_peddler.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_weapon_master.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/chest_peddler_30": [
+   "actors3d/folk_chest_peddler.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/chest_peddler_50": [
+   "actors3d/folk_chest_peddler.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/chest_peddler_70": [
+   "actors3d/folk_chest_peddler.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/children_10": [
+   "actors3d/folk_children.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/children_100": [
+   "actors3d/folk_children.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_villager.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/children_30": [
+   "actors3d/folk_children.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/children_50": [
+   "actors3d/folk_children.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/children_70": [
+   "actors3d/folk_children.glb",
+   "actors3d/folk_clips.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/dwarf_10": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_dwarf.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/dwarf_100": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_dwarf.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/dwarf_30": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_dwarf.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/dwarf_50": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_dwarf.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/dwarf_70": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_dwarf.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/farmer_10": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_farmer.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/farmer_100": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_farmer.glb",
+   "actors3d/folk_farmer_wife.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/farmer_30": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_farmer.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/farmer_50": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_farmer.glb",
+   "actors3d/folk_farmer_wife.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/farmer_70": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_farmer.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/farmer_wife_10": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_farmer_wife.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/farmer_wife_100": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_farmer.glb",
+   "actors3d/folk_farmer_wife.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/farmer_wife_30": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_farmer_wife.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/farmer_wife_50": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_farmer_wife.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/farmer_wife_70": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_farmer_wife.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/fisherman_10": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_fisherman.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/fisherman_100": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_fisherman.glb",
+   "actors3d/folk_miller.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/fisherman_30": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_fisherman.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/fisherman_50": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_fisherman.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/fisherman_70": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_fisherman.glb",
+   "actors3d/folk_weaver.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/healer_10": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_healer.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/healer_100": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_healer.glb",
+   "actors3d/folk_villager.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/healer_30": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_healer.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/healer_50": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_healer.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/healer_70": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_healer.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/innkeeper_10": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_innkeeper.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/innkeeper_100": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_innkeeper.glb",
+   "actors3d/folk_villager.glb",
+   "actors3d/folk_weapon_master.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/innkeeper_30": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_innkeeper.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/innkeeper_50": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_innkeeper.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/innkeeper_70": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_innkeeper.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/miller_10": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_miller.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/miller_100": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_fisherman.glb",
+   "actors3d/folk_miller.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/miller_30": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_fisherman.glb",
+   "actors3d/folk_miller.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/miller_50": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_miller.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/miller_70": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_miller.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/mira_10": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_mira.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/mira_100": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_mira.glb",
+   "actors3d/folk_weapon_master.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/mira_30": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_mira.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/mira_50": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_mira.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/mira_70": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_mira.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/scholar_10": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_scholar.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/scholar_100": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_scholar.glb",
+   "actors3d/folk_villager.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/scholar_30": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_scholar.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/scholar_50": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_scholar.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/scholar_70": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_scholar.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/tailor_10": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_tailor.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/tailor_100": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_miller.glb",
+   "actors3d/folk_tailor.glb",
+   "actors3d/folk_weaver.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/tailor_30": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_tailor.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/tailor_50": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_tailor.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/tailor_70": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_tailor.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/village_boy_10": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_village_boy.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/village_boy_100": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_village_boy.glb",
+   "actors3d/folk_villager.glb",
+   "actors3d/folk_weapon_master.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/village_boy_30": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_village_boy.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/village_boy_50": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_village_boy.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/village_boy_70": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_village_boy.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/villager_10": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_villager.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/villager_100": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_villager.glb",
+   "actors3d/folk_weapon_master.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/villager_30": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_villager.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/villager_50": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_villager.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/villager_70": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_villager.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/weapon_master_10": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_weapon_master.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/weapon_master_100": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_villager.glb",
+   "actors3d/folk_weapon_master.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/weapon_master_30": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_weapon_master.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/weapon_master_50": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_weapon_master.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/weapon_master_70": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_weapon_master.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/weaver_10": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_weaver.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/weaver_100": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_miller.glb",
+   "actors3d/folk_tailor.glb",
+   "actors3d/folk_weaver.glb",
+   "sfx/battle_win.ogg"
+  ],
+  "scene/bonds/weaver_30": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_weaver.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/weaver_50": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_weaver.glb",
+   "sfx/battle_perfect.ogg"
+  ],
+  "scene/bonds/weaver_70": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_tailor.glb",
+   "actors3d/folk_weaver.glb",
+   "sfx/battle_perfect.ogg"
+  ],
   "scene/ch01/c1_rescue_baker": [
    "actors3d/boss_clips.glb",
    "actors3d/folk_baker.glb",
@@ -5464,5 +6021,5 @@
    "town/weavers.glb": "town/weavers.small.glb"
   }
  },
- "version": 50
+ "version": 51
 }
