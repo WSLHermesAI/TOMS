@@ -298,8 +298,7 @@ pathFor(toms::pattern::kStage, "stage01");                   // 一族檔案中�
   "stage":       "../data/stages/{id}.json",
   "floor_stage": "../data/story/floors/{id}.stage.json",
   "dialogue":    "../data/dialogue/{id}.json",
-  "chapter":     "../data/story/chapters/{id}.json",
-  "style_atlas": "styles/{id}/atlas/game.atlas"
+  "chapter":     "../data/story/chapters/{id}.json"
 }
 ```
 
@@ -347,10 +346,10 @@ pathFor(toms::pattern::kStage, "stage01");                   // 一族檔案中�
 - 沒人持有的資源**留在快取**（剛離開的樓層仍然載入著）；
 - 只有當沒人用的資源合計超過**預算**（`setBudget`，預設 64 MB）時，才從最久沒被要求的開始釋放，直到回到預算內。
   網頁或手機版可以設較小的預算；
-- `releaseUnused()` 一次釋放所有沒人用的（收到記憶體不足警告，或換美術風格之後）；
+- `releaseUnused()` 一次釋放所有沒人用的（收到記憶體不足警告）；
 - 戳記（4.5）保留給明顯會來來去去的東西，例如預覽或編輯器文件。
 
-以目前的資產永遠不會碰到預算，所以不會重新載入任何東西。遊戲變大後（更多美術風格、3D 模型），預算就會開始作用，
+以目前的資產永遠不會碰到預算，所以不會重新載入任何東西。遊戲變大後（更多 3D 模型），預算就會開始作用，
 不需要改程式。
 
 ### 4.5 戳記：釋放一個範圍載入的東西
@@ -680,7 +679,7 @@ AddRef 與 Release 必須自動且安全（4.4）；要比 `GetMe` 更好的方�
 第 2 步刻意沒做的：
 - UI 仍經由 `shared_textures.h` 借用圖片貼圖。遊戲自己的圖集是算圖器內建的圖片貼圖，快取只是描述它（`provide`），
   所以目前沒有好處；
-- 遊戲自己的 `game.atlas` 不會熱重載（它經由 `loadSpriteAtlas` 載入；換美術風格時會重新載入）。
+- 遊戲自己的 `game.atlas` 不會熱重載（它經由 `loadSpriteAtlas` 載入）。
 
 測試（在 `toms_tests` 裡，`tools/test_select.py` 對 `src/core/engine/resource*` 與 `render_object*` 會選到）：
 - **`unit.resource_test`：**

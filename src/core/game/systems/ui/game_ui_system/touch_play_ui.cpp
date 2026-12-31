@@ -13,6 +13,7 @@
 #include "localization.h"
 #include "owned_gear.h"
 #include "perf.h"
+#include "play_names.h"
 #include "play_type.h"
 #include "render_iface.h"
 #include "special_moves.h"
@@ -121,6 +122,7 @@ void toms::cTouchPlayUi::f_Draw(toms::sUiBattle& l_oB) const {
     case toms::ePlayType::eSEQUENCE_CLICK: f_Circles(l_oP, l_oPen); break;
     case toms::ePlayType::eDRAW_SHAPE: f_Shape(l_oP, l_oPen); break;
     case toms::ePlayType::eSPIN_CIRCLE: f_Spin(l_oP, l_oPen); break;
+    case toms::ePlayType::eHINT_BAR: f_HintBar(l_oP, l_oPen); break;
     case toms::ePlayType::eMASH: f_Mash(l_oP, l_oPen); break;
     default: break;
     }
@@ -327,6 +329,32 @@ void toms::cTouchPlayUi::f_Spin(const cTouchPlay& l_oP, sPen& l_oPen) const {
         l_oPen.f_Add(l_strCls, l_fX0 + l_fGap * (float)l_iK, l_v2C.y + l_fR + 22.0f, 14, 14, 0.0f, 7);
     }
     l_oPen.f_Add(toms::ui::g_pszTimeOpen, l_v2C.x, l_v2C.y + l_fR + 42.0f, 2.0f * l_fR * l_oP.f_TimeLeft(), 6, 0.0f, 3.0f);
+    l_oPen.f_Swipe(8);
+}
+
+// the twin daggers' bar (docs/gameplay/54): each hint an arrow to swipe or a dot to click, the marker running along them; the one
+// due grows as the marker comes and turns gold while it takes its answer
+void toms::cTouchPlayUi::f_HintBar(const cTouchPlay& l_oP, sPen& l_oPen) const {
+    const toms::cHintBar& l_oBar = l_oP.f_Bar();
+    const auto& l_vHints = l_oBar.f_Hints();
+    const glm::vec2 l_v2A = l_oP.f_BarAt(0.0f), l_v2B = l_oP.f_BarAt(1.0f);
+    const float l_fStep = l_vHints.size() > 1 ? l_oP.f_BarAt(l_oBar.f_At(1)).x - l_oP.f_BarAt(l_oBar.f_At(0)).x : 96.0f;
+    const float l_fSize = std::min(72.0f, l_fStep * 0.86f);
+    l_oPen.f_Add(toms::ui::g_pszChainbar, (l_v2A.x + l_v2B.x) * 0.5f, l_v2A.y, l_v2B.x - l_v2A.x + 28.0f, 78.0f, 0.0f, 14.0f);
+    l_oPen.f_Line(toms::ui::g_pszHintLine, l_v2A, l_v2B, 6);
+    for (int l_iK = 0; l_iK < (int)l_vHints.size(); l_iK++) {
+        const glm::vec2 l_v2At = l_oP.f_BarAt(l_oBar.f_At(l_iK));
+        const bool l_bNow = l_iK == l_oBar.f_Next(), l_bOpen = l_bNow && l_oBar.f_Open();
+        const std::string l_strState = l_iK < l_oBar.f_Next() ? toms::ui::g_pszArrowCut : l_bOpen ? toms::ui::g_pszArrowNowOpen : l_bNow ? toms::ui::g_pszArrowNow : toms::ui::g_pszArrow;
+        const float l_fS = l_fSize * (l_bOpen ? 1.3f : l_bNow ? 1.1f : 0.95f);
+        l_oPen.f_Add(l_strState + " " + (l_vHints[(size_t)l_iK].m_bTap ? toms::ui::g_pszTapDot : toms::ui::g_pszWay), l_v2At.x, l_v2At.y, l_fS, l_fS,
+                     l_vHints[(size_t)l_iK].m_bTap ? 0.0f : 45.0f * (float)l_vHints[(size_t)l_iK].m_iDir);
+    }
+    if (m_oCs.m_iComboCount >= 1 && l_oP.f_Hits() > 0)   // each cut in a row hits harder: how many so far
+        l_oPen.f_Add(toms::ui::g_pszHintCombo, (l_v2A.x + l_v2B.x) * 0.5f, l_v2A.y + 58.0f, 220, 30, 0.0f, 0.0f, 1.0f,
+                     f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordCombo), toms::field::g_pszN, std::to_string(m_oCs.m_iComboCount)));
+    const glm::vec2 l_v2M = l_oP.f_BarAt(l_oBar.f_Marker());
+    l_oPen.f_Add(toms::ui::g_pszHintMark, l_v2M.x, l_v2M.y, 6, 86, 0.0f, 3.0f);
     l_oPen.f_Swipe(8);
 }
 

@@ -62,7 +62,6 @@ Placed objects can be changed by hand in the stage editor afterwards as usual.
 ## 5. Not done / limits
 
 - **Boss floors** keep their hand-made maps and monsters (only the theme changed).
-- **The `dark16` art style** has no dark versions of the new sprites; they show in their normal colours there.
 - **The new monsters and NPCs are drafts:** tier-based names, one chat line, no encounter dialogue.
 - **Screenshots:** every game screenshot changes (new walls, floors, monsters). The reference images were removed in
   `795385a`; new ones must be made (`TOMS_UPDATE_GOLDEN=1`) once the look is approved.

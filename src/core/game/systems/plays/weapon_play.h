@@ -7,6 +7,7 @@
 //
 // Pure content + pure functions, no Game dependency (the same shape as skill_system.h / hub_system.h).
 #pragma once
+#include "hint_bar.h"
 #include "json_fwd.h"
 #include <map>
 #include <string>
@@ -78,6 +79,9 @@ struct sWeaponPlay {
     std::vector<sWeaponResult> m_vResults;    // by points matched (13 §4.2); empty: the "default" entry's, else none
     std::string m_strPace;                     // "cooldown" / "stamina": this weapon's pace ("" = the battle's; 13 §6.3)
     std::string m_strPlay = "track";           // its attack: a play type's data name (play_type.h, docs/gameplay/17 §4.1)
+    sHintBarSettings m_oHintBar;               // the hint bar's timing (play "hintBar", docs/gameplay/54)
+    float m_fAnswerShare = 0.5f;               // a play whose answers hit at once: they deal this share of the attack, its end the rest
+    float m_fComboDamage = 0.0f;               // each answer in a row is worth this much more than the first (0.5: 1, 1.5, 2 ...); their sum stays the same
     std::string m_strAround = "hero";          // where its play shows: "hero" (over his head), "between" (him and the monster), "monster" (round it), "center" (the screen's middle: the staff, 2026-11-27)
     std::string m_strApproach = "jump";        // how he attacks (docs/gameplay/41): "shoot" from his place, the camera behind him; "jump": close to it
     std::vector<sComboTier> m_vComboTiers;      // sorted by from; empty: the plain attack clip

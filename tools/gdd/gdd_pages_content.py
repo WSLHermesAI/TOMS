@@ -11,6 +11,8 @@ PLAY = {
     'pointTrack': ('Point track: a marker sweeps a track; tap as it passes each point. More points with level.',
                    '點軌：標記掃過軌道，經過每個點時點擊。等級越高點越多。'),
     'swipeWay': ('Swipe: swipe each shown way (8 ways; later V shapes), in time.', '滑動：在時間內依指示的方向滑（8 方向；之後有 V 形）。'),
+    'hintBar': ('Hint bar: a marker runs along the hints; swipe an arrow or click a dot in time. Each right one cuts at once, harder each time; the first miss stops the attack.',
+                '提示長條：標記沿著提示前進，準時照箭頭劃或點圓點。每答對一個立刻砍一刀，一刀比一刀痛；失誤一次攻擊就停。'),
     'swipeChain': ('Memory chain: the commands show at once; after the first, draw the rest from memory. Each right one hits at once; a wrong one ends the chain.',
                    '記憶連鎖：指令同時顯示；畫完第一個後其餘隱藏，憑記憶畫出。每個正確的立刻命中；錯一個連鎖就結束。'),
     'sequenceClick': ('Circles: count the circles, they hide, tap them in order.', '圓圈：記住圓圈，它們隱藏後依序點擊。'),

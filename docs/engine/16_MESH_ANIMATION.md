@@ -39,7 +39,7 @@ curves. Steps 1–3 add the second.
 |---|---|---|
 | FM79979 `Core/GameplayUT/Render/Morphing` + `2DMesh` (~800 lines) and `TextureEditor/PI` (the editor) | A sprite cut into triangles (plain Delaunay of hand-placed points); each vertex has its own keys of **absolute** positions, linear only; the CPU interpolates every vertex every frame. Files `.pi` + `.ti` + `.mx` + `.mb` | The idea, not the code. It has four runtime bugs: the end time is never set; speed is applied twice; "invert" does nothing; a vertex with no keys collapses to (0, 0). The editor's key optimiser turns a hold into a slow drift. Its keys are tied to one mesh, so a reshaped sprite loses its animation |
 | `D:\Work\morphing` | Only 2020 sample data in that format (`666`, `4545`, `222`, `999`; `222.pi` is missing) | Test input if the old format is ever imported |
-| TOMS `.anim` + `tools/anim` (Qt) | Node tree, keys, easing, PoseCache, MPDI import; atlas ids are looked up at draw time, so another atlas (an art style) draws the same clip | The base this design builds on |
+| TOMS `.anim` + `tools/anim` (Qt) | Node tree, keys, easing, PoseCache, MPDI import; atlas ids are looked up at draw time, so another atlas draws the same clip | The base this design builds on |
 | TOMS renderer (bgfx) | Before step 1: four-corner quads only | Step 1 added triangle meshes |
 
 ## 3. The design in one picture
@@ -104,7 +104,7 @@ beside it:
   sprite comes from (`AtlasSet::meshKeyFor(ref, node)` gives its key).
 - Vertices are in the sprite's original (untrimmed) pixels (x right, y down from its top-left). The UVs are not
   stored: they come from the region at draw time, so repacking or trimming the atlas does not invalidate a mesh. The
-  UVs are clamped inside the region, so a mesh cut from another packing or art style never samples a neighbouring
+  UVs are clamped inside the region, so a mesh cut from another packing never samples a neighbouring
   sprite: it just follows the silhouette it was cut from.
 - **`"version"` is always the first key**, a header: the file's format version (`kSpriteMeshVersion`, now 1). A file
   without one, or with a newer one than the build reads, is an error, so an old game never misreads a new file.
@@ -112,9 +112,7 @@ beside it:
   merges in the meshes this file needs. Other clips' meshes stay, and so do `"hand"` meshes.
 - **Without the editor:** `anim_editor --headless meshes <file.anim>... [--atlas [<id>=]<file.atlas>]... [--bin|--text]
   [--check] [--prune]` adds the clips' meshes to the mesh file of each atlas they use, cut from its pixels.
-  - `--atlas` replaces each file's atlas list, e.g. an art style's copy:
-    `--atlas game=assets/media/styles/dark16/atlas/game.atlas` writes `styles/dark16/atlas/game.mesh.json`, cut from
-    dark16's pixels.
+  - `--atlas` replaces each file's atlas list (`<id>=<file.atlas>`); the meshes are cut from that atlas's pixels.
   - `--prune`: each mesh file gets exactly what the given clip files need. One clip cannot know what other clips use,
     so pruning is a separate step that takes the full list of clips.
   - `--default-atlas [<id>=]<file.atlas>`: the atlas list for a clip that names none (the game draws those with its
@@ -122,9 +120,8 @@ beside it:
   - `--map <from.atlas>=<to.atlas>`: swaps one atlas for another wherever a clip uses it.
   - `--check` writes nothing: exit 1 when a needed mesh is missing or stale, or (with `--prune`) when the file has
     meshes no listed clip uses.
-- **After the atlases change** (`atlaspack build art_raw/atlas/game.atlasproj --all-variants`, new AI sprites, a
-  restyled art style): run `python tools/refresh_meshes.py` (section 7, step 5). It refreshes every mesh file, the art
-  styles' included.
+- **After the atlases change** (`atlaspack build art_raw/atlas/game.atlasproj `, new AI sprites):
+  run `python tools/refresh_meshes.py` (section 7, step 5). It refreshes every mesh file.
 - The reader takes both forms. The writer keeps the form the file has; a new file is binary; `--bin` or `--text`
   chooses. **Binary is the shipped form** (2026-10-22, the owner's choice): measured on 260 32 × 32 sprites, the text
   form took 3.7 ms to parse, JSON + `.bin` 0.8 ms (about 5× faster, release build). Text stays useful for reading a
@@ -188,8 +185,7 @@ For one character with 10 nodes and 3 meshed parts, a 1 s idle with 5 keys:
 - **Loading.** `AtlasRes::load` (the resource cache) reads `<atlas>.mesh.json` (and its `.bin`) beside each atlas
   (`res::readMeshFile(spriteMeshPath(path))`) into `AtlasRes::meshes()`; `AtlasList` hands them to
   `AtlasSet::Entry::meshes`. `AnimRes` has no meshes of its own: its clips find theirs through their atlases. The
-  game's own sprite atlas (provided, it follows the art style) loads the mesh file beside the active style's atlas, or
-  else the original art's `media/atlas/game.mesh.json`. A missing file means no meshes; a broken one is logged and its
+  game's own sprite atlas (provided) loads the mesh file beside it, `media/atlas/game.mesh.json`. A missing file means no meshes; a broken one is logged and its
   sprites draw as quads. A skinned sprite without a mesh still draws, as a flat quad, with one `[res]` warning line per
   sprite at load; a deformed sprite without a mesh still bends, on a plain grid. The anim editor loads each atlas's mesh
   file and adds what its clips need (section 7, step 5).
@@ -209,11 +205,7 @@ For one character with 10 nodes and 3 meshed parts, a 1 s idle with 5 keys:
 - **Cost.** Skinning is CPU work per vertex per frame (the golem: 25 vertices × 3 bones), and each skinned mesh is one
   draw call. That is fine for a few characters on screen; many skinned monsters at once would want the meshes
   batched (later).
-- **Art styles.** An art style swaps the atlas, and with it the mesh file beside it
-  (`assets/media/styles/<id>/atlas/game.mesh.json`, written by `tools/refresh_meshes.py` from the style's own pixels);
-  the clip is unchanged. A style without one uses the original art's meshes:
-  their UVs come from the style's region, clamped inside it, so they never sample a neighbouring sprite, but they keep
-  the original silhouette (Known limits).
+
 
 ## 6. Plan
 
@@ -336,14 +328,11 @@ For one character with 10 nodes and 3 meshed parts, a 1 s idle with 5 keys:
 
 *Part 1 — the pipeline: `tools/refresh_meshes.py`*
 
-- Run it after the atlases change: `atlaspack build art_raw/atlas/game.atlasproj --all-variants`, new AI sprites
-  (docs/engine/14), or a restyled art style (docs/engine/03).
+- Run it after the atlases change: `atlaspack build art_raw/atlas/game.atlasproj `, new AI sprites
+  (docs/engine/14).
 - It reads every `.anim` under `assets/`, `tests/smoke/` and `docs/examples/`, and runs
   `anim_editor --headless meshes <all clips> --default-atlas game=assets/media/atlas/game.atlas --prune`: the base
   atlases' mesh files get exactly what the clips need.
-- Then, for each art style `assets/media/styles/<id>/atlas/game.atlas`, it runs the same with
-  `--map assets/media/atlas/game.atlas=<style atlas>`: the style's own `game.mesh.json`, cut from its own pixels.
-  `assets/media/styles/dark16/atlas/game.mesh.json` + `.bin` is made this way.
 - `python tools/refresh_meshes.py --check` writes nothing: exit 1 when any mesh file is out of date.
   `--anim-editor <exe>` picks the anim editor (default: the first build found).
 
@@ -360,7 +349,7 @@ For one character with 10 nodes and 3 meshed parts, a 1 s idle with 5 keys:
 
 | Test | What it checks |
 |---|---|
-| `anim.meshes_up_to_date` | `python tools/refresh_meshes.py --check --anim-editor <anim_editor>` (only when Python 3 is found): every atlas's mesh file, the art styles' included, has exactly what the clips need, freshly cut |
+| `anim.meshes_up_to_date` | `python tools/refresh_meshes.py --check --anim-editor <anim_editor>` (only when Python 3 is found): every atlas's mesh file has exactly what the clips need, freshly cut |
 | `anim.recipes` | `tools/anim/tests/anim_recipes_test.cpp`: each recipe's keys and shape, keys outside the range kept, the clip length growing, the bone recipes from each bone's rest angle, the refusals, the written file read back (docs/engine/06 §7) |
 | `anim.recipe_headless` | `--headless recipe --list`; breathe and nod written into a copy of the skinned golem; a bone recipe on a bone without a skin refused; the result passes `--headless check` |
 | `anim.editor_selftest` (its recipe part) | breathe and nod on the golem, one undo step each; swing refused on the hip |
@@ -412,9 +401,7 @@ For one character with 10 nodes and 3 meshed parts, a 1 s idle with 5 keys:
 - The lattice is shown and dragged in the node's own frame. On a skinned node its bones are not applied there, so drag
   the lattice with the bones at rest.
 - Rotated atlas regions have no mesh. TOMS's atlases do not rotate today.
-- An art style gets its own mesh file from `tools/refresh_meshes.py`. A style that has none (the script not run
-  since it was added) uses the original art's `game.mesh.json`: its UVs are clamped inside the sprite's region, so it
-  never samples a neighbour, but it follows the original silhouette, not the style's own.
+
 
 ## 8. The owner's decisions (2026-10-21)
 

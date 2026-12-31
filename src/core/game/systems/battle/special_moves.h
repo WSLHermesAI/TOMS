@@ -43,7 +43,7 @@ struct sShowBeat {
     std::string m_strFx, m_strCorner, m_strShape, m_strClip, m_strText, m_strOn;   // its effect, a pathFx's corner effect, the shape, the clip, a text key, who
     int m_iMs = 0;                     // how long (pathFx, camera, dim)
     int m_iCount = 0, m_iGapMs = 0;       // hits
-    float m_fValue = 0.0f;             // dim strength, shake strength
+    float m_fValue = 0.0f;             // dim strength, shake strength; hits: times the damage of each (0: as it is)
     float m_fZoom = 1.0f;              // camera
     std::string m_strMove;             // camera, on a 3D stage (docs/gameplay/21 §4.2): "" a push in, "orbit" part of a circle and back
     float m_fDeg = 30.0f;              // camera "orbit": how far round (degrees)

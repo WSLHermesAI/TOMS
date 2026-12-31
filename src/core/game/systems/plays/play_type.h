@@ -21,6 +21,7 @@ enum class ePlayType {
     eFREE_SWIPE,       // "freeSwipe"      any swipe anywhere counts, for a time
     eFREE_TAP,         // "freeTap"        any tap anywhere counts, for a time
     eFREE_SHOT,        // "freeShot"       any swipe shoots and always hits, for a time
+    eHINT_BAR,         // "hintBar"        a marker runs along hints: each a way to swipe or a click, in time; a miss stops the attack (docs/gameplay/54)
     eSPIN_CIRCLE,      // "spinCircle"     circles drawn round a ring, clockwise or anticlockwise, each turn one step (a skill, 22 §4)
 };
 
@@ -37,6 +38,7 @@ inline ePlayType f_PlayTypeFromString(const std::string& l_strS) {
     if (l_strS == "freeSwipe") return ePlayType::eFREE_SWIPE;
     if (l_strS == "freeTap") return ePlayType::eFREE_TAP;
     if (l_strS == "freeShot") return ePlayType::eFREE_SHOT;
+    if (l_strS == "hintBar") return ePlayType::eHINT_BAR;
     if (l_strS == "spinCircle") return ePlayType::eSPIN_CIRCLE;
     return ePlayType::eTRACK;
 }
@@ -54,6 +56,7 @@ inline const char* f_PlayTypeName(ePlayType l_eT) {
     case ePlayType::eFREE_SWIPE: return "freeSwipe";
     case ePlayType::eFREE_TAP: return "freeTap";
     case ePlayType::eFREE_SHOT: return "freeShot";
+    case ePlayType::eHINT_BAR: return "hintBar";
     case ePlayType::eSPIN_CIRCLE: return "spinCircle";
     default: return "track";
     }
@@ -65,6 +68,8 @@ inline bool f_IsSwipePlay(ePlayType l_eT) {
     return l_eT == ePlayType::eSWIPE_WAY || l_eT == ePlayType::eSWIPE_GESTURE || l_eT == ePlayType::eSWIPE_RECALL || l_eT == ePlayType::eSWIPE_CHAIN;
 }
 inline bool f_IsCueTrackSwipe(ePlayType l_eT) { return l_eT == ePlayType::eSWIPE_WAY || l_eT == ePlayType::eSWIPE_GESTURE; }
+// Each answer hits the monster at once; the end of the play only deals the rest
+inline bool f_HitsAtOnce(ePlayType l_eT) { return f_IsSwipePlay(l_eT) || l_eT == ePlayType::eSEQUENCE_CLICK || l_eT == ePlayType::eHINT_BAR; }
 inline bool f_IsFreePlay(ePlayType l_eT) { return l_eT == ePlayType::eFREE_SWIPE || l_eT == ePlayType::eFREE_TAP || l_eT == ePlayType::eFREE_SHOT; }
 
 } // namespace toms

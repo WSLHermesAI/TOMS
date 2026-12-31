@@ -101,7 +101,6 @@ void toms::cSystemPageUi::f_Settings(toms::sUiMenu& l_oM) const {
     for (size_t l_nI = 0; l_nI < l_vLangs.size(); l_nI++)
         l_oM.m_vRows.push_back({std::string((int)l_nI == l_oL.f_LanguageIndex() ? "[x] " : "[ ] ") + l_vLangs[l_nI].m_strName, "", f_RowLit(l_nI), true});
     if (!l_oM.m_vRows.empty()) l_oM.m_vRows[0].m_strSection = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszLanguage);   // section: language
-    m_oUi.f_AppendArtStyleRows(l_oM.m_vRows, m_oMenuState.m_iInGameMenuSel - (int)l_vLangs.size());       // section: art style
     const size_t l_nCam = l_oM.m_vRows.size() - 1;                                  // section: other (from the next row)
     l_oM.m_vRows.push_back({l_oL.f_Tr(m_oSettings.m_bReduceEffects ? toms::SETTINGS_TEXT::g_pszReduceEffectsOn : toms::SETTINGS_TEXT::g_pszReduceEffectsOff),
                       "", f_RowLit(l_nCam + 1), true});   // docs/gameplay/15 §3.8
@@ -197,11 +196,6 @@ void toms::cSystemPageUi::f_Question(toms::sUiMenu& l_oM) const {
         l_oM.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadConfirm), toms::field::g_pszName,
                                               m_oGraphicsLevel.f_Name(m_oMenuState.m_iInGameLangConfirmIdx));
         l_oM.m_strConfirmBody = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadRelaunch);
-        l_oM.m_bConfirmYes = m_oMenuState.m_bInGameLangConfirmYes;
-    } else if (m_oMenuState.m_bInGameLangConfirmOpen && m_oMenuState.m_bInGameConfirmIsStyle) {
-        l_oM.m_bConfirmOpen = true;
-        l_oM.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszStyleConfirm), toms::field::g_pszStyle, m_oUi.f_ArtStyleName(m_oMenuState.m_iInGameLangConfirmIdx));
-        l_oM.m_strConfirmBody = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszStyleApplyTitle);   // a run never changes look under the player
         l_oM.m_bConfirmYes = m_oMenuState.m_bInGameLangConfirmYes;
     } else if (m_oMenuState.m_bInGameLangConfirmOpen) {
         const auto& l_vLangs = l_oL.f_Languages();

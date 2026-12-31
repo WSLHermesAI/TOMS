@@ -186,6 +186,50 @@ DEX 每點為回答時間加 `dexWindowMs`（10 毫秒），與所有玩法相�
 測試：`battle_special_down` 與 `battle_floor_boss` 預期一次 `foeIntro`（現在 820 格）；`battle_ultimate_sword_intro`、
 `battle_ultimate_sword_partial`、`battle_ultimate_staff_intro`、`battle_ultimate_staff_full`。
 
+### 4.4 見習者法杖：彗星墜落（2026-12-31）
+
+擁有者：「見習者法杖 special attack should has more effect now it just like a normal attack」。見習者法杖（`wand`）原本沒有自己的絕招：充能滿了只是讓普通攻擊的能量條變難。
+現在它有了自己的絕招 `comet_drop`：
+
+| | 發生什麼 |
+|---|---|
+| 玩法 | 在任何地方快速連點：2.8 秒內 12 下。每一下都讓他頭上的彗星燒得更亮。 |
+| 登場 | 一樣是 1.7 秒（§4.2）：鏡頭對準他、「彗星墜落」橫幅、他喊出 "Comet Drop!"。 |
+| 點滿 12 下 | 天色變暗，8 顆小彗星落下（傷害的 40%），最後一顆巨大的彗星砸下（60%）：冰藍色震波、金色星星、強烈震動。總共 ×10。 |
+| 6 到 11 下 | 4 顆彗星，「威力未盡……」。 |
+| 不到 6 下 | 和其他絕招一樣失敗。 |
+
+- **要修改：**`special_moves.json` 的 `"comet_drop"`；特效是 `battle.particle` 的 `wand_comet*`，音效是 `tools/audio/sfx_recipes.json` 的 `ult_comet_drop` 和 `comet_fall`。
+- **所有招式都能用的新設定：**`hits` 可以加 `"value"`，那幾下的傷害就是平常的幾倍，所以最後一擊可以比前面的重。
+- **測試：**`scenario.battle_ultimate_comet`。
+
+### 4.5 雙匕首：雙影亂舞（2026-12-31）
+
+雙匕首和戰鎚原本也有見習者法杖的問題：充能滿了只會讓能量條變難。擁有者：「yes add」。
+
+| | 發生什麼 |
+|---|---|
+| 玩法 | 上方有六道指令，4 秒內依序劃出。 |
+| 登場 | 一樣是 1.7 秒，紫色和緋紅色；他喊出 "Shadow Dance!"。 |
+| 6 道全對 | 他跳到怪物面前：從四面八方快速雙斬 12 次，鏡頭繞著他們轉（傷害的一半），最後是巨大的 X 斬，共兩擊（另一半）。總共 ×10。 |
+| 對 4 或 5 道 | 5 次雙斬，「威力未盡……」。 |
+| 不到 4 道 | 失敗。 |
+
+資料：`special_moves.json` 的 `"shadow_dance"`，特效 `daggers_*`，音效 `ult_shadow_dance`。測試：`scenario.battle_ultimate_shadow_dance`。
+
+### 4.6 戰鎚：崩山重錘（2026-12-31）
+
+| | 發生什麼 |
+|---|---|
+| 玩法 | 把戰鎚甩起來：5 秒內沿著圓環順時針畫 4 圈。 |
+| 登場 | 一樣是 1.7 秒，金色和橘色，石塊飛起；他喊出 "Mountain Breaker!"。 |
+| 畫滿 4 圈 | 他跳到怪物面前：三次重擊，每次都震動地面（傷害的 36%），最後全力砸下：光柱、飛石、塵土、三道震波，震動是所有絕招中最強的（其餘傷害）。總共 ×10。 |
+| 2 或 3 圈 | 2 次重擊，「威力未盡……」。 |
+| 不到 2 圈 | 失敗。 |
+
+資料：`special_moves.json` 的 `"mountain_breaker"`，特效 `hammer_*`，音效 `ult_mountain_breaker` 和 `hammer_quake`。測試：`scenario.battle_ultimate_mountain_breaker`。
+現在每種武器都有自己的絕招，只有空手沒有。
+
 
 ## 5. `battle.json` `"plays"` 的數值
 

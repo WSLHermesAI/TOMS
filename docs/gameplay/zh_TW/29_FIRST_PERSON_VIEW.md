@@ -61,7 +61,7 @@ setting file and if player change it create a player current setting not make ha
 
   **這個視窗**（系統清單中在「設定」之後；`debug.json` 的 `systemDebugPage`）收納所有從設定移出的遊戲測試開關：**Jump to any floor**
   （跳到任一樓層）、**Perf checker (F4)**（效能檢查）、**View**（視角）、**第一人稱鏡頭**（§4）與**迷霧**（[28](28_STAGE_FOG.md)）。
-  設定保留玩家自己的選項：語言、畫面風格、減少震動與閃光、戰鬥速度、3D 戰鬥、畫面範圍與（網頁版）下載格式。只有英文：ImGui 的字型
+  設定保留玩家自己的選項：語言、減少震動與閃光、戰鬥速度、3D 戰鬥、畫面範圍與（網頁版）下載格式。只有英文：ImGui 的字型
   沒有中文。點在視窗上只會交給視窗，不會傳到下面的選單或樓層。
 - **F1 > View**：「From above」（俯視）或「First person」（第一人稱）（除錯視窗，`debug.json` 的 `f1DebugWindow`）。
 

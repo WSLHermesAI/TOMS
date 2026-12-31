@@ -74,7 +74,7 @@ scenario starts from `stage3d.json`'s whatever was saved; its `"gameplayDebug"` 
 
   **The window** (after Settings on the System list; `debug.json` `systemDebugPage`) holds every gameplay test switch,
   moved out of Settings: **Jump to any floor**, **Perf checker (F4)**, **View**, the **first-person camera** (§4) and
-  the **fog** ([28](28_STAGE_FOG.md)). Settings keeps the player's own: language, art style, reduce effects, battle
+  the **fog** ([28](28_STAGE_FOG.md)). Settings keeps the player's own: language, reduce effects, battle
   speed, 3D battle, view size and (the web) download format. English only: ImGui's font has no Chinese. A click on it
   goes to it alone, never to the menu or the floor under it.
 - **F1 > View**: "From above" or "First person" (the debug window, `debug.json` `f1DebugWindow`).

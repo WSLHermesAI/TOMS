@@ -14,10 +14,11 @@
     <div id="card" data-if="cinema.title_card != ''">{{cinema.title_card}}</div>
     <div id="words">
         <div id="answers" data-if="cinema.choices.size > 0">
-            <div class="answer" data-for="c, i : cinema.choices" data-class-selected="c.selected"
+            <!-- (the loop on a box of its own: on the same one, RmlUi may read c.selected of an answer already gone) -->
+            <div data-for="c, i : cinema.choices"><div class="answer" data-class-selected="c.selected"
                  data-event-click="act('cin_choose', i)" data-event-mouseover="act('cin_hover', i)">
                 <span class="arrow">▶</span>{{c.label}}
-            </div>
+            </div></div>
         </div>
         <div id="play" data-if="cinema.play_on">
             <div id="play_text">{{cinema.play_text}}</div>

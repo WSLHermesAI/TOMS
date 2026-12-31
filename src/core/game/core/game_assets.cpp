@@ -31,12 +31,11 @@
 using namespace toms::game_detail;
 
 // The sprite atlas cooked by tools/atlas (project art_raw/atlas/game.atlasproj, which keeps its images in the atlas
-// itself): media/atlas/game.atlas + game.png for the original art, media/styles/<id>/atlas/ for each art style.
+// itself): media/atlas/game.atlas + game.png.
 // Sprites keep their own sizes; the .atlas carries child sprites, pivots, 9-slices and tags (spriteAtlas_). Every
 // sprite in SPRITE_ORDER must be in it, on its first page.
-bool cGame::f_LoadPrebuiltSpriteAtlas(int l_iStyle) {
-    const std::string l_strDir = toms::res::cResourceManager::f_DirOf(l_iStyle > 0 ? m_oArt.f_PathFor(toms::pattern::g_pszStyleAtlas, m_oSprites.m_vArtStyles[l_iStyle].m_strId)
-                                                                   : m_oArt.f_PathOf(toms::key::g_pszAtlasGame));
+bool cGame::f_LoadPrebuiltSpriteAtlas() {
+    const std::string l_strDir = toms::res::cResourceManager::f_DirOf(m_oArt.f_PathOf(toms::key::g_pszAtlasGame));
     std::string l_strText;
     if (!toms::f_VfsReadAll(l_strDir + "game.atlas", l_strText)) return false;
     toms::sAtlasFile l_oAtlas;
@@ -71,7 +70,7 @@ bool cGame::f_LoadPrebuiltSpriteAtlas(int l_iStyle) {
         l_oAtlas.m_vPages[0].m_iH = l_iH;
         l_oAtlas.f_ComputeUVs();
     }
-    m_oSprites.m_mapIdToLayer.clear();   // rebuilt for this atlas (an art style's may hold other sprites than the last one)
+    m_oSprites.m_mapIdToLayer.clear();   // rebuilt for this atlas
     m_oSprites.m_vSpriteUVs.assign(g_iNSPRITES, {});
     m_oSprites.m_vSpriteTrim.assign(g_iNSPRITES, {0.0f, 0.0f, 1.0f, 1.0f});
     for (int l_iI = 0; l_iI < g_iNSPRITES; l_iI++) {
@@ -101,50 +100,25 @@ bool cGame::f_LoadPrebuiltSpriteAtlas(int l_iStyle) {
             : std::array<float, 4>{0.0f, 0.0f, 1.0f, 1.0f});
     }
     m_pRen->f_LoadSpriteAtlas(l_vPx, (uint32_t)l_iW, (uint32_t)l_iH, l_strDir + l_oAtlas.m_vPages[0].m_strFile);
-    std::fprintf(stderr, "[assets] sprites: prebuilt atlas %sgame.atlas, %dx%d, %zu region(s), art style '%s'\n", l_strDir.c_str(),
-                 l_iW, l_iH, l_oAtlas.m_vRegions.size(), m_oSprites.m_vArtStyles[l_iStyle].m_strId.empty() ? "original" : m_oSprites.m_vArtStyles[l_iStyle].m_strId.c_str());
+    std::fprintf(stderr, "[assets] sprites: prebuilt atlas %sgame.atlas, %dx%d, %zu region(s)\n", l_strDir.c_str(), l_iW, l_iH, l_oAtlas.m_vRegions.size());
     m_oSprites.m_oSpriteAtlas = std::move(l_oAtlas);
-    {   // its meshes (docs/engine/16_MESH_ANIMATION.md): beside the style's atlas, else the original art's (cut from the same
-        // sprites; drawn inside each region, so a different packing only changes how closely they follow the shape)
+    {   // its meshes (docs/engine/16_MESH_ANIMATION.md), beside it
         std::string l_strMeshError;
-        const std::string l_strBase = m_oArt.f_PathOf(toms::key::g_pszAtlasGame);
-        const std::string l_strOwn = l_strDir + "game.atlas";
-        if (!toms::res::f_ReadMeshFile(toms::f_SpriteMeshPath(l_strOwn), m_oSprites.m_oSpriteMeshes, l_strMeshError))
-            std::fprintf(stderr, "[assets] %s\n", l_strMeshError.c_str());
-        if (m_oSprites.m_oSpriteMeshes.m_mapMeshes.empty() && l_strOwn != l_strBase && !toms::res::f_ReadMeshFile(toms::f_SpriteMeshPath(l_strBase), m_oSprites.m_oSpriteMeshes, l_strMeshError))
+        if (!toms::res::f_ReadMeshFile(toms::f_SpriteMeshPath(l_strDir + "game.atlas"), m_oSprites.m_oSpriteMeshes, l_strMeshError))
             std::fprintf(stderr, "[assets] %s\n", l_strMeshError.c_str());
     }
     m_oArt.f_ProvideSpriteAtlas();
     m_oSprites.m_iSpriteAtlasRevision++;   // the UI's sprite sheet (uiSpritesheet) follows from the next frame
-    m_oSprites.m_iLoadedArtStyle = l_iStyle;
     return true;
 }
 
-// Loads the sprite atlas for art style `style` (index into artStyles_; 0 = the original art) and uploads it,
-// replacing the previous one: media/atlas/game.atlas, or media/styles/<id>/atlas/game.atlas for a style. Runs at
-// startup (loadAssets) and again when the player is on the title screen with another style chosen
-// (refreshArtStyle). The atlases are cooked from art_raw/ by tools/atlas (art_raw/atlas/game.atlasproj); the game
-// ships only them, never the raw PNGs. A style whose atlas is missing falls back to the original art. On failure
-// the previous atlas and loadedArtStyle_ stay as they were.
-bool cGame::f_LoadSpriteAtlas(int l_iStyle) {
-    if (l_iStyle < 0 || l_iStyle >= (int)m_oSprites.m_vArtStyles.size()) l_iStyle = 0;
-    if (f_LoadPrebuiltSpriteAtlas(l_iStyle)) return true;
-    if (l_iStyle > 0) {
-        std::fprintf(stderr, "[assets] art style '%s' has no usable atlas: using the original art\n", m_oSprites.m_vArtStyles[l_iStyle].m_strId.c_str());
-        return f_LoadPrebuiltSpriteAtlas(0);
-    }
+// Loads the sprite atlas (media/atlas/game.atlas) and uploads it, at startup (f_LoadAssets). It is cooked from art_raw/
+// by tools/atlas (art_raw/atlas/game.atlasproj); the game ships only the atlas, never the raw PNGs.
+bool cGame::f_LoadSpriteAtlas() {
+    if (f_LoadPrebuiltSpriteAtlas()) return true;
     std::fprintf(stderr, "[assets] %s/atlas/game.atlas is missing or lacks the map sprites: rebuild it with\n"
-                         "  atlaspack build art_raw/atlas/game.atlasproj --all-variants\n", m_strDataDir.c_str());
+                         "  atlaspack build art_raw/atlas/game.atlasproj\n", m_strDataDir.c_str());
     return false;
-}
-
-// The chosen style (Settings) takes effect only while the title screen is up -- nothing from a run
-// is on screen then. Called when the title reopens (returnToTitle) and right after the choice was
-// made on the title's own Settings page (applyArtStyle). Restarting the game also applies it.
-void cGame::f_RefreshArtStyle() {
-    if (!m_pRen || !m_oTitle.f_IsOpen()) return;
-    const int l_iChosen = m_oUi.f_ChosenArtStyle();
-    if (l_iChosen != m_oSprites.m_iLoadedArtStyle) f_LoadSpriteAtlas(l_iChosen);
 }
 
 bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
@@ -156,8 +130,8 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     // (GameSession) owns the window and frees the renderer.
     m_pRen = new Renderer();
     m_pRen->f_Init(1280, 720);   // size ignored by the bgfx renderer: the host sets the backbuffer size
-    // The resource cache (docs/engine/12_RESOURCE_MANAGER.md). Any ".../atlas/game.atlas" a clip or effect names -- the
-    // original art's or a style's -- is the sprite atlas loaded now (provideSpriteAtlas), so they follow the art style.
+    // The resource cache (docs/engine/12_RESOURCE_MANAGER.md). Any ".../atlas/game.atlas" a clip or effect names is
+    // the sprite atlas loaded now (provideSpriteAtlas): it is loaded once.
     m_upRes = std::make_unique<toms::res::cResourceManager>(m_pRen);
     // Every file the game needs by key (assets/media/resources.json); a key or a path under assets/media is how code
     // asks for one (res_->get<T>). A missing one is said on screen.
@@ -173,11 +147,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
             return std::string(toms::res::cResourceManager::m_pszSpriteAtlas);
         return l_strPath;
     });
-    // Art styles (Settings > art style; art_styles.h): start with the one settings.json names.
-    m_oSprites.m_vArtStyles = toms::f_ArtStylesFromJson(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszStylesIndex)));
-    if (!f_LoadSpriteAtlas(toms::f_ArtStyleIndex(m_oSprites.m_vArtStyles,
-            toms::f_LoadGameSettings(toms::f_SettingsPath()).m_strArtStyle)))
-        return false;
+    if (!f_LoadSpriteAtlas()) return false;
     // (Text is RmlUi's: see assets/media/fonts/NotoSansCJKtc-TOMS.otf and tools/make_ui_font.py.)
     // The manifest's "preload" entries (the map's clips and their atlases), now that the sprite atlas is provided.
     if (const int l_iFailed = m_upRes->f_Preload()) std::fprintf(stderr, "[res] %d preloaded resource(s) missing\n", l_iFailed);

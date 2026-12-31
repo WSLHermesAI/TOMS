@@ -41,6 +41,7 @@ struct sComboResult {
     int m_iHits = 0, m_iPoints = 0;
     float m_fCharge = 0;            // 0 .. 1
     bool m_bFailed = false;         // too many misses in a row (missFail, 2; a plain attack)
+    bool m_bStopped = false;        // a miss ended the attack (the hint bar): what its answers dealt is all of it, no closing blow
     int m_iPerfects = -1;           // a touch play's perfect answers (touch_play.h); -1: not counted (the track)
     float m_fShotMul = -1.0f;       // the long bow: its shot's damage x from the rings, DEX and STR (-1: not judged so)
     float m_fCueMul = 1.0f;         // the commands cut: their kinds' worth on average (weapon_play.json cueDamage; the memory blade)

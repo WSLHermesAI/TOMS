@@ -1,0 +1,30 @@
+{
+  "_comment": "The twin daggers' special attack (docs/gameplay/22 §4.5; special_moves.json shadow_dance): g at frame 10; six commands (the fixed seed's); twelve cuts and a great X.",
+  "scene": "battle",
+  "player": {
+    "give": [
+      "twin_daggers"
+    ],
+    "equip": [
+      "twin_daggers"
+    ]
+  },
+  "battle": {
+    "enemy": "slime",
+    "hp": 9999,
+    "atk_interval_ms": 60000,
+    "super": true,
+    "play": "weapon"
+  },
+  "test": {
+    "frames": 560,
+    "keys": "g@10",
+    "drags": "640:420:725:335:4@100,640:420:725:335:4@108,640:420:725:335:4@116,640:420:640:300:4@124,640:420:760:420:4@132,640:420:640:540:4@140"
+  },
+  "expect": {
+    "battleEvents": {
+      "skill": 1,
+      "hit": 14
+    }
+  }
+}

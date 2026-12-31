@@ -202,8 +202,6 @@ bool cGame::f_ReadSettings() {
     m_oTitle.f_SetSlotCount(m_oSettings.m_iSlotCount);
     m_oTitle.f_SetLanguageCount(m_oLocale.f_LanguageCount());
     m_oTitle.f_SetLanguageIndex(m_oLocale.f_LanguageIndex());
-    m_oTitle.f_SetStyleCount((int)m_oSprites.m_vArtStyles.size());
-    m_oTitle.f_SetStyleIndex(m_oUi.f_ChosenArtStyle());
     return l_bFound;
 }
 
@@ -225,6 +223,5 @@ void cGame::f_SettingsArrived() {
     if (!m_oTitle.f_IsOpen() || !toms::f_VfsExists(toms::f_SettingsPath())) return;   // (a first visit; or he plays already)
     f_ReadSettings();
     m_oWalkView.f_Camera().f_SetLevel((toms::eCameraLevel)m_oSettings.m_iCameraLevel);
-    f_RefreshArtStyle();
     m_oGraphicsLevel.f_RefreshTitle();
 }

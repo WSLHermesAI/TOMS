@@ -157,7 +157,8 @@ void toms::cBattleSystem::f_SkillBeat(const toms::sShowBeat& l_oB, glm::vec2 l_v
     } else if (l_oB.m_strWhat == "hits") {   // the finish's hits share the move's damage (set when the finish began)
         if (m_oCs.m_oSkill.m_ePhase == P::Finish && m_oCs.m_oSkill.m_iOwner < 0 && m_oCs.m_oSkill.m_iHitDmg > 0) {
             const int l_iCount = std::max(1, l_oB.m_iCount);
-            m_oCs.m_oSkill.m_iHitDmg = std::max(1, m_oCs.m_oSkill.m_iHitDmg / l_iCount);
+            m_oCs.m_oSkill.m_iHitDmg = std::max(1, l_oB.m_fValue > 0.0f ? (int)std::lround((float)m_oCs.m_oSkill.m_iHitDmg * l_oB.m_fValue / (float)l_iCount)   // (this beat's blows weigh more or less)
+                                                                               : m_oCs.m_oSkill.m_iHitDmg / l_iCount);
             m_oCs.m_oSkill.m_iHitsLeft = l_iCount;
             m_oCs.m_oSkill.m_iHitGapMs = std::max(30, l_oB.m_iGapMs);
             m_oCs.m_oSkill.m_iHitMs = 0;

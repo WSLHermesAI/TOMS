@@ -74,6 +74,7 @@ void cTouchPlay::f_Start(ePlayType l_eType, int l_iPoints, bool l_bUltimate, con
             m_vCueKinds.push_back(l_iK < (int)m_oS.m_vSliceCues.size() && !m_oS.m_vSliceCues[(size_t)l_iK].empty() ? m_oS.m_vSliceCues[(size_t)l_iK]
                                                                                                          : std::string(l_iK < (m_iPoints + 1) / 2 ? "cw" : "ccw"));
     }
+    if (m_eType == ePlayType::eHINT_BAR) m_oBar.f_Start(m_iPoints, m_oS.m_oHintBar, m_oRng);
     if (m_eType == ePlayType::eDRAW_SHAPE) {
         m_oTrace.f_Start(m_oS.m_strShape, {m_v4Area.x + m_v4Area.z * 0.5f, m_v4Area.y + m_v4Area.w * 0.5f}, m_oS.m_fShapeSize, m_oS.m_fShapeCornerRadius * (1.0f + m_oS.m_fCornerBonus), m_oS.m_bShapeEveryPoint);
         m_iPoints = std::max(1, m_oTrace.f_StepCount());
@@ -113,6 +114,7 @@ void cTouchPlay::f_CancelHold() {
     m_vStroke.clear();
     m_bCircleSliding = false;
     m_bSpinHasLast = false;
+    if (m_eType == ePlayType::eHINT_BAR) m_oBar.f_GiveTime(m_oS.m_oHintBar.m_iLeadMs);   // (after the wait, time to find the next hint again)
 }
 
 void cTouchPlay::f_FollowArea(const glm::vec4& l_v4Area) {
@@ -245,6 +247,25 @@ void cTouchPlay::f_JudgeStroke() {
     f_FinishOne(l_bOk, l_bPerfect, l_v2At.x, l_v2At.y);
 }
 
+// ---- the hint bar ----
+
+glm::vec2 cTouchPlay::f_BarAt(float l_fPlace) const {
+    const float l_fEdge = 14.0f;
+    return {m_v4Area.x + l_fEdge + l_fPlace * (m_v4Area.z - 2.0f * l_fEdge), m_v4Area.y + m_v4Area.w - 46.0f};
+}
+
+void cTouchPlay::f_BarPointer(int l_iPhase, glm::vec2 l_v2P) {
+    if (l_iPhase == 0) { m_bAiming = true; m_vStroke.assign(1, l_v2P); }
+    else if (m_bAiming && glm::length(l_v2P - m_vStroke.back()) >= 3.0f) m_vStroke.push_back(l_v2P);
+    const int l_iK = m_oBar.f_Next();
+    const cHintBar::eAnswer l_eA = m_oBar.f_Pointer(l_iPhase, l_v2P);
+    if (l_iPhase == 2) { m_bAiming = false; m_vStroke.clear(); }
+    if (l_eA == cHintBar::eAnswer::None) return;
+    const glm::vec2 l_v2At = f_BarAt(m_oBar.f_At(l_iK));
+    m_fStrokeAngle = m_oBar.f_Hints()[(size_t)l_iK].m_bTap ? (l_iK % 2 == 0 ? -38.0f : 34.0f) : m_oBar.f_LastAngle();   // (a click's cut: down, then up)
+    f_FinishOne(l_eA != cHintBar::eAnswer::Wrong, l_eA == cHintBar::eAnswer::Perfect, l_v2At.x, l_v2At.y);
+}
+
 // ---- spin ----
 
 bool cTouchPlay::f_SpinClockwise(int l_iK) const {
@@ -351,6 +372,7 @@ void cTouchPlay::f_FinishOne(bool l_bOk, bool l_bPerfect, float l_fX, float l_fY
     m_iIndex++;
     m_iOneMs = 0;
     if (f_IsFreePlay(m_eType)) { m_iPoints = std::max(1, m_iHitCount); return; }   // as many as the player makes, until the time is up
+    if (m_eType == ePlayType::eHINT_BAR && !l_bOk) { m_bStopped = m_bDone = true; return; }   // the first miss stops the attack
     if (m_iIndex >= m_iPoints) { m_bDone = true; return; }
     if (m_eType == ePlayType::ePULL_RELEASE) f_NextTarget();
 }
@@ -443,6 +465,7 @@ void cTouchPlay::f_Pointer(int l_iPhase, float l_fX, float l_fY) {
         }
         return;
     }
+    case ePlayType::eHINT_BAR: f_BarPointer(l_iPhase, l_v2P); return;
     case ePlayType::eMASH:
         if (l_iPhase == 0) f_FinishOne(true, true, l_fX, l_fY);
         return;
@@ -551,6 +574,13 @@ void cTouchPlay::f_Update(int l_iDtMs) {
             while (!m_bDone) { m_vCircles[(size_t)m_iIndex].m_iState = 3; f_FinishOne(false, false, m_vCircles[(size_t)m_iIndex].m_fX, m_vCircles[(size_t)m_iIndex].m_fY); }
         break;
     }
+    case ePlayType::eHINT_BAR: {
+        const int l_iK = m_oBar.f_Next();
+        if (!m_oBar.f_Update(l_iDtMs)) break;
+        const glm::vec2 l_v2At = f_BarAt(m_oBar.f_At(l_iK));   // let pass: a miss
+        f_FinishOne(false, false, l_v2At.x, l_v2At.y);
+        break;
+    }
     case ePlayType::eSPIN_CIRCLE:
         if (m_iClockMs >= m_oS.m_iSpinTimeMs) {   // time up: the turns not done are missed
             m_bAiming = false;
@@ -570,66 +600,6 @@ void cTouchPlay::f_Update(int l_iDtMs) {
     }
 }
 
-sTouchPlaySettings f_TouchPlayFromJson(const nlohmann::json& l_jB) {
-    sTouchPlaySettings l_oS;
-    if (!l_jB.is_object() || !l_jB.contains(toms::field::g_pszPlays) || !l_jB[toms::field::g_pszPlays].is_object()) return l_oS;
-    const nlohmann::json& l_jJ = l_jB[toms::field::g_pszPlays];
-    l_oS.m_iBowTimeMs = std::max(500, l_jJ.value(toms::field::g_pszBowTimeMs, l_oS.m_iBowTimeMs));
-    l_oS.m_fBowRadius = std::max(8.0f, l_jJ.value(toms::field::g_pszBowRadius, l_oS.m_fBowRadius));
-    l_oS.m_fBowPull = std::max(0.1f, l_jJ.value(toms::field::g_pszBowPull, l_oS.m_fBowPull));
-    if (l_jJ.contains(toms::field::g_pszBowRings) && l_jJ[toms::field::g_pszBowRings].is_array()) {   // the long bow's rings (26 §3)
-        l_oS.m_vBowRings.clear();
-        for (const auto& l_jR : l_jJ[toms::field::g_pszBowRings])
-            if (l_jR.is_array() && l_jR.size() == 2 && l_jR[0].is_number() && l_jR[1].is_number())
-                l_oS.m_vBowRings.push_back({std::max(0.0f, l_jR[0].get<float>()), std::max(0.0f, l_jR[1].get<float>())});
-        std::sort(l_oS.m_vBowRings.begin(), l_oS.m_vBowRings.end(), [](const glm::vec2& l_v2A, const glm::vec2& l_v2B) { return l_v2A.x < l_v2B.x; });
-    }
-    for (const auto& [l_pszKey, l_pV2] : {std::pair<const char*, glm::vec2*>{toms::field::g_pszBowDex, &l_oS.m_v2BowDex},
-                                          std::pair<const char*, glm::vec2*>{toms::field::g_pszBowStr, &l_oS.m_v2BowStr}})
-        if (l_jJ.contains(l_pszKey) && l_jJ[l_pszKey].is_array() && l_jJ[l_pszKey].size() == 2)
-            *l_pV2 = {std::max(0.0f, l_jJ[l_pszKey][0].get<float>()), std::max(1.0f, l_jJ[l_pszKey][1].get<float>())};
-    l_oS.m_iBowMoveMs = std::max(0, l_jJ.value(toms::field::g_pszBowMoveMs, l_oS.m_iBowMoveMs));
-    l_oS.m_fBowMoveDist = std::max(0.0f, l_jJ.value(toms::field::g_pszBowMoveDist, l_oS.m_fBowMoveDist));
-    l_oS.m_iBowHoldMs = std::max(200, l_jJ.value(toms::field::g_pszBowHoldMs, l_oS.m_iBowHoldMs));
-    l_oS.m_fBowShakePx = std::max(0.0f, l_jJ.value(toms::field::g_pszBowShakePx, l_oS.m_fBowShakePx));
-    l_oS.m_iBowHoldPerStr = std::max(0, l_jJ.value(toms::field::g_pszBowHoldPerStr, l_oS.m_iBowHoldPerStr));
-    l_oS.m_fBowShakePerDex = std::max(0.0f, l_jJ.value(toms::field::g_pszBowShakePerDex, l_oS.m_fBowShakePerDex));
-    l_oS.m_oSliceCue.m_iCueMs = std::max(200, l_jJ.value(toms::field::g_pszCueMs, l_oS.m_oSliceCue.m_iCueMs));
-    l_oS.m_oSliceCue.m_iInputMs = std::clamp(l_jJ.value(toms::field::g_pszInputMs, l_oS.m_oSliceCue.m_iInputMs), 50, l_oS.m_oSliceCue.m_iCueMs);
-    l_oS.m_oSliceCue.m_bWindowAtEnd = l_jJ.value(toms::field::g_pszInputAtEnd, l_oS.m_oSliceCue.m_bWindowAtEnd);
-    l_oS.m_oSliceCue.m_iGapMs = std::max(0, l_jJ.value(toms::field::g_pszCueGapMs, l_oS.m_oSliceCue.m_iGapMs));
-    l_oS.m_iRecallShowMs = std::max(100, l_jJ.value(toms::field::g_pszRecallShowMs, l_oS.m_iRecallShowMs));
-    l_oS.m_iRecallGapMs = std::max(0, l_jJ.value(toms::field::g_pszRecallGapMs, l_oS.m_iRecallGapMs));
-    l_oS.m_iRecallReadyMs = std::max(0, l_jJ.value(toms::field::g_pszRecallReadyMs, l_oS.m_iRecallReadyMs));
-    l_oS.m_iRecallAnswerMs = std::max(200, l_jJ.value(toms::field::g_pszRecallAnswerMs, l_oS.m_iRecallAnswerMs));
-    l_oS.m_iRecallPerCueMs = std::max(0, l_jJ.value(toms::field::g_pszRecallPerCueMs, l_oS.m_iRecallPerCueMs));
-    l_oS.m_fRecallReverse = std::clamp(l_jJ.value(toms::field::g_pszRecallReverse, l_oS.m_fRecallReverse), 0.0f, 1.0f);
-    l_oS.m_iChainTimeMs = std::max(500, l_jJ.value(toms::field::g_pszChainTimeMs, l_oS.m_iChainTimeMs));
-    l_oS.m_iSpinTimeMs = std::max(500, l_jJ.value(toms::field::g_pszSpinTimeMs, l_oS.m_iSpinTimeMs));
-    l_oS.m_fSpinRadius = std::max(30.0f, l_jJ.value(toms::field::g_pszSpinRadius, l_oS.m_fSpinRadius));
-    l_oS.m_fSpinMinRadius = std::max(0.0f, l_jJ.value(toms::field::g_pszSpinMinRadius, l_oS.m_fSpinMinRadius));
-    l_oS.m_fSpinTurnDeg = std::clamp(l_jJ.value(toms::field::g_pszSpinTurnDeg, l_oS.m_fSpinTurnDeg), 90.0f, 720.0f);
-    l_oS.m_iSpinPerfectMs = std::max(0, l_jJ.value(toms::field::g_pszSpinPerfectMs, l_oS.m_iSpinPerfectMs));
-    l_oS.m_iCircleCountMs = std::max(100, l_jJ.value(toms::field::g_pszCircleCountMs, l_oS.m_iCircleCountMs));
-    l_oS.m_iCircleHideMs = std::max(0, l_jJ.value(toms::field::g_pszCircleHideMs, l_oS.m_iCircleHideMs));
-    l_oS.m_iCircleWarnMs = std::max(0, l_jJ.value(toms::field::g_pszCircleWarnMs, l_oS.m_iCircleWarnMs));
-    l_oS.m_iCircleReturnMs = std::max(0, l_jJ.value(toms::field::g_pszCircleReturnMs, l_oS.m_iCircleReturnMs));
-    l_oS.m_iCircleTapMs = std::max(200, l_jJ.value(toms::field::g_pszCircleTapMs, l_oS.m_iCircleTapMs));
-    l_oS.m_iCirclePerfectMs = std::max(0, l_jJ.value(toms::field::g_pszCirclePerfectMs, l_oS.m_iCirclePerfectMs));
-    l_oS.m_bCircleSlide = l_jJ.value(toms::field::g_pszCircleSlide, l_oS.m_bCircleSlide);
-    l_oS.m_fCircleSlideWrong = std::clamp(l_jJ.value(toms::field::g_pszCircleSlideWrong, l_oS.m_fCircleSlideWrong), 0.0f, 1.5f);
-    if (l_jJ.contains(toms::field::g_pszCueExtraMs) && l_jJ[toms::field::g_pszCueExtraMs].is_object())
-        for (auto l_oIt = l_jJ[toms::field::g_pszCueExtraMs].begin(); l_oIt != l_jJ[toms::field::g_pszCueExtraMs].end(); ++l_oIt)
-            if (l_oIt.value().is_number()) l_oS.m_mapCueExtraMs[l_oIt.key()] = std::max(0, l_oIt.value().get<int>());
-    l_oS.m_fFreeMinSwipe = std::max(1.0f, l_jJ.value(toms::field::g_pszFreeMinSwipe, l_oS.m_fFreeMinSwipe));
-    l_oS.m_fDexWayDeg = std::max(0.0f, l_jJ.value(toms::field::g_pszDexWayDeg, l_oS.m_fDexWayDeg));
-    l_oS.m_fDexWayMaxDeg = std::max(0.0f, l_jJ.value(toms::field::g_pszDexWayMaxDeg, l_oS.m_fDexWayMaxDeg));
-    l_oS.m_fDexGestureMaxDeg = std::max(0.0f, l_jJ.value(toms::field::g_pszDexGestureMaxDeg, l_oS.m_fDexGestureMaxDeg));
-    l_oS.m_fDexCornerPct = std::max(0.0f, l_jJ.value(toms::field::g_pszDexCornerPct, l_oS.m_fDexCornerPct));
-    l_oS.m_iDexWindowMs = std::max(0, l_jJ.value(toms::field::g_pszDexWindowMs, l_oS.m_iDexWindowMs));
-    return l_oS;
-}
-
 void cTouchPlay::f_AutoPlay(int l_iHits, float l_fCharge, float l_fShotMul) {
     if (!m_bRunning || m_bDone) return;
     m_bStarted = true;
@@ -644,6 +614,7 @@ void cTouchPlay::f_AutoPlay(int l_iHits, float l_fCharge, float l_fShotMul) {
         if (l_oH.m_bOk) { m_iHitCount++; if (l_oH.m_bPerfect) m_iPerfects++; }
         m_vHits.push_back(l_oH);
     }
+    m_bStopped = m_eType == ePlayType::eHINT_BAR && l_iHits < m_iPoints - l_iFrom;
     m_iIndex = m_iPoints;
     m_iShots++;
     m_fChargeSum += std::clamp(l_fCharge, 0.0f, 1.0f);
@@ -657,6 +628,7 @@ sComboResult cTouchPlay::f_Result() const {
     l_oR.m_iPoints = m_iPoints;
     l_oR.m_iHits = m_iHitCount;
     l_oR.m_iPerfects = m_iPerfects;
+    l_oR.m_bStopped = m_bStopped;
     l_oR.m_bFailed = m_bFailed || m_iHitCount == 0;
     return l_oR;
 }

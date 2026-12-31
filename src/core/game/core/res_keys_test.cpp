@@ -40,7 +40,6 @@ int main() {
     CHECK(toms::f_VfsExists(l_oRm.f_PathFor(toms::pattern::g_pszFloorStage, "F01")), "floor_stage F01");
     CHECK(toms::f_VfsExists(l_oRm.f_PathFor(toms::pattern::g_pszChapter, "ch_01")), "chapter ch_01");
     CHECK(toms::f_VfsExists(l_oRm.f_PathFor(toms::pattern::g_pszDialogue, "advisor")), "dialogue advisor");
-    CHECK(toms::f_VfsExists(l_oRm.f_PathFor(toms::pattern::g_pszStyleAtlas, "dark16")), "style_atlas dark16");
     CHECK(l_oRm.f_PathFor(toms::pattern::g_pszStage, "stage01") == "data/stages/stage01.json", "a path out of the root is folded: " +
           l_oRm.f_PathFor(toms::pattern::g_pszStage, "stage01"));
     CHECK(l_oRm.f_PathFor("no_such_pattern", "x").empty(), "an unknown pattern gives \"\"");

@@ -14,6 +14,8 @@
 //   Chain    a skill's row of commands (22 §3): all shown on a bar at the top, the current one big; swiped in order (ways,
 //            gestures or shapes) in one time. A wrong one misses it and the next is due; what was done counts.
 //   Shape    a shape shown on the screen, traced corner by corner in a time (the staff's pentagram, a special guard).
+//   HintBar  the twin daggers (docs/gameplay/54, hint_bar.h): a marker runs along hints, each a way to swipe or a click. Each
+//            right one hits at once; the first miss stops the attack.
 //   Mash     tap quickly, `points` times in a time (a special guard).
 //   Free     the ultimates (17 §5): for a time, any swipe or any tap anywhere counts, as many as the player makes.
 // Every play reports on the track's scale (combo_play.h's ComboResult: hits of points, perfects, failed), so the
@@ -27,6 +29,7 @@
 #include "combo_play.h"
 #include "cue_track.h"
 #include "gesture.h"
+#include "hint_bar.h"
 #include "play_type.h"
 
 #include <glm/glm.hpp>
@@ -109,6 +112,8 @@ struct sTouchPlaySettings {
     int m_iShapeStepPerfectMs = 1200; // a corner this soon after the last is perfect
     // mash
     int m_iMashTimeMs = 2000;
+    // the hint bar (a weapon's "hintBar", Game)
+    sHintBarSettings m_oHintBar;
     // free
     int m_iFreeTimeMs = 3000;
     float m_fFreeMinSwipe = 25.0f;    // a shorter drag is not a swipe
@@ -201,7 +206,7 @@ public:
     int f_RecallShowing() const;                    // recall, Show: the prompt on the screen now (-1: none, between two)
     int f_RecallShownAgeMs() const;                 // ...since it popped in
     int f_AnswerTimeMs() const;                     // the whole answer time (recall) or the chain's time
-    bool f_Swiping() const { return m_bAiming && (f_IsSwipePlay(m_eType) || m_eType == ePlayType::eFREE_SWIPE || m_eType == ePlayType::eFREE_SHOT || m_eType == ePlayType::eSPIN_CIRCLE); }
+    bool f_Swiping() const { return m_bAiming && (f_IsSwipePlay(m_eType) || m_eType == ePlayType::eFREE_SWIPE || m_eType == ePlayType::eFREE_SHOT || m_eType == ePlayType::eSPIN_CIRCLE || m_eType == ePlayType::eHINT_BAR); }
     const std::vector<glm::vec2>& f_Stroke() const { return m_vStroke; }
     // circles
     const std::vector<sCircle>& f_Circles() const { return m_vCircles; }
@@ -210,6 +215,9 @@ public:
     int f_CirclesShown() const;                     // on the screen now: lit while counting, none hidden, then back one by one
     bool f_CircleNumbersShown() const;              // counting, or coming back (until the last is back)
     bool f_CircleSymbol() const { return m_bCircleSymbol; }     // laid out as a symbol (else anywhere, apart)
+    // the hint bar
+    const cHintBar& f_Bar() const { return m_oBar; }
+    glm::vec2 f_BarAt(float l_fPlace) const;        // a place on it (0..1) on the screen
     // shape
     const cShapeTrace& f_Trace() const { return m_oTrace; }
     // spin
@@ -225,6 +233,7 @@ private:
     void f_FinishOne(bool l_bOk, bool l_bPerfect, float l_fX, float l_fY);
     void f_Release();
     void f_JudgeStroke();
+    void f_BarPointer(int l_iPhase, glm::vec2 l_v2P);
     void f_SpinPoint(glm::vec2 l_v2P);
     ePlayType m_eType = ePlayType::eTRACK;
     sTouchPlaySettings m_oS;
@@ -267,6 +276,9 @@ private:
     float m_fSpinTotal = 0.0f;     // degrees turned in all, signed
     float m_fSpinLast = 0.0f;      // the last angle read
     bool m_bSpinHasLast = false;   // (none after a lift, or near the middle)
+    // the hint bar
+    cHintBar m_oBar;
+    bool m_bStopped = false;       // a miss ended it
     // shape
     cShapeTrace m_oTrace;
 };

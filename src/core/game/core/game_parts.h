@@ -163,7 +163,7 @@ struct sGameParts {
     toms::sPreviewState m_oPreviews;     // the developer previews (--anim, --fx, --mesh-test)
     toms::sTownWorkState m_oWorkState;   // the town's board or a job on the screen (docs/gameplay/50)
     toms::sCinemaState m_oCinemaState;   // a story cinematic plays (docs/gameplay/48)
-    toms::sSpriteSheet m_oSprites;       // the sprite layers, the prebuilt atlas, the art styles
+    toms::sSpriteSheet m_oSprites;       // the sprite layers, the prebuilt atlas
 
     // DEBUG: hide individual overlay subsystems to bisect stray-sprite bugs.
     // bit 1 = combat overlay, bit 2 = dialogue overlay, bit 4 = inventory UI.

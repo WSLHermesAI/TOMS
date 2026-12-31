@@ -209,6 +209,51 @@ to it. A fizzled hero's move shows only its miss word (no introduction). Tests: 
 `battle_floor_boss` expect one `foeIntro` (820 frames now); `battle_ultimate_sword_intro`, `battle_ultimate_sword_partial`,
 `battle_ultimate_staff_intro`, `battle_ultimate_staff_full`.
 
+### 4.4 The Apprentice's Wand: Comet Drop (彗星墜落, 2026-12-31)
+
+The owner: "見習者法杖 special attack should has more effect now it just like a normal attack". The wand (`wand`) had no special attack of its own: a full
+charge only made its normal bar harder. Now it has one, `comet_drop`:
+
+| | What happens |
+|---|---|
+| The play | Tap fast, anywhere: 12 taps in 2.8 s. Each tap feeds a comet that burns over his head. |
+| The introduction | The usual 1.7 s (§4.2): the camera on him, the banner with 彗星墜落, his call "Comet Drop!". |
+| All 12 taps | The sky goes dark, 8 small comets rain down (40 % of the damage), then a huge one falls (60 %): ice-blue shock rings, gold stars, a big shake. ×10 in all. |
+| 6 to 11 taps | 4 comets, "威力未盡……". |
+| Fewer than 6 | It fizzles, like the others. |
+
+- **To change it:** `special_moves.json` `"comet_drop"`; its effects are `wand_comet*` in `battle.particle`, its sounds `ult_comet_drop` and `comet_fall` in
+  `tools/audio/sfx_recipes.json`.
+- **New for every move:** a `hits` beat may have a `"value"`: its hits weigh that many times the usual, so that a last blow can be heavier than the ones before it.
+- **Test:** `scenario.battle_ultimate_comet`.
+
+### 4.5 The twin daggers: Shadow Dance (雙影亂舞, 2026-12-31)
+
+The twin daggers and the war hammer had the wand's problem too: a full charge only made their bar harder. The owner: "yes add".
+
+| | What happens |
+|---|---|
+| The play | Six commands on the top bar, swiped in order in 4 s. |
+| The introduction | The usual 1.7 s, violet and crimson; his call "Shadow Dance!". |
+| All 6 | He jumps in: 12 quick double cuts from every side while the camera goes round them (half the damage), then a giant X, two blows (the other half). ×10 in all. |
+| 4 or 5 | 5 cuts, "威力未盡……". |
+| Fewer than 4 | It fizzles. |
+
+Data: `special_moves.json` `"shadow_dance"`, effects `daggers_*`, sound `ult_shadow_dance`. Test: `scenario.battle_ultimate_shadow_dance`.
+
+### 4.6 The war hammer: Mountain Breaker (崩山重錘, 2026-12-31)
+
+| | What happens |
+|---|---|
+| The play | Whirl the hammer: four turns clockwise round the ring in 5 s. |
+| The introduction | The usual 1.7 s, gold and orange with flying stones; his call "Mountain Breaker!". |
+| All 4 turns | He jumps in: three blows, each a quake (36 % of the damage), then one huge slam: pillars of light, flying rocks, dust, three shock rings and the strongest shake of all (the rest). ×10 in all. |
+| 2 or 3 turns | 2 blows, "威力未盡……". |
+| Fewer than 2 | It fizzles. |
+
+Data: `special_moves.json` `"mountain_breaker"`, effects `hammer_*`, sounds `ult_mountain_breaker` and `hammer_quake`. Test: `scenario.battle_ultimate_mountain_breaker`.
+Every weapon now has a special attack of its own; only bare hands do not.
+
 
 ## 5. The numbers in `battle.json` `"plays"`
 

@@ -250,7 +250,7 @@ game   （cGame：根，src/core/game/core/game.h）
 | `m_oSave` | `sSaveState`（save_state.h） | 使用中的存檔格、遊玩時間、自動存檔 |
 | `m_oScenario` | `sScenarioState`（scenario_state.h） | 測試情境：它的預期與覆寫 |
 | `m_oPreviews` | `sPreviewState`（preview_state.h） | 開發用預覽（--anim、--fx、--mesh-test） |
-| `m_oSprites` | `sSpriteSheet`（sprite_sheet.h） | 圖層、預先打包的圖集、美術風格 |
+| `m_oSprites` | `sSpriteSheet`（sprite_sheet.h） | 圖層、預先打包的圖集 |
 
 - **新的成員放進它的群組**，不要零散放進 cGame。新的區塊在這裡新增一個 struct。
 - 這些群組用到的型別在 cGame 內保留舊名（`using sFoeRig = toms::sFoeRig;`、`cGame::eMenuTab`）。

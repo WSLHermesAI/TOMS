@@ -1,7 +1,6 @@
 // atlas_sprites_test.cpp — the shipped sprite atlases have every sprite the game can ask for.
 //
-// The map draws from media/atlas/game.atlas (and media/styles/<id>/atlas/game.atlas for an art
-// style), and the UI draws from the same atlas through the RmlUi sprite sheet the game makes from
+// The map draws from media/atlas/game.atlas, and the UI draws from the same atlas through the RmlUi sprite sheet the game makes from
 // it at start-up (Game::uiSpritesheet, "_atlas.rcss"). Positions never go stale -- the sheet comes
 // from the atlas itself -- but a NAME can: a sprite renamed or deleted in the atlas editor while
 // the code, the data (items, enemies, equipment, store ...) or a .rml file still uses it would
@@ -107,13 +106,6 @@ int main() {
     const std::map<std::string, std::string> l_mapUsed = f_UsedSprites();
     CHECK(l_mapUsed.size() >= (size_t)g_iNSPRITES, "only %zu sprite names found", l_mapUsed.size());
     f_CheckAtlas("media/atlas/game.atlas", l_mapUsed);
-    // Every art style with a packed atlas of its own must have the same names.
-    const nlohmann::json l_jStyles = nlohmann::json::parse(f_ReadFile("media/styles/styles.json"), nullptr, false);
-    if (l_jStyles.is_object())
-        for (const auto& l_jS : l_jStyles.value("styles", nlohmann::json::array())) {
-            const std::string l_strPath = "media/styles/" + l_jS.value("id", std::string()) + "/atlas/game.atlas";
-            if (std::filesystem::exists(l_strPath)) f_CheckAtlas(l_strPath, l_mapUsed);
-        }
     // rmlSpriteName keeps RCSS-safe names as they are and replaces the rest.
     CHECK(toms::f_RmlSpriteName("npc_king") == "npc_king", "plain names stay");
     CHECK(toms::f_RmlSpriteName("ui/btn ok") == "ui-btn-ok", "'/' and spaces become '-'");

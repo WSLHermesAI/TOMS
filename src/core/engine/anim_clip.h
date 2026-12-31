@@ -216,7 +216,7 @@ struct sClip {
 
 // One atlas a file draws from. `path` is relative to the .anim. `id` names it in sprite
 // references; by default it is the file name without ".atlas", and a file sets another one when two
-// atlases share a file name (an art style's game.atlas next to the original's).
+// atlases share a file name (two game.atlas in different folders).
 struct sAtlasRef {
     std::string m_strId;
     std::string m_strPath;

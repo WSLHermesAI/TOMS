@@ -87,7 +87,7 @@ toms::anim::sClip toms::cGameArt::f_FitClipToCharacter(const toms::anim::sClip& 
 }
 
 // The game's loaded sprite atlas, as the cache's kSpriteAtlas: clips and effects that name ".../atlas/game.atlas" (or
-// no atlas) draw from it with the renderer's sprite texture, so they follow the chosen art style. Called whenever it
+// no atlas) draw from it with the renderer's sprite texture. Called whenever it
 // is (re)loaded; the cached object stays the same and its version goes up.
 void toms::cGameArt::f_ProvideSpriteAtlas() {
     if (!m_upRes) return;
@@ -143,8 +143,7 @@ std::string toms::cGameArt::f_NpcSprite(const std::string& l_strNpcId) const {
     return f_EntSprite(l_strNpcId);
 }
 
-// atlas sprite id (or "<id>.png") -> the sprite name the .rml files use (uiSpritesheet). The art
-// style in use is the atlas loaded, so the UI matches the map without naming the style.
+// atlas sprite id (or "<id>.png") -> the sprite name the .rml files use (uiSpritesheet).
 std::string toms::cGameArt::f_UiSprite(std::string l_strId) const {
     if (l_strId.empty()) l_strId = "coin";
     if (l_strId.size() > 4 && l_strId.compare(l_strId.size() - 4, 4, ".png") == 0) l_strId.resize(l_strId.size() - 4);

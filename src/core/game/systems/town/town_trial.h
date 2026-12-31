@@ -1,5 +1,5 @@
 // town_trial.h -- a developer's test of the town (docs/gameplay/53_TOWN_REBUILD.md §6): rows on the notice board that say who is home and which
-// houses stand, to look at the town and try its quests without playing the story. Flags of the run laid over the real ones
+// houses stand, and that opens the jobs' levels, to look at the town and try its quests without playing the story. Flags of the run laid over the real ones
 // (cRunStoryState::f_SetTrial): never saved, and not seen in the tower.
 #pragma once
 
@@ -19,7 +19,7 @@ struct sUiWorkRow;
 
 struct sTownTrialData {
     cRunStoryState& m_oRun;
-    const cTownWorkBook& m_oBook;
+    cTownWorkBook& m_oBook;
     const cTownBonds& m_oBonds;
     cLocale& m_oLocale;
 };
@@ -36,7 +36,7 @@ public:
     void f_Do(int l_iRow, int l_iPick);                                // a choice of the row, from 1; 0: its next one
 
 private:
-    static constexpr int m_iFirst = 2;                                 // everything at once; monsters beaten
+    static constexpr int m_iFirst = 3;                                 // everything at once; the jobs' levels; monsters beaten
     struct sHome { std::string m_strFlag; std::vector<const sTownBond*> m_vWho; };   // who comes home together
     int f_HouseNow(const sTownQuest& l_oQ) const;                      // 1 a ruin, 2 being built, 3 it stands
     void f_SetHouse(const sTownQuest& l_oQ, int l_iPick);

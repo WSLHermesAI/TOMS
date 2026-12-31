@@ -22,7 +22,7 @@ struct sUiRow {
     std::string m_strSub;          // second, dimmer line ("" = none)
     bool m_bSelected = false;    // keyboard cursor / hover
     bool m_bEnabled = true;      // false = shown dimmed (locked skill, unaffordable recipe, ...)
-    std::string m_strSection;      // a heading drawn above this row ("" = none): Settings' Language / Art style
+    std::string m_strSection;      // a heading drawn above this row ("" = none): Settings' Language / Graphics
     bool m_bExtra = false;       // the row's second button shows (the Status tab: - takes a draft point back)
     std::string m_strNote;         // a small line under it (the Status tab: what a point of it gives)
     std::string m_strTag;          // a word at its side, coloured by m_iTone (the Status tab: how much it does for the weapon)
@@ -362,7 +362,7 @@ struct sUiMenu {                        // the player menu's System tab (the old
     std::string m_strHeader, m_strSubheader;     // the open page (page != 0), shown on the right
     std::vector<sUiRow> m_vRows;           // its rows
     std::string m_strCloseLabel;           // main page: Close; sub-pages: Back
-    bool m_bConfirmOpen = false;         // "Switch to <language>?" / "Switch the art style to ...?"
+    bool m_bConfirmOpen = false;         // "Switch to <language>?" / "Change the graphics quality to ...?"
     std::string m_strConfirmQuestion, m_strConfirmBody, m_strYesLabel, m_strNoLabel;
     bool m_bConfirmYes = true;
 };
@@ -485,6 +485,7 @@ struct sUiWork {
     std::string m_strTitle, m_strNoteLine, m_strCloseText, m_strBackText;
     std::string m_strDebugText;         // a developer's run: the button that opens everything; "": no button
     bool m_bDebugOn = false;
+    std::vector<sUiRow> m_vDebugLevels; // a developer's run, a job or its result: every level to play at once (m_strDebugText: what they are)
     std::vector<sUiRow> m_vTabs;
     std::vector<sUiWorkRow> m_vRows;
     std::string m_strPlace, m_strHowText, m_strInfo, m_strCount, m_strShout;   // a job: info: "tap to begin" while it waits

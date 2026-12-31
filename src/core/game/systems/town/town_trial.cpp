@@ -15,6 +15,7 @@
 namespace toms {
 namespace {
 
+constexpr int g_iRowJobs = 1, g_iRowBeaten = 2;
 constexpr int g_iBeaten = 10;   // a press of "monsters beaten"
 enum class eAll { AllHome = 1, NoneHome, AllBuilt, AllRuins, Real };
 
@@ -66,7 +67,14 @@ void cTownTrial::f_Fill(int l_iRow, sUiWorkRow& l_oOut) const {
         l_fnPicks({WORK_TEXT::g_pszTrialAllHome, WORK_TEXT::g_pszTrialNoneHome, WORK_TEXT::g_pszTrialAllBuilt, WORK_TEXT::g_pszTrialAllRuin, WORK_TEXT::g_pszTrialReal}, m_oRun.f_HasTrial() ? 0 : (int)eAll::Real);
         return;
     }
-    if (l_iRow == 1) {
+    if (l_iRow == g_iRowJobs) {
+        l_oOut.m_strPic = town_job::g_pszMine;
+        l_oOut.m_strTitle = m_oLocale.f_Tr(WORK_TEXT::g_pszTrialJobs);
+        l_oOut.m_strDesc = m_oLocale.f_Tr(WORK_TEXT::g_pszTrialJobsDesc);
+        l_fnPicks({WORK_TEXT::g_pszTrialReal, WORK_TEXT::g_pszTrialJobsOpen}, m_oBook.f_AllOpen() ? 2 : 1);
+        return;
+    }
+    if (l_iRow == g_iRowBeaten) {
         l_oOut.m_strPic = work_card::g_pszTower;
         l_oOut.m_strTitle = m_oLocale.f_Tr(WORK_TEXT::g_pszTrialBeaten);
         l_oOut.m_strDesc = m_oLocale.f_Tr(WORK_TEXT::g_pszTrialBeatenDesc);
@@ -93,7 +101,9 @@ void cTownTrial::f_Do(int l_iRow, int l_iPick) {
         if (l_eA == eAll::AllHome || l_eA == eAll::NoneHome) for (const sHome& l_oH : m_vHomes) m_oRun.f_SetTrial(l_oH.m_strFlag, l_eA == eAll::AllHome);
         if (l_eA == eAll::AllBuilt || l_eA == eAll::AllRuins) for (const sTownQuest* l_pQ : m_vHouses) f_SetHouse(*l_pQ, l_eA == eAll::AllBuilt ? 3 : 1);
         if (l_eA == eAll::Real) m_oRun.f_ClearTrial();
-    } else if (l_iRow == 1) {
+    } else if (l_iRow == g_iRowJobs) {
+        m_oBook.f_OpenAll(l_iPick > 0 ? l_iPick == 2 : !m_oBook.f_AllOpen());
+    } else if (l_iRow == g_iRowBeaten) {
         const std::string l_strVar = std::string(key_prefix::g_pszWorkPass) + town_job::g_pszDefeat;
         m_oRun.f_SetVar(l_strVar, m_oRun.f_Var(l_strVar) + g_iBeaten);
     } else if (const int l_iHome = l_iRow - m_iFirst; l_iHome >= 0 && l_iHome < (int)m_vHomes.size()) {

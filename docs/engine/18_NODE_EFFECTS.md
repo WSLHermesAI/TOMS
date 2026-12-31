@@ -207,7 +207,7 @@ then `python tools/make_brawler_anim.py` and `anim_editor --headless meshes asse
    blend modes and two-colour tint, but no per-bone post effects.
 2. **Afterimages as a node setting** (§2). In Spine these are hand-made copies of the attachments.
 3. **Meshes and weights made by the tools** from the sprite's alpha and the bones' rest positions (docs/engine/16).
-   A new art style is re-meshed, and the motion stays.
+   New art is re-meshed, and the motion stays.
 4. **Lattice deform** that survives re-meshing. Spine's deform keys belong to one mesh.
 5. **Weapons as separate files** bound at run time (CharacterRig).
 

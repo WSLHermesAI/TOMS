@@ -1,0 +1,31 @@
+{
+  "_comment": "The twin daggers' bar (docs/gameplay/54): the fixed seed asks for up-right, up, a click, a click; each is answered in time: four cuts (hit) and the closing blow (a fifth).",
+  "scene": "battle",
+  "player": {
+    "give": [
+      "twin_daggers"
+    ],
+    "equip": [
+      "twin_daggers"
+    ]
+  },
+  "battle": {
+    "command": "attack",
+    "enemy": "slime",
+    "hp": 9999,
+    "atk_interval_ms": 60000,
+    "play": "weapon"
+  },
+  "test": {
+    "frames": 330,
+    "drags": "640:420:725:335:4@116,640:420:640:300:4@157",
+    "clicks": "640:420@200,640:420@241"
+  },
+  "expect": {
+    "scene": "battle",
+    "battleEvents": {
+      "hit": 5,
+      "combo": 1
+    }
+  }
+}

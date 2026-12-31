@@ -26,7 +26,6 @@ Some work always needs two people. The rule: **the one who needs the change asks
 | A new kind of screen, or a screen showing new information | designer: what it shows; artist: the look (`.rcss`); programmer: the data behind it (`ui_state.h`, `game_ui.cpp`) |
 | A new kind of event, item effect or battle rule | designer: the rule and its data; programmer: the code that runs it |
 | A new character or weapon with battle clips | artist: sprites and clips; designer: its numbers; programmer: only if it needs a new status or clip name |
-| A new art style | artist ([03](../engine/03_ART_STYLES.md)); programmer: only if the style needs code |
 
 ---
 
@@ -157,7 +156,7 @@ programmer to play it.
 2. Work in small steps. **Commit often**, one subject per commit, a message that says what changed
    ("stage 3: second key behind the slime", not "update").
 3. **Before pushing:** `git pull` again, open the game once, then `git push`.
-4. Larger work (a new system, a redesign of several floors, a new art style): a **branch** and a pull request on
+4. Larger work (a new system, a redesign of several floors): a **branch** and a pull request on
    GitHub, so the others can look before it lands. Small data and art changes can go straight to `main`.
 5. Never commit build output (`Build/`), personal settings, or a save from your own playing.
 

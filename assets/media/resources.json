@@ -20,7 +20,6 @@
     "fx.town_work": { "type": "particle", "path": "fx/town_work.particle" },
     "atlas.work": { "type": "atlas", "path": "atlas/work.atlas" },
     "fx.battle":           { "type": "particle", "path": "fx/battle.particle" },
-    "styles.index":        { "type": "json",     "path": "styles/styles.json" },
     "sfx.battle_block":     { "type": "file",     "path": "sfx/battle_block.ogg" },
     "sfx.battle_break":     { "type": "file",     "path": "sfx/battle_break.ogg" },
     "sfx.battle_great":     { "type": "file",     "path": "sfx/battle_great.ogg" },
@@ -78,6 +77,14 @@
     "sfx.ult_earth_splitter": { "type": "file", "path": "sfx/ult_earth_splitter.ogg" },
     "sfx.ult_star_piercer": { "type": "file", "path": "sfx/ult_star_piercer.ogg" },
     "sfx.ult_thunder_call": { "type": "file", "path": "sfx/ult_thunder_call.ogg" },
+    "sfx.shout_comet_drop": { "type": "file", "path": "sfx/shout_comet_drop.ogg" },
+    "sfx.ult_comet_drop": { "type": "file", "path": "sfx/ult_comet_drop.ogg" },
+    "sfx.comet_fall": { "type": "file", "path": "sfx/comet_fall.ogg" },
+    "sfx.shout_shadow_dance": { "type": "file", "path": "sfx/shout_shadow_dance.ogg" },
+    "sfx.ult_shadow_dance": { "type": "file", "path": "sfx/ult_shadow_dance.ogg" },
+    "sfx.shout_mountain_breaker": { "type": "file", "path": "sfx/shout_mountain_breaker.ogg" },
+    "sfx.ult_mountain_breaker": { "type": "file", "path": "sfx/ult_mountain_breaker.ogg" },
+    "sfx.hammer_quake": { "type": "file", "path": "sfx/hammer_quake.ogg" },
     "sfx.ult_azure_hexagram": { "type": "file", "path": "sfx/ult_azure_hexagram.ogg" },
     "sfx.voice_argh":     { "type": "file",     "path": "sfx/voice_argh.ogg" },
     "sfx.voice_aw_man":   { "type": "file",     "path": "sfx/voice_aw_man.ogg" },
@@ -271,7 +278,6 @@
     "chapter":     "../data/story/chapters/{id}.json",
     "cinematic":   "../data/cinematics/{id}.json",
     "job_place":   "work/{id}.webp",
-    "job_place_soft": "work/{id}_soft.webp",
-    "style_atlas": "styles/{id}/atlas/game.atlas"
+    "job_place_soft": "work/{id}_soft.webp"
   }
 }

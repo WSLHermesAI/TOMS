@@ -61,7 +61,7 @@ public:
         return l_spO;
     }
 
-    // A sprite of the game's atlas (the art style's), stretched over the rect; a sprite the atlas lacks draws as the floor,
+    // A sprite of the game's atlas, stretched over the rect; a sprite the atlas lacks draws as the floor,
     // as before. solid: one flat colour in its shape.
     static std::shared_ptr<toms::cRenderObject> f_SpriteObject(cGame& l_oG, std::string l_strName, const float l_arrTint[4], bool l_bSolid = false) {
         if (l_strName.size() > 4 && l_strName.compare(l_strName.size() - 4, 4, ".png") == 0) l_strName.resize(l_strName.size() - 4);

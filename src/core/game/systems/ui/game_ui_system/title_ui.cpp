@@ -123,17 +123,16 @@ void toms::cTitleUi::f_Settings(toms::sUiTitle& l_oT) const {
         l_oT.m_vRows.push_back({std::string(l_iI == l_oL.f_LanguageIndex() ? "[x] " : "[ ] ") + l_vLangs[l_iI].m_strName, "",
                           m_oTitle.f_SettingsSelection() == l_iI, true});
     if (!l_oT.m_vRows.empty()) l_oT.m_vRows[0].m_strSection = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszLanguage);   // section 1: language
-    m_oUi.f_AppendArtStyleRows(l_oT.m_vRows, m_oTitle.f_SettingsSelection() - (int)l_vLangs.size());   // section 2: art style
-    {   // section 3: the graphics quality (docs/engine/27 §1.2)
-        const int l_iBase = (int)l_vLangs.size() + m_oTitle.f_StyleCount();
+    {   // section 2: the graphics quality (docs/engine/27 §1.2)
+        const int l_iBase = (int)l_vLangs.size();
         const size_t l_nFirst = l_oT.m_vRows.size();
         for (int l_iR = 0; l_iR < m_oTitle.f_QualityCount(); l_iR++)
             l_oT.m_vRows.push_back({m_oGraphicsLevel.f_RowText(l_iR), "",
                                     m_oTitle.f_SettingsSelection() == l_iBase + l_iR, true});
         if (l_oT.m_vRows.size() > l_nFirst) l_oT.m_vRows[l_nFirst].m_strSection = m_oGraphicsLevel.f_Section();
     }
-    {   // section 4: Graphics (docs/engine/27), each row takes its option's next choice
-        const int l_iBase = (int)l_vLangs.size() + m_oTitle.f_StyleCount() + m_oTitle.f_QualityCount();
+    {   // section 3: Graphics (docs/engine/27), each row takes its option's next choice
+        const int l_iBase = (int)l_vLangs.size() + m_oTitle.f_QualityCount();
         const size_t l_nFirst = l_oT.m_vRows.size();
         for (int l_iO = 0; l_iO < m_oTitle.f_GraphicsCount(); l_iO++)
             l_oT.m_vRows.push_back({m_oWalkView.f_GfxRowText(l_iO), "", m_oTitle.f_SettingsSelection() == l_iBase + l_iO, true});
@@ -151,13 +150,6 @@ void toms::cTitleUi::f_Settings(toms::sUiTitle& l_oT) const {
                                               m_oGraphicsLevel.f_Name(m_oTitle.f_QualityConfirmRow()));
         l_oT.m_strConfirmBody = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadRelaunch);
         l_oT.m_bConfirmYes = m_oTitle.f_QualityConfirmYesSelected();
-    }
-    if (m_oTitle.f_StyleConfirmOpen()) {
-        l_oT.m_bConfirmOpen = true;
-        l_oT.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszStyleConfirm), toms::field::g_pszStyle,
-                                     m_oUi.f_ArtStyleName(m_oTitle.f_StyleConfirmIndex()));
-        l_oT.m_strConfirmBody = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszStyleApplyNow);   // the title reloads the images at once
-        l_oT.m_bConfirmYes = m_oTitle.f_StyleConfirmYesSelected();
     }
     if (m_oTitle.f_LanguageConfirmOpen()) {
         const int l_iIdx = m_oTitle.f_LanguageConfirmIndex();

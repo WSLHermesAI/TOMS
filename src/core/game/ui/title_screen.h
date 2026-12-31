@@ -56,12 +56,6 @@ enum class eTitleAction {
     AskLanguageChange,
     // The dialog was answered No (or Esc): stay on Settings, nothing changes.
     DismissLanguageConfirm,
-    // An art style row was activated: show "switch the art style to XXX? (needs a restart)".
-    AskStyleChange,
-    // That dialog was answered Yes: caller persists styleIndex() (it shows after a restart).
-    SetArtStyle,
-    // That dialog was answered No (or Esc): nothing changes.
-    DismissStyleConfirm,
     // A Graphics quality row (docs/engine/27 §1.2) that needs other downloaded files (the web): "change it to XXX? the game
     // restarts".
     AskQualityChange,
@@ -95,7 +89,7 @@ public:
     static constexpr int m_iMaxLanguages = 16;
 
     void f_Open();                       // show the title, reset to the Menu page
-    void f_Close() { m_bOpen = false; f_CloseConfirm(); f_CloseLanguageConfirm(); f_CloseStyleConfirm(); f_CloseQualityConfirm(); m_bAskFirst = m_bConfirmSong = false; }
+    void f_Close() { m_bOpen = false; f_CloseConfirm(); f_CloseLanguageConfirm(); f_CloseQualityConfirm(); m_bAskFirst = m_bConfirmSong = false; }
     bool f_IsOpen() const { return m_bOpen; }
 
     eTitlePage f_Page() const { return m_ePage; }
@@ -111,13 +105,7 @@ public:
     void f_SetLanguageCount(int l_iN);
     void f_SetLanguageIndex(int l_iI);
     int f_LanguageIndex() const { return m_iLangIdx; }
-    // Art styles: rows after the languages on the Settings page. 0 = no style rows (only the
-    // original art exists); otherwise the style count including the original.
-    int f_StyleCount() const { return m_iStyleCount; }
-    void f_SetStyleCount(int l_iN);
-    void f_SetStyleIndex(int l_iI);
-    int f_StyleIndex() const { return m_iStyleIdx; }        // the chosen style (persisted by Game)
-    // Graphics quality (docs/engine/27 §1.2): rows after the styles, one a level (toms::gfx::eLevel). `current` = the row in
+    // Graphics quality (docs/engine/27 §1.2): rows after the languages, one a level (toms::gfx::eLevel). `current` = the row in
     // use (-1: none, an option was changed by itself); `restart`: the rows (bits) that ask first, for the game starts again.
     void f_SetQualityRows(int l_iCount, int l_iCurrent, unsigned l_uRestart = ~0u);
     // Never chosen: the question comes before a run starts; `suggested` = the row marked in it.
@@ -132,7 +120,7 @@ public:
     void f_SetGraphicsRows(int l_iCount);
     int f_GraphicsCount() const { return m_iGfxCount; }
     int f_GraphicsRow() const { return m_iGfxRow; }          // the row CycleGraphics was about
-    int f_SettingsRowCount() const { return m_iLangCount + m_iStyleCount + m_iQualityCount + m_iGfxCount + (m_bControlsRow ? 1 : 0); }
+    int f_SettingsRowCount() const { return m_iLangCount + m_iQualityCount + m_iGfxCount + (m_bControlsRow ? 1 : 0); }
     void f_SetControlsRow(bool l_bOn) { m_bControlsRow = l_bOn; }   // Settings' last row: Controls
     bool f_ControlsRow() const { return m_bControlsRow; }
 
@@ -183,10 +171,6 @@ public:
     bool f_LanguageConfirmYesSelected() const { return m_bConfirmLangYes; }
     void f_SetLanguageConfirmYesSelected(bool l_bYes) { m_bConfirmLangYes = l_bYes; }
 
-    // ---- "Switch the art style to XXX? It applies after a restart." confirm dialog ----
-    bool f_StyleConfirmOpen() const { return m_bConfirmStyle; }
-    int f_StyleConfirmIndex() const { return m_iConfirmStyleIdx; }
-    bool f_StyleConfirmYesSelected() const { return m_bConfirmStyleYes; }
     // ---- "Change the graphics quality to XXX? The game restarts." confirm dialog ----
     bool f_QualityConfirmOpen() const { return m_bConfirmQuality; }
     int f_QualityConfirmRow() const { return m_iConfirmQualityRow; }
@@ -195,7 +179,7 @@ public:
     void f_AskSong() { m_bConfirmSong = m_bConfirmSongYes = true; }
     bool f_SongConfirmOpen() const { return m_bConfirmSong; }
     bool f_SongConfirmYesSelected() const { return m_bConfirmSongYes; }
-    bool f_AnyConfirmOpen() const { return m_bConfirmSong || m_bConfirmNewGame || m_bConfirmLanguage || m_bConfirmStyle || m_bConfirmQuality || m_bAskFirst; }
+    bool f_AnyConfirmOpen() const { return m_bConfirmSong || m_bConfirmNewGame || m_bConfirmLanguage || m_bConfirmQuality || m_bAskFirst; }
 
 private:
     bool m_bOpen = false;
@@ -219,12 +203,6 @@ private:
     bool m_bConfirmLangYes = true;    // which answer is highlighted (Yes is the default)
     void f_CloseLanguageConfirm() { m_bConfirmLanguage = false; m_iConfirmLangIdx = 0; m_bConfirmLangYes = true; }
 
-    int m_iStyleCount = 0;
-    int m_iStyleIdx = 0;
-    bool m_bConfirmStyle = false;     // dialog visible
-    int m_iConfirmStyleIdx = 0;       // style the dialog is about
-    bool m_bConfirmStyleYes = true;
-    void f_CloseStyleConfirm() { m_bConfirmStyle = false; m_iConfirmStyleIdx = 0; m_bConfirmStyleYes = true; }
 
     eTitleAction f_StartRun(eTitleAction l_eA);   // it, or the first download's question before it
     bool m_bQualityUnchosen = false, m_bAskFirst = false;

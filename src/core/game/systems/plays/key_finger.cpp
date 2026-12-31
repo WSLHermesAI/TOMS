@@ -112,6 +112,10 @@ bool cKeyFinger::f_Play(const sKeyFingerFrame& l_oF, const cTouchPlay& l_oP, con
             l_fnPointer(2, l_vC[l_nNext].x, l_vC[l_nNext].y);
             return true;
         }
+        case ePlayType::eHINT_BAR:   // a way, or confirm for a click
+            if (l_oE.m_bWay) f_Swipe(l_v2M, l_oE.m_v2Way, l_fnPointer);
+            else if (l_oE.m_bConfirm) { l_fnPointer(0, l_v2M.x, l_v2M.y); l_fnPointer(2, l_v2M.x, l_v2M.y); }
+            return true;
         case ePlayType::eMASH:
         case ePlayType::eFREE_TAP:
             if (l_oE.m_bConfirm) { l_fnPointer(0, l_v2M.x, l_v2M.y); l_fnPointer(2, l_v2M.x, l_v2M.y); }

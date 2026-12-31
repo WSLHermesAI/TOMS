@@ -50,7 +50,7 @@ tools/web/file_plan.py（web_parts.json）     toms_game.data = 核心，內含 
 - **永遠不上網頁**（`exclude`）：字型（文字由瀏覽器畫）、`env/`、brawler 展示、`VirtualCity.glb`；
 - **可以下載**（`downloadable`）：`actors3d/`（圖片縮小過：`pack_glb.py`，[29](29_3D_HERO.md) §8）、`anim/`、`atlas/`、`battle3d/`、`fx/`、`models/`、`music/`、`sfx/`、`stage3d/`；
 - **永遠在核心**（`core`）：地圖的圖集（`atlas/game`，所有地圖圖示，Q149）、`atlas/fx`、遊戲啟動時載入的動畫；
-- 其他都在核心：資料、`resources.json`、UI 文件和它們的圖、美術風格。
+- 其他都在核心：資料、`resources.json`、UI 文件和它們的圖。
 
 **部分**（清單裡的 `needs`；`game_names.h` 的 `toms::download_part`）：
 

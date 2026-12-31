@@ -82,7 +82,7 @@ GAME_SMOKE_BY_NAME = [
     (re.compile(r'weapon_master|trial'), named('scenario.trial_*')),   # the new game's weapon trial (docs/gameplay/07 phase 3)
     (re.compile(r'dialog'), named('smoke.dialogue', 'smoke.stairs_unlock', 'scenario.dialogue_*', 'scenario.talk_*')),
     (re.compile(r'talk|npc'), named('smoke.talk_*', 'scenario.talk_*')),
-    (re.compile(r'title|art_style'), named('smoke.title', 'scenario.title')),
+    (re.compile(r'title'), named('smoke.title', 'scenario.title')),
     (re.compile(r'stair|floor|stage|scene_draw|camera'),
      named('smoke.stage', 'smoke.stairs_*', 'scenario.stage_*', 'scenario.stairs_*', 'scenario.notice_*')),
     (re.compile(r'ending'), named('scenario.ending')),
@@ -417,9 +417,18 @@ RULES = [
     (['tools/make_qingxiao_fx.py'], named('particle.check_battle'), "the magic knife's effects in battle.particle (docs/gameplay/47): their check"),
     (['tools/model3d/make_magic_knife.py', 'tools/model3d/make_war_hammer.py', 'assets/media/actors3d/weapon_magic_knife.glb', 'src/core/game/systems/plays/combo_play*', 'src/core/game/systems/plays/gesture*', 'src/core/game/systems/plays/magic_knife_test.cpp', 'src/core/game/systems/ui/game_ui_system/touch_play_ui*',
       'src/core/game/systems/battle/battle_system/battle_system_play.cpp', 'src/core/game/systems/battle/battle_system/battle_system_hero.cpp',
-      'assets/data/special_moves.json', 'assets/data/weapon_play.json', 'tests/scenarios/battle_magic_knife_bar/*', 'tests/scenarios/battle_ultimate_hexagram/*'],
-     named('unit.magic_knife_test', 'unit.combo_play_test', 'unit.play_blocks_test', 'scenario.battle_magic_knife_bar', 'scenario.battle_ultimate_hexagram'),
+      'assets/data/special_moves.json', 'assets/data/weapon_play.json', 'tests/scenarios/battle_magic_knife_bar/*', 'tests/scenarios/battle_ultimate_hexagram/*',
+      'tests/scenarios/battle_ultimate_comet/*', 'tests/scenarios/battle_ultimate_shadow_dance/*',
+      'tests/scenarios/battle_ultimate_mountain_breaker/*', 'src/core/game/systems/battle/battle_system/battle_system_skills.cpp'],
+     named('unit.magic_knife_test', 'unit.combo_play_test', 'unit.play_blocks_test', 'scenario.battle_magic_knife_bar', 'scenario.battle_ultimate_hexagram',
+           'scenario.battle_ultimate_comet', 'scenario.battle_ultimate_shadow_dance', 'scenario.battle_ultimate_mountain_breaker'),
      "the magic knife: its bar that cuts at each point and its six-pointed star (docs/gameplay/47)"),
+    (['src/core/game/systems/plays/hint_bar*', 'src/core/game/systems/plays/touch_play*', 'src/core/game/systems/plays/play_type.h', 'src/core/game/core/names/play_names.h',
+      'src/core/game/systems/plays/key_finger*', 'src/core/game/systems/plays/weapon_play*', 'src/core/game/systems/ui/game_ui_system/touch_play_ui*',
+      'src/core/game/systems/battle/battle_system/battle_system_play.cpp', 'src/core/game/systems/battle/battle_system/battle_system_hero.cpp', 'assets/data/weapon_play.json',
+      'assets/media/ui/battle/tap_*.png', 'tools/art/make_cue_icons.py', 'tests/scenarios/battle_daggers_*/*'],
+     named('unit.hint_bar_test', 'unit.touch_play_test', 'unit.key_finger_test', 'scenario.battle_daggers_combo', 'scenario.battle_daggers_stop'),
+     "the twin daggers' bar of hints (docs/gameplay/54): the bar itself, a full row of cuts, and one that a miss stops"),
     (['tools/make_magic_fx.py', 'tools/battle3d/make_*_fx.py'], named('particle.check_battle'), "the magic's effects in battle.particle (docs/gameplay/33 §7): their check"),
     (['tools/make_magic_sfx.py'], named('unit.audio_ogg_test'), "it writes the magic's sounds (docs/gameplay/33 §7)"),
     (['src/core/game/systems/floor/run_away*', 'src/core/game/systems/floor/floor_rules*', 'assets/data/monster_behaviors.json',
@@ -607,7 +616,7 @@ def select(files, tests, since):
             take(named('lint.game_names'), why)
         if f == 'assets/data/text.json':   # text_keys.h must still be text.json's (tools/make_text_keys.py)
             take(named('data.text_keys_up_to_date', 'lint.game_names'), why)
-        if f.startswith(('assets/data/', 'assets/media/ui/', 'assets/media/styles/')):   # text: the UI font must have it
+        if f.startswith(('assets/data/', 'assets/media/ui/')):   # text: the UI font must have it
             take(named('data.ui_font_covers_text'), why)
         if f.startswith('assets/data/'):   # the design wiki (docs/gdd/) is built from the data: still up to date
             take(named('data.gdd_up_to_date'), why)

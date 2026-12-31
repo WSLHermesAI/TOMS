@@ -132,18 +132,6 @@ void toms::cGameUi::f_ApplyLanguage() {
     toms::f_SaveGameSettings(toms::f_SettingsPath(), m_oSettings);
 }
 
-void toms::cGameUi::f_ApplyArtStyle(int l_iIdx) {
-    // Persisted, then loaded at once if the title screen is up; chosen during a run it waits for
-    // the way back to the title (returnToTitle -> refreshArtStyle), so a run never changes look
-    // under the player. The confirm dialog that led here says which of the two happens.
-    if (l_iIdx < 0 || l_iIdx >= (int)m_oSprites.m_vArtStyles.size()) l_iIdx = 0;
-    m_oSettings.m_strArtStyle = m_oSprites.m_vArtStyles[l_iIdx].m_strId;
-    m_oTitle.f_SetStyleIndex(l_iIdx);
-    toms::f_EnsureSaveDir(toms::f_DefaultSaveDir());
-    toms::f_SaveGameSettings(toms::f_SettingsPath(), m_oSettings);
-    m_oBus.f_Publish(sArtStyleAsked{});
-}
-
 void toms::cGameUi::f_ApplyLoadedRun(const toms::sMetaSaveData& l_oM, const toms::sRunSaveData& l_oR,
                           int l_iSlot, int l_iPlaySec, bool l_bGoToFloor) {
     m_oSave.m_bTestVisit = false;   // a test maze's run is not put back over this one
@@ -252,7 +240,6 @@ void toms::cGameUi::f_HandleTitleAction(toms::eTitleAction l_eA) {
         case toms::eTitleAction::LoadSlot:            f_ContinueFromSlot(m_oTitle.f_PendingSlot()); break;
         case toms::eTitleAction::OpenContinue:        f_RefreshSlots(); break;   // always show current files
         case toms::eTitleAction::SetLanguage:         f_ApplyLanguage(); break;
-        case toms::eTitleAction::SetArtStyle:         f_ApplyArtStyle(m_oTitle.f_StyleIndex()); break;
         case toms::eTitleAction::SetQuality:          m_oGraphicsLevel.f_Apply(m_oTitle.f_QualityRow()); break;   // (other files to download: the game relaunches)
         case toms::eTitleAction::SetFirstQuality:     // the first download's question answered: then what the player had asked for
             m_oGraphicsLevel.f_Apply(m_oTitle.f_QualityRow());
@@ -267,8 +254,6 @@ void toms::cGameUi::f_HandleTitleAction(toms::eTitleAction l_eA) {
         case toms::eTitleAction::DismissNewGameConfirm:
         case toms::eTitleAction::AskLanguageChange:
         case toms::eTitleAction::DismissLanguageConfirm:
-        case toms::eTitleAction::AskStyleChange:
-        case toms::eTitleAction::DismissStyleConfirm:
         case toms::eTitleAction::AskFirstQuality:
         case toms::eTitleAction::DismissFirstQuality:
         case toms::eTitleAction::AskQualityChange:

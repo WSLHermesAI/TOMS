@@ -93,7 +93,7 @@ see [06_ANIMATION_RECIPES.md](06_ANIMATION_RECIPES.md).
 - **`atlases`:** the `.atlas` files the sprites come from, **in lookup order**, each with an
   **id**. A plain path's id is its file name without `.atlas` (`fx/slash.atlas` → `slash`); an
   object `{"id": "...", "path": "..."}` names it otherwise -- needed when two atlases share a file
-  name, like an art style's `game.atlas` next to the original's (written only when the id is not
+  name, like two `game.atlas` in different folders (written only when the id is not
   the default). Two atlases with one id are a parse error. Paths are always **relative to the
   `.anim` file**, so the `.anim` and its atlases live in related folders on the same drive; the
   editor never writes an absolute path. An older file's single `"atlas": "..."` is still read (as a
@@ -255,7 +255,7 @@ How the game uses them (`Game::drawIdleAnim`, `game_scene_draw.cpp`):
   sprite fills that rect, exactly as the static sprite did. A 2x1 golem or a 2x2 Vorkath stretches the
   whole clip the same way.
 - **Phase:** each monster runs at its own phase (from its tile), so a room of slimes does not breathe in step.
-- **Atlases:** `game:` sprites come from the loaded game atlas, so the art style still applies; `fx:` sprites
+- **Atlases:** `game:` sprites come from the loaded game atlas; `fx:` sprites
   from `assets/media/atlas/fx.atlas`.
 - **Fallback:** no file, no `idle_<id>` clip, or the runtime sprite grid (no prebuilt atlas): the monster is
   drawn as before.
@@ -440,7 +440,7 @@ anim_editor --headless meshes x.anim... [--atlas [id=]a.atlas]... [--default-atl
                                                add the clips' meshes to the mesh file beside each atlas they use
                                                (a.mesh.json); --prune: only what these clips need; --check: exit 1
                                                when a needed mesh is missing or stale (or, with --prune, extra);
-                                               python tools/refresh_meshes.py runs it for every clip and art style
+                                               python tools/refresh_meshes.py runs it for every clip
 anim_editor --headless recipe x.anim --node <name> --recipe <id> [--clip <name>] [--start s] [--period s]
             [--strength k] [--out y.anim]      write a motion recipe's keys (docs/engine/06 §7); exit 0 ok, 2 failed, 3 usage
 anim_editor --headless recipe --list           the motion recipes

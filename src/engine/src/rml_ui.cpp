@@ -458,7 +458,7 @@ void cRmlUi::f_SetDesignSize(int l_iDesignW, int l_iDesignH) {
 
 void cRmlUi::f_Update(double l_dTimeSeconds) {
     if (!f_Ready()) return;
-    // The map renderer lent another texture (art style switch): drop every texture RmlUi holds so
+    // The map renderer lent another texture (the atlas loaded again): drop every texture RmlUi holds so
     // nothing draws with the old one; they reload, from the new loan, when next needed.
     if (m_upImpl->m_oRender.m_iLentVersion != f_LentTexturesVersion()) {
         Rml::ReleaseTextures();

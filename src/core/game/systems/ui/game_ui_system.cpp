@@ -4,7 +4,6 @@
 
 #include "controls_screen.h"
 #include "Audio.h"
-#include "art_styles.h"
 #include "atlas_file.h"
 #include "battle_rules.h"
 #include "battle_signals.h"
@@ -93,8 +92,7 @@ std::vector<cGame::eMainMenuRow> toms::cGameUi::f_MainMenuOrder() const {
 // The page images are named as seen from assets/media/ui/, where the .rml documents are.
 std::string toms::cGameUi::f_UiSpritesheet() const {
     if (m_oSprites.m_oSpriteAtlas.m_vPages.empty()) return std::string();
-    const std::string l_strDir = m_oSprites.m_iLoadedArtStyle > 0 ? "../styles/" + m_oSprites.m_vArtStyles[m_oSprites.m_iLoadedArtStyle].m_strId + "/atlas/" : "../atlas/";
-    return toms::f_RmlSpritesheets(m_oSprites.m_oSpriteAtlas, l_strDir);
+    return toms::f_RmlSpritesheets(m_oSprites.m_oSpriteAtlas, "../atlas/");
 }
 
 std::vector<std::string> toms::cGameUi::f_MissingUiSprites() const {
@@ -108,27 +106,6 @@ std::vector<std::string> toms::cGameUi::f_MissingUiSprites() const {
         if (!m_oSprites.m_oSpriteAtlas.f_Find(l_strN) && std::find(l_vMissing.begin(), l_vMissing.end(), l_strN) == l_vMissing.end()) l_vMissing.push_back(l_strN);
     }
     return l_vMissing;
-}
-
-std::string toms::cGameUi::f_ArtStyleName(int l_iIdx) const {
-    if (l_iIdx <= 0 || l_iIdx >= (int)m_oSprites.m_vArtStyles.size()) return m_oLocale.f_Tr(toms::SETTINGS_TEXT::g_pszStyleOriginal);
-    return m_oLocale.f_Field(m_oSprites.m_vArtStyles[l_iIdx].m_jName);
-}
-
-// The Settings pages' art style section (none when only the original art exists). `selected` is
-// the highlighted style index (out of range = none). The chosen style is ticked; while it is not
-// the one in use (chosen during a run), its row says it applies back on the title screen.
-void toms::cGameUi::f_AppendArtStyleRows(std::vector<toms::sUiRow>& l_vRows, int l_iSelected) const {
-    if (m_oSprites.m_vArtStyles.size() < 2) return;
-    const int l_iChosen = f_ChosenArtStyle();
-    for (int l_iI = 0; l_iI < (int)m_oSprites.m_vArtStyles.size(); l_iI++) {
-        toms::sUiRow l_oR;
-        if (l_iI == 0) l_oR.m_strSection = m_oLocale.f_Tr(toms::SETTINGS_TEXT::g_pszStyleSection);
-        l_oR.m_strLabel = std::string(l_iI == l_iChosen ? "[x] " : "[ ] ") + f_ArtStyleName(l_iI);
-        if (l_iI == l_iChosen && l_iChosen != m_oSprites.m_iLoadedArtStyle) l_oR.m_strSub = m_oLocale.f_Tr(toms::SETTINGS_TEXT::g_pszStylePending);
-        l_oR.m_bSelected = l_iI == l_iSelected;
-        l_vRows.push_back(l_oR);
-    }
 }
 
 std::string toms::cGameUi::f_ItemSprite(const std::string& l_strId) const {
@@ -359,13 +336,9 @@ int toms::cGameUi::f_MainMenuRowIndex(eMainMenuRow l_eR) const {
 
 toms::eMenuTab toms::cGameUi::f_PlayerMenuTab() const { return m_oMenuState.m_eMenuTab; }
 
-int toms::cGameUi::f_ChosenArtStyle() const { return toms::f_ArtStyleIndex(m_oSprites.m_vArtStyles, m_oSettings.m_strArtStyle); }
-
 bool toms::cGameUi::f_FloorMode() const { return !m_oFloors.f_Empty(); }
 
 int toms::cGameUi::f_StoryLineIndex() const { return toms::f_StoryLineIndex(m_oTravel.m_iStoryTurns, (int)m_oTravel.m_vStoryAmbientKeys.size()); }
-
-int toms::cGameUi::f_SettingsStyleRowCount() const { return m_oSprites.m_vArtStyles.size() > 1 ? (int)m_oSprites.m_vArtStyles.size() : 0; }
 
 bool toms::cGameUi::f_ForgeMenuUnlocked() const { return m_oRun.f_Flag("hub.forge"); }
 

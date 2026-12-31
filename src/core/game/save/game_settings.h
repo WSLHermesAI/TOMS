@@ -36,10 +36,6 @@ struct sGameSettings {
     // ImGui font scale for the desktop debug/overlay UI (kept here so it finally persists
     // instead of resetting every launch — see uiFontScale_ in game.h).
     float m_fUiFontScale = 1.5f;
-    // Art style: the folder name under assets/media/styles/ whose sprites replace the original
-    // ones ("" = the original art). Read once at startup (Game::loadAssets), so changing it in
-    // Settings takes effect after a restart -- the Settings dialog says so.
-    std::string m_strArtStyle;
     // The player's look: a sprite name in the atlas ("player_mage" ...; docs/engine/14_AI_SPRITES.md). "" or a sprite the atlas
     // lacks = the original "player".
     std::string m_strPlayerLook;

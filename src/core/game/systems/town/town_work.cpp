@@ -369,6 +369,10 @@ bool cTownWork::f_Event(const std::string& l_strName, int l_iArg) {
         const sTownJob* l_pJ = l_eP == eWorkPage::Result ? m_oBook.f_Job(m_strJob) : nullptr;
         if (l_pJ && m_oBook.f_ChooseLevel(*l_pJ, m_iLevel + 1)) f_StartJob(m_strJob);
     }
+    else if (l_strName == ui::g_pszWorkTryLevel) {
+        const sTownJob* l_pJ = f_Developer() && (l_eP == eWorkPage::Play || l_eP == eWorkPage::Result) ? m_oBook.f_Job(m_strJob) : nullptr;
+        if (l_pJ && l_iArg >= 1 && l_iArg <= (int)l_pJ->m_vLevels.size()) f_StartJob(m_strJob, l_iArg);
+    }
     else if (l_eP != eWorkPage::Board) return true;
     else if (l_strName == ui::g_pszWorkDebug) {
         if (!f_Developer()) return true;
@@ -581,6 +585,16 @@ void cTownWork::f_Build(sUiWork& l_oOut) const {
     if (!l_pJ) return;
     l_oOut.m_strTitle = l_oL.f_Field(l_pJ->m_jTitle) + (l_pJ->m_vLevels.size() > 1 ? "　" + f_LevelName(m_iLevel) : "");
     l_oOut.m_strPlace = l_pJ->m_strPlay;
+    if (f_Developer()) {
+        l_oOut.m_strDebugText = l_oL.f_Tr(WORK_TEXT::g_pszDebugLevels);
+        for (int l_iK = 1; l_iK <= (int)l_pJ->m_vLevels.size(); l_iK++) {
+            sUiRow l_oC;
+            l_oC.m_strLabel = f_LevelName(l_iK);
+            l_oC.m_bSelected = l_iK == m_iLevel;
+            l_oC.m_bEnabled = true;
+            l_oOut.m_vDebugLevels.push_back(std::move(l_oC));
+        }
+    }
     if (m_oState.m_ePage == eWorkPage::Result) {
         l_oOut.m_strResultTitle = l_oL.f_Tr(m_bPassed ? WORK_TEXT::g_pszResultGood : WORK_TEXT::g_pszResultBad);
         l_oOut.m_strResultScore = f_TrParam(l_oL.f_Tr(WORK_TEXT::g_pszScore), field::g_pszN, std::to_string(m_iScore));

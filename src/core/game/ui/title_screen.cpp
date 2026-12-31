@@ -14,7 +14,6 @@ void cTitleScreen::f_Open() {
     m_iPendingSlot = 0;
     f_CloseConfirm();
     f_CloseLanguageConfirm();
-    f_CloseStyleConfirm();
     f_CloseQualityConfirm();
     m_bAskFirst = m_bConfirmSong = false;
 }
@@ -23,7 +22,6 @@ void cTitleScreen::f_SetPage(eTitlePage l_eP) {
     m_ePage = l_eP;
     f_CloseConfirm();          // never carry a dialog across pages
     f_CloseLanguageConfirm();
-    f_CloseStyleConfirm();
     f_CloseQualityConfirm();
     m_bAskFirst = false;
     if (l_eP == eTitlePage::Continue) {
@@ -62,12 +60,6 @@ void cTitleScreen::f_SetLanguageIndex(int l_iI) {
     m_iSetSel = l_iI;
 }
 
-void cTitleScreen::f_SetStyleCount(int l_iN) {
-    m_iStyleCount = l_iN > 1 ? l_iN : 0;              // one style = just the original: no rows to pick from
-    if (m_iStyleIdx >= std::max(1, m_iStyleCount)) m_iStyleIdx = 0;
-    if (m_iSetSel >= f_SettingsRowCount()) m_iSetSel = std::max(0, f_SettingsRowCount() - 1);
-}
-
 void cTitleScreen::f_SetQualityRows(int l_iCount, int l_iCurrent, unsigned l_uRestart) {
     m_iQualityCount = l_iCount > 1 ? l_iCount : 0;     // one quality = nothing to choose: no rows
     m_iQualityRow = (l_iCurrent >= 0 && l_iCurrent < m_iQualityCount) ? l_iCurrent : -1;
@@ -78,11 +70,6 @@ void cTitleScreen::f_SetQualityRows(int l_iCount, int l_iCurrent, unsigned l_uRe
 void cTitleScreen::f_SetGraphicsRows(int l_iCount) {
     m_iGfxCount = std::max(0, l_iCount);
     if (m_iSetSel >= f_SettingsRowCount()) m_iSetSel = std::max(0, f_SettingsRowCount() - 1);
-}
-
-void cTitleScreen::f_SetStyleIndex(int l_iI) {
-    if (l_iI < 0 || l_iI >= std::max(1, m_iStyleCount)) return;
-    m_iStyleIdx = l_iI;
 }
 
 int cTitleScreen::f_SelectedSlotNumber() const { return m_iSlotSel + 1; }
@@ -106,7 +93,6 @@ eTitleAction cTitleScreen::f_MoveVertical(int l_iDelta) {
     if (m_bAskFirst) { m_iFirstRow = ((m_iFirstRow + l_iDelta) % m_iFirstRows + m_iFirstRows) % m_iFirstRows; return eTitleAction::None; }
     if (m_bConfirmNewGame) { m_bConfirmYes = !m_bConfirmYes; return eTitleAction::None; }
     if (m_bConfirmLanguage) { m_bConfirmLangYes = !m_bConfirmLangYes; return eTitleAction::None; }
-    if (m_bConfirmStyle) { m_bConfirmStyleYes = !m_bConfirmStyleYes; return eTitleAction::None; }
     if (m_bConfirmQuality) { m_bConfirmQualityYes = !m_bConfirmQualityYes; return eTitleAction::None; }
     if (m_bConfirmSong) { m_bConfirmSongYes = !m_bConfirmSongYes; return eTitleAction::None; }
     switch (m_ePage) {
@@ -136,7 +122,6 @@ eTitleAction cTitleScreen::f_MoveHorizontal(int l_iDelta) {
     if (m_bAskFirst) return f_MoveVertical(l_iDelta);
     if (m_bConfirmNewGame) { m_bConfirmYes = !m_bConfirmYes; return eTitleAction::None; }
     if (m_bConfirmLanguage) { m_bConfirmLangYes = !m_bConfirmLangYes; return eTitleAction::None; }
-    if (m_bConfirmStyle) { m_bConfirmStyleYes = !m_bConfirmStyleYes; return eTitleAction::None; }
     if (m_bConfirmQuality) { m_bConfirmQualityYes = !m_bConfirmQualityYes; return eTitleAction::None; }
     if (m_bConfirmSong) { m_bConfirmSongYes = !m_bConfirmSongYes; return eTitleAction::None; }
     // Only the Settings page uses left/right: it is a 2-4 option picker, not a list.
@@ -172,13 +157,6 @@ eTitleAction cTitleScreen::f_Activate() {
         f_CloseLanguageConfirm();
         if (l_bYes) { m_iLangIdx = l_iIdx; return eTitleAction::SetLanguage; }
         return eTitleAction::DismissLanguageConfirm;
-    }
-    if (m_bConfirmStyle) {
-        const bool l_bYes = m_bConfirmStyleYes;
-        const int l_iIdx = m_iConfirmStyleIdx;
-        f_CloseStyleConfirm();
-        if (l_bYes) { m_iStyleIdx = l_iIdx; return eTitleAction::SetArtStyle; }
-        return eTitleAction::DismissStyleConfirm;
     }
     if (m_bConfirmQuality) {
         const bool l_bYes = m_bConfirmQualityYes;
@@ -220,24 +198,18 @@ eTitleAction cTitleScreen::f_Activate() {
         case eTitlePage::Settings: {
             if (m_iSetSel < 0 || m_iSetSel >= f_SettingsRowCount()) return eTitleAction::None;
             if (m_bControlsRow && m_iSetSel == f_SettingsRowCount() - 1) return eTitleAction::OpenControls;
-            if (m_iSetSel >= m_iLangCount + m_iStyleCount + m_iQualityCount) {   // a Graphics row: its next choice, at once
-                m_iGfxRow = m_iSetSel - m_iLangCount - m_iStyleCount - m_iQualityCount;
+            if (m_iSetSel >= m_iLangCount + m_iQualityCount) {   // a Graphics row: its next choice, at once
+                m_iGfxRow = m_iSetSel - m_iLangCount - m_iQualityCount;
                 return eTitleAction::CycleGraphics;
             }
-            if (m_iSetSel >= m_iLangCount + m_iStyleCount) {   // a Graphics quality row: the current one does nothing
-                const int l_iRow = m_iSetSel - m_iLangCount - m_iStyleCount;
+            if (m_iSetSel >= m_iLangCount) {   // a Graphics quality row: the current one does nothing
+                const int l_iRow = m_iSetSel - m_iLangCount;
                 if (l_iRow == m_iQualityRow) return eTitleAction::None;
                 if (l_iRow >= 32 || !(m_uQualityRestart & (1u << l_iRow))) { m_iQualityRow = l_iRow; return eTitleAction::SetQuality; }
                 m_bConfirmQuality = true;
                 m_iConfirmQualityRow = l_iRow;
                 m_bConfirmQualityYes = true;
                 return eTitleAction::AskQualityChange;
-            }
-            if (m_iSetSel >= m_iLangCount) {   // an art style row
-                m_bConfirmStyle = true;
-                m_iConfirmStyleIdx = m_iSetSel - m_iLangCount;
-                m_bConfirmStyleYes = true;
-                return eTitleAction::AskStyleChange;
             }
             m_bConfirmLanguage = true;
             m_iConfirmLangIdx = m_iSetSel;
@@ -252,7 +224,6 @@ eTitleAction cTitleScreen::f_Cancel() {
     if (m_bAskFirst) { m_bAskFirst = false; return eTitleAction::DismissFirstQuality; }
     if (m_bConfirmNewGame) { f_CloseConfirm(); return eTitleAction::DismissNewGameConfirm; }
     if (m_bConfirmLanguage) { f_CloseLanguageConfirm(); return eTitleAction::DismissLanguageConfirm; }
-    if (m_bConfirmStyle) { f_CloseStyleConfirm(); return eTitleAction::DismissStyleConfirm; }
     if (m_bConfirmQuality) { f_CloseQualityConfirm(); return eTitleAction::DismissQualityConfirm; }
     if (m_bConfirmSong) { m_bConfirmSong = false; return eTitleAction::DismissSong; }
     if (m_ePage == eTitlePage::Continue || m_ePage == eTitlePage::Settings) {
@@ -303,7 +274,6 @@ eTitleAction cTitleScreen::f_AnswerConfirm(bool l_bYes) {
     if (m_bAskFirst) { m_iFirstRow = l_bYes ? 0 : 1; return f_Activate(); }
     if (m_bConfirmNewGame) { m_bConfirmYes = l_bYes; return f_Activate(); }
     if (m_bConfirmLanguage) { m_bConfirmLangYes = l_bYes; return f_Activate(); }
-    if (m_bConfirmStyle) { m_bConfirmStyleYes = l_bYes; return f_Activate(); }
     if (m_bConfirmQuality) { m_bConfirmQualityYes = l_bYes; return f_Activate(); }
     if (m_bConfirmSong) { m_bConfirmSongYes = l_bYes; return f_Activate(); }
     return eTitleAction::None;

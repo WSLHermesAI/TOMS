@@ -18,6 +18,7 @@ should be a star with six points, not a straight line; its look, hit timing and 
   deals the rest, so the whole attack is as strong as before (all points: x1.2, as the sword's).
 - The points and the marker on the bar are drawn bigger for every weapon that uses the bar. The easier timing in the table is also the same for all of
   them: wand, twin daggers, war hammer, bare hands (the owner, 2026-12-27: "for now make them all the same"). Only this weapon cuts at each point.
+  Since 2026-12-31 the twin daggers have a bar of their own ([54](54_TWIN_DAGGERS.md)).
 - Data: `weapon_play.json` `qingxiao_blade`. New keys any bar weapon can use: `tapHits` (cut at each point), `slash` (the cut's effect),
   `missFail` (misses in a row that fail, 2 without it). Code: `cBattleSystem::f_TrackCut`.
 

@@ -43,7 +43,7 @@ std::string f_MeshBinPath(const std::string& l_strMeshPath);
 //  [--map <from.atlas>=<to.atlas>]... [--bin|--text] [--check] [--prune]`:
 // adds the meshes the clip files need to their atlases' mesh files. --atlas replaces every file's atlas list;
 // --default-atlas is the list of a file that names none (the game draws those with its sprite atlas); --map swaps one
-// atlas for another wherever a file uses it (an art style's copy: its own pixels, its own mesh file). The mesh file
+// atlas for another wherever a file uses it (a copy of it: its own pixels, its own mesh file). The mesh file
 // keeps its form (a new one binary) unless --bin / --text. --prune: each mesh file gets exactly what the given clip
 // files need (meshes no one of them uses go). --check writes nothing: exit 1 when
 // a mesh file lacks a needed mesh, has a stale one, or (with --prune) has others. Exit 0 / 1 / 2 (a file could not be

@@ -93,7 +93,7 @@
 - **`atlases`：** sprite 來源的 `.atlas` 檔，**依查找順序排列**，每個都有一個
   **id**。單純路徑的 id 是不含 `.atlas` 的檔名（`fx/slash.atlas` → `slash`）；物件
   `{"id": "...", "path": "..."}` 則另外命名——當兩個 atlas 檔名相同時需要這樣做，
-  例如美術風格的 `game.atlas` 和原版的放在一起（只有 id 不是預設值時才會寫出）。
+  例如不同資料夾裡的兩個 `game.atlas`（只有 id 不是預設值時才會寫出）。
   兩個 atlas 用同一個 id 是解析錯誤。路徑永遠**相對於
   `.anim` 檔**，所以 `.anim` 和它的 atlas 放在同一個磁碟上相關的資料夾中；
   編輯器永遠不會寫入絕對路徑。舊檔案中單一的 `"atlas": "..."` 仍然能讀（視為只有一項的清單），
@@ -239,7 +239,7 @@ p.draw(ren, game.spriteAtlas(), toms::anim::placement(x, y, scale));   // one at
 - **擺放：** 遊戲把 (0, 0) 放在怪物矩形的底部中央，並縮放片段，讓 sprite 剛好填滿那個矩形，和原本的靜態
   sprite 一樣。2x1 的石巨人或 2x2 的沃卡司會以同樣方式拉伸整個片段。
 - **相位：** 每隻怪物依它所在的格子有自己的相位，所以一整房的史萊姆不會同步呼吸。
-- **Atlas：** `game:` sprite 來自載入的遊戲 atlas，所以美術風格仍然適用；`fx:` sprite 來自
+- **Atlas：** `game:` sprite 來自載入的遊戲 atlas；`fx:` sprite 來自
   `assets/media/atlas/fx.atlas`。
 - **後備：** 沒有檔案、沒有 `idle_<id>` 片段，或使用執行時的 sprite 格（沒有預先打包的 atlas）時，怪物照舊繪製。
 - **檢查：** CTest `anim.check_monster_idle`（`anim_editor --headless check`）。
@@ -401,7 +401,7 @@ anim_editor --headless meshes x.anim... [--atlas [id=]a.atlas]... [--default-atl
                                                add the clips' meshes to the mesh file beside each atlas they use
                                                (a.mesh.json); --prune: only what these clips need; --check: exit 1
                                                when a needed mesh is missing or stale (or, with --prune, extra);
-                                               python tools/refresh_meshes.py runs it for every clip and art style
+                                               python tools/refresh_meshes.py runs it for every clip
 anim_editor --headless recipe x.anim --node <name> --recipe <id> [--clip <name>] [--start s] [--period s]
             [--strength k] [--out y.anim]      write a motion recipe's keys (docs/engine/06 §7); exit 0 ok, 2 failed, 3 usage
 anim_editor --headless recipe --list           the motion recipes
@@ -412,7 +412,7 @@ anim_editor --selftest x.anim outdir           automated check (with -platform o
 （`--headless check`：解析並檢查 sprite 和 key，結束碼 0 正常（允許警告）、2 錯誤、3 用法錯誤。
 `--headless meshes`：把片段的網格加進它們用到的每個 atlas 旁的網格檔（a.mesh.json）；`--prune`：只留這些片段需要的；
 `--check`：缺少需要的網格或網格已過時（加上 `--prune` 時也包括多餘的）時以 1 結束；`--default-atlas`：沒有寫明圖集的
-片段所用的圖集；`--map`：把片段用到的某個圖集換成另一個。`python tools/refresh_meshes.py` 會對每個片段與美術風格執行它。
+片段所用的圖集；`--map`：把片段用到的某個圖集換成另一個。`python tools/refresh_meshes.py` 會對每個片段執行它。
 `--headless recipe`：把動作範本的關鍵影格寫進檔案（docs/engine/06 §7），`--list` 列出所有範本；結束碼 0 正常、2 失敗、3 用法錯誤。
 `--selftest`：自動檢查（搭配 `-platform offscreen`），outdir 必須和 atlas 在同一個磁碟上。）
 

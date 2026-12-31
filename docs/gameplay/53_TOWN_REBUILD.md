@@ -63,6 +63,7 @@ The first visit tells what happened to the village. After that a dialog in the t
 Run from Visual Studio (a developer's run), the board has one more tab, **除錯：村民**:
 
 - everybody home or nobody, all houses built or all in ruins, or the real progress, in one press;
+- the jobs' levels: real progress, or all open (50 §2.4);
 - each villager: not rescued, or home;
 - each house: ruin, building site, or built;
 - **+10 monsters beaten**, for the missions already taken.

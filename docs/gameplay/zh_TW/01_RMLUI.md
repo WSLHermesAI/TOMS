@@ -92,7 +92,7 @@ Game::uiEvent(name, arg)         calls the same Game functions the keyboard uses
 - **遊戲 sprite（圖示）：** 從打包好的 atlas 依名稱取用：`<img sprite="coin"/>`，或用
   `data-attr-sprite="..."` 綁定（模型中存的是 sprite 名稱，`Game::uiSprite`）。顯示 sprite 的文件要連結
   `<link type="text/rcss" href="_atlas.rcss"/>`。這個樣式表不是檔案：遊戲在記憶體中用它為地圖載入的
-  atlas 產生它（`Game::uiSpritesheet`），所以 UI 永遠和地圖及美術風格一致。
+  atlas 產生它（`Game::uiSpritesheet`），所以 UI 永遠和地圖一致。
   風格改變時，文件會用新的樣式表重新載入。如果程式碼、`assets/data` 或某個 `.rml` 用到的 sprite 名稱
   不在任何 atlas 中，`atlas_sprites_test` 會失敗（[04](../../engine/zh_TW/04_ATLAS_TOOL.md)）。
 - **其他圖片：** `src="..."`，相對於文件。以 sRGB 載入，點取樣。

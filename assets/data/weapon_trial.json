@@ -46,12 +46,12 @@
         "en": "Try the twin daggers"
       },
       "about": {
-        "zh_TW": "雙短刀：和魔杖一樣在軌道的點上點擊，但標記掃得飛快；攻擊力稍低，出手很快。",
-        "en": "The twin daggers: tap the points on a track like the wand, but the marker sweeps very fast. A little less Attack, very quick strikes."
+        "zh_TW": "雙短刀：標記一路跑過提示，照箭頭劃、照圓點點，每答對一個就立刻砍一刀；攻擊力稍低，但連得越多越痛。",
+        "en": "The twin daggers: a marker runs along the hints. Swipe an arrow, tap a dot, and each right answer cuts at once. A little less Attack, but every cut in a row hits harder."
       },
       "howTo": {
-        "zh_TW": "雙短刀：標記很快地掃過軌道，經過每個點時點擊畫面，每點中一個都會命中。點錯不用等，可以馬上接著點。等級越高點越多",
-        "en": "The twin daggers: the marker sweeps the track fast; tap as it passes each point, and each one you catch hits. A miss costs no wait, so keep going. At higher levels there are more points"
+        "zh_TW": "雙短刀：標記到提示上時變金色，箭頭就照方向劃，圓點就點一下，答對立刻砍一刀，一刀比一刀痛。答錯或錯過一個，攻擊就停。等級越高提示越多",
+        "en": "The twin daggers: a hint turns gold as the marker reaches it. Swipe the way of an arrow, tap for a dot: each right one cuts at once, harder each time. One wrong or missed hint ends the attack. At higher levels there are more hints"
       }
     },
     {

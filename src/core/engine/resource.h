@@ -107,8 +107,8 @@ public:
         f_ProvideImpl(l_spR, l_strPath, l_bFresh);
         return l_spR;
     }
-    // Rewrites a path before it is looked up (the game sends every ".../atlas/game.atlas" to kSpriteAtlas, so clips
-    // follow the chosen art style). Identity when unset.
+    // Rewrites a path before it is looked up (the game sends every ".../atlas/game.atlas" to kSpriteAtlas, so it is
+    // loaded once). Identity when unset.
     void f_SetPathMapper(std::function<std::string(const std::string&)> l_fnMapper) { m_fnMapper = std::move(l_fnMapper); }
 
     // ---- names: the manifest and the root folder ----------------------------------------------------------------

@@ -224,7 +224,8 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     // the result by points matched (weapon_play.json "results", docs/gameplay/13 §4.2): the weapon's, else the default's
     const toms::sWeaponPlay& l_oWp = m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey());
     // (a scripted perfect release counts every point)
-    const toms::sWeaponResult* l_pRes = toms::f_WeaponResultFor(l_oWp.m_vResults.empty() ? m_oTuning.m_oWeaponPlay.f_Get("default") : l_oWp,
+    const bool l_bStopped = l_oR.m_bStopped && l_oR.m_iHits > 0;   // a miss ended it after some cuts: they are the attack, no closing blow
+    const toms::sWeaponResult* l_pRes = l_bStopped ? nullptr : toms::f_WeaponResultFor(l_oWp.m_vResults.empty() ? m_oTuning.m_oWeaponPlay.f_Get("default") : l_oWp,
                                                           l_bActiveCrit ? l_oR.m_iPoints : l_oR.m_iHits, l_oR.m_iPoints, l_bActiveCrit ? false : l_oR.m_bFailed);
     if (l_pRes) l_iDmg = (int)std::lround(l_iDmg * l_pRes->m_fDamage);
     if (l_oR.m_fShotMul >= 0.0f) l_iDmg = (int)std::lround(l_iDmg * l_oR.m_fShotMul);   // the long bow: its rings, DEX and STR (26 §3)
@@ -266,7 +267,8 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     const int l_iDealt = m_oCs.m_iPlayDealt;   // the play's answers already hit (16 §3): this is the rest of the attack
     m_oCs.m_iPlayDealt = 0;
     l_iDmg = f_MemoryHit(l_iT, l_iDmg);
-    if (l_iDealt > 0) l_iDmg = std::max(0, l_iDmg - l_iDealt);
+    if (l_oR.m_bStopped) l_iDmg = 0;
+    else if (l_iDealt > 0) l_iDmg = std::max(0, l_iDmg - l_iDealt);
     l_iDmg = f_MetalCap(l_iT, l_iDmg, l_oRoll.m_bCrit);   // a metal body: 0 or 1 unless critical
     f_BattleEvent(toms::battle_event::g_pszHit, -1, l_iT, l_iDmg);
     m_oBView.m_iLastAttackDamage = l_oR.m_bFailed || l_oR.m_iHits == 0 ? 0 : std::max(l_iDmg, l_iDealt);   // the battle rig: attack, or miss for a fail
@@ -274,7 +276,8 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     m_oVoice.f_AttackOver();
     if (l_iDmg > 0 && !l_oR.m_bFailed) m_oCs.m_iSuperCharge = std::min(m_oRun.f_SuperMax(), m_oCs.m_iSuperCharge + 1);
     if (l_pRes && !l_pRes->m_strSound.empty()) m_oAudio.f_Play(l_pRes->m_strSound);
-    else f_PlayerLook(toms::state::g_pszAttack);
+    else if (!l_bStopped) f_PlayerLook(toms::state::g_pszAttack);
+    if (l_bStopped) f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordComboBreak), -1, toms::pop_style::g_pszEarly);
     f_StartAttackPause(true);   // (the hero's own hit: the monsters fill on)
     // a weapon whose count goes on from attack to attack (the bow): each attack is one hit of its combo (17 §19)
     const bool l_bKeepCombo = l_oWp.m_bComboKeep && !l_bUlt;
@@ -286,14 +289,15 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     l_oBlow.m_iFoe = l_iT;
     l_oBlow.m_iDamage = l_iDmg;
     l_oBlow.m_strStyle = l_bUlt ? toms::pop_style::g_pszPerfect : l_strTier;
-    l_oBlow.m_bNumber = l_iDmg > 0 || l_iDealt == 0;
+    l_oBlow.m_bNumber = l_iDmg > 0 || (l_iDealt == 0 && !l_oR.m_bStopped);   // (stopped at the first hint: a miss, nothing was blocked)
     l_oBlow.m_strFeel = l_bUlt ? std::string(toms::moment::g_pszUltimate) : l_pComboTier && !l_pComboTier->m_strFeel.empty() ? l_pComboTier->m_strFeel : l_strTier;
     const float l_fBurst = std::exchange(m_oBView.m_fArrowBurst, 0.0f);
     // the clip it plays: the ultimate's or the result's big one, if the hero has it; its blow is when the number and the hit show
     const std::string l_strBigClip = l_bUlt ? std::string(toms::state::g_pszAttackBig) : l_pComboTier ? l_pComboTier->m_strClip : l_pRes ? l_pRes->m_strAnim : std::string();
     const bool l_bBig = m_oBView.m_iLastAttackDamage > 0 && !l_strBigClip.empty() && m_oBView.m_upHero && m_oBView.m_upHero->f_Has(l_strBigClip);
     if (m_oCs.m_iChain > 1) f_PopWord(f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordChain), toms::field::g_pszN, std::to_string(m_oCs.m_iChain)), -1, toms::pop_style::g_pszChain);
-    if (m_oBView.m_iLastAttackDamage > 0) {   // the weapon's particles for its level (or the result's): off it now, on the monster with the number
+    if (l_bStopped) l_oBlow.m_strFeel.clear();
+    if (m_oBView.m_iLastAttackDamage > 0 && !l_bStopped) {   // the weapon's particles for its level (or the result's): off it now, on the monster with the number
         if (const toms::sWeaponFx* l_pFx = f_BattleWeaponFx(l_bUlt)) {
             f_PlayReleaseFx(l_pFx->m_strRelease);
             l_oBlow.m_strFx = l_pComboTier && !l_pComboTier->m_strFx.empty() ? l_pComboTier->m_strFx : l_pRes && !l_pRes->m_strFx.empty() ? l_pRes->m_strFx : l_pFx->m_strHit;
@@ -301,7 +305,7 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     } else if (l_pRes && !l_pRes->m_strFx.empty()) {
         f_PlayBattleFx(l_pRes->m_strFx, -1);   // a miss: the result's effect at the player (weapon_play.json "miss_puff")
     }
-    if (f_BattleRigReady()) {
+    if (f_BattleRigReady() && !l_bStopped) {   // (stopped: his last cut plays to its end)
         f_SetBattleRigState(m_oBView.m_iLastAttackDamage > 0 ? toms::state::g_pszAttack : toms::state::g_pszMiss, true, l_bBig ? l_strBigClip : std::string());
     }
     if (m_oBView.m_iLastAttackDamage > 0 && l_fBurst > 0.0f) {   // the arrow bursts where it hits (20 §4)
@@ -312,7 +316,7 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
         l_oBlow.m_fPitch = 1.15f - 0.3f * l_oR.m_fCharge;
         l_oBlow.m_fVolume = 0.85f;
     }
-    f_StartBlow(l_oBlow, f_ContactMs());
+    if (!l_bStopped) f_StartBlow(l_oBlow, f_ContactMs());
     m_oBlows.f_With(l_iT, [this, l_oRoll, l_iT, l_strTier, l_strMove = l_pRes ? l_pRes->m_strMove : std::string()] {
         f_PopHitRoll(l_oRoll, l_iT);
         // its named move (07 §5.4): the result row's "move", over the monster; the chain by the player

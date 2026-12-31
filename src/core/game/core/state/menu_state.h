@@ -50,7 +50,6 @@ struct sMenuState {
     bool m_bInGameLangConfirmOpen = false;  // "switch to XXX?" sub-dialog, mirrors the title's own
     int m_iInGameLangConfirmIdx = 0;
     bool m_bInGameLangConfirmYes = true;
-    bool m_bInGameConfirmIsStyle = false;   // that dialog is about an art style (idx = style index)
     bool m_bInGameConfirmIsQuality = false;  // that dialog is about the graphics quality (idx = toms::gfx::eLevel)
     bool m_bInGameConfirmIsGiveUp = false;  // that dialog is "give up the climb?" (docs/gameplay/30 §5)
     // Fullscreen lives on the host: whether it can, whether it is on, the player's request (System tab); and the

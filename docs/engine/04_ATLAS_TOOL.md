@@ -85,7 +85,7 @@ game.plist         the other output formats
   **changed** or **same**. You pick what to bring in, and Save stores it in the packed texture.
 - **Add images** copies a PNG's pixels in; the PNG file is not kept or referenced.
 - **Extract images** writes every sprite back out as a separate PNG.
-- **Variants** (art styles) keep their replacement art the same way, in their own packed atlas, with
+- **Variants** (the same sprites drawn another way; TOMS has none since 2026-12-31) keep their replacement art the same way, in their own packed atlas, with
   their own reference folder.
 
 ```json
@@ -222,33 +222,32 @@ Pinned sprites (`"pin"`, or dragged in the editor) keep their place; the rest ar
 ## 4. In TOMS
 
 **Raw and cooked are apart** (2026-10-19). `art_raw/` holds the raw art, which is not shipped: the sprite PNGs
-(`art_raw/sprites`, with `manifest.json`), an art style's PNGs (`art_raw/styles/dark16/sprites`) and the projects
+(`art_raw/sprites`, with `manifest.json`) and the projects
 (`art_raw/atlas/game.atlasproj`, `fx.atlasproj`). `assets/` holds only what the game loads, the cooked atlases:
-`assets/media/atlas/game.atlas` + `game.png` (and `fx.*`), `assets/media/styles/dark16/atlas/`. A project's
+`assets/media/atlas/game.atlas` + `game.png` (and `fx.*`). A project's
 `output.dir` points there and writes only the `atlas` format (no `.plist`: nothing in TOMS reads it; the editors'
-Export still writes one for Cocos Creator). The references are `art_raw/sprites` and `art_raw/styles/dark16/sprites`.
+Export still writes one for Cocos Creator). The reference is `art_raw/sprites`.
 
 - **The game** (`Game::loadPrebuiltSpriteAtlas`, `src/core/game/core/game_assets.cpp`) loads
-  `atlas/game.atlas` for the original art or `styles/<id>/atlas/game.atlas` for a style. It uploads
+  `atlas/game.atlas`. It uploads
   the page (`IRenderer::loadSpriteAtlas`) and takes each sprite's UVs from it. A trimmed sprite still
   fills its tile, because `spriteQuad` uses the trim offset. The whole `toms::AtlasFile` (children,
   pivots, 9-slices, tags) is available through `Game::spriteAtlas()`, so code can look a sprite up by
-  name. A style whose atlas is missing falls back to the original art; if the original atlas is missing or
+  name. If the atlas is missing or
   lacks a map sprite, the game stops with a message naming the file and the command that rebuilds it. (Before
   2026-10-19 it built a grid from the raw PNGs instead; the raw PNGs are no longer shipped.)
 - **The files are committed; nothing is generated at build time.** Saving the project writes them.
   The CTest `atlas.assets_up_to_date` (`atlaspack build --check`) checks that the project opens from
-  its cooked atlas alone and that the style's atlas matches.
+  its cooked atlas alone and that the atlas matches it.
 - **Changing art**: edit the PNG in the reference folder, then in the editor run *Import From
   References* (it lists that PNG as *changed*), and Save. Without a window:
   `atlaspack refs art_raw\atlas\game.atlasproj --import changed`, then
-  `atlaspack build art_raw\atlas\game.atlasproj --all-variants`.
+  `atlaspack build art_raw\atlas\game.atlasproj`.
 - **UI (RmlUi)**: the UI draws its icons from the same atlas. At start-up the game turns the loaded
   `game.atlas` into an RmlUi `@spritesheet` in memory (`_atlas.rcss`, [01](../gameplay/01_RMLUI.md)), and the `.rml`
   files name sprites (`data-attr-sprite`). Repacking the atlas never needs a UI change. Renaming or
   deleting a sprite that the code, `assets/data` or an `.rml` still uses fails `atlas_sprites_test`.
   The PNGs in `art_raw/sprites` are only references: the source new art is imported from.
-- **A new art style**: add a variant to the project ([03](03_ART_STYLES.md), step 5).
 
 ## 5. Command line
 

@@ -98,7 +98,6 @@ std::vector<toms::cSubscription> cGame::f_AnswerGame() {
     l_vS.push_back(m_oBus.f_Listen<toms::sTownCloseAsked>([this](const toms::sTownCloseAsked&) { m_oTown.f_SetOpen(false); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sTitleAsked>([this](const toms::sTitleAsked&) { m_oUi.f_ReturnToTitle(); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sStagePathAsked>([this](const toms::sStagePathAsked& l_oE) { if (l_oE.m_pPath) *l_oE.m_pPath = f_StagePathFor(l_oE.m_strId); }));
-    l_vS.push_back(m_oBus.f_Listen<toms::sArtStyleAsked>([this](const toms::sArtStyleAsked&) { f_RefreshArtStyle(); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sStairsAnswered>([this](const toms::sStairsAnswered& l_oE) { if (l_oE.m_bYes) f_ConfirmStageTransition(); else f_CancelStageTransition(); }));
     return l_vS;
 }

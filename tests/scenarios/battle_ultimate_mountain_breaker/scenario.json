@@ -1,0 +1,30 @@
+{
+  "_comment": "The war hammer's special attack (docs/gameplay/22 §4.6; special_moves.json mountain_breaker): g at frame 10; four turns round the ring; three quakes and a slam.",
+  "scene": "battle",
+  "player": {
+    "give": [
+      "war_hammer"
+    ],
+    "equip": [
+      "war_hammer"
+    ]
+  },
+  "battle": {
+    "enemy": "slime",
+    "hp": 9999,
+    "atk_interval_ms": 60000,
+    "super": true,
+    "play": "weapon"
+  },
+  "test": {
+    "frames": 560,
+    "keys": "g@10",
+    "drags": "o:640:324:170:4:80@100"
+  },
+  "expect": {
+    "battleEvents": {
+      "skill": 1,
+      "hit": 4
+    }
+  }
+}

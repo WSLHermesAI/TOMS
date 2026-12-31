@@ -269,7 +269,7 @@ about 1,580 lines.
 | `m_oSave` | `sSaveState` (save_state.h) | the slot in use, the play time, the autosave |
 | `m_oScenario` | `sScenarioState` (scenario_state.h) | a test scenario: what it expects, its overrides |
 | `m_oPreviews` | `sPreviewState` (preview_state.h) | the developer previews (--anim, --fx, --mesh-test) |
-| `m_oSprites` | `sSpriteSheet` (sprite_sheet.h) | the sprite layers, the prebuilt atlas, the art styles |
+| `m_oSprites` | `sSpriteSheet` (sprite_sheet.h) | the sprite layers, the prebuilt atlas |
 
 - **A new member goes into its group**, not loose into cGame. A new area gets a new struct here.
 - The types these groups use keep their old names inside cGame (`using sFoeRig = toms::sFoeRig;`, `cGame::eMenuTab`).

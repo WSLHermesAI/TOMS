@@ -419,6 +419,7 @@
     "ultimate": "azure_hexagram"
   },
   "wand": {
+    "ultimate": "comet_drop",
     "approach": "shoot",
     "missBack": [
       {
@@ -544,113 +545,42 @@
     "lateMs": 140
   },
   "twin_daggers": {
-    "missBack": [
-      {
-        "lv": 1,
-        "back": 1
-      }
-    ],
-    "missWaitMs": 200,
+    "ultimate": "shadow_dance",
+    "play": "hintBar",
+    "_play": "the owner, 2026-12-31 (docs/gameplay/54): a marker runs along the bar; each hint asks at random for a swipe one of 8 ways or for a click. In time and right: a cut at once; the first miss stops the attack. comboDamage: each cut in a row is worth this much more than the first. answerShare: the cuts' share of the attack; the rest is the closing blow, for a full row only",
+    "hintBar": { "leadMs": 1000, "stepMs": 660, "windowMs": 190, "perfectMs": 75, "tapShare": 0.35 },
+    "answerShare": 0.8,
+    "comboDamage": 0.5,
+    "slash": "sword_slash",
     "levels": [
-      {
-        "lv": 1,
-        "points": 3,
-        "stats": {
-          "agi": 10
-        }
-      },
-      {
-        "lv": 2,
-        "points": 3,
-        "stats": {
-          "agi": 12,
-          "dex": 5
-        }
-      },
-      {
-        "lv": 3,
-        "points": 4,
-        "stats": {
-          "agi": 14,
-          "dex": 10
-        }
-      },
-      {
-        "lv": 4,
-        "points": 4,
-        "stats": {
-          "agi": 16,
-          "dex": 12
-        }
-      },
-      {
-        "lv": 5,
-        "points": 5,
-        "stats": {
-          "agi": 20,
-          "dex": 15
-        }
-      },
-      {
-        "lv": 6,
-        "points": 5,
-        "stats": {
-          "agi": 22,
-          "dex": 17
-        }
-      },
-      {
-        "lv": 7,
-        "points": 5,
-        "stats": {
-          "agi": 24,
-          "dex": 19
-        }
-      },
-      {
-        "lv": 8,
-        "points": 5,
-        "stats": {
-          "agi": 26,
-          "dex": 21
-        }
-      },
-      {
-        "lv": 9,
-        "points": 5,
-        "stats": {
-          "agi": 28,
-          "dex": 23
-        }
-      },
-      {
-        "lv": 10,
-        "points": 5,
-        "stats": {
-          "agi": 30,
-          "dex": 25
-        }
-      },
-      {"lv": 11, "points": 5, "stats": {"agi": 32, "dex": 27}},
-      {"lv": 12, "points": 5, "stats": {"agi": 34, "dex": 29}},
-      {"lv": 13, "points": 5, "stats": {"agi": 36, "dex": 31}},
-      {"lv": 14, "points": 5, "stats": {"agi": 38, "dex": 33}},
-      {"lv": 15, "points": 5, "stats": {"agi": 40, "dex": 35}}
+      {"lv": 1, "points": 4, "stats": {"agi": 10}},
+      {"lv": 2, "points": 4, "stats": {"agi": 12, "dex": 5}},
+      {"lv": 3, "points": 5, "stats": {"agi": 14, "dex": 10}},
+      {"lv": 4, "points": 5, "stats": {"agi": 16, "dex": 12}},
+      {"lv": 5, "points": 6, "stats": {"agi": 20, "dex": 15}},
+      {"lv": 6, "points": 6, "stats": {"agi": 22, "dex": 17}},
+      {"lv": 7, "points": 6, "stats": {"agi": 24, "dex": 19}},
+      {"lv": 8, "points": 6, "stats": {"agi": 26, "dex": 21}},
+      {"lv": 9, "points": 6, "stats": {"agi": 28, "dex": 23}},
+      {"lv": 10, "points": 6, "stats": {"agi": 30, "dex": 25}},
+      {"lv": 11, "points": 6, "stats": {"agi": 32, "dex": 27}},
+      {"lv": 12, "points": 6, "stats": {"agi": 34, "dex": 29}},
+      {"lv": 13, "points": 6, "stats": {"agi": 36, "dex": 31}},
+      {"lv": 14, "points": 6, "stats": {"agi": 38, "dex": 33}},
+      {"lv": 15, "points": 6, "stats": {"agi": 40, "dex": 35}}
     ],
-    "levelExp": {
-      "first": 5,
-      "scale": 2, "more": [1200, 1500, 1800, 2200, 2600]
-    },
-    "sweepMs": 2600,
-    "missFail": 4,
-    "turnBack": true,
-    "maxSweeps": 4,
-    "chargeSpeedUp": 0.25,
-    "hitWindow": 0.12,
-    "hitWindowMs": 280,
-    "lateMs": 140
+    "levelExp": { "first": 5, "scale": 2, "more": [1200, 1500, 1800, 2200, 2600] },
+    "comboTiers": [
+      { "from": 1, "clip": "attack", "fx": "daggers_cut_1", "feel": "hit" },
+      { "from": 2, "clip": "attack_2", "fx": "daggers_cut_2", "feel": "hit" },
+      { "from": 3, "clip": "attack_3", "fx": "daggers_cut_3", "feel": "hit" },
+      { "from": 4, "clip": "attack_4", "fx": "daggers_cut_4", "feel": "great" },
+      { "from": 5, "clip": "attack_2", "fx": "daggers_cut_3", "feel": "great" },
+      { "from": 6, "clip": "attack_3", "fx": "daggers_cut_4", "feel": "great" }
+    ]
   },
   "war_hammer": {
+    "ultimate": "mountain_breaker",
     "missBack": [
       {
         "lv": 1,

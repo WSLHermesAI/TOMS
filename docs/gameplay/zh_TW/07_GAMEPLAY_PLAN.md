@@ -335,7 +335,7 @@
 | **兩種新武器** 在 `items.json`：`sword`（鐵劍）與 `staff`（橡木法杖），名稱有六種語言。它們用點擊玩法，各有設定（`weapon_play.json`）：劍的標記**不會折返**（只掃一次），失誤要花 600 ms「收劍」；法杖**集氣較久**（3 秒）但傷害較高（滿氣 x2.6），標記較慢。它們自己的玩法（5.2 多邊形、5.3 圓圈）之後再做 | `items.json`、`weapon_play.json` | `unit.atlas_sprites_test`、`scenario.battle_sword`、`battle_staff` |
 | **依狀態的片段**：`"battleAnim": {"character": ..., "held": ..., "clips": {"idle": "ready", "charge": "raise", "attack": "slash", "miss": "fumble"}}` 指定每個戰鬥狀態播放的片段（兩個檔案都是）；沒列出的狀態播放同名片段（弓） | `EquipmentDefinition::battleClips`、`Game::setBattleRigState` | `scenario.battle_sword`（`expect.battleClip`） |
 | **動畫**（第 4 階段）：`tools/make_weapon_anims.py` 寫出 `weapon_sword.anim` + `fighter_sword.anim`（ready、raise、slash、fumble）與 `weapon_staff.anim` + `caster_staff.anim`（hold、focus、cast、fizzle），武器像弓一樣用 fx 形狀組成；集氣片段在攻擊等待時持續循環顫動／發光。任何角色都能播放（`body`／`hand`，執行時套用） | `tools/make_weapon_anims.py`、`assets/media/anim/` | `anim_editor --headless check`（0 錯誤） |
-| **圖示**（第 4 階段）：`item_sword`、`item_staff`（32 x 32，`tools/make_weapon_icons.py`）放進遊戲圖集（dark16 沿用它們） | `art_raw/sprites/`、`assets/media/atlas/` | `unit.atlas_sprites_test` |
+| **圖示**（第 4 階段）：`item_sword`、`item_staff`（32 x 32，`tools/make_weapon_icons.py`）放進遊戲圖集 | `art_raw/sprites/`、`assets/media/atlas/` | `unit.atlas_sprites_test` |
 
 ## 15. 第 3 階段：開場故事，試用武器（2026-10-22）
 

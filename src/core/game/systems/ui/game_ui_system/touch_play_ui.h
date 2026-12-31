@@ -21,6 +21,7 @@ private:
     void f_Circles(const cTouchPlay& l_oP, sPen& l_oPen) const;
     void f_Shape(const cTouchPlay& l_oP, sPen& l_oPen) const;
     void f_Spin(const cTouchPlay& l_oP, sPen& l_oPen) const;
+    void f_HintBar(const cTouchPlay& l_oP, sPen& l_oPen) const;
     void f_Mash(const cTouchPlay& l_oP, sPen& l_oPen) const;
 };
 

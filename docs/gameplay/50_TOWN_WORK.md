@@ -97,6 +97,12 @@ wins while it presses a side; a press in the middle of the picture only answers 
 jobs, every quest and every villager is open, and the pay does not run out. Pressed again, all is as it was. It is off at each start and is
 not saved; the gold, items and finished quests are. The players' version never shows it.
 
+Two more ways to levels 2 and 3 (the owner, 2026-12-31), for all four jobs:
+
+- **On the job itself and on its result,** also when it was started at its sign in the town: "Debug: play level" with a button for each level, at
+  the bottom left (upright: under the title). A press starts that job at that level at once, open or not.
+- **On the debug tab** (53 §6): the row "The jobs' levels", real progress or all open. It is the same switch as the button in the corner.
+
 ## 3. The pay
 
 | Level | Gold (50 to 100 points) | Items found |

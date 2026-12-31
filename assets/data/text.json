@@ -651,14 +651,6 @@
       "ko": "{lang}(으)로 전환하시겠습니까?",
       "es": "¿Cambiar a {lang}?"
     },
-    "settings.style_section": {
-      "zh_TW": "畫面風格",
-      "en": "Art style",
-      "zh_CN": "画面风格",
-      "ja": "画風",
-      "ko": "그래픽 스타일",
-      "es": "Estilo gráfico"
-    },
     "settings.other_section": {
       "zh_TW": "其他",
       "en": "Other",
@@ -666,46 +658,6 @@
       "ja": "その他",
       "ko": "기타",
       "es": "Otros"
-    },
-    "settings.style_apply_now": {
-      "zh_TW": "遊戲圖片會立即重新載入。",
-      "en": "The game's images reload right away.",
-      "zh_CN": "游戏图片会立即重新加载。",
-      "ja": "ゲームの画像をすぐに読み込み直します。",
-      "ko": "게임 이미지를 바로 다시 불러옵니다.",
-      "es": "Las imágenes del juego se recargan al instante."
-    },
-    "settings.style_apply_title": {
-      "zh_TW": "回到標題畫面時套用。",
-      "en": "Applies when you return to the title screen.",
-      "zh_CN": "回到标题画面时生效。",
-      "ja": "タイトル画面に戻ると反映されます。",
-      "ko": "타이틀 화면으로 돌아가면 적용됩니다.",
-      "es": "Se aplica al volver a la pantalla de título."
-    },
-    "settings.style_original": {
-      "zh_TW": "原版",
-      "en": "Original",
-      "zh_CN": "原版",
-      "ja": "オリジナル",
-      "ko": "오리지널",
-      "es": "Original"
-    },
-    "settings.style_confirm": {
-      "zh_TW": "確定要把畫面風格換成「{style}」嗎？",
-      "en": "Switch the art style to \"{style}\"?",
-      "zh_CN": "确定要把画面风格换成“{style}”吗？",
-      "ja": "画風を「{style}」に切り替えますか？",
-      "ko": "그래픽 스타일을 \"{style}\"(으)로 바꾸시겠습니까?",
-      "es": "¿Cambiar el estilo gráfico a \"{style}\"?"
-    },
-    "settings.style_pending": {
-      "zh_TW": "回到標題畫面後套用",
-      "en": "Applies on the title screen",
-      "zh_CN": "回到标题画面后生效",
-      "ja": "タイトル画面で反映",
-      "ko": "타이틀 화면에서 적용",
-      "es": "Se aplica en el título"
     },
     "settings.hint": {
       "zh_TW": "左右鍵切換  Esc 返回",
@@ -1499,6 +1451,14 @@
       "ko": "막음",
       "es": "Bloqueado"
     },
+    "battle.word_combo_break": {
+      "zh_TW": "連擊中斷",
+      "en": "Combo broken",
+      "zh_CN": "连击中断",
+      "ja": "コンボ中断",
+      "ko": "콤보 끊김",
+      "es": "Combo roto"
+    },
     "battle.word_early": {
       "zh_TW": "太早",
       "en": "Too early",
@@ -1703,6 +1663,14 @@
       "ko": "화살표가 빛날 때 그 방향으로",
       "es": "desliza hacia la flecha mientras brilla"
     },
+    "battle.play_hint_hintBar": {
+      "zh_TW": "標記到點上時：箭頭就照方向劃，圓點就點一下；失誤一次攻擊就停",
+      "en": "as the marker reaches a hint, swipe its arrow or tap its dot; one miss ends the attack",
+      "zh_CN": "标记到点上时：箭头就照方向划，圆点就点一下；失误一次攻击就停",
+      "ja": "印が重なったら矢印は振り、丸は叩く。一度のミスで攻撃終了",
+      "ko": "표시가 닿으면 화살표는 긋고 점은 탭. 한 번 놓치면 공격 끝",
+      "es": "al llegar la marca, desliza la flecha o toca el punto; un fallo acaba el ataque"
+    },
     "battle.play_hint_swipeRecall": {
       "zh_TW": "記住依序亮起的方向，再憑記憶劃出",
       "en": "remember the ways as they show, then swipe them from memory",
@@ -1878,6 +1846,54 @@
       "ja": "青霄六芒星",
       "ko": "청소 육망성",
       "es": "Hexagrama azur"
+    },
+    "skill.comet_drop": {
+      "zh_TW": "彗星墜落",
+      "en": "Comet Drop",
+      "zh_CN": "彗星坠落",
+      "ja": "彗星落とし",
+      "ko": "혜성 낙하",
+      "es": "Caída del cometa"
+    },
+    "skill.prompt_comet": {
+      "zh_TW": "快速連點，把彗星養大！",
+      "en": "Tap fast to grow the comet!",
+      "zh_CN": "快速连点，把彗星养大！",
+      "ja": "連打で彗星を育てろ！",
+      "ko": "연타로 혜성을 키워라!",
+      "es": "¡Toca rápido para hacer crecer el cometa!"
+    },
+    "skill.shadow_dance": {
+      "zh_TW": "雙影亂舞",
+      "en": "Shadow Dance",
+      "zh_CN": "双影乱舞",
+      "ja": "双影乱舞",
+      "ko": "쌍영난무",
+      "es": "Danza de sombras"
+    },
+    "skill.prompt_dance": {
+      "zh_TW": "依序劃出上方的六道指令！",
+      "en": "Swipe all six commands in order!",
+      "zh_CN": "依序划出上方的六道指令！",
+      "ja": "上の六つの指令を順になぞれ！",
+      "ko": "위의 여섯 가지 지시를 차례로 그어라!",
+      "es": "¡Desliza las seis órdenes en orden!"
+    },
+    "skill.mountain_breaker": {
+      "zh_TW": "崩山重錘",
+      "en": "Mountain Breaker",
+      "zh_CN": "崩山重锤",
+      "ja": "崩山の大槌",
+      "ko": "붕산의 철퇴",
+      "es": "Rompemontañas"
+    },
+    "skill.prompt_whirl": {
+      "zh_TW": "順時針畫圈，把戰鎚甩起來！",
+      "en": "Circle clockwise to whirl the hammer!",
+      "zh_CN": "顺时针画圈，把战锤甩起来！",
+      "ja": "時計回りに円を描いて戦鎚を振り回せ！",
+      "ko": "시계 방향으로 원을 그려 망치를 휘둘러라!",
+      "es": "¡Traza círculos a la derecha para girar el martillo!"
     },
     "skill.star_seal": {
       "zh_TW": "星之印",
@@ -6715,12 +6731,12 @@
       "es": "Dagas Gemelas"
     },
     "item.twin_daggers.desc": {
-      "zh_TW": "犧牲少許攻擊力，換取極快的蓄力速度與短小精悍的判定帶。",
-      "en": "Sacrifices a bit of Attack for extremely fast charge speed and a compact, precise timing window.",
-      "zh_CN": "牺牲少许攻击力，换取极快的蓄力速度与短小精悍的判定带。",
-      "ja": "攻撃力を少し犠牲にする代わりに、非常に速いチャージ速度と小さく精密な判定帯を得る。",
-      "ko": "공격력을 약간 희생하는 대신 매우 빠른 차지 속도와 작고 정밀한 판정 구간을 얻습니다.",
-      "es": "Sacrifica algo de Ataque a cambio de una carga extremadamente rápida y una franja de acierto compacta y precisa."
+      "zh_TW": "犧牲少許攻擊力的一對短刀。看準時機照箭頭劃、照圓點點，一刀接一刀，連得越多越痛；失手一次就得收刀。",
+      "en": "A pair of short blades, a little weaker in Attack. Swipe the arrows and tap the dots in time: cut follows cut, each harder than the last, until the first miss.",
+      "zh_CN": "牺牲少许攻击力的一对短刀。看准时机照箭头划、照圆点点，一刀接一刀，连得越多越痛；失手一次就得收刀。",
+      "ja": "攻撃力は少し低い一対の短剣。間合いを見て矢印は振り、丸は叩く。続くほど強くなり、一度のミスで終わる。",
+      "ko": "공격력이 조금 낮은 한 쌍의 단검. 때맞춰 화살표는 긋고 점은 탭하면 이어질수록 강해지고, 한 번 놓치면 끝난다.",
+      "es": "Un par de hojas cortas, con algo menos de Ataque. Desliza las flechas y toca los puntos a tiempo: cada corte duele más que el anterior, hasta el primer fallo."
     },
     "item.war_hammer.name": {
       "zh_TW": "戰爭巨鎚",
@@ -10581,6 +10597,7 @@
     "work.tab_town": { "zh_TW": "城鎮", "en": "The Town" },
     "work.debug_off": { "zh_TW": "除錯：全部開放", "en": "Debug: open all" },
     "work.debug_on": { "zh_TW": "除錯：已全開 ✓", "en": "Debug: all open ✓" },
+    "work.debug_levels": { "zh_TW": "除錯：試玩等級", "en": "Debug: play level" },
     "work.close": { "zh_TW": "關閉", "en": "Close" },
     "work.board": { "zh_TW": "回布告欄", "en": "To the board" },
     "work.section_jobs": { "zh_TW": "打工", "en": "Part-time jobs" },
@@ -10666,6 +10683,9 @@
     "work.trial_houses": { "zh_TW": "除錯：房子", "en": "Debug: houses" },
     "work.trial_all": { "zh_TW": "一次全部", "en": "All at once" },
     "work.trial_all_desc": { "zh_TW": "選好後關閉布告欄，看看城鎮的樣子。", "en": "Then close the board and look at the town." },
+    "work.trial_jobs": { "zh_TW": "打工等級", "en": "The jobs' levels" },
+    "work.trial_jobs_desc": { "zh_TW": "挖礦、砍柴、挑水、摘水果的第 2、3 級都能玩。任務也全部開放。", "en": "Levels 2 and 3 of mining, chopping, water and fruit can be played. The quests are all open too." },
+    "work.trial_jobs_open": { "zh_TW": "全部開放", "en": "All open" },
     "work.trial_away": { "zh_TW": "還沒救出", "en": "Not rescued" },
     "work.trial_home": { "zh_TW": "已回家", "en": "Home" },
     "work.trial_ruin": { "zh_TW": "廢墟", "en": "Ruin" },

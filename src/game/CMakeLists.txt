@@ -125,6 +125,8 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/battle/battle_party.cpp  # 1-3 monsters: targeting, the battle event log (docs/gameplay/13 §4.6)
     ${L_GAME}/systems/battle/battle_rules.cpp  # looks, monster events, moves, the pace, break (docs/gameplay/13)
     ${L_GAME}/systems/plays/touch_play.cpp    # each weapon's own play, a move's, a special guard's (docs/gameplay/15 §3.3, 16)
+    ${L_GAME}/systems/plays/touch_play/touch_play_json.cpp
+    ${L_GAME}/systems/plays/hint_bar.cpp      # the twin daggers' bar (docs/gameplay/54)
     ${L_GAME}/systems/plays/cue_track.cpp     # the reusable blocks of docs/gameplay/16 §2: cues, drawn shapes, skills
     ${L_GAME}/systems/plays/gesture.cpp
     ${L_GAME}/systems/plays/key_finger.cpp    # the plays by keys or a gamepad (docs/gameplay/46 §3)

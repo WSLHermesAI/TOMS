@@ -433,11 +433,6 @@ public:
     const std::string& f_ScenarioTestKeys() const { return m_oScenario.m_strScenarioTestKeys; }
     const std::string& f_ScenarioTestClicks() const { return m_oScenario.m_strScenarioTestClicks; }
     const std::string& f_ScenarioTestDrags() const { return m_oScenario.m_strScenarioTestDrags; }
-    // Loads the chosen style's sprites if they are not the ones in use -- only while the title
-    // screen is up (returnToTitle and the title's Settings page call it).
-    void f_RefreshArtStyle();
-    const std::vector<toms::sArtStyle>& f_ArtStyles() const { return m_oSprites.m_vArtStyles; }
-    int f_LoadedArtStyle() const { return m_oSprites.m_iLoadedArtStyle; }                  // in use since startup
     // The prebuilt sprite atlas in use (tools/atlas): look a sprite up by name for its child rect,
     // pivot, 9-slice or tags. Empty when the game fell back to the runtime grid.
     const toms::sAtlasFile& f_SpriteAtlas() const { return m_oSprites.m_oSpriteAtlas; }
@@ -562,9 +557,8 @@ public:
     // harness probe jsSaveNow() needs, without widening the existing declaration's access.
     void f_SaveRunNow();
 private:
-    bool f_LoadSpriteAtlas(int l_iStyle);   // builds + uploads the atlas for one art style
-    // The prebuilt atlas (<dir>/atlas/game.atlas from tools/atlas) for the style, if there is one.
-    bool f_LoadPrebuiltSpriteAtlas(int l_iStyle);
+    bool f_LoadSpriteAtlas();           // reads and uploads the sprite atlas, or says how to build it
+    bool f_LoadPrebuiltSpriteAtlas();   // <media>/atlas/game.atlas from tools/atlas
 
     // ---- the tower in climbs and the main screen (docs/gameplay/27 §3, §6; game_tower.cpp): m_oTower, m_oData ----
     // (the node tree: at the top of the class)

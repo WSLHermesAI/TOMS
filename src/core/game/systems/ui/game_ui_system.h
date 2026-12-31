@@ -144,16 +144,12 @@ public:
     void f_SaveCurrentRun();
     // Applies settings_.language to the string table and persists settings.json.
     void f_ApplyLanguage();
-    // Remembers art style `idx` (into artStyles()) in settings.json. On the title screen it is
-    // applied at once (refreshArtStyle); chosen during a run, it applies on the way back to the title.
-    void f_ApplyArtStyle(int l_iIdx);
     // The UI's sprite sheet: RCSS made from spriteAtlas_, which GameUi serves to RmlUi as
     // "_atlas.rcss" -- so the UI draws from the same packed texture as the map. Empty without a
-    // prebuilt atlas. The revision changes whenever another atlas is loaded (art style switch).
+    // prebuilt atlas. The revision changes whenever an atlas is loaded.
     std::string f_UiSpritesheet() const;
     // Sprites the UI or the data (items, store) can ask for that the atlas lacks; empty = fine.
     std::vector<std::string> f_MissingUiSprites() const;
-    int f_ChosenArtStyle() const;
     // ...its power-up: the clip, the particles, the rumble, the clock waits
     // one swipe or tap of a free mode (17 §5); true: the fight is won
     // a play's answer that hits at once (the sword's cut, the staff's spell)
@@ -166,9 +162,6 @@ public:
     // whether the act card is up.
     int f_StoryLineIndex() const;
     std::string f_ItemSprite(const std::string& l_strId) const;
-    std::string f_ArtStyleName(int l_iIdx) const;
-    void f_AppendArtStyleRows(std::vector<toms::sUiRow>& l_vRows, int l_iSelected) const;
-    int f_SettingsStyleRowCount() const;
     int f_SettingsFirstQualityRow() const;    // the player menu's Settings: where the Graphics quality rows start,
     int f_SettingsFirstGraphicsRow() const;   // and the Graphics rows under them (docs/engine/27)
     std::string f_ItemEffectSummary(const std::string& l_strId) const;   // empty: a weapon that adds nothing (f_WeaponDamageFrom says what it hits by)

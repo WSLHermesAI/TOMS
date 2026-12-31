@@ -176,7 +176,7 @@ void toms::cGameUi::f_CloseInGameMenu() {
     f_ClosePlayerMenu();
 }
 
-int toms::cGameUi::f_SettingsFirstQualityRow() const { return m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 4; }
+int toms::cGameUi::f_SettingsFirstQualityRow() const { return m_oLocale.f_LanguageCount() + 4; }
 int toms::cGameUi::f_SettingsFirstGraphicsRow() const { return f_SettingsFirstQualityRow() + toms::cGraphicsLevel::f_RowCount(); }
 
 void toms::cGameUi::f_InGameMenuMove(int l_iDelta) {
@@ -195,7 +195,7 @@ void toms::cGameUi::f_InGameMenuMove(int l_iDelta) {
         int l_iN = std::max(1, (int)m_oStory.f_HubMenuOrder().size());
         m_oMenuState.m_iInGameMenuSel = ((m_oMenuState.m_iInGameMenuSel + l_iDelta) % l_iN + l_iN) % l_iN;
     } else {
-        // languages, the art style rows (none when only the original exists), reduce effects, battle speed, 3D battle, view size,
+        // languages, reduce effects, battle speed, 3D battle, view size,
         // the Graphics quality rows, the Graphics rows (docs/engine/27)
         int l_iN = f_SettingsFirstGraphicsRow() + toms::gfx::g_iCount;
         m_oMenuState.m_iInGameMenuSel = ((m_oMenuState.m_iInGameMenuSel + l_iDelta) % l_iN + l_iN) % l_iN;
@@ -212,7 +212,6 @@ void toms::cGameUi::f_InGameMenuActivate() {
         m_oMenuState.m_bInGameConfirmIsGiveUp = false;
         if (l_bGiveUp) { if (l_bYes) m_oStory.f_ClimbGiveUp(); else m_oAudio.f_Play(toms::key::g_pszSfxCloseUi); return; }   // docs/gameplay/30 §5
         if (l_bYes && m_oMenuState.m_bInGameConfirmIsQuality) { m_oMenuState.m_bInGameConfirmIsQuality = false; m_oGraphicsLevel.f_Apply(l_iIdx); }
-        else if (l_bYes && m_oMenuState.m_bInGameConfirmIsStyle) f_ApplyArtStyle(l_iIdx);
         else if (l_bYes) { m_oTitle.f_SetLanguageIndex(l_iIdx); f_ApplyLanguage(); }
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
         return;
@@ -267,7 +266,6 @@ void toms::cGameUi::f_InGameMenuActivate() {
                 if (!m_oTower.m_oClimb.m_bOn) break;
                 m_oMenuState.m_bInGameLangConfirmOpen = true;
                 m_oMenuState.m_bInGameConfirmIsGiveUp = true;
-                m_oMenuState.m_bInGameConfirmIsStyle = false;
                 m_oMenuState.m_bInGameConfirmIsQuality = false;
                 m_oMenuState.m_bInGameLangConfirmYes = true;
                 m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
@@ -300,30 +298,20 @@ void toms::cGameUi::f_InGameMenuActivate() {
         // Settings page: activating a language row opens the "switch to XXX?" dialog,
         // mirroring the title screen's own confirm dialog (see AskLanguageChange).
         m_oMenuState.m_bInGameLangConfirmOpen = true;
-        m_oMenuState.m_bInGameConfirmIsStyle = false;
         m_oMenuState.m_bInGameConfirmIsQuality = false;
         m_oMenuState.m_iInGameLangConfirmIdx = m_oMenuState.m_iInGameMenuSel;
         m_oMenuState.m_bInGameLangConfirmYes = true;
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
-    } else if (m_oMenuState.m_iInGameMenuSel < m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount()) {
-        // An art style row: same confirm dialog, which also says the new style applies on the way
-        // back to the title (a run never changes look under the player; see refreshArtStyle).
-        m_oMenuState.m_bInGameLangConfirmOpen = true;
-        m_oMenuState.m_bInGameConfirmIsStyle = true;
-        m_oMenuState.m_bInGameConfirmIsQuality = false;
-        m_oMenuState.m_iInGameLangConfirmIdx = m_oMenuState.m_iInGameMenuSel - m_oLocale.f_LanguageCount();
-        m_oMenuState.m_bInGameLangConfirmYes = true;
-        m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
-    } else if (m_oMenuState.m_iInGameMenuSel == m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount()) {
+    } else if (m_oMenuState.m_iInGameMenuSel == m_oLocale.f_LanguageCount()) {
         m_oBattleSys.f_SetReduceEffects(!m_oSettings.m_bReduceEffects);   // "Reduce shaking and flashes" (docs/gameplay/15 §3.8)
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
-    } else if (m_oMenuState.m_iInGameMenuSel == m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 1) {
+    } else if (m_oMenuState.m_iInGameMenuSel == m_oLocale.f_LanguageCount() + 1) {
         m_oBattleSys.f_CycleBattleSpeed();   // docs/gameplay/17 I10
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
-    } else if (m_oMenuState.m_iInGameMenuSel == m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 2) {
+    } else if (m_oMenuState.m_iInGameMenuSel == m_oLocale.f_LanguageCount() + 2) {
         m_oBattleSys.f_CycleBattle3DMode();   // Q95: full -> light -> off
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
-    } else if (m_oMenuState.m_iInGameMenuSel == m_oLocale.f_LanguageCount() + f_SettingsStyleRowCount() + 3) {
+    } else if (m_oMenuState.m_iInGameMenuSel == m_oLocale.f_LanguageCount() + 3) {
         m_oWalkView.f_CycleViewScale();      // docs/gameplay/24: x1 -> x1.5 -> x2 -> x3
         m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     } else if (m_oMenuState.m_iInGameMenuSel < f_SettingsFirstGraphicsRow()) {
@@ -333,7 +321,6 @@ void toms::cGameUi::f_InGameMenuActivate() {
         if (l_iLevel == m_oGraphicsLevel.f_Current()) return;
         if (!m_oGraphicsLevel.f_NeedsRestart(l_iLevel)) { m_oGraphicsLevel.f_Apply(l_iLevel); return; }
         m_oMenuState.m_bInGameLangConfirmOpen = true;
-        m_oMenuState.m_bInGameConfirmIsStyle = false;
         m_oMenuState.m_bInGameConfirmIsQuality = true;
         m_oMenuState.m_iInGameLangConfirmIdx = l_iLevel;
         m_oMenuState.m_bInGameLangConfirmYes = true;
@@ -376,7 +363,6 @@ void toms::cGameUi::f_ReturnToTitle() {
     m_vNotifications.clear();
     m_oTitle.f_SetRunInProgress(false);
     m_oTitle.f_Open();
-    m_oBus.f_Publish(sArtStyleAsked{});   // a style chosen during the run applies now (nothing of the run is on screen)
     f_RefreshSlots();
 }
 

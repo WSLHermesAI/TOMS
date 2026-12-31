@@ -95,6 +95,10 @@ body { z-index: 28; }
 #how   { font-size: 22dp; line-height: 1.45; white-space: pre-line; }
 #begin { margin-top: 14px; font-size: 32px; color: #8a3410; }
 
+/* a developer's run: every level of this job to play at once, on the job and on its result */
+#d-levels { position: absolute; left: 24px; bottom: 20px; padding: 8px 4px 8px 12px; border-radius: 6px; background-color: #3b3f58e0; border: 2px #8f9ad0; white-space: nowrap; }
+.d-say { display: inline-block; margin-right: 12px; font-size: 18dp; color: #ffffff; }
+
 /* ---- what it brought ---- */
 #result { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 88%; max-width: 600px; padding: 22px 26px 24px 26px; box-sizing: border-box; border: 3px #2b1c10; border-radius: 8px; text-align: center; color: #33241a; decorator: image( photo/work/paper.webp cover ); }
 #r-pic { height: 200px; border: 2px #5d452c; }
@@ -138,5 +142,6 @@ body.phone #r-buttons .wbtn { height: 72px; line-height: 70px; font-size: 27px; 
     body.phone .side { width: 150px; }
     body.phone .lv { min-width: 88px; margin-right: 5px; padding: 0 2px; font-size: 23px; }
     #j-count { top: 66px; }
+    #d-levels { bottom: auto; top: 124px; }
     #shout { top: 50%; margin-top: -330px; }
 }

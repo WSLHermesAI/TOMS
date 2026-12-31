@@ -54,7 +54,8 @@ glm::vec4 toms::cBattleSystem::f_TouchArea() const {
     // quarter of his height over his box (his painted head reaches about a fifth above it: his face stays clear); kept on the screen. The monsters' names and HP sit on their own heads.
     const float l_fW = m_pRen ? (float)m_pRen->f_Width() : 1024.0f, l_fH = m_pRen ? (float)m_pRen->f_Height() : 768.0f;
     const float l_fMargin = 12.0f, l_fTop = 8.0f;
-    const float l_fAreaW = std::min(420.0f, l_fW - 2.0f * l_fMargin), l_fAreaH = l_fH > l_fW ? 160.0f : 120.0f;   // portrait: a little taller
+    const bool l_bBar = f_BattlePlayType() == toms::ePlayType::eHINT_BAR && !m_oCs.m_oSkill.m_bOn;   // (room for a row of hints)
+    const float l_fAreaW = std::min(l_bBar ? 600.0f : 420.0f, l_fW - 2.0f * l_fMargin), l_fAreaH = l_fH > l_fW ? 160.0f : 120.0f;   // portrait: a little taller
     const glm::vec4 l_v4Hero = f_FighterBox(-1);
     // the weapon's "around" (weapon_play.json): "between": halfway between the hero and the monster he aims at, over their
     // heads (the bow, the owner 2026-11-23: "around the center"); "monster": round the monster aimed at (the staff, the
@@ -86,7 +87,7 @@ glm::vec4 toms::cBattleSystem::f_TouchArea() const {
         return glm::vec4(l_fCx, l_fCy, l_fAreaW, l_fAreaH);
     }
     const float l_fX = std::clamp(l_v4Hero.x + l_v4Hero.z * 0.5f - l_fAreaW * 0.5f, l_fMargin, std::max(l_fMargin, l_fW - l_fMargin - l_fAreaW));
-    const float l_fY = std::clamp(l_v4Hero.y - l_v4Hero.w * 0.25f - l_fAreaH, l_fTop, std::max(l_fTop, l_fH - 170.0f - l_fAreaH));
+    const float l_fY = std::clamp(l_v4Hero.y - (l_bBar ? 4.0f : l_v4Hero.w * 0.25f) - l_fAreaH, l_fTop, std::max(l_fTop, l_fH - 170.0f - l_fAreaH));
     return glm::vec4(l_fX, l_fY, l_fAreaW, l_fAreaH);
 }
 
@@ -143,6 +144,11 @@ void toms::cBattleSystem::f_ArmTouchPlay(bool l_bUltimate, int l_iPoints) {
             if (l_oR.m_iPerCueMs >= 0) l_oS.m_iRecallPerCueMs = l_oR.m_iPerCueMs;
             if (l_oR.m_fReverse >= 0.0f) l_oS.m_fRecallReverse = l_oR.m_fReverse;
         }
+    }
+    if (l_eType == toms::ePlayType::eHINT_BAR) {   // the daggers' bar; DEX widens its windows and its ways as every play's
+        l_oS.m_oHintBar = m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_oHintBar;
+        l_oS.m_oHintBar.m_iWindowMs += std::max(0, m_oProgress.f_AttrValue("dex")) * l_oS.m_iDexWindowMs / 4;
+        l_oS.m_oHintBar.m_fTolerance = l_oS.m_fSliceTolerance;
     }
     if (l_eType == toms::ePlayType::eSEQUENCE_CLICK) {   // the circles as a symbol, by the weapon's level (data/circle_symbols.json)
         const std::string l_strKey = m_oGear.f_WeaponKey();
@@ -292,6 +298,13 @@ void toms::cBattleSystem::f_HitSpray(const toms::cTouchPlay::sHit& l_oH, toms::s
         m_oAudio.f_Play(l_jF.value(toms::field::g_pszSwordSound, std::string(toms::key::g_pszSfxSwordSlash)), 1.1f + 0.05f * (float)std::min(l_iCombo, 8));
         return;
     }
+    if (m_oCs.m_oTouch.f_Type() == toms::ePlayType::eHINT_BAR) {   // the daggers: quick and light, higher with each cut
+        l_oB.m_strSlash = l_strSlash;
+        l_oB.m_fSlashScale = 0.9f + 0.09f * (float)std::min(l_iCombo, 8);
+        l_oB.m_fSlashDeg = l_oH.m_fAngle;
+        m_oAudio.f_Play(l_jF.value(toms::field::g_pszSwordSound, std::string(toms::key::g_pszSfxSwordSlash)), 1.15f + 0.07f * (float)std::min(l_iCombo, 8));
+        return;
+    }
     const bool l_bStaff = m_oCs.m_oTouch.f_Type() == toms::ePlayType::eSEQUENCE_CLICK;
     const int l_iTiers = std::max(1, l_jF.value(toms::field::g_pszSprayTiers, 5));
     const int l_iTier = std::clamp(1 + (l_iCombo - 1) / std::max(1, l_jF.value(toms::field::g_pszSprayComboStep, 2)) + (l_bStaff ? 1 : 0), 1, l_iTiers);
@@ -323,13 +336,13 @@ void toms::cBattleSystem::f_TouchPlayed(int l_iIndexBefore, int l_iHitsBefore) {
                 f_ComboWord();
             }
             if (toms::f_IsFreePlay(l_eType) && f_FreeHit(l_oH)) return;   // the last monster fell: the move is over
-        } else if (toms::f_IsSwipePlay(l_eType) || l_eType == toms::ePlayType::eSEQUENCE_CLICK) {
+        } else if (toms::f_HitsAtOnce(l_eType)) {
             f_PlayHit(l_oH);   // each cut, each spell hits at once (16 §3.1, §3.3)
         } else if (l_eType == toms::ePlayType::ePULL_RELEASE && l_oH.m_bOk) {   // the arrow bursts where it hits (20 §4)
             m_oBView.m_fArrowBurst = 0.8f + 0.8f * m_oCs.m_oTouch.f_ShotCharge();   // (f_ResolveCombo: with the rest of the hit)
         }
     }
-    if (!l_bSkillPlay && !toms::f_IsSwipePlay(l_eType) && l_eType != toms::ePlayType::eSEQUENCE_CLICK && m_oCs.m_oTouch.f_Index() > l_iIndexBefore)
+    if (!l_bSkillPlay && !toms::f_HitsAtOnce(l_eType) && m_oCs.m_oTouch.f_Index() > l_iIndexBefore)
         m_oAudio.f_Play(m_oCs.m_oTouch.f_Result().m_iHits > l_iHitsBefore ? toms::key::g_pszSfxConfirmClick : toms::key::g_pszSfxDeny);
     if (l_eType == toms::ePlayType::ePULL_RELEASE && m_oCs.m_oTouch.f_Index() > l_iIndexBefore && !m_oSettings.m_bBowTutorialDone) {
         m_oSettings.m_bBowTutorialDone = true;   // the first shot: the tutorial has done its job
@@ -412,7 +425,7 @@ void toms::cBattleSystem::f_PlayHit(const toms::cTouchPlay::sHit& l_oH) {
     if (!l_oH.m_bOk) { m_oCs.m_iComboCount = 0; m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }   // a miss ends the combo
     const int l_iT = m_oCs.m_iTarget;
     if (l_iT < 0 || l_iT >= (int)m_oCs.m_vFoes.size() || m_oCs.m_vFoes[(size_t)l_iT].f_Down()) return;
-    // half a normal hit shared over the answers; the play's end deals the rest of the attack (resolveCombo). The staff's
+    // half a normal hit (the weapon's "answerShare") shared over the answers; the play's end deals the rest of the attack (resolveCombo). The staff's
     // share grows along the chain (docs/gameplay/20 §3): the k-th spell's is k^ramp of the whole, so the first are weak and
     // the last strong, and the play's total stays the same.
     const sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)l_iT];
@@ -426,10 +439,21 @@ void toms::cBattleSystem::f_PlayHit(const toms::cTouchPlay::sHit& l_oH) {
         for (int l_iK = 1; l_iK <= l_iPoints; l_iK++) l_fSum += std::pow((float)l_iK, l_fRamp);
         l_fShare = std::pow((float)std::clamp(l_oH.m_iOrder + 1, 1, l_iPoints), l_fRamp) / std::max(l_fSum, 1e-6f);
     }
+    const toms::sWeaponPlay& l_oWp = m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey());
+    if (l_oWp.m_fComboDamage > 0.0f && !l_bTrack) {   // the daggers: each cut in a row harder than the one before
+        const float l_fN = (float)l_iPoints, l_fSum = l_fN + l_oWp.m_fComboDamage * l_fN * (l_fN - 1.0f) * 0.5f;
+        l_fShare = (1.0f + l_oWp.m_fComboDamage * (float)std::clamp(l_oH.m_iOrder, 0, l_iPoints - 1)) / l_fSum;
+    }
+    float l_fWhole = l_oWp.m_fAnswerShare;
+    if (l_eType == toms::ePlayType::eHINT_BAR) {   // a miss deals no more than its cuts: the charge and a monster's guard count in each
+        l_fWhole *= 1.0f + l_oWp.m_fChargeDamage * m_oCs.m_fTouchCharge;
+        const toms::sMoveDef& l_oFm = m_oTuning.m_oMoves.f_Get(l_oF.m_strMove);
+        if (l_oFm.m_eKind == toms::eMoveKind::Guard && l_oF.m_iStaggerMs <= 0 && m_oCs.m_fTouchCharge < 0.99f) l_fWhole *= l_oFm.m_fReduce;
+    }
     float l_fCueX = 1.0f;   // a harder command hits harder (weapon_play.json cueDamage)
     if (toms::f_IsSwipePlay(l_eType) && l_oH.m_iOrder >= 0 && l_oH.m_iOrder < m_oCs.m_oTouch.f_Points())
         l_fCueX = m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).f_CueDamage(m_oCs.m_oTouch.f_CueKind(l_oH.m_iOrder));
-    int l_iDmg = (int)std::lround((float)f_NormalHitDamage(l_iT) * 0.5f * l_fShare * l_fCueX * (l_oH.m_bPerfect ? 1.3f : 1.0f) * l_oF.m_fStaggerDamage);
+    int l_iDmg = (int)std::lround((float)f_NormalHitDamage(l_iT) * l_fWhole * l_fShare * l_fCueX * (l_oH.m_bPerfect ? 1.3f : 1.0f) * l_oF.m_fStaggerDamage);
     l_iDmg = f_MetalCap(l_iT, f_MemoryHit(l_iT, std::max(1, l_iDmg)), false);   // a metal body: 0 or 1
     m_oCs.m_iPlayDealt += l_iDmg;
     f_BattleEvent(toms::battle_event::g_pszHit, -1, l_iT, l_iDmg, "answer");
@@ -452,7 +476,7 @@ void toms::cBattleSystem::f_PlayHit(const toms::cTouchPlay::sHit& l_oH) {
     }
     f_PlayAnswerClip();
     f_HitSpray(l_oH, l_oB);
-    f_ComboWord();
+    if (l_eType != toms::ePlayType::eHINT_BAR || m_oCs.m_oTouch.f_Done()) f_ComboWord();   // (the bar shows the count itself)
     f_StartBlow(l_oB, f_ContactMs());
     f_DamageFoe(l_iT, l_iDmg);
 }

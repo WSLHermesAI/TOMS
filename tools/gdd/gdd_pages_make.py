@@ -23,9 +23,9 @@ def f_Art(d, w):
     b += h2('sprites', 'Map sprites', '地圖圖片')
     n = f_Count('art_raw/sprites/*.png')
     b += p('%d sprites, 32×32 pixel art, one file each in <code>art_raw/sprites/</code>, packed into <code>game.atlas</code> by the atlas '
-           'tool. An art style (<code>assets/media/styles/</code>) can replace the whole set. They stand on the 3D floor as boards.' % n,
+           'tool. They stand on the 3D floor as boards.' % n,
            '%d 張 32×32 像素圖，每張一個檔案在 <code>art_raw/sprites/</code>，由圖集工具打包成 <code>game.atlas</code>。'
-           '美術風格（<code>assets/media/styles/</code>）可以替換整組。它們以看板的方式站在 3D 地面上。' % n)
+           '它們以看板的方式站在 3D 地面上。' % n)
     pics = ''
     for name in ['slime', 'bat', 'm_hexwhisker', 'm_sphinxie', 'door_yellow', 'key_yellow', 'potion_red', 'item_sword', 'coin', 'stairs_up', 'wall', 'floor']:
         f = d.f_SpriteFile(name)

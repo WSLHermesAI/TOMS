@@ -309,8 +309,7 @@ not there, or when a pattern does not give a known file. `python tools/make_res_
   "stage":       "../data/stages/{id}.json",
   "floor_stage": "../data/story/floors/{id}.stage.json",
   "dialogue":    "../data/dialogue/{id}.json",
-  "chapter":     "../data/story/chapters/{id}.json",
-  "style_atlas": "styles/{id}/atlas/game.atlas"
+  "chapter":     "../data/story/chapters/{id}.json"
 }
 ```
 
@@ -363,11 +362,11 @@ Instead:
 - a resource nobody holds **stays cached** (the floor you just left is still loaded);
 - only when the unused resources together pass the **budget** (`setBudget`, 64 MB by default) are the least recently
   asked for freed, until they fit again. A web or phone build can set a smaller budget;
-- `releaseUnused()` frees everything unused at once (for a low-memory warning, or after an art style change);
+- `releaseUnused()` frees everything unused at once (for a low-memory warning);
 - stamps (4.5) remain for things that clearly come and go, such as a preview or an editor document.
 
-With today's assets the budget is never reached, so nothing is ever reloaded. When the game grows (more art styles,
-3D models), the budget starts working with no code change.
+With today's assets the budget is never reached, so nothing is ever reloaded. When the game grows (more 3D
+models), the budget starts working with no code change.
 
 ### 4.5 Stamps: releasing what a scope loaded
 
@@ -737,7 +736,7 @@ What changed for the player: nothing on screen (the golden screenshots pass unch
 Not done in step 2, on purpose:
 - the UI still borrows the sprite texture through `shared_textures.h`. The game's own atlas is the renderer's
   built-in sprite texture, which the cache only describes (`provide`), so there was nothing to gain yet;
-- the game's own `game.atlas` is not hot-reloaded (it goes through `loadSpriteAtlas`; an art style change reloads it).
+- the game's own `game.atlas` is not hot-reloaded (it goes through `loadSpriteAtlas`).
 
 Tests (in `toms_tests`, selected by `tools/test_select.py` for `src/core/engine/resource*` and `render_object*`):
 - **`unit.resource_test`:**

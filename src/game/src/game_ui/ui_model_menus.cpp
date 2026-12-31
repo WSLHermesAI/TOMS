@@ -69,6 +69,7 @@ void f_RegisterMenuTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszCloseText, &sUiWork::m_strCloseText);
         l_oS.RegisterMember(toms::ui::g_pszDebugText, &sUiWork::m_strDebugText);
         l_oS.RegisterMember(toms::ui::g_pszDebugOn, &sUiWork::m_bDebugOn);
+        l_oS.RegisterMember(toms::ui::g_pszDebugLevels, &sUiWork::m_vDebugLevels);
         l_oS.RegisterMember(toms::ui::g_pszBackText, &sUiWork::m_strBackText);
         l_oS.RegisterMember(toms::ui::g_pszTabs, &sUiWork::m_vTabs);
         l_oS.RegisterMember(toms::ui::g_pszRows, &sUiWork::m_vRows);

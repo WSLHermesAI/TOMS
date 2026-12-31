@@ -2,6 +2,7 @@
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "weapon_play.h"
+#include "play_names.h"
 #include "tower_names.h"
 #include "save_system.h"   // readJsonFileSafe
 
@@ -51,6 +52,17 @@ sWeaponPlay f_WeaponPlayFromJson(const std::string& l_strId, const nlohmann::jso
     l_oW.m_iMissWaitMs = std::max(0, l_jJ.value(toms::field::g_pszMissWaitMs, 0));
     l_oW.m_iMissFail = std::max(1, l_jJ.value(toms::field::g_pszMissFail, l_oW.m_iMissFail));
     l_oW.m_strSlash = l_jJ.value(toms::field::g_pszSlash, std::string());
+    l_oW.m_fAnswerShare = std::clamp(l_jJ.value(toms::field::g_pszAnswerShare, l_oW.m_fAnswerShare), 0.0f, 1.0f);
+    l_oW.m_fComboDamage = std::max(0.0f, l_jJ.value(toms::field::g_pszComboDamage, l_oW.m_fComboDamage));
+    if (l_jJ.contains(toms::field::g_pszHintBar) && l_jJ[toms::field::g_pszHintBar].is_object()) {
+        const nlohmann::json& l_jB = l_jJ[toms::field::g_pszHintBar];
+        sHintBarSettings& l_oB = l_oW.m_oHintBar;
+        l_oB.m_iLeadMs = std::max(200, l_jB.value(toms::field::g_pszLeadMs, l_oB.m_iLeadMs));
+        l_oB.m_iStepMs = std::max(200, l_jB.value(toms::field::g_pszStepMs, l_oB.m_iStepMs));
+        l_oB.m_iWindowMs = std::max(20, l_jB.value(toms::field::g_pszWindowMs, l_oB.m_iWindowMs));
+        l_oB.m_iPerfectMs = std::max(0, l_jB.value(toms::field::g_pszPerfectMs, l_oB.m_iPerfectMs));
+        l_oB.m_fTapShare = std::clamp(l_jB.value(toms::field::g_pszTapShare, l_oB.m_fTapShare), 0.0f, 1.0f);
+    }
     l_oW.m_bTapHits = l_jJ.value(toms::field::g_pszTapHits, false);
     if (l_jJ.contains(toms::field::g_pszMissBack) && l_jJ[toms::field::g_pszMissBack].is_array()) {
         for (const auto& l_jR : l_jJ[toms::field::g_pszMissBack]) {

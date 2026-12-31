@@ -173,6 +173,14 @@ body { z-index: 30; }
 .tp.arrow.cut.way { background-color: transparent; decorator: image(battle/way_green.png); }
 .tp.arrow.missed.way { background-color: transparent; decorator: image(battle/way_red.png); }
 .tp.arrow.hidden.way { background-color: transparent; decorator: image(battle/way_violet.png); }
+/* the twin daggers' bar (docs/gameplay/54): a hint that only wants a click, its states as the arrows'; the line and the marker */
+.tp.arrow.tap { background-color: transparent; decorator: image(battle/tap_grey.png); }
+.tp.arrow.now.tap { background-color: transparent; decorator: image(battle/tap_white.png); }
+.tp.arrow.now.open.tap { background-color: transparent; decorator: image(battle/tap_gold.png); }
+.tp.arrow.cut.tap { background-color: transparent; decorator: image(battle/tap_green.png); }
+.tp.hintline { background-color: #ffffff30; }
+.tp.hintcombo { font-size: 26dp; color: #ffd54a; font-effect: outline(3px #402800); }
+.tp.hintmark { background-color: #ffffff; border-width: 1px; border-color: #402800; }
 .tp.slot    { border-width: 2px; border-color: #ffffff90; }
 .tp.slot.seen { background-color: #c8a0ff; border-color: #c8a0ff; }
 .tp.slot.now  { background-color: #ffd54a; border-color: #ffffff; }

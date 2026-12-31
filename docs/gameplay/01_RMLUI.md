@@ -94,7 +94,7 @@ warning; the debugger shows which.
 - **Game sprites (icons):** from the packed atlas, by name: `<img sprite="coin"/>`, or bound with
   `data-attr-sprite="..."` (the model holds sprite names, `Game::uiSprite`). A document that shows sprites links
   `<link type="text/rcss" href="_atlas.rcss"/>`. That stylesheet is not a file: the game makes it in memory from the
-  atlas it loaded for the map (`Game::uiSpritesheet`), so the UI always matches the map and the art style. When the
+  atlas it loaded for the map (`Game::uiSpritesheet`), so the UI always matches the map. When the
   style changes, the documents reload with the new sheet. `atlas_sprites_test` fails if a sprite name used by the
   code, `assets/data` or an `.rml` is missing from an atlas ([04](../engine/04_ATLAS_TOOL.md)).
 - **Other images:** `src="..."`, relative to the document. Loaded as sRGB, point-sampled.

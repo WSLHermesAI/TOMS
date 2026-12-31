@@ -5,7 +5,6 @@
 #include "title_screen.h"
 #include "game_settings.h"
 #include "localization.h"
-#include "art_styles.h"
 #include <cstdio>
 #include <fstream>
 #include <filesystem>
@@ -366,33 +365,12 @@ int main() {
               "tapping Back on Settings returns to the Menu");
     }
 
-    // ------------------------------------------------- art styles: list + Settings rows + prompt
-    // (Settings > art style; the choice is persisted and applies after a restart)
+    // ------------------------------------------------- settings.json, and the Settings rows after the languages
     {
-        // styles.json parsing: the original is always style 0; bad and duplicate ids are skipped.
-        auto l_vStyles = f_ArtStylesFromJson(nlohmann::json::parse(R"({"styles":[
-            {"id":"dark16","name":{"en":"Dark"}}, {"id":"dark16"}, {"id":"../evil"}, {"id":""}, {"id":"cute"}]})"));
-        CHECK(l_vStyles.size() == 3, "original + 2 valid styles (dup / path / empty ids skipped)");
-        CHECK(l_vStyles[0].m_strId.empty() && l_vStyles[1].m_strId == "dark16" && l_vStyles[2].m_strId == "cute", "style order is kept");
-        CHECK(f_ArtStyleIndex(l_vStyles, "cute") == 2, "artStyleIndex finds a style");
-        CHECK(f_ArtStyleIndex(l_vStyles, "gone") == 0, "an unknown (removed) style falls back to the original");
-        CHECK(f_ArtStylesFromJson(nlohmann::json()).size() == 1, "no styles.json = only the original");
-
-        // The shipped list, when present (the test runs in assets/): every listed style has its cooked atlas (the raw
-        // PNGs are in art_raw/, not shipped).
-        std::ifstream l_oShipped("media/styles/styles.json");
-        if (l_oShipped) {
-            auto l_vList = f_ArtStylesFromJson(nlohmann::json::parse(l_oShipped, nullptr, false));
-            for (size_t l_nI = 1; l_nI < l_vList.size(); l_nI++)
-                CHECK(std::filesystem::is_regular_file("media/styles/" + l_vList[l_nI].m_strId + "/atlas/game.atlas"),
-                      "every style in media/styles/styles.json has its atlas");
-        }
-
-        // Settings persistence round trip.
         sGameSettings l_oS;
-        l_oS.m_strArtStyle = "dark16";
-        CHECK(f_GameSettingsFromJson(f_ToJson(l_oS)).m_strArtStyle == "dark16", "artStyle survives settings.json");
-        CHECK(f_GameSettingsFromJson(nlohmann::json::object()).m_strArtStyle.empty(), "a missing artStyle = original");
+        // the art styles were taken out on 2026-12-31: a settings file from before still loads, its line dropped
+        l_oS = f_GameSettingsFromJson(nlohmann::json{{"language", "en"}, {"artStyle", "dark16"}});   // name-ok: the old file's words
+        CHECK(l_oS.m_strLanguage == "en" && !f_ToJson(l_oS).contains("artStyle"), "an old settings.json with an art style loads");   // name-ok
         // System > Debug: gameplay's settings (docs/gameplay/29 §2): kept as written; none written when nothing changed
         l_oS.m_jGameplayDebug = {{"viewMode", "firstPerson"}, {"camera", {{"eyeHeight", 2.5}, {"back", 1.75}}}};   // name-ok: the file's own words
         CHECK(f_GameSettingsFromJson(f_ToJson(l_oS)).m_jGameplayDebug == l_oS.m_jGameplayDebug, "gameplayDebug survives settings.json");
@@ -401,60 +379,40 @@ int main() {
 
         cTitleScreen l_oT;
         l_oT.f_SetLanguageCount(2);
-        l_oT.f_SetStyleCount(1);
-        CHECK(l_oT.f_SettingsRowCount() == 2, "only the original style: no style rows on Settings");
-        l_oT.f_SetStyleCount(3);
-        CHECK(l_oT.f_SettingsRowCount() == 5, "3 styles: 2 language rows + 3 style rows");
+        CHECK(l_oT.f_SettingsRowCount() == 2, "2 language rows");
         l_oT.f_Open();
         l_oT.f_SetPage(eTitlePage::Settings);
+        eTitleAction l_eA = eTitleAction::None;
 
-        // A style row (row 2+ = style index row-2) asks first, with no change yet.
-        eTitleAction l_eA = l_oT.f_ClickRow(3);
-        CHECK(l_eA == eTitleAction::AskStyleChange && l_oT.f_StyleConfirmOpen() && l_oT.f_StyleConfirmIndex() == 1,
-              "tapping a style row opens the restart prompt for that style");
-        CHECK(l_oT.f_StyleIndex() == 0 && !l_oT.f_LanguageConfirmOpen(), "nothing changes while the prompt is up");
-        CHECK(l_oT.f_ClickRow(0) == eTitleAction::None, "rows ignore taps while the prompt is up");
-        l_eA = l_oT.f_AnswerConfirm(false);
-        CHECK(l_eA == eTitleAction::DismissStyleConfirm && l_oT.f_StyleIndex() == 0, "No keeps the current style");
-
-        l_oT.f_ClickRow(4);
-        l_eA = l_oT.f_Cancel();
-        CHECK(l_eA == eTitleAction::DismissStyleConfirm && !l_oT.f_StyleConfirmOpen() && l_oT.f_Page() == eTitlePage::Settings,
-              "Esc closes the prompt and stays on Settings");
-
-        l_oT.f_ClickRow(4);
-        l_eA = l_oT.f_AnswerConfirm(true);
-        CHECK(l_eA == eTitleAction::SetArtStyle && l_oT.f_StyleIndex() == 2, "Yes chooses the style (caller persists it)");
-
-        // The web's Download quality rows (docs/engine/32 §7) come after the styles; one alone = no rows.
+        // The web's Download quality rows (docs/engine/32 §7) come after the languages; one alone = no rows.
         l_oT.f_SetQualityRows(1, 0);
-        CHECK(l_oT.f_QualityCount() == 0 && l_oT.f_SettingsRowCount() == 5, "one quality alone: no rows");
+        CHECK(l_oT.f_QualityCount() == 0 && l_oT.f_SettingsRowCount() == 2, "one quality alone: no rows");
         l_oT.f_SetQualityRows(3, 0);
-        CHECK(l_oT.f_SettingsRowCount() == 8, "2 language + 3 style + 3 quality rows");
-        CHECK(l_oT.f_ClickRow(5) == eTitleAction::None && !l_oT.f_QualityConfirmOpen(), "the quality in use: nothing to ask");
-        l_eA = l_oT.f_ClickRow(7);
+        CHECK(l_oT.f_SettingsRowCount() == 5, "2 language + 3 quality rows");
+        CHECK(l_oT.f_ClickRow(2) == eTitleAction::None && !l_oT.f_QualityConfirmOpen(), "the quality in use: nothing to ask");
+        l_eA = l_oT.f_ClickRow(4);
         CHECK(l_eA == eTitleAction::AskQualityChange && l_oT.f_QualityConfirmOpen() && l_oT.f_QualityConfirmRow() == 2,
               "another quality asks first (the game restarts)");
         CHECK(l_oT.f_AnswerConfirm(false) == eTitleAction::DismissQualityConfirm && l_oT.f_QualityRow() == 0, "No keeps the quality");
-        l_oT.f_ClickRow(6);
+        l_oT.f_ClickRow(3);
         CHECK(l_oT.f_Cancel() == eTitleAction::DismissQualityConfirm && l_oT.f_Page() == eTitlePage::Settings, "Esc closes it, stays on Settings");
-        l_oT.f_ClickRow(6);
+        l_oT.f_ClickRow(3);
         CHECK(l_oT.f_AnswerConfirm(true) == eTitleAction::SetQuality && l_oT.f_QualityRow() == 1, "Yes chooses it (caller saves, relaunches)");
         // Settings > Graphics (docs/engine/27): rows after the qualities; each one acts at once (no prompt).
         l_oT.f_SetGraphicsRows(6);
-        CHECK(l_oT.f_SettingsRowCount() == 14, "2 language + 3 style + 3 quality + 6 graphics rows");
-        CHECK(l_oT.f_ClickRow(9) == eTitleAction::CycleGraphics && l_oT.f_GraphicsRow() == 1 && !l_oT.f_AnyConfirmOpen(),
+        CHECK(l_oT.f_SettingsRowCount() == 11, "2 language + 3 quality + 6 graphics rows");
+        CHECK(l_oT.f_ClickRow(6) == eTitleAction::CycleGraphics && l_oT.f_GraphicsRow() == 1 && !l_oT.f_AnyConfirmOpen(),
               "a graphics row: its option's next choice, no prompt");
-        CHECK(l_oT.f_ClickRow(7) == eTitleAction::AskQualityChange, "the last quality row is still one");
+        CHECK(l_oT.f_ClickRow(4) == eTitleAction::AskQualityChange, "the last quality row is still one");
         l_oT.f_Cancel();
         l_oT.f_SetControlsRow(true);   // Controls: the last row (docs/gameplay/46)
-        CHECK(l_oT.f_SettingsRowCount() == 15 && l_oT.f_ClickRow(14) == eTitleAction::OpenControls, "the last row opens Controls");
-        CHECK(l_oT.f_ClickRow(13) == eTitleAction::CycleGraphics && l_oT.f_GraphicsRow() == 5, "the last graphics row is still one");
+        CHECK(l_oT.f_SettingsRowCount() == 12 && l_oT.f_ClickRow(11) == eTitleAction::OpenControls, "the last row opens Controls");
+        CHECK(l_oT.f_ClickRow(10) == eTitleAction::CycleGraphics && l_oT.f_GraphicsRow() == 5, "the last graphics row is still one");
         l_oT.f_SetControlsRow(false);
         l_oT.f_SetGraphicsRows(0);
         l_oT.f_SetQualityRows(3, -1, 1u << 2);   // custom; only the last needs other files
-        CHECK(l_oT.f_QualityRow() == -1 && l_oT.f_ClickRow(5) == eTitleAction::SetQuality && l_oT.f_QualityRow() == 0, "a level that needs no restart: at once");
-        CHECK(l_oT.f_ClickRow(7) == eTitleAction::AskQualityChange && l_oT.f_Cancel() == eTitleAction::DismissQualityConfirm, "the one that does asks first");
+        CHECK(l_oT.f_QualityRow() == -1 && l_oT.f_ClickRow(2) == eTitleAction::SetQuality && l_oT.f_QualityRow() == 0, "a level that needs no restart: at once");
+        CHECK(l_oT.f_ClickRow(4) == eTitleAction::AskQualityChange && l_oT.f_Cancel() == eTitleAction::DismissQualityConfirm, "the one that does asks first");
         l_oT.f_SetQualityRows(0, 0);
 
         // Never chosen: the question comes before the run starts, then the run does (docs/engine/32 §7).
@@ -474,17 +432,16 @@ int main() {
             CHECK(l_oQ.f_ClickRow(0) == eTitleAction::NewGame, "asked once only");
         }
 
-        // A language row still opens the language prompt, not the style one.
+        // A language row still opens the language prompt.
         l_eA = l_oT.f_ClickRow(1);
-        CHECK(l_eA == eTitleAction::AskLanguageChange && !l_oT.f_StyleConfirmOpen(), "language rows are unaffected");
+        CHECK(l_eA == eTitleAction::AskLanguageChange && l_oT.f_LanguageConfirmOpen(), "language rows are unaffected");
         l_oT.f_Cancel();
 
-        // Keyboard: the cursor walks languages then styles, and wraps.
+        // Keyboard: the cursor walks the languages, then the qualities, and wraps.
+        l_oT.f_SetQualityRows(3, 0);
         l_oT.f_SetPage(eTitlePage::Settings);
         for (int l_iI = 0; l_iI < 4; l_iI++) l_oT.f_MoveVertical(1);
-        CHECK(l_oT.f_SettingsSelection() == (l_oT.f_LanguageIndex() + 4) % 5, "the cursor reaches the style rows");
-        l_oT.f_SetStyleIndex(7);
-        CHECK(l_oT.f_StyleIndex() == 2, "an out-of-range style index is ignored");
+        CHECK(l_oT.f_SettingsSelection() == (l_oT.f_LanguageIndex() + 4) % 5, "the cursor reaches the quality rows");
     }
 
     {   // the song's row (docs/gameplay/52): the last of the menu, its question

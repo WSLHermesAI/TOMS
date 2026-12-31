@@ -171,7 +171,7 @@ std::string cGameUi::f_ReloadIfChanged() {
 
 void cGameUi::f_Sync() {
     if (!m_pCtx || !m_pGame) return;
-    if (m_pGame->f_SpriteAtlasRevision() != m_iSpriteRevision) {   // another art style: new sheet, reload
+    if (m_pGame->f_SpriteAtlasRevision() != m_iSpriteRevision) {   // another atlas loaded: new sheet, reload
         f_PublishSprites();
         f_Reload();
     }

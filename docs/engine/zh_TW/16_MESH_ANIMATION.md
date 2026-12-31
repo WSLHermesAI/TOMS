@@ -11,7 +11,7 @@
 
 狀態（2026-10-22）：計畫（第 6 節）的第 1–4 步**已完成**，動畫編輯器也有對應的工具（第 7 節）：算圖器能畫三角網格，
 sprite 有從 alpha 切出的網格，片段以蒙皮與變形晶格彎曲它們。第 5 步進行中：動畫工具把片段需要的網格加進它的圖集旁的
-網格檔，沒有網格的蒙皮 sprite 會被回報；第 1 部分 `tools/refresh_meshes.py` 在圖集改變後更新每個圖集（包括美術風格）的
+網格檔，沒有網格的蒙皮 sprite 會被回報；第 1 部分 `tools/refresh_meshes.py` 在圖集改變後更新每個圖集的
 網格，第 2 部分動作範本替節點寫出呼吸、擺動或點頭的關鍵影格（兩者都在 2026-10-22 完成），第 3 部分編輯器的權重模式
 以熱度圖顯示骨頭的權重並可手繪（2026-10-23 完成）。第 6 步暫時略過。擁有者的決定在第 8 節。編輯器的逐步教學（蒙皮、晶格、權重手繪）在 [17_SKINNING_TUTORIAL.md](17_SKINNING_TUTORIAL.md)。
 
@@ -35,7 +35,7 @@ TOMS 的 `.anim`（docs/engine/05）原本就有第一樣：一棵節點樹，�
 |---|---|---|
 | FM79979 `Core/GameplayUT/Render/Morphing` + `2DMesh`（約 800 行）與 `TextureEditor/PI`（編輯器） | 把 sprite 切成三角形（手放的點做一般的 Delaunay）；每個頂點有自己的**絕對**位置關鍵影格，只有線性；CPU 每格內插每個頂點。檔案為 `.pi` + `.ti` + `.mx` + `.mb` | 取它的構想，不取程式碼。執行時有四個錯誤：結束時間從未設定；速度乘了兩次；「反向」沒有作用；沒有關鍵影格的頂點會縮到 (0, 0)。編輯器的關鍵影格最佳化會把「停住」變成緩慢漂移。關鍵影格綁在一個網格上，所以形狀改變的 sprite 會失去動畫 |
 | `D:\Work\morphing` | 只有 2020 年那個格式的範例資料（`666`、`4545`、`222`、`999`；缺 `222.pi`） | 若要匯入舊格式，可當測試輸入 |
-| TOMS `.anim` + `tools/anim`（Qt） | 節點樹、關鍵影格、緩動、PoseCache、MPDI 匯入；圖集 id 在繪製時才查，所以換一個圖集（美術風格）也能畫同一個片段 | 本設計的基礎 |
+| TOMS `.anim` + `tools/anim`（Qt） | 節點樹、關鍵影格、緩動、PoseCache、MPDI 匯入；圖集 id 在繪製時才查，所以換一個圖集也能畫同一個片段 | 本設計的基礎 |
 | TOMS 算圖器（bgfx） | 第 1 步之前：只有四角的四邊形 | 第 1 步加上了三角網格 |
 
 ## 3. 一張圖看懂設計
@@ -95,7 +95,7 @@ sprite（圖集區域）  --第 2 步-->  網格：從 sprite 的 alpha 切出�
   `golem@6x8`。所以一個 sprite 可以有多個網格，每種格子一個，由所有要用它的片段共用。繪製時以
   `AtlasSet::findMesh(ref, node)` 在 sprite 來源圖集的網格檔中找到節點的網格（`AtlasSet::meshKeyFor(ref, node)` 給出它的鍵）。
 - 頂點以 sprite 原圖（未裁切）像素計（x 向右，y 從左上向下）。UV 不存，繪製時由區域算出，所以重新打包或裁切圖集
-  不會讓網格失效。UV 會被限制在區域內，所以從別的打包或美術風格切出的網格不會取樣到相鄰的 sprite：它只是沿用
+  不會讓網格失效。UV 會被限制在區域內，所以從別的打包切出的網格不會取樣到相鄰的 sprite：它只是沿用
   切割時的輪廓。
 - **`"version"` 一定是第一個鍵**，也就是檔頭：檔案的格式版本（`kSpriteMeshVersion`，目前為 1）。沒有版本，或版本比這個
   建置能讀的還新，都是錯誤，所以舊版遊戲不會誤讀新檔案。
@@ -103,16 +103,14 @@ sprite（圖集區域）  --第 2 步-->  網格：從 sprite 的 alpha 切出�
   其他片段的網格會保留，`"hand"` 網格也會保留。
 - **不用編輯器：** `anim_editor --headless meshes <file.anim>... [--atlas [<id>=]<file.atlas>]... [--bin|--text]
   [--check] [--prune]` 把片段的網格加進它們用到的每個圖集的網格檔，從該圖集的像素切出。
-  - `--atlas` 取代每個檔案的圖集清單，例如美術風格的副本：
-    `--atlas game=assets/media/styles/dark16/atlas/game.atlas` 寫出 `styles/dark16/atlas/game.mesh.json`，從 dark16 的
-    像素切出。
+  - `--atlas` 取代每個檔案的圖集清單（`<id>=<file.atlas>`），網格從那個圖集的像素切出。
   - `--prune`：每個網格檔正好只留下所給片段檔需要的網格。一個片段無法知道其他片段用了什麼，所以修剪是另外明確執行的
     步驟，要給完整的片段清單。
   - `--check` 不寫檔：缺少需要的網格或網格已過時，或（加上 `--prune` 時）檔案中有清單上的片段都沒用到的網格時，以 1 結束。
   - `--default-atlas [<id>=]<file.atlas>`：沒有寫明圖集的片段所用的圖集清單（遊戲用它的 sprite 圖集畫這些片段）。
   - `--map <from.atlas>=<to.atlas>`：片段用到某個圖集的地方，都換成另一個圖集。
-- **圖集改變後**（`atlaspack build art_raw/atlas/game.atlasproj --all-variants`、新的 AI sprite、換皮的美術風格）：
-  執行 `python tools/refresh_meshes.py`（第 7 節第 5 步）。它會更新每個網格檔，包括美術風格的。
+- **圖集改變後**（`atlaspack build art_raw/atlas/game.atlasproj`、新的 AI sprite）：
+  執行 `python tools/refresh_meshes.py`（第 7 節第 5 步）。它會更新每個網格檔。
 - 讀取兩種形式都接受。寫出時沿用檔案原本的形式；新檔案用二進位；`--bin` 或 `--text` 可指定。**出貨用二進位**
   （2026-10-22，擁有者的選擇）：以 260 個 32 × 32 的 sprite 量測，純文字解析需 3.7 ms，JSON + `.bin` 需 0.8 ms
   （約快 5 倍，release 建置）。純文字仍適合閱讀網格或手寫網格。
@@ -169,8 +167,8 @@ sprite（圖集區域）  --第 2 步-->  網格：從 sprite 的 alpha 切出�
 
 - **載入。** `AtlasRes::load`（資源快取）讀取每個圖集旁的 `<atlas>.mesh.json`（以及它的 `.bin`；
   `res::readMeshFile(spriteMeshPath(path))`）到 `AtlasRes::meshes()`；`AtlasList` 把它們交給 `AtlasSet::Entry::meshes`。
-  `AnimRes` 沒有自己的網格：它的片段透過圖集找到網格。遊戲自己的 sprite 圖集（由遊戲提供，跟著美術風格）載入目前風格
-  圖集旁的網格檔，沒有時改用原始美術的 `media/atlas/game.mesh.json`。沒有檔案就沒有網格；壞掉的檔案會記錄下來，它的
+  `AnimRes` 沒有自己的網格：它的片段透過圖集找到網格。遊戲自己的 sprite 圖集（由遊戲提供）載入
+  它旁邊的網格檔 `media/atlas/game.mesh.json`。沒有檔案就沒有網格；壞掉的檔案會記錄下來，它的
   sprite 以四邊形繪製。沒有網格的蒙皮 sprite 仍會畫出，以平的四邊形，載入時每個 sprite 印一行 `[res]` 警告；沒有網格的
   變形 sprite 仍會彎曲，用一般格子。動畫編輯器載入每個圖集的網格檔，並加入它的片段需要的網格（第 7 節第 5 步）。
 - **繪製。**
@@ -185,9 +183,7 @@ sprite（圖集區域）  --第 2 步-->  網格：從 sprite 的 alpha 切出�
   （render_iface.h）會擋掉壞掉的網格。
 - **成本。** 蒙皮是每格每個頂點的 CPU 工作（golem：25 個頂點 × 3 根骨頭），每個蒙皮網格是一次繪製呼叫。畫面上
   有幾個角色沒問題；同時有許多蒙皮怪物時，網格需要合批（以後）。
-- **美術風格。** 美術風格換掉圖集，也一併換掉旁邊的網格檔（`assets/media/styles/<id>/atlas/game.mesh.json`，由
-  `tools/refresh_meshes.py` 從該風格自己的像素寫出）；片段不變。沒有網格檔的風格使用原始美術的網格：UV 來自該風格的區域並限制在區域內，所以不會取樣到相鄰的 sprite，但保持原始的
-  輪廓（見已知限制）。
+
 
 ## 6. 計畫
 
@@ -298,14 +294,10 @@ sprite（圖集區域）  --第 2 步-->  網格：從 sprite 的 alpha 切出�
 
 *第 1 部分——流程：`tools/refresh_meshes.py`*
 
-- 圖集改變後執行它：`atlaspack build art_raw/atlas/game.atlasproj --all-variants`、新的 AI sprite（docs/engine/14），
-  或換皮的美術風格（docs/engine/03）。
+- 圖集改變後執行它：`atlaspack build art_raw/atlas/game.atlasproj`、新的 AI sprite（docs/engine/14）。
 - 它讀取 `assets/`、`tests/smoke/` 與 `docs/examples/` 底下的每個 `.anim`，並執行
   `anim_editor --headless meshes <所有片段> --default-atlas game=assets/media/atlas/game.atlas --prune`：基本圖集的
   網格檔正好只有片段需要的網格。
-- 接著對每個美術風格 `assets/media/styles/<id>/atlas/game.atlas`，加上 `--map assets/media/atlas/game.atlas=<風格的圖集>`
-  再執行一次：寫出該風格自己的 `game.mesh.json`，從它自己的像素切出。`assets/media/styles/dark16/atlas/game.mesh.json`
-  + `.bin` 就是這樣產生的。
 - `python tools/refresh_meshes.py --check` 不寫檔：任何網格檔過時就以 1 結束。`--anim-editor <exe>` 指定動畫編輯器
   （預設：找到的第一個建置）。
 
@@ -321,7 +313,7 @@ sprite（圖集區域）  --第 2 步-->  網格：從 sprite 的 alpha 切出�
 
 | 測試 | 檢查內容 |
 |---|---|
-| `anim.meshes_up_to_date` | `python tools/refresh_meshes.py --check --anim-editor <anim_editor>`（只在找得到 Python 3 時）：每個圖集的網格檔（包括美術風格的）正好只有片段需要的網格，而且是重新切割的結果 |
+| `anim.meshes_up_to_date` | `python tools/refresh_meshes.py --check --anim-editor <anim_editor>`（只在找得到 Python 3 時）：每個圖集的網格檔正好只有片段需要的網格，而且是重新切割的結果 |
 | `anim.recipes` | `tools/anim/tests/anim_recipes_test.cpp`：每個範本的關鍵影格與形狀、範圍外的關鍵影格保留、片段長度變長、骨頭範本從每根骨頭的靜止角度起算、拒絕的情況、寫出的檔案讀回相同（docs/engine/06 §7） |
 | `anim.recipe_headless` | `--headless recipe --list`；把 breathe 與 nod 寫進蒙皮 golem 的副本；對沒有蒙皮的骨頭套用骨頭範本會被拒絕；結果通過 `--headless check` |
 | `anim.editor_selftest`（範本部分） | 在 golem 上套用 breathe 與 nod，各是一個復原步驟；在 hip 上套用 swing 會被拒絕 |
@@ -364,9 +356,7 @@ sprite（圖集區域）  --第 2 步-->  網格：從 sprite 的 alpha 切出�
 - 網格的頂點還不能手動拖曳；網格格數只能讓它變粗或變細。形狀改變請用晶格。
 - 晶格在節點自己的座標中顯示與拖曳。蒙皮節點的骨頭在那裡不會套用，所以請在骨頭靜止時拖曳晶格。
 - 旋轉的圖集區域沒有網格。TOMS 的圖集目前不旋轉。
-- 美術風格的網格檔由 `tools/refresh_meshes.py` 產生。沒有網格檔的風格（加入後還沒執行過這個腳本）使用原始美術的
-  `game.mesh.json`：它的 UV 限制在 sprite 的區域內，所以不會取樣到相鄰的 sprite，但它沿用原始的輪廓，而不是該風格
-  自己的輪廓。
+
 
 ## 8. 擁有者的決定（2026-10-21）
 

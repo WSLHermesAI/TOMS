@@ -112,7 +112,7 @@ if(NOT WEB AND NOT ANDROID)
     # rules, no Qt, unit.stage_core_test) and, with Qt, stage_event_editor on the game's renderer.
     add_subdirectory(tools/stage_event_editor)
     if(TOMS_BUILD_TESTS)
-        # The project opens from its cooked atlas alone, and the art styles' atlases match what it builds.
+        # The project opens from its cooked atlas alone, and the atlas matches what it builds.
         add_test(NAME atlas.assets_up_to_date
                  COMMAND atlaspack build "${CMAKE_SOURCE_DIR}/art_raw/atlas/game.atlasproj" --all-variants --check --quiet)
         set_tests_properties(atlas.assets_up_to_date PROPERTIES LABELS "unit;atlas" TIMEOUT 60)

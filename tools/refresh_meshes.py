@@ -1,14 +1,12 @@
 """Refresh the sprite meshes beside every atlas the clips use (docs/engine/16_MESH_ANIMATION.md).
 
-Run it after the atlases change: a rebuild (`atlaspack build art_raw/atlas/game.atlasproj --all-variants`), new AI
-sprites (docs/engine/14_AI_SPRITES.md) or a restyled art style (docs/engine/03_ART_STYLES.md). The atlas tool never touches meshes;
+Run it after the atlases change: a rebuild (`atlaspack build art_raw/atlas/game.atlasproj`) or new AI
+sprites (docs/engine/14_AI_SPRITES.md). The atlas tool never touches meshes;
 this cuts them again from the new pixels with the anim editor's headless command:
 
   - every .anim of the game (assets/), of the tests (tests/smoke/) and of the docs' examples is read;
   - the meshes their skinned and deformed nodes need go into <atlas>.mesh.json (+ .mesh.bin) beside each atlas they
-    use, with --prune: what no clip uses any more goes;
-  - each art style (assets/media/styles/<id>/atlas/game.atlas) gets its own game.mesh.json, cut from its own pixels,
-    for the clips that use the game atlas (the game draws a style with it).
+    use, with --prune: what no clip uses any more goes.
 
     python tools/refresh_meshes.py            # write
     python tools/refresh_meshes.py --check    # exit 1 when a mesh file is out of date (a test)
@@ -45,10 +43,6 @@ def clip_files():
     return sorted(set(os.path.normpath(p) for p in out))
 
 
-def style_atlases():
-    return sorted(glob.glob(os.path.join(ROOT, "assets", "media", "styles", "*", "atlas", "game.atlas")))
-
-
 def run(cmd):
     print("> " + " ".join(os.path.relpath(c, ROOT) if os.path.isabs(c) else c for c in cmd), flush=True)
     r = subprocess.run(cmd, cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace")
@@ -72,9 +66,6 @@ def main():
     extra = ["--prune"] + (["--check"] if a.check else [])
     base = [editor, "--headless", "meshes"] + clips + ["--default-atlas", "game=" + GAME_ATLAS] + extra
     worst = run(base)
-    for style in style_atlases():   # the game atlas swapped for the style's copy: its own pixels, its own mesh file
-        code = run(base + ["--map", GAME_ATLAS + "=" + style])
-        worst = max(worst, code)
     if worst == 0:
         print("refresh_meshes: " + ("every mesh file is up to date" if a.check else "done"))
     return worst

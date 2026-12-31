@@ -48,7 +48,7 @@ set(TOMS_UNIT_TESTS
     game/systems/story/mission_test       game/systems/story/run_state_test        game/systems/hero/skill_system_test
     game/systems/ui/player_menu_test   game/systems/floor/stair_links_test  game/systems/floor/floor_index_test
     game/systems/story/story_controller_test   game/systems/story/event_files_test   game/systems/story/event_chain_test   game/systems/story/talk_system_test
-    game/systems/plays/weapon_play_test   game/systems/hero/card_collection_test   game/systems/plays/combo_play_test   game/systems/floor/mini_game_test   game/systems/battle/battle_party_test   game/systems/battle/battle_rules_test   game/systems/plays/touch_play_test   game/systems/plays/key_finger_test   game/systems/plays/play_blocks_test   game/systems/plays/play_types_test   game/systems/plays/circle_symbols_test   game/systems/tower/tower_run_test   game/systems/tower/monster_level_test   game/systems/tower/memory_echo_test   game/systems/hero/weapon_upgrade_test
+    game/systems/plays/weapon_play_test   game/systems/hero/card_collection_test   game/systems/plays/combo_play_test   game/systems/floor/mini_game_test   game/systems/battle/battle_party_test   game/systems/battle/battle_rules_test   game/systems/plays/touch_play_test   game/systems/plays/key_finger_test   game/systems/plays/hint_bar_test   game/systems/plays/play_blocks_test   game/systems/plays/play_types_test   game/systems/plays/circle_symbols_test   game/systems/tower/tower_run_test   game/systems/tower/monster_level_test   game/systems/tower/memory_echo_test   game/systems/hero/weapon_upgrade_test
     game/systems/ui/title_song_test   # the title's song (docs/gameplay/52)
     game/ui/title_screen_test      game/ui/version_label_test   game/audio/audio_ogg_test)
 

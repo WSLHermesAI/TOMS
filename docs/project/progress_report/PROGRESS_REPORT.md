@@ -15,6 +15,12 @@
 
 ## ▶ Next Step
 
+**Special attacks for the wand, the twin daggers and the war hammer, the daggers' new attack, no more art styles** (2026-12-31, night; [DAILY_2026-12-31.md](DAILY_2026-12-31.md)):
+- **Weapons** (docs/gameplay/22 §4.4–4.6, 54): Comet Drop, Shadow Dance, Mountain Breaker; the twin daggers follow a row of arrows and dots, each right one a harder cut.
+- **Taken out:** the art style setting with its pictures and code. **For testing:** every town job at levels 1 to 3 from Visual Studio (docs/gameplay/50 §2.4).
+- Windows, changed-only: 111 of 627 passed; the switched-off ones were not run. Not played by a person. **Online**: web version 53, not tested on the web.
+- **Next:** the owner plays the three weapons, and what still waits below.
+
 **Every rescue and ending as a cut scene, the town built again from ruins, shouts, the title song** (2026-12-31, evening; [DAILY_2026-12-31.md](DAILY_2026-12-31.md)):
 - **Cut scenes** (docs/gameplay/48 §9): all rescues, the choice at the Star, eight endings. Not built: the big moments of §9.4, among them the night raid.
 - **The town** (docs/gameplay/53, 50): ruins at first, 13 missions build it again; three levels for each job; digging ore.

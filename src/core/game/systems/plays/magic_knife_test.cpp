@@ -72,7 +72,7 @@ int main() {
                 CHECK(l_iOpen >= 333, "a point's window is a third of a second or more");
             }
         }
-        CHECK(l_iBars == 6, "the knife, the wand, the daggers, the hammer, bare hands and the default");
+        CHECK(l_iBars == 5, "the knife, the wand, the hammer, bare hands and the default");
     }
     if (g_iFail) { std::printf("magic_knife_test: %d failure(s)\n", g_iFail); return 1; }
     std::printf("magic_knife_test: all passed\n");

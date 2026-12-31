@@ -344,7 +344,7 @@ The other bosses keep the shared attacks but get names of their own, and one of 
 
 - **He shouts with each attack that lands (a miss is silent):** sword 5 shouts, bow 5, heavy weapons 4, magic 4. One is picked at random, never the same
   twice in a row, once for a whole attack (not for each cut of a combo).
-- **Each of the 11 special attacks has its own sound**, and he calls the attack's name in English when it succeeds.
+- **Each of the 14 special attacks has its own sound**, and he calls the attack's name in English when it succeeds.
 - **To change it:** `battle.json` `"heroVoice"` (volume, how many, which weapon uses which group), `special_moves.json`
   `"shout"`. The texts and voices are in `tools/audio/hero_voice.json`: `python tools/audio/make_hero_voice.py` makes them
   again (docs/engine/23 §5). The special attacks' sounds are `ult_*` in `tools/audio/sfx_recipes.json`.

@@ -1,0 +1,8 @@
+{
+  "_comment": "The Apprentice's Wand's special attack (docs/gameplay/22 section 4.4; special_moves.json comet_drop): g at frame 10; 12 taps grow the comet; the introduction, eight small comets and a huge one.",
+  "scene": "battle",
+  "player": { "give": ["wand"], "equip": ["wand"] },
+  "battle": { "enemy": "slime", "hp": 9999, "atk_interval_ms": 60000, "super": true, "play": "weapon" },
+  "test": { "frames": 520, "keys": "g@10", "clicks": "560:560@86,580:560@94,600:560@102,560:560@110,580:560@118,600:560@126,560:560@134,580:560@142,600:560@150,560:560@158,580:560@166,600:560@174" },
+  "expect": { "battleEvents": { "skill": 1, "hit": 9 } }
+}

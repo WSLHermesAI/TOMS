@@ -1,1 +1,0 @@
-{"version":1,"buffers":[{"uri":"game.mesh.bin","byteLength":2000}],"meshes":{"golem":{"source":"alpha","vertexCount":58,"vertices":{"buffer":0,"byteOffset":0},"indexCount":258,"triangles":{"buffer":0,"byteOffset":464}},"slime":{"source":"alpha","vertexCount":60,"vertices":{"buffer":0,"byteOffset":980},"indexCount":270,"triangles":{"buffer":0,"byteOffset":1460}}}}

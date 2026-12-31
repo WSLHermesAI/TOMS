@@ -1,0 +1,19 @@
+{
+  "_comment": "A developer's run (docs/gameplay/50 §2.4): come from the sign of the mine, level 3 is played at once though it is not open: 52 gold for 90 points; the result has the same buttons: level 2.",
+  "scene": "main",
+  "actors3d": true,
+  "developer": true,
+  "player": {
+    "gold": 100
+  },
+  "test": {
+    "frames": 150,
+    "acts": "main_town@5,work_job_mine@30,work_try_level:3@50,finishJob:90@70,work_try_level:2@110"
+  },
+  "expect": {
+    "gold": 152,
+    "tower": {
+      "workPage": 2
+    }
+  }
+}

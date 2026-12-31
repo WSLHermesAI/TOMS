@@ -2,6 +2,7 @@
 """make_cue_icons.py -- draws the pictures of the battle's prompts (docs/gameplay/27 §2.7), from code, no AI:
 
     assets/media/ui/battle/way_<look>.png      which way to swipe (points right; the game turns it): white, gold, red, green, grey, violet
+    assets/media/ui/battle/tap_<look>.png      a hint that only wants a click (the twin daggers): white, gold, green, grey
     assets/media/ui/battle/cue_disc.png        the crest behind the way to dodge; cue_disc_bad.png: swiped wrong
     assets/media/ui/battle/cue_shield.png      guard now
     assets/media/ui/battle/rune_ring.png       the ring that closes on the monster; rune_ring_bad.png, rune_ring_good.png: the tap's answer
@@ -131,6 +132,19 @@ def way(name, colours, halo):
     both = ImageChops.lighter(h, t)
     save(name, stack(blank(s), glow(both, halo, 7, 1.5), flat(grown(both, 5), (16, 14, 34), 235), paint(t, colours), paint(h, colours),
                      flat(mask_of(s, shine).filter(ImageFilter.GaussianBlur(SS)), (255, 255, 255), 150)))
+
+
+def tap(name, colours, halo):
+    """A hint that only wants a click: a full dot in a broken ring, the mark a finger leaves."""
+    s = 128
+    c = (s / 2, s / 2)
+    gaps = mask_of(s, lambda d: [d.polygon(pts([c, (64 + math.cos(a - 0.2) * 90, 64 + math.sin(a - 0.2) * 90), (64 + math.cos(a + 0.2) * 90, 64 + math.sin(a + 0.2) * 90)]), fill=255)
+                                 for a in (math.pi / 4 + k * math.pi / 2 for k in range(4))])
+    ring = ImageChops.subtract(ring_mask(s, 50, 39), gaps)
+    dot = mask_of(s, lambda d: disc(d, c, 23))
+    both = ImageChops.lighter(ring, dot)
+    shine = mask_of(s, lambda d: disc(d, (57, 55), 8))
+    save(name, stack(blank(s), glow(both, halo, 6, 1.3), flat(grown(both, 4), (12, 14, 36), 235), paint(both, colours), flat(shine, (255, 255, 255), 170)))
 
 
 def crest(name, edge, inside, halo):
@@ -345,6 +359,10 @@ def main():
     way('way_green.png', GREEN, (70, 230, 120))
     way('way_grey.png', GREY, (90, 100, 140))
     way('way_violet.png', VIOLET, (170, 110, 255))
+    tap('tap_white.png', WHITE, (120, 190, 255))
+    tap('tap_gold.png', GOLD, (255, 170, 50))
+    tap('tap_green.png', GREEN, (70, 230, 120))
+    tap('tap_grey.png', GREY, (90, 100, 140))
     crest('cue_disc.png', GOLD, (50, 90, 220), (255, 170, 50))
     crest('cue_disc_bad.png', RED, (200, 30, 30), (255, 50, 30))
     shield()

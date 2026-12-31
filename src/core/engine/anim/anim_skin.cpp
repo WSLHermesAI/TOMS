@@ -322,8 +322,7 @@ bool f_MakeSkinnedMesh(const std::vector<sNodePose>& l_vPoses, size_t l_nI, cons
     l_oItem.m_uVertexCount = l_pMesh->f_VertexCount();
     l_oItem.m_uFirstIndex = (uint32_t)l_oOut.m_vIndices.size();
     l_oItem.m_uIndexCount = (uint32_t)l_pMesh->m_vTriangles.size();
-    // The UVs stay inside the region: a mesh cut from another packing or art style (the game's sprite atlas follows the
-    // chosen style, a clip file has one mesh file) must not sample the neighbouring sprites.
+    // The UVs stay inside the region: a mesh cut from another packing must not sample the neighbouring sprites.
     const float l_fDu = (l_pR->m_arrUv[2] - l_pR->m_arrUv[0]) / l_pR->m_iW, l_fDv = (l_pR->m_arrUv[3] - l_pR->m_arrUv[1]) / l_pR->m_iH;
     sSkinRigCache::sRig* l_pRig = nullptr;
     if (l_bCachable && l_oB.m_vBoneRest.size() <= 16) {   // keep what the next frames need

@@ -22,7 +22,6 @@ nlohmann::json f_ToJson(const sGameSettings& l_oS) {
     l_jJ[toms::field::g_pszLanguage] = l_oS.m_strLanguage;
     l_jJ[toms::field::g_pszSlotCount] = l_oS.m_iSlotCount;
     l_jJ[toms::field::g_pszUiFontScale] = l_oS.m_fUiFontScale;
-    l_jJ[toms::field::g_pszArtStyle] = l_oS.m_strArtStyle;
     if (!l_oS.m_strPlayerLook.empty()) l_jJ[toms::field::g_pszPlayerLook] = l_oS.m_strPlayerLook;
     l_jJ[toms::field::g_pszParticleGpuThreshold] = l_oS.m_iParticleGpuThreshold;
     l_jJ[toms::field::g_pszReduceEffects] = l_oS.m_bReduceEffects;
@@ -57,7 +56,6 @@ sGameSettings f_GameSettingsFromJson(const nlohmann::json& l_jJ) {
     float l_fFs = l_jJ.value(toms::field::g_pszUiFontScale, 1.5f);
     if (l_fFs < 0.5f || l_fFs > 4.0f) l_fFs = 1.5f;
     l_oS.m_fUiFontScale = l_fFs;
-    l_oS.m_strArtStyle = l_jJ.value(toms::field::g_pszArtStyle, std::string());
     l_oS.m_strPlayerLook = l_jJ.value(toms::field::g_pszPlayerLook, std::string());
     l_oS.m_iParticleGpuThreshold = std::max(0, l_jJ.value(toms::field::g_pszParticleGpuThreshold, g_iDefaultParticleGpuThreshold));
     l_oS.m_bReduceEffects = l_jJ.value(toms::field::g_pszReduceEffects, false);

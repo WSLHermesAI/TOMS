@@ -56,7 +56,7 @@ tools/web/file_plan.py (web_parts.json)     toms_game.data = the core, with web_
 - **may be downloaded** (`downloadable`): `actors3d/` (with smaller pictures: `pack_glb.py`, [29](29_3D_HERO.md) §8), `anim/`, `atlas/`, `battle3d/`, `fx/`, `models/`, `music/`, `sfx/`, `stage3d/`;
 - **always in the core** (`core`): the map's atlas (`atlas/game`, every map icon, Q149), `atlas/fx`, the clips the
   game loads at start;
-- everything else is in the core: the data, `resources.json`, the UI documents and their pictures, the art styles.
+- everything else is in the core: the data, `resources.json`, the UI documents and their pictures.
 
 **The parts** (`needs` in the list; `toms::download_part` in `game_names.h`):
 

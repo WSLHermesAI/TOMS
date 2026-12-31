@@ -328,7 +328,7 @@
 ### 9.3 主角的喊聲，以及每個絕招的音效（擁有者，2026-12-31 完成）
 
 - **每次命中的攻擊都會喊一聲（沒打中就不喊）：**劍 5 種、弓 5 種、重武器 4 種、魔法 4 種。隨機挑一種，不會連續兩次相同；一次攻擊只喊一聲（連擊的每一刀不會各喊一次）。
-- **11 個絕招各有自己的音效**，成功時主角會用英文喊出招式名稱。
+- **14 個絕招各有自己的音效**，成功時主角會用英文喊出招式名稱。
 - **要修改：**`battle.json` 的 `"heroVoice"`（音量、數量、哪種武器用哪一組）、`special_moves.json` 的 `"shout"`。
   台詞和聲音在 `tools/audio/hero_voice.json`，用 `python tools/audio/make_hero_voice.py` 重做（docs/engine/23 §5）。
   絕招音效是 `tools/audio/sfx_recipes.json` 裡的 `ult_*`。
