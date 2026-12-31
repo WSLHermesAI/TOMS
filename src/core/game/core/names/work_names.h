@@ -21,19 +21,32 @@ inline constexpr const char g_pszRescued[]    = "rescued";      // a quest: open
 inline constexpr const char g_pszLogs[]       = "logs";         // chop: how many; good: the green part, first and last log; perfect: its middle; swingMs: there and back
 inline constexpr const char g_pszSwingMs[]    = "swingMs";
 inline constexpr const char g_pszLimitMs[]    = "limitMs";
-inline constexpr const char g_pszPush[]       = "push";         // water ("lean": how fast a tilt grows): the bumps; steer: the player's; safe: tilt with no spill; spill: a second
+inline constexpr const char g_pszPush[]       = "push";         // water ("lean": how fast a tilt grows): the wind; steer: the player's; safe: tilt with no spill, the share of the bar that is green; spill: a second
 inline constexpr const char g_pszSteer[]      = "steer";
 inline constexpr const char g_pszSafe[]       = "safe";
 inline constexpr const char g_pszSpill[]      = "spill";
 inline constexpr const char g_pszFallMs[]     = "fallMs";       // fruit ("everyMs": one falls): how long; golden, rotten: how many of them are
 inline constexpr const char g_pszGolden[]     = "golden";
 inline constexpr const char g_pszRotten[]     = "rotten";
-inline constexpr const char g_pszBlows[]      = "blows";        // the harder levels (docs/gameplay/50 §2.2). chop: how many a log takes ("hold": held and let go)
-inline constexpr const char g_pszMoment[]     = "moment";       // water, fruit: to be answered in time (job_moment.h): hold, firstMs, everyMs, runMs [slow, fast], good, perfect
+inline constexpr const char g_pszBlows[]      = "blows";        // chop (docs/gameplay/50 §2.2): how many a log takes ("hold": held and let go)
+inline constexpr const char g_pszMoment[]     = "moment";       // fruit: to be answered in time (job_moment.h): hold, firstMs, everyMs, runMs [slow, fast], good, perfect
 inline constexpr const char g_pszFirstMs[]    = "firstMs";
 inline constexpr const char g_pszRunMs[]      = "runMs";
-inline constexpr const char g_pszJolt[]       = "jolt";         // water: a stumble's push, and the share of the water it costs
-inline constexpr const char g_pszTrip[]       = "trip";
+inline constexpr const char g_pszWindMs[]     = "windMs";       // water: the wind blows one way so long [shortest, longest]; "hint": an arrow shows its way
+inline constexpr const char g_pszRocks[]      = "rocks";        // mine: how many stand at once (3 to 5); opened: so many for 100 points
+inline constexpr const char g_pszOpened[]     = "opened";
+inline constexpr const char g_pszTaps[]       = "taps";         // ... to open one; heatTaps: so many without a pause and it blows up; cool: its heat lost a second, left alone
+inline constexpr const char g_pszHeatTaps[]   = "heatTaps";
+inline constexpr const char g_pszCool[]       = "cool";
+inline constexpr const char g_pszSpotTaps[]   = "spotTaps";     // ... the marked place moves after so many; 0: it stays
+inline constexpr const char g_pszKegMs[]      = "kegMs";        // ... between two powder kegs; kegStayMs: how long one stands
+inline constexpr const char g_pszKegStayMs[]  = "kegStayMs";
+inline constexpr const char g_pszAnimals[]    = "animals";      // hunt ("count" of them): which (work_art); they stop so long, cross the whole field so fast [first, last one]
+inline constexpr const char g_pszStandMs[]    = "standMs";
+inline constexpr const char g_pszCrossMs[]    = "crossMs";
+inline constexpr const char g_pszWaitMs[]     = "waitMs";       // ... before the next one [shortest, longest]; quickMs: hit so soon, it counts fully; reloadMs: until the next arrow
+inline constexpr const char g_pszQuickMs[]    = "quickMs";
+inline constexpr const char g_pszReloadMs[]   = "reloadMs";
 inline constexpr const char g_pszShower[]     = "shower";       // fruit: how many fall when the branch is shaken in time
 inline constexpr const char g_pszFindCount[]  = "findCount";    // a level: how many things are found at it
 inline constexpr const char g_pszLevelScore[] = "levelScore";   // the next level opens after "levelGood" goes over this score, or after "levelPlays" goes
@@ -46,11 +59,12 @@ inline constexpr const char g_pszWorkPage[]   = "workPage";     // a scenario: s
 inline constexpr const char g_pszWorkRows[]   = "workRows";     // a scenario: the board shows at least so many rows
 }  // namespace toms::field
 
-namespace toms::town_job {   // the three plays (job_play.h), "play" in town_work.json
+namespace toms::town_job {   // the plays (job_play.h), "play" in town_work.json
 inline constexpr const char g_pszChop[]  = "chop";
 inline constexpr const char g_pszWater[] = "water";
 inline constexpr const char g_pszFruit[] = "fruit";
 inline constexpr const char g_pszMine[]  = "mine";
+inline constexpr const char g_pszHunt[]  = "hunt";
 inline constexpr const char g_pszDefeat[] = "defeat";   // no play: a quest's goal, so many monsters beaten in the tower
 }  // namespace toms::town_job
 
@@ -80,7 +94,7 @@ inline constexpr const char g_pszWorkEvent[] = "work_";              // the boar
 inline constexpr const char g_pszWorkJob[]   = "work_job_";          // ... + a job's id: that job at once (a sign in the town)
 }  // namespace toms::key_prefix
 
-namespace toms::work_art {   // the pictures in atlas/work.atlas (tools/art/make_work_art.py); the last four are drawn as bars (job_view.cpp)
+namespace toms::work_art {   // the pictures in atlas/work.atlas (tools/art/make_work_art.py); the last five are drawn as bars (job_view.cpp)
 inline constexpr const char g_pszStump[]       = "stump";
 inline constexpr const char g_pszLog[]         = "log";
 inline constexpr const char g_pszLogLeft[]     = "log_left";
@@ -99,7 +113,18 @@ inline constexpr const char g_pszGoldenApple[] = "golden";
 inline constexpr const char g_pszRottenApple[] = "rotten";
 inline constexpr const char g_pszBasket[]      = "basket";
 inline constexpr const char g_pszBasketFront[] = "basket_front"; // over what lies in it
-inline constexpr const char g_pszStone[]       = "stone";
+inline constexpr const char g_pszKeg[]         = "keg";
+inline constexpr const char g_pszRabbit[]      = "rabbit";
+inline constexpr const char g_pszPheasant[]    = "pheasant";
+inline constexpr const char g_pszDeer[]        = "deer";
+inline constexpr const char g_pszFox[]         = "fox";
+inline constexpr const char g_pszBoar[]        = "boar";
+inline constexpr const char g_pszWolf[]        = "wolf";
+inline constexpr const char g_pszBow[]         = "bow";
+inline constexpr const char g_pszShaft[]       = "shaft";        // an arrow for the bow
+inline constexpr const char g_pszArrow[]       = "arrow";        // the wind's
+inline constexpr const char g_pszRing[]        = "ring";         // the place to tap
+inline constexpr const char g_pszSparkle[]     = "star";
 inline constexpr const char g_pszShadow[]      = "shadow";
 inline constexpr const char g_pszGlow[]        = "glow";         // light, added
 inline constexpr const char g_pszBar[]         = "bar";          // a rounded bar, its middle stretched
@@ -108,6 +133,7 @@ inline constexpr const char g_pszTrack[]       = "track";        // a bar, its g
 inline constexpr const char g_pszGood[]        = "good";
 inline constexpr const char g_pszPerfect[]     = "perfect";
 inline constexpr const char g_pszMark[]        = "mark";
+inline constexpr const char g_pszHot[]         = "hot";          // how near a rock is to blowing up
 }  // namespace toms::work_art
 
 namespace toms::work_fx {   // fx/town_work.particle (tools/art/make_work_fx.py)
@@ -131,6 +157,11 @@ inline constexpr const char g_pszCatch[]       = "catch";
 inline constexpr const char g_pszGoldenCatch[] = "golden_catch";
 inline constexpr const char g_pszRottenCatch[] = "rotten_catch";
 inline constexpr const char g_pszGround[]      = "ground";
+inline constexpr const char g_pszHit[]         = "hit";
+inline constexpr const char g_pszSteam[]       = "steam";
+inline constexpr const char g_pszBoom[]        = "boom";
+inline constexpr const char g_pszBlast[]       = "blast";
+inline constexpr const char g_pszRustle[]      = "rustle";
 inline constexpr const char g_pszFinish[]      = "finish";
 inline constexpr const char g_pszAir[]         = "air_";         // + the job's play: what always floats in its place
 }  // namespace toms::work_fx

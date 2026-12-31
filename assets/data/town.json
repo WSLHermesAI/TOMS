@@ -130,6 +130,7 @@
     {"id": "weavers", "at": [39.8, 45.4], "model": "weavers", "build": "rebuild_weavers", "ruin": {"model": "ruin_tall", "scale": 1.15, "height": 8.3}, "block": [4.7, 5.4], "height": 9.0, "door": [39.8, 49.0]},
     {"id": "job_chop", "name": "work.sign_chop", "act": "work_job_chop", "at": [12.6, 37.0], "height": 2.2, "door": [14.8, 36.6]},
     {"id": "job_water", "name": "work.sign_water", "act": "work_job_water", "at": [22, 26.6], "height": 3.6, "door": [22, 29.2]},
+    {"id": "job_hunt", "name": "work.sign_hunt", "act": "work_job_hunt", "at": [-1.5, 30.4], "height": 2.4, "door": [-1.5, 28.8]},
     {"id": "job_mine", "name": "work.sign_mine", "act": "work_job_mine", "at": [41.4, 29.4], "height": 2.4, "door": [41.0, 31.0]},
     {"id": "job_fruit", "name": "work.sign_fruit", "act": "work_job_fruit", "at": [39.8, 37.2], "height": 5.0, "door": [38.4, 38.6]}
   ],

@@ -42,18 +42,26 @@ const sCueLook g_arrLooks[] = {
     {eJobCue::Trail, work_fx::g_pszTrail, work_fx::g_pszTrail, 0.0f, 0.0f, true},
     {eJobCue::Ground, work_fx::g_pszGround, work_fx::g_pszGround, 1.0f},
     {eJobCue::Run, work_fx::g_pszStep, work_fx::g_pszStep, 0.0f, 0.0f, true},
-    {eJobCue::Hop, work_fx::g_pszStep, work_fx::g_pszCatch, 1.0f, 0.006f},   // (perfect: light too)
-    {eJobCue::Trip, work_fx::g_pszLand, work_fx::g_pszLand, 9.0f},
     {eJobCue::Shake, work_fx::g_pszFall, work_fx::g_pszFall, 6.0f, 0.012f},
     {eJobCue::Slip, work_fx::g_pszFall, work_fx::g_pszFall, 1.5f},
     {eJobCue::Charge, work_fx::g_pszTap, work_fx::g_pszTap},
+    {eJobCue::Hit, work_fx::g_pszHit, work_fx::g_pszHit, 2.0f, 0.004f},
+    {eJobCue::Hot, work_fx::g_pszSteam, work_fx::g_pszSteam, 3.0f},
+    {eJobCue::Boom, work_fx::g_pszBoom, work_fx::g_pszBoom, 22.0f, 0.03f},
+    {eJobCue::Keg, work_fx::g_pszLogIn, work_fx::g_pszLogIn, 1.0f},
+    {eJobCue::Blast, work_fx::g_pszBlast, work_fx::g_pszBlast, 18.0f, 0.06f},
+    {eJobCue::Rustle, work_fx::g_pszRustle, work_fx::g_pszRustle},
+    {eJobCue::Shoot, nullptr, nullptr, 1.5f},
+    {eJobCue::Stray, work_fx::g_pszChopMiss, work_fx::g_pszChopMiss, 1.5f},
+    {eJobCue::Flee, work_fx::g_pszRustle, work_fx::g_pszRustle},
     {eJobCue::Tap, work_fx::g_pszTap, work_fx::g_pszTap},
     {eJobCue::Finish, work_fx::g_pszFinish, work_fx::g_pszFinish},
 };
 
 const struct { const char* m_pszArt; glm::vec4 m_v4Color; } g_arrBars[] = {   // (linear light, as every tint: they look lighter)
     {work_art::g_pszTrack, {0.012f, 0.008f, 0.005f, 0.86f}}, {work_art::g_pszGood, {0.075f, 0.35f, 0.055f, 1.0f}},
-    {work_art::g_pszPerfect, {1.0f, 0.56f, 0.05f, 1.0f}}, {work_art::g_pszMark, {1.0f, 1.0f, 1.0f, 1.0f}}};
+    {work_art::g_pszPerfect, {1.0f, 0.56f, 0.05f, 1.0f}}, {work_art::g_pszMark, {1.0f, 1.0f, 1.0f, 1.0f}},
+    {work_art::g_pszHot, {1.0f, 0.05f, 0.02f, 1.0f}}};
 
 const glm::vec4* f_BarColor(const char* l_pszArt) {
     for (const auto& l_oB : g_arrBars) if (std::strcmp(l_oB.m_pszArt, l_pszArt) == 0) return &l_oB.m_v4Color;

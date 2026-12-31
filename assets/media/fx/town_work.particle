@@ -2275,1012 +2275,6 @@
    ]
   },
   {
-   "name": "mine_chop_perfect",
-   "duration": 0.6,
-   "loop": false,
-   "emitters": [
-    {
-     "name": "flash",
-     "maxParticles": 80,
-     "emission": {
-      "rate": 0,
-      "bursts": [
-       {
-        "t": 0,
-        "count": 1
-       }
-      ]
-     },
-     "shape": {
-      "type": "point"
-     },
-     "life": 0.3,
-     "speed": 0,
-     "size": 320,
-     "color": [
-      1.0,
-      0.612,
-      0.133,
-      1
-     ],
-     "sprite": "work:glow",
-     "direction": -90,
-     "spread": 180,
-     "overLife": {
-      "color": [
-       {
-        "t": 0,
-        "v": [
-         1,
-         1,
-         1,
-         1
-        ]
-       },
-       {
-        "t": 0.3,
-        "v": [
-         1,
-         1,
-         1,
-         0.8
-        ]
-       },
-       {
-        "t": 1,
-        "v": [
-         1,
-         1,
-         1,
-         0
-        ]
-       }
-      ],
-      "size": [
-       {
-        "t": 0,
-        "v": 0.5
-       },
-       {
-        "t": 0.3,
-        "v": 1
-       },
-       {
-        "t": 1,
-        "v": 1.15
-       }
-      ]
-     },
-     "forces": {
-      "drag": 0,
-      "gravity": [
-       0,
-       0
-      ]
-     },
-     "render": {
-      "blend": "add",
-      "alignToVelocity": false,
-      "order": 2
-     }
-    },
-    {
-     "name": "ring",
-     "maxParticles": 80,
-     "emission": {
-      "rate": 0,
-      "bursts": [
-       {
-        "t": 0,
-        "count": 1
-       }
-      ]
-     },
-     "shape": {
-      "type": "point"
-     },
-     "life": 0.42,
-     "speed": 0,
-     "size": 290,
-     "color": [
-      1.0,
-      0.852,
-      0.325,
-      1
-     ],
-     "sprite": "work:ring",
-     "direction": -90,
-     "spread": 180,
-     "overLife": {
-      "color": [
-       {
-        "t": 0,
-        "v": [
-         1,
-         1,
-         1,
-         1
-        ]
-       },
-       {
-        "t": 0.4,
-        "v": [
-         1,
-         1,
-         1,
-         0.7
-        ]
-       },
-       {
-        "t": 1,
-        "v": [
-         1,
-         1,
-         1,
-         0
-        ]
-       }
-      ],
-      "size": [
-       {
-        "t": 0,
-        "v": 0.15
-       },
-       {
-        "t": 0.4,
-        "v": 0.75
-       },
-       {
-        "t": 1,
-        "v": 1
-       }
-      ]
-     },
-     "forces": {
-      "drag": 0,
-      "gravity": [
-       0,
-       0
-      ]
-     },
-     "render": {
-      "blend": "add",
-      "alignToVelocity": false,
-      "order": 3
-     }
-    },
-    {
-     "name": "ring_after",
-     "maxParticles": 80,
-     "emission": {
-      "rate": 0,
-      "bursts": [
-       {
-        "t": 0.05,
-        "count": 1
-       }
-      ]
-     },
-     "shape": {
-      "type": "point"
-     },
-     "life": 0.34,
-     "speed": 0,
-     "size": 190,
-     "color": [
-      1.0,
-      1.0,
-      1.0,
-      0.9
-     ],
-     "sprite": "work:ring",
-     "direction": -90,
-     "spread": 180,
-     "overLife": {
-      "color": [
-       {
-        "t": 0,
-        "v": [
-         1,
-         1,
-         1,
-         1
-        ]
-       },
-       {
-        "t": 0.4,
-        "v": [
-         1,
-         1,
-         1,
-         0.7
-        ]
-       },
-       {
-        "t": 1,
-        "v": [
-         1,
-         1,
-         1,
-         0
-        ]
-       }
-      ],
-      "size": [
-       {
-        "t": 0,
-        "v": 0.15
-       },
-       {
-        "t": 0.4,
-        "v": 0.75
-       },
-       {
-        "t": 1,
-        "v": 1
-       }
-      ]
-     },
-     "forces": {
-      "drag": 0,
-      "gravity": [
-       0,
-       0
-      ]
-     },
-     "render": {
-      "blend": "add",
-      "alignToVelocity": false,
-      "order": 3
-     }
-    },
-    {
-     "name": "shards",
-     "maxParticles": 80,
-     "emission": {
-      "rate": 0,
-      "bursts": [
-       {
-        "t": 0,
-        "count": [
-         20,
-         26
-        ]
-       }
-      ]
-     },
-     "shape": {
-      "type": "point"
-     },
-     "life": [
-      0.7,
-      1.15
-     ],
-     "speed": [
-      320,
-      780
-     ],
-     "size": [
-      9,
-      30
-     ],
-     "color": [
-      [
-       1.0,
-       1.0,
-       1.0,
-       1
-      ],
-      [
-       0.718,
-       0.718,
-       0.612,
-       1
-      ]
-     ],
-     "sprite": "work:shard",
-     "direction": -90,
-     "spread": 80,
-     "overLife": {
-      "color": [
-       {
-        "t": 0,
-        "v": [
-         1,
-         1,
-         1,
-         1
-        ]
-       },
-       {
-        "t": 0.8,
-        "v": [
-         1,
-         1,
-         1,
-         1
-        ]
-       },
-       {
-        "t": 1,
-        "v": [
-         1,
-         1,
-         1,
-         0
-        ]
-       }
-      ]
-     },
-     "forces": {
-      "drag": 0.5,
-      "gravity": [
-       0,
-       1000
-      ]
-     },
-     "render": {
-      "blend": "normal",
-      "alignToVelocity": false,
-      "order": 4
-     },
-     "spin": [
-      -900,
-      900
-     ],
-     "rotation": [
-      0,
-      360
-     ]
-    },
-    {
-     "name": "sparks",
-     "maxParticles": 80,
-     "emission": {
-      "rate": 0,
-      "bursts": [
-       {
-        "t": 0,
-        "count": [
-         22,
-         28
-        ]
-       }
-      ]
-     },
-     "shape": {
-      "type": "point"
-     },
-     "life": [
-      0.18,
-      0.42
-     ],
-     "speed": [
-      360,
-      860
-     ],
-     "size": [
-      26,
-      60
-     ],
-     "color": [
-      [
-       1.0,
-       0.718,
-       0.173,
-       1
-      ],
-      [
-       1.0,
-       0.349,
-       0.029,
-       1
-      ]
-     ],
-     "sprite": "work:streak",
-     "direction": -90,
-     "spread": 80,
-     "overLife": {
-      "color": [
-       {
-        "t": 0,
-        "v": [
-         1,
-         1,
-         1,
-         1
-        ]
-       },
-       {
-        "t": 0.6,
-        "v": [
-         1,
-         1,
-         1,
-         1
-        ]
-       },
-       {
-        "t": 1,
-        "v": [
-         1,
-         1,
-         1,
-         0
-        ]
-       }
-      ]
-     },
-     "forces": {
-      "drag": 1.2,
-      "gravity": [
-       0,
-       700
-      ]
-     },
-     "render": {
-      "blend": "add",
-      "alignToVelocity": true,
-      "order": 6
-     }
-    },
-    {
-     "name": "stars",
-     "maxParticles": 80,
-     "emission": {
-      "rate": 0,
-      "bursts": [
-       {
-        "t": 0,
-        "count": [
-         14,
-         18
-        ]
-       }
-      ]
-     },
-     "shape": {
-      "type": "point"
-     },
-     "life": [
-      0.35,
-      0.8
-     ],
-     "speed": [
-      180,
-      460
-     ],
-     "size": [
-      20,
-      44
-     ],
-     "color": [
-      [
-       1.0,
-       0.852,
-       0.325,
-       1
-      ],
-      [
-       1.0,
-       0.485,
-       0.047,
-       1
-      ]
-     ],
-     "sprite": "work:star",
-     "direction": -90,
-     "spread": 180,
-     "overLife": {
-      "color": [
-       {
-        "t": 0,
-        "v": [
-         1,
-         1,
-         1,
-         1
-        ]
-       },
-       {
-        "t": 0.6,
-        "v": [
-         1,
-         1,
-         1,
-         1
-        ]
-       },
-       {
-        "t": 1,
-        "v": [
-         1,
-         1,
-         1,
-         0
-        ]
-       }
-      ],
-      "size": [
-       {
-        "t": 0,
-        "v": 0.4
-       },
-       {
-        "t": 0.25,
-        "v": 1
-       },
-       {
-        "t": 1,
-        "v": 0.2
-       }
-      ]
-     },
-     "forces": {
-      "drag": 2.2,
-      "gravity": [
-       0,
-       120
-      ]
-     },
-     "render": {
-      "blend": "add",
-      "alignToVelocity": false,
-      "order": 5
-     },
-     "spin": [
-      -120,
-      120
-     ],
-     "rotation": [
-      0,
-      360
-     ]
-    },
-    {
-     "name": "dust",
-     "maxParticles": 80,
-     "emission": {
-      "rate": 0,
-      "bursts": [
-       {
-        "t": 0,
-        "count": [
-         8,
-         10
-        ]
-       }
-      ]
-     },
-     "shape": {
-      "type": "point"
-     },
-     "life": [
-      0.5,
-      0.9
-     ],
-     "speed": [
-      20,
-      90
-     ],
-     "size": [
-      56,
-      110
-     ],
-     "color": [
-      [
-       0.218,
-       0.199,
-       0.173,
-       0.65
-      ],
-      [
-       0.485,
-       0.456,
-       0.401,
-       0.65
-      ]
-     ],
-     "sprite": "work:dust",
-     "direction": -90,
-     "spread": 80,
-     "overLife": {
-      "color": [
-       {
-        "t": 0,
-        "v": [
-         1,
-         1,
-         1,
-         0
-        ]
-       },
-       {
-        "t": 0.12,
-        "v": [
-         1,
-         1,
-         1,
-         0.8
-        ]
-       },
-       {
-        "t": 0.5,
-        "v": [
-         1,
-         1,
-         1,
-         0.45
-        ]
-       },
-       {
-        "t": 1,
-        "v": [
-         1,
-         1,
-         1,
-         0
-        ]
-       }
-      ],
-      "size": [
-       {
-        "t": 0,
-        "v": 0.35
-       },
-       {
-        "t": 0.3,
-        "v": 0.85
-       },
-       {
-        "t": 1,
-        "v": 1.3
-       }
-      ]
-     },
-     "forces": {
-      "drag": 3.2,
-      "gravity": [
-       0,
-       -20
-      ]
-     },
-     "render": {
-      "blend": "normal",
-      "alignToVelocity": false,
-      "order": 0
-     },
-     "spin": [
-      -40,
-      40
-     ],
-     "rotation": [
-      0,
-      360
-     ]
-    }
-   ]
-  },
-  {
-   "name": "mine_chop_miss",
-   "duration": 0.4,
-   "loop": false,
-   "emitters": [
-    {
-     "name": "dust",
-     "maxParticles": 80,
-     "emission": {
-      "rate": 0,
-      "bursts": [
-       {
-        "t": 0,
-        "count": [
-         7,
-         9
-        ]
-       }
-      ]
-     },
-     "shape": {
-      "type": "point"
-     },
-     "life": [
-      0.5,
-      0.9
-     ],
-     "speed": [
-      20,
-      90
-     ],
-     "size": [
-      40,
-      84
-     ],
-     "color": [
-      [
-       0.218,
-       0.199,
-       0.173,
-       0.65
-      ],
-      [
-       0.485,
-       0.456,
-       0.401,
-       0.65
-      ]
-     ],
-     "sprite": "work:dust",
-     "direction": -90,
-     "spread": 80,
-     "overLife": {
-      "color": [
-       {
-        "t": 0,
-        "v": [
-         1,
-         1,
-         1,
-         0
-        ]
-       },
-       {
-        "t": 0.12,
-        "v": [
-         1,
-         1,
-         1,
-         0.8
-        ]
-       },
-       {
-        "t": 0.5,
-        "v": [
-         1,
-         1,
-         1,
-         0.45
-        ]
-       },
-       {
-        "t": 1,
-        "v": [
-         1,
-         1,
-         1,
-         0
-        ]
-       }
-      ],
-      "size": [
-       {
-        "t": 0,
-        "v": 0.35
-       },
-       {
-        "t": 0.3,
-        "v": 0.85
-       },
-       {
-        "t": 1,
-        "v": 1.3
-       }
-      ]
-     },
-     "forces": {
-      "drag": 3.2,
-      "gravity": [
-       0,
-       -20
-      ]
-     },
-     "render": {
-      "blend": "normal",
-      "alignToVelocity": false,
-      "order": 0
-     },
-     "spin": [
-      -40,
-      40
-     ],
-     "rotation": [
-      0,
-      360
-     ]
-    },
-    {
-     "name": "sparks",
-     "maxParticles": 80,
-     "emission": {
-      "rate": 0,
-      "bursts": [
-       {
-        "t": 0,
-        "count": [
-         3,
-         5
-        ]
-       }
-      ]
-     },
-     "shape": {
-      "type": "point"
-     },
-     "life": [
-      0.18,
-      0.42
-     ],
-     "speed": [
-      160,
-      340
-     ],
-     "size": [
-      18,
-      34
-     ],
-     "color": [
-      [
-       1.0,
-       0.718,
-       0.173,
-       1
-      ],
-      [
-       1.0,
-       0.349,
-       0.029,
-       1
-      ]
-     ],
-     "sprite": "work:streak",
-     "direction": -90,
-     "spread": 80,
-     "overLife": {
-      "color": [
-       {
-        "t": 0,
-        "v": [
-         1,
-         1,
-         1,
-         1
-        ]
-       },
-       {
-        "t": 0.6,
-        "v": [
-         1,
-         1,
-         1,
-         1
-        ]
-       },
-       {
-        "t": 1,
-        "v": [
-         1,
-         1,
-         1,
-         0
-        ]
-       }
-      ]
-     },
-     "forces": {
-      "drag": 1.2,
-      "gravity": [
-       0,
-       700
-      ]
-     },
-     "render": {
-      "blend": "add",
-      "alignToVelocity": true,
-      "order": 6
-     }
-    },
-    {
-     "name": "shards",
-     "maxParticles": 80,
-     "emission": {
-      "rate": 0,
-      "bursts": [
-       {
-        "t": 0,
-        "count": [
-         2,
-         4
-        ]
-       }
-      ]
-     },
-     "shape": {
-      "type": "point"
-     },
-     "life": [
-      0.7,
-      1.15
-     ],
-     "speed": [
-      140,
-      300
-     ],
-     "size": [
-      7,
-      13
-     ],
-     "color": [
-      [
-       1.0,
-       1.0,
-       1.0,
-       1
-      ],
-      [
-       0.718,
-       0.718,
-       0.612,
-       1
-      ]
-     ],
-     "sprite": "work:shard",
-     "direction": -90,
-     "spread": 70,
-     "overLife": {
-      "color": [
-       {
-        "t": 0,
-        "v": [
-         1,
-         1,
-         1,
-         1
-        ]
-       },
-       {
-        "t": 0.8,
-        "v": [
-         1,
-         1,
-         1,
-         1
-        ]
-       },
-       {
-        "t": 1,
-        "v": [
-         1,
-         1,
-         1,
-         0
-        ]
-       }
-      ]
-     },
-     "forces": {
-      "drag": 0.5,
-      "gravity": [
-       0,
-       1000
-      ]
-     },
-     "render": {
-      "blend": "normal",
-      "alignToVelocity": false,
-      "order": 4
-     },
-     "spin": [
-      -900,
-      900
-     ],
-     "rotation": [
-      0,
-      360
-     ]
-    }
-   ]
-  },
-  {
    "name": "mine_log_in",
    "duration": 0.4,
    "loop": false,
@@ -6630,6 +5624,3193 @@
    ]
   },
   {
+   "name": "hit",
+   "duration": 0.3,
+   "loop": false,
+   "emitters": [
+    {
+     "name": "flash",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": 1
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": 0.12,
+     "speed": 0,
+     "size": 80,
+     "color": [
+      1.0,
+      0.718,
+      0.325,
+      0.8
+     ],
+     "sprite": "work:glow",
+     "direction": -90,
+     "spread": 180,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.3,
+        "v": [
+         1,
+         1,
+         1,
+         0.8
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.5
+       },
+       {
+        "t": 0.3,
+        "v": 1
+       },
+       {
+        "t": 1,
+        "v": 1.15
+       }
+      ]
+     },
+     "forces": {
+      "drag": 0,
+      "gravity": [
+       0,
+       0
+      ]
+     },
+     "render": {
+      "blend": "add",
+      "alignToVelocity": false,
+      "order": 2
+     }
+    },
+    {
+     "name": "sparks",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         5,
+         8
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.18,
+      0.42
+     ],
+     "speed": [
+      180,
+      440
+     ],
+     "size": [
+      18,
+      42
+     ],
+     "color": [
+      [
+       1.0,
+       0.718,
+       0.173,
+       1
+      ],
+      [
+       1.0,
+       0.349,
+       0.029,
+       1
+      ]
+     ],
+     "sprite": "work:streak",
+     "direction": -90,
+     "spread": 80,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.6,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ]
+     },
+     "forces": {
+      "drag": 1.2,
+      "gravity": [
+       0,
+       700
+      ]
+     },
+     "render": {
+      "blend": "add",
+      "alignToVelocity": true,
+      "order": 6
+     }
+    },
+    {
+     "name": "shards",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         3,
+         5
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.7,
+      1.15
+     ],
+     "speed": [
+      160,
+      380
+     ],
+     "size": [
+      7,
+      15
+     ],
+     "color": [
+      [
+       1.0,
+       1.0,
+       1.0,
+       1
+      ],
+      [
+       0.718,
+       0.718,
+       0.612,
+       1
+      ]
+     ],
+     "sprite": "work:shard",
+     "direction": -90,
+     "spread": 70,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.8,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ]
+     },
+     "forces": {
+      "drag": 0.5,
+      "gravity": [
+       0,
+       1000
+      ]
+     },
+     "render": {
+      "blend": "normal",
+      "alignToVelocity": false,
+      "order": 4
+     },
+     "spin": [
+      -900,
+      900
+     ],
+     "rotation": [
+      0,
+      360
+     ]
+    },
+    {
+     "name": "dust",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         1,
+         2
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.25,
+      0.45
+     ],
+     "speed": [
+      20,
+      90
+     ],
+     "size": [
+      26,
+      44
+     ],
+     "color": [
+      [
+       0.218,
+       0.199,
+       0.173,
+       0.65
+      ],
+      [
+       0.485,
+       0.456,
+       0.401,
+       0.65
+      ]
+     ],
+     "sprite": "work:dust",
+     "direction": -90,
+     "spread": 80,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       },
+       {
+        "t": 0.12,
+        "v": [
+         1,
+         1,
+         1,
+         0.8
+        ]
+       },
+       {
+        "t": 0.5,
+        "v": [
+         1,
+         1,
+         1,
+         0.45
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.35
+       },
+       {
+        "t": 0.3,
+        "v": 0.85
+       },
+       {
+        "t": 1,
+        "v": 1.3
+       }
+      ]
+     },
+     "forces": {
+      "drag": 3.2,
+      "gravity": [
+       0,
+       -20
+      ]
+     },
+     "render": {
+      "blend": "normal",
+      "alignToVelocity": false,
+      "order": 0
+     },
+     "spin": [
+      -40,
+      40
+     ],
+     "rotation": [
+      0,
+      360
+     ]
+    }
+   ]
+  },
+  {
+   "name": "steam",
+   "duration": 0.7,
+   "loop": false,
+   "emitters": [
+    {
+     "name": "dust",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         8,
+         11
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.6,
+      1.1
+     ],
+     "speed": [
+      50,
+      130
+     ],
+     "size": [
+      34,
+      70
+     ],
+     "color": [
+      [
+       0.893,
+       0.893,
+       0.893,
+       0.75
+      ],
+      [
+       0.612,
+       0.612,
+       0.612,
+       0.75
+      ]
+     ],
+     "sprite": "work:dust",
+     "direction": -90,
+     "spread": 30,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       },
+       {
+        "t": 0.12,
+        "v": [
+         1,
+         1,
+         1,
+         0.8
+        ]
+       },
+       {
+        "t": 0.5,
+        "v": [
+         1,
+         1,
+         1,
+         0.45
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.35
+       },
+       {
+        "t": 0.3,
+        "v": 0.85
+       },
+       {
+        "t": 1,
+        "v": 1.3
+       }
+      ]
+     },
+     "forces": {
+      "drag": 3.2,
+      "gravity": [
+       0,
+       -90
+      ]
+     },
+     "render": {
+      "blend": "normal",
+      "alignToVelocity": false,
+      "order": 4
+     },
+     "spin": [
+      -40,
+      40
+     ],
+     "rotation": [
+      0,
+      360
+     ]
+    },
+    {
+     "name": "sparks",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         6,
+         9
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.18,
+      0.42
+     ],
+     "speed": [
+      120,
+      300
+     ],
+     "size": [
+      16,
+      34
+     ],
+     "color": [
+      [
+       1.0,
+       0.718,
+       0.173,
+       1
+      ],
+      [
+       1.0,
+       0.349,
+       0.029,
+       1
+      ]
+     ],
+     "sprite": "work:streak",
+     "direction": -90,
+     "spread": 80,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.6,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ]
+     },
+     "forces": {
+      "drag": 1.2,
+      "gravity": [
+       0,
+       700
+      ]
+     },
+     "render": {
+      "blend": "add",
+      "alignToVelocity": true,
+      "order": 6
+     }
+    }
+   ]
+  },
+  {
+   "name": "boom",
+   "duration": 0.9,
+   "loop": false,
+   "emitters": [
+    {
+     "name": "flash",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": 1
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": 0.34,
+     "speed": 0,
+     "size": 460,
+     "color": [
+      1.0,
+      0.218,
+      0.015,
+      1
+     ],
+     "sprite": "work:glow",
+     "direction": -90,
+     "spread": 180,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.3,
+        "v": [
+         1,
+         1,
+         1,
+         0.8
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.5
+       },
+       {
+        "t": 0.3,
+        "v": 1
+       },
+       {
+        "t": 1,
+        "v": 1.15
+       }
+      ]
+     },
+     "forces": {
+      "drag": 0,
+      "gravity": [
+       0,
+       0
+      ]
+     },
+     "render": {
+      "blend": "add",
+      "alignToVelocity": false,
+      "order": 2
+     }
+    },
+    {
+     "name": "ring",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": 1
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": 0.4,
+     "speed": 0,
+     "size": 380,
+     "color": [
+      1.0,
+      0.325,
+      0.047,
+      0.9
+     ],
+     "sprite": "work:ring",
+     "direction": -90,
+     "spread": 180,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.4,
+        "v": [
+         1,
+         1,
+         1,
+         0.7
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.15
+       },
+       {
+        "t": 0.4,
+        "v": 0.75
+       },
+       {
+        "t": 1,
+        "v": 1
+       }
+      ]
+     },
+     "forces": {
+      "drag": 0,
+      "gravity": [
+       0,
+       0
+      ]
+     },
+     "render": {
+      "blend": "add",
+      "alignToVelocity": false,
+      "order": 3
+     }
+    },
+    {
+     "name": "shards",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         22,
+         28
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.7,
+      1.15
+     ],
+     "speed": [
+      320,
+      820
+     ],
+     "size": [
+      10,
+      30
+     ],
+     "color": [
+      [
+       1.0,
+       1.0,
+       1.0,
+       1
+      ],
+      [
+       0.718,
+       0.718,
+       0.612,
+       1
+      ]
+     ],
+     "sprite": "work:shard",
+     "direction": -90,
+     "spread": 150,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.8,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ]
+     },
+     "forces": {
+      "drag": 0.5,
+      "gravity": [
+       0,
+       1000
+      ]
+     },
+     "render": {
+      "blend": "normal",
+      "alignToVelocity": false,
+      "order": 4
+     },
+     "spin": [
+      -900,
+      900
+     ],
+     "rotation": [
+      0,
+      360
+     ]
+    },
+    {
+     "name": "sparks",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         18,
+         24
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.18,
+      0.42
+     ],
+     "speed": [
+      300,
+      760
+     ],
+     "size": [
+      26,
+      60
+     ],
+     "color": [
+      [
+       1.0,
+       0.718,
+       0.173,
+       1
+      ],
+      [
+       1.0,
+       0.349,
+       0.029,
+       1
+      ]
+     ],
+     "sprite": "work:streak",
+     "direction": -90,
+     "spread": 180,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.6,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ]
+     },
+     "forces": {
+      "drag": 1.2,
+      "gravity": [
+       0,
+       700
+      ]
+     },
+     "render": {
+      "blend": "add",
+      "alignToVelocity": true,
+      "order": 6
+     }
+    },
+    {
+     "name": "dust",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         14,
+         18
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.8,
+      1.5
+     ],
+     "speed": [
+      60,
+      260
+     ],
+     "size": [
+      80,
+      170
+     ],
+     "color": [
+      [
+       0.009,
+       0.008,
+       0.006,
+       0.9
+      ],
+      [
+       0.071,
+       0.052,
+       0.036,
+       0.9
+      ]
+     ],
+     "sprite": "work:dust",
+     "direction": -90,
+     "spread": 180,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       },
+       {
+        "t": 0.12,
+        "v": [
+         1,
+         1,
+         1,
+         0.8
+        ]
+       },
+       {
+        "t": 0.5,
+        "v": [
+         1,
+         1,
+         1,
+         0.45
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.35
+       },
+       {
+        "t": 0.3,
+        "v": 0.85
+       },
+       {
+        "t": 1,
+        "v": 1.3
+       }
+      ]
+     },
+     "forces": {
+      "drag": 3.2,
+      "gravity": [
+       0,
+       -50
+      ]
+     },
+     "render": {
+      "blend": "normal",
+      "alignToVelocity": false,
+      "order": 4
+     },
+     "spin": [
+      -40,
+      40
+     ],
+     "rotation": [
+      0,
+      360
+     ]
+    }
+   ]
+  },
+  {
+   "name": "blast",
+   "duration": 0.9,
+   "loop": false,
+   "emitters": [
+    {
+     "name": "flash",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": 1
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": 0.36,
+     "speed": 0,
+     "size": 680,
+     "color": [
+      1.0,
+      0.579,
+      0.093,
+      1
+     ],
+     "sprite": "work:glow",
+     "direction": -90,
+     "spread": 180,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.3,
+        "v": [
+         1,
+         1,
+         1,
+         0.8
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.5
+       },
+       {
+        "t": 0.3,
+        "v": 1
+       },
+       {
+        "t": 1,
+        "v": 1.15
+       }
+      ]
+     },
+     "forces": {
+      "drag": 0,
+      "gravity": [
+       0,
+       0
+      ]
+     },
+     "render": {
+      "blend": "add",
+      "alignToVelocity": false,
+      "order": 2
+     }
+    },
+    {
+     "name": "ring",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": 1
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": 0.5,
+     "speed": 0,
+     "size": 620,
+     "color": [
+      1.0,
+      0.852,
+      0.325,
+      1
+     ],
+     "sprite": "work:ring",
+     "direction": -90,
+     "spread": 180,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.4,
+        "v": [
+         1,
+         1,
+         1,
+         0.7
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.15
+       },
+       {
+        "t": 0.4,
+        "v": 0.75
+       },
+       {
+        "t": 1,
+        "v": 1
+       }
+      ]
+     },
+     "forces": {
+      "drag": 0,
+      "gravity": [
+       0,
+       0
+      ]
+     },
+     "render": {
+      "blend": "add",
+      "alignToVelocity": false,
+      "order": 3
+     }
+    },
+    {
+     "name": "ring_after",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0.05,
+        "count": 1
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": 0.36,
+     "speed": 0,
+     "size": 400,
+     "color": [
+      1.0,
+      1.0,
+      1.0,
+      0.9
+     ],
+     "sprite": "work:ring",
+     "direction": -90,
+     "spread": 180,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.4,
+        "v": [
+         1,
+         1,
+         1,
+         0.7
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.15
+       },
+       {
+        "t": 0.4,
+        "v": 0.75
+       },
+       {
+        "t": 1,
+        "v": 1
+       }
+      ]
+     },
+     "forces": {
+      "drag": 0,
+      "gravity": [
+       0,
+       0
+      ]
+     },
+     "render": {
+      "blend": "add",
+      "alignToVelocity": false,
+      "order": 3
+     }
+    },
+    {
+     "name": "sparks",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         24,
+         30
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.18,
+      0.42
+     ],
+     "speed": [
+      420,
+      980
+     ],
+     "size": [
+      26,
+      60
+     ],
+     "color": [
+      [
+       1.0,
+       0.718,
+       0.173,
+       1
+      ],
+      [
+       1.0,
+       0.349,
+       0.029,
+       1
+      ]
+     ],
+     "sprite": "work:streak",
+     "direction": -90,
+     "spread": 180,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.6,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ]
+     },
+     "forces": {
+      "drag": 1.2,
+      "gravity": [
+       0,
+       700
+      ]
+     },
+     "render": {
+      "blend": "add",
+      "alignToVelocity": true,
+      "order": 6
+     }
+    },
+    {
+     "name": "stars",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         18,
+         24
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.35,
+      0.8
+     ],
+     "speed": [
+      220,
+      620
+     ],
+     "size": [
+      20,
+      48
+     ],
+     "color": [
+      [
+       1.0,
+       0.852,
+       0.325,
+       1
+      ],
+      [
+       1.0,
+       0.485,
+       0.047,
+       1
+      ]
+     ],
+     "sprite": "work:star",
+     "direction": -90,
+     "spread": 180,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.6,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.4
+       },
+       {
+        "t": 0.25,
+        "v": 1
+       },
+       {
+        "t": 1,
+        "v": 0.2
+       }
+      ]
+     },
+     "forces": {
+      "drag": 2.2,
+      "gravity": [
+       0,
+       120
+      ]
+     },
+     "render": {
+      "blend": "add",
+      "alignToVelocity": false,
+      "order": 5
+     },
+     "spin": [
+      -120,
+      120
+     ],
+     "rotation": [
+      0,
+      360
+     ]
+    },
+    {
+     "name": "dust",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         12,
+         16
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.6,
+      1.2
+     ],
+     "speed": [
+      90,
+      320
+     ],
+     "size": [
+      90,
+      190
+     ],
+     "color": [
+      [
+       0.218,
+       0.199,
+       0.173,
+       0.65
+      ],
+      [
+       0.485,
+       0.456,
+       0.401,
+       0.65
+      ]
+     ],
+     "sprite": "work:dust",
+     "direction": -90,
+     "spread": 180,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       },
+       {
+        "t": 0.12,
+        "v": [
+         1,
+         1,
+         1,
+         0.8
+        ]
+       },
+       {
+        "t": 0.5,
+        "v": [
+         1,
+         1,
+         1,
+         0.45
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.35
+       },
+       {
+        "t": 0.3,
+        "v": 0.85
+       },
+       {
+        "t": 1,
+        "v": 1.3
+       }
+      ]
+     },
+     "forces": {
+      "drag": 3.2,
+      "gravity": [
+       0,
+       -20
+      ]
+     },
+     "render": {
+      "blend": "normal",
+      "alignToVelocity": false,
+      "order": 0
+     },
+     "spin": [
+      -40,
+      40
+     ],
+     "rotation": [
+      0,
+      360
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rustle",
+   "duration": 0.5,
+   "loop": false,
+   "emitters": [
+    {
+     "name": "leaves",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         9,
+         13
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.6,
+      1.2
+     ],
+     "speed": [
+      60,
+      210
+     ],
+     "size": [
+      12,
+      26
+     ],
+     "color": [
+      [
+       1.0,
+       1.0,
+       1.0,
+       1
+      ],
+      [
+       0.718,
+       0.718,
+       0.612,
+       1
+      ]
+     ],
+     "sprite": "work:leaf",
+     "direction": -90,
+     "spread": 80,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       },
+       {
+        "t": 0.08,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.75,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ]
+     },
+     "forces": {
+      "drag": 0.8,
+      "gravity": [
+       0,
+       260
+      ]
+     },
+     "render": {
+      "blend": "normal",
+      "alignToVelocity": false,
+      "order": 1
+     },
+     "spin": [
+      -220,
+      220
+     ],
+     "rotation": [
+      0,
+      360
+     ]
+    },
+    {
+     "name": "dust",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         2,
+         3
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.4,
+      0.7
+     ],
+     "speed": [
+      20,
+      90
+     ],
+     "size": [
+      40,
+      70
+     ],
+     "color": [
+      [
+       0.349,
+       0.218,
+       0.106,
+       0.6
+      ],
+      [
+       0.579,
+       0.428,
+       0.237,
+       0.6
+      ]
+     ],
+     "sprite": "work:dust",
+     "direction": -90,
+     "spread": 80,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       },
+       {
+        "t": 0.12,
+        "v": [
+         1,
+         1,
+         1,
+         0.8
+        ]
+       },
+       {
+        "t": 0.5,
+        "v": [
+         1,
+         1,
+         1,
+         0.45
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.35
+       },
+       {
+        "t": 0.3,
+        "v": 0.85
+       },
+       {
+        "t": 1,
+        "v": 1.3
+       }
+      ]
+     },
+     "forces": {
+      "drag": 3.2,
+      "gravity": [
+       0,
+       -20
+      ]
+     },
+     "render": {
+      "blend": "normal",
+      "alignToVelocity": false,
+      "order": 0
+     },
+     "spin": [
+      -40,
+      40
+     ],
+     "rotation": [
+      0,
+      360
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hunt_chop_good",
+   "duration": 0.5,
+   "loop": false,
+   "emitters": [
+    {
+     "name": "flash",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": 1
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": 0.22,
+     "speed": 0,
+     "size": 150,
+     "color": [
+      1.0,
+      0.755,
+      0.325,
+      0.9
+     ],
+     "sprite": "work:glow",
+     "direction": -90,
+     "spread": 180,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.3,
+        "v": [
+         1,
+         1,
+         1,
+         0.8
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.5
+       },
+       {
+        "t": 0.3,
+        "v": 1
+       },
+       {
+        "t": 1,
+        "v": 1.15
+       }
+      ]
+     },
+     "forces": {
+      "drag": 0,
+      "gravity": [
+       0,
+       0
+      ]
+     },
+     "render": {
+      "blend": "add",
+      "alignToVelocity": false,
+      "order": 2
+     }
+    },
+    {
+     "name": "ring",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": 1
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": 0.3,
+     "speed": 0,
+     "size": 170,
+     "color": [
+      1.0,
+      0.793,
+      0.388,
+      0.8
+     ],
+     "sprite": "work:ring",
+     "direction": -90,
+     "spread": 180,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.4,
+        "v": [
+         1,
+         1,
+         1,
+         0.7
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.15
+       },
+       {
+        "t": 0.4,
+        "v": 0.75
+       },
+       {
+        "t": 1,
+        "v": 1
+       }
+      ]
+     },
+     "forces": {
+      "drag": 0,
+      "gravity": [
+       0,
+       0
+      ]
+     },
+     "render": {
+      "blend": "add",
+      "alignToVelocity": false,
+      "order": 3
+     }
+    },
+    {
+     "name": "leaves",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         5,
+         8
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.5,
+      0.9
+     ],
+     "speed": [
+      120,
+      320
+     ],
+     "size": [
+      11,
+      22
+     ],
+     "color": [
+      [
+       1.0,
+       1.0,
+       1.0,
+       1
+      ],
+      [
+       0.718,
+       0.718,
+       0.612,
+       1
+      ]
+     ],
+     "sprite": "work:leaf",
+     "direction": -90,
+     "spread": 90,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       },
+       {
+        "t": 0.08,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.75,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ]
+     },
+     "forces": {
+      "drag": 0.8,
+      "gravity": [
+       0,
+       400
+      ]
+     },
+     "render": {
+      "blend": "normal",
+      "alignToVelocity": false,
+      "order": 1
+     },
+     "spin": [
+      -220,
+      220
+     ],
+     "rotation": [
+      0,
+      360
+     ]
+    },
+    {
+     "name": "dust",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         5,
+         7
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.5,
+      0.9
+     ],
+     "speed": [
+      20,
+      90
+     ],
+     "size": [
+      40,
+      80
+     ],
+     "color": [
+      [
+       0.349,
+       0.218,
+       0.106,
+       0.6
+      ],
+      [
+       0.579,
+       0.428,
+       0.237,
+       0.6
+      ]
+     ],
+     "sprite": "work:dust",
+     "direction": -90,
+     "spread": 80,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       },
+       {
+        "t": 0.12,
+        "v": [
+         1,
+         1,
+         1,
+         0.8
+        ]
+       },
+       {
+        "t": 0.5,
+        "v": [
+         1,
+         1,
+         1,
+         0.45
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.35
+       },
+       {
+        "t": 0.3,
+        "v": 0.85
+       },
+       {
+        "t": 1,
+        "v": 1.3
+       }
+      ]
+     },
+     "forces": {
+      "drag": 3.2,
+      "gravity": [
+       0,
+       -20
+      ]
+     },
+     "render": {
+      "blend": "normal",
+      "alignToVelocity": false,
+      "order": 0
+     },
+     "spin": [
+      -40,
+      40
+     ],
+     "rotation": [
+      0,
+      360
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hunt_chop_perfect",
+   "duration": 0.6,
+   "loop": false,
+   "emitters": [
+    {
+     "name": "flash",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": 1
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": 0.3,
+     "speed": 0,
+     "size": 300,
+     "color": [
+      1.0,
+      0.612,
+      0.119,
+      1
+     ],
+     "sprite": "work:glow",
+     "direction": -90,
+     "spread": 180,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.3,
+        "v": [
+         1,
+         1,
+         1,
+         0.8
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.5
+       },
+       {
+        "t": 0.3,
+        "v": 1
+       },
+       {
+        "t": 1,
+        "v": 1.15
+       }
+      ]
+     },
+     "forces": {
+      "drag": 0,
+      "gravity": [
+       0,
+       0
+      ]
+     },
+     "render": {
+      "blend": "add",
+      "alignToVelocity": false,
+      "order": 2
+     }
+    },
+    {
+     "name": "ring",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": 1
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": 0.42,
+     "speed": 0,
+     "size": 280,
+     "color": [
+      1.0,
+      0.852,
+      0.325,
+      1
+     ],
+     "sprite": "work:ring",
+     "direction": -90,
+     "spread": 180,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.4,
+        "v": [
+         1,
+         1,
+         1,
+         0.7
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.15
+       },
+       {
+        "t": 0.4,
+        "v": 0.75
+       },
+       {
+        "t": 1,
+        "v": 1
+       }
+      ]
+     },
+     "forces": {
+      "drag": 0,
+      "gravity": [
+       0,
+       0
+      ]
+     },
+     "render": {
+      "blend": "add",
+      "alignToVelocity": false,
+      "order": 3
+     }
+    },
+    {
+     "name": "ring_after",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0.05,
+        "count": 1
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": 0.34,
+     "speed": 0,
+     "size": 180,
+     "color": [
+      1.0,
+      1.0,
+      1.0,
+      0.9
+     ],
+     "sprite": "work:ring",
+     "direction": -90,
+     "spread": 180,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.4,
+        "v": [
+         1,
+         1,
+         1,
+         0.7
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.15
+       },
+       {
+        "t": 0.4,
+        "v": 0.75
+       },
+       {
+        "t": 1,
+        "v": 1
+       }
+      ]
+     },
+     "forces": {
+      "drag": 0,
+      "gravity": [
+       0,
+       0
+      ]
+     },
+     "render": {
+      "blend": "add",
+      "alignToVelocity": false,
+      "order": 3
+     }
+    },
+    {
+     "name": "stars",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         18,
+         24
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.35,
+      0.8
+     ],
+     "speed": [
+      180,
+      460
+     ],
+     "size": [
+      20,
+      46
+     ],
+     "color": [
+      [
+       1.0,
+       0.852,
+       0.325,
+       1
+      ],
+      [
+       1.0,
+       0.485,
+       0.047,
+       1
+      ]
+     ],
+     "sprite": "work:star",
+     "direction": -90,
+     "spread": 180,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.6,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.4
+       },
+       {
+        "t": 0.25,
+        "v": 1
+       },
+       {
+        "t": 1,
+        "v": 0.2
+       }
+      ]
+     },
+     "forces": {
+      "drag": 2.2,
+      "gravity": [
+       0,
+       120
+      ]
+     },
+     "render": {
+      "blend": "add",
+      "alignToVelocity": false,
+      "order": 5
+     },
+     "spin": [
+      -120,
+      120
+     ],
+     "rotation": [
+      0,
+      360
+     ]
+    },
+    {
+     "name": "leaves",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         6,
+         9
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.5,
+      0.9
+     ],
+     "speed": [
+      140,
+      360
+     ],
+     "size": [
+      11,
+      22
+     ],
+     "color": [
+      [
+       1.0,
+       1.0,
+       1.0,
+       1
+      ],
+      [
+       0.718,
+       0.718,
+       0.612,
+       1
+      ]
+     ],
+     "sprite": "work:leaf",
+     "direction": -90,
+     "spread": 90,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       },
+       {
+        "t": 0.08,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.75,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ]
+     },
+     "forces": {
+      "drag": 0.8,
+      "gravity": [
+       0,
+       400
+      ]
+     },
+     "render": {
+      "blend": "normal",
+      "alignToVelocity": false,
+      "order": 1
+     },
+     "spin": [
+      -220,
+      220
+     ],
+     "rotation": [
+      0,
+      360
+     ]
+    },
+    {
+     "name": "dust",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         5,
+         7
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.5,
+      0.9
+     ],
+     "speed": [
+      20,
+      90
+     ],
+     "size": [
+      40,
+      80
+     ],
+     "color": [
+      [
+       0.349,
+       0.218,
+       0.106,
+       0.6
+      ],
+      [
+       0.579,
+       0.428,
+       0.237,
+       0.6
+      ]
+     ],
+     "sprite": "work:dust",
+     "direction": -90,
+     "spread": 80,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       },
+       {
+        "t": 0.12,
+        "v": [
+         1,
+         1,
+         1,
+         0.8
+        ]
+       },
+       {
+        "t": 0.5,
+        "v": [
+         1,
+         1,
+         1,
+         0.45
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.35
+       },
+       {
+        "t": 0.3,
+        "v": 0.85
+       },
+       {
+        "t": 1,
+        "v": 1.3
+       }
+      ]
+     },
+     "forces": {
+      "drag": 3.2,
+      "gravity": [
+       0,
+       -20
+      ]
+     },
+     "render": {
+      "blend": "normal",
+      "alignToVelocity": false,
+      "order": 0
+     },
+     "spin": [
+      -40,
+      40
+     ],
+     "rotation": [
+      0,
+      360
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hunt_chop_miss",
+   "duration": 0.4,
+   "loop": false,
+   "emitters": [
+    {
+     "name": "dust",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         6,
+         8
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.5,
+      0.9
+     ],
+     "speed": [
+      20,
+      90
+     ],
+     "size": [
+      30,
+      60
+     ],
+     "color": [
+      [
+       0.349,
+       0.218,
+       0.106,
+       0.6
+      ],
+      [
+       0.579,
+       0.428,
+       0.237,
+       0.6
+      ]
+     ],
+     "sprite": "work:dust",
+     "direction": -90,
+     "spread": 80,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       },
+       {
+        "t": 0.12,
+        "v": [
+         1,
+         1,
+         1,
+         0.8
+        ]
+       },
+       {
+        "t": 0.5,
+        "v": [
+         1,
+         1,
+         1,
+         0.45
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ],
+      "size": [
+       {
+        "t": 0,
+        "v": 0.35
+       },
+       {
+        "t": 0.3,
+        "v": 0.85
+       },
+       {
+        "t": 1,
+        "v": 1.3
+       }
+      ]
+     },
+     "forces": {
+      "drag": 3.2,
+      "gravity": [
+       0,
+       -20
+      ]
+     },
+     "render": {
+      "blend": "normal",
+      "alignToVelocity": false,
+      "order": 0
+     },
+     "spin": [
+      -40,
+      40
+     ],
+     "rotation": [
+      0,
+      360
+     ]
+    },
+    {
+     "name": "leaves",
+     "maxParticles": 80,
+     "emission": {
+      "rate": 0,
+      "bursts": [
+       {
+        "t": 0,
+        "count": [
+         2,
+         4
+        ]
+       }
+      ]
+     },
+     "shape": {
+      "type": "point"
+     },
+     "life": [
+      0.4,
+      0.7
+     ],
+     "speed": [
+      80,
+      200
+     ],
+     "size": [
+      9,
+      16
+     ],
+     "color": [
+      [
+       1.0,
+       1.0,
+       1.0,
+       1
+      ],
+      [
+       0.718,
+       0.718,
+       0.612,
+       1
+      ]
+     ],
+     "sprite": "work:leaf",
+     "direction": -90,
+     "spread": 60,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       },
+       {
+        "t": 0.08,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.75,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ]
+     },
+     "forces": {
+      "drag": 0.8,
+      "gravity": [
+       0,
+       400
+      ]
+     },
+     "render": {
+      "blend": "normal",
+      "alignToVelocity": false,
+      "order": 1
+     },
+     "spin": [
+      -220,
+      220
+     ],
+     "rotation": [
+      0,
+      360
+     ]
+    }
+   ]
+  },
+  {
    "name": "finish",
    "duration": 2.0,
    "loop": false,
@@ -7067,6 +9248,206 @@
       "alignToVelocity": false,
       "order": 0
      }
+    }
+   ]
+  },
+  {
+   "name": "air_hunt",
+   "duration": 0,
+   "loop": false,
+   "emitters": [
+    {
+     "name": "motes",
+     "maxParticles": 200,
+     "emission": {
+      "rate": 8
+     },
+     "shape": {
+      "type": "box",
+      "size": [
+       760,
+       420
+      ]
+     },
+     "life": [
+      3,
+      6
+     ],
+     "speed": [
+      6,
+      22
+     ],
+     "size": [
+      4,
+      10
+     ],
+     "color": [
+      [
+       1.0,
+       0.893,
+       0.531,
+       0.5
+      ],
+      [
+       1.0,
+       1.0,
+       0.793,
+       0.45
+      ]
+     ],
+     "sprite": "work:glow",
+     "direction": -90,
+     "spread": 180,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       },
+       {
+        "t": 0.3,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 0.7,
+        "v": [
+         1,
+         1,
+         1,
+         0.8
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ]
+     },
+     "forces": {
+      "drag": 0,
+      "gravity": [
+       6,
+       -2
+      ]
+     },
+     "render": {
+      "blend": "add",
+      "alignToVelocity": false,
+      "order": 0
+     }
+    },
+    {
+     "name": "haze",
+     "maxParticles": 200,
+     "emission": {
+      "rate": 1.4
+     },
+     "shape": {
+      "type": "box",
+      "size": [
+       760,
+       160
+      ]
+     },
+     "life": [
+      5,
+      8
+     ],
+     "speed": [
+      6,
+      20
+     ],
+     "size": [
+      90,
+      180
+     ],
+     "color": [
+      [
+       0.718,
+       0.793,
+       0.832,
+       0.15
+      ],
+      [
+       0.893,
+       0.914,
+       0.914,
+       0.15
+      ]
+     ],
+     "sprite": "work:dust",
+     "direction": -90,
+     "spread": 180,
+     "overLife": {
+      "color": [
+       {
+        "t": 0,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       },
+       {
+        "t": 0.4,
+        "v": [
+         1,
+         1,
+         1,
+         1
+        ]
+       },
+       {
+        "t": 1,
+        "v": [
+         1,
+         1,
+         1,
+         0
+        ]
+       }
+      ]
+     },
+     "forces": {
+      "drag": 0,
+      "gravity": [
+       9,
+       0
+      ]
+     },
+     "render": {
+      "blend": "normal",
+      "alignToVelocity": false,
+      "order": 0
+     },
+     "spin": [
+      -6,
+      6
+     ],
+     "rotation": [
+      0,
+      360
+     ],
+     "offset": [
+      0,
+      60
+     ]
     }
    ]
   },

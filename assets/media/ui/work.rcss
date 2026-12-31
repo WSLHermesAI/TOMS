@@ -6,6 +6,7 @@ body { z-index: 28; }
 .place_chop, .chop { decorator: image( photo/work/card_chop.webp cover ); }
 .place_water, .water { decorator: image( photo/work/card_water.webp cover ); }
 .place_fruit, .fruit { decorator: image( photo/work/card_fruit.webp cover ); }
+.place_hunt, .hunt { decorator: image( photo/work/card_hunt.webp cover ); }
 .place_mine, .mine { decorator: image( photo/work/card_mine.webp cover ); }
 .pic.rebuild, .pic.build  { decorator: image( photo/work/card_build.webp cover ); }
 .pic.help   { decorator: image( photo/work/card_help.webp cover ); }

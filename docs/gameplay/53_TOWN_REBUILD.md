@@ -45,8 +45,8 @@ very top; the ones still closed say who must be rescued first.
 
 ## 3. The new job: dig ore
 
-A sign by the rocks in the east. The white line runs over the bar; a tap in the green breaks the stone. Two good hits a stone, five stones
-at level 1; levels 2 and 3 are harder and pay more, like the other jobs (50 §2.2).
+A sign by the rocks in the east. Since the owner's change of 2026-12-31 it is fast tapping on several rocks that get hot and can blow up, with
+powder kegs that open them all: 50 §2.3.
 
 ## 4. The shop
 
@@ -63,7 +63,7 @@ The first visit tells what happened to the village. After that a dialog in the t
 Run from Visual Studio (a developer's run), the board has one more tab, **除錯：村民**:
 
 - everybody home or nobody, all houses built or all in ruins, or the real progress, in one press;
-- the jobs' levels: real progress, or all open (50 §2.4);
+- the jobs' levels: real progress, or all open (50 §2.6);
 - each villager: not rescued, or home;
 - each house: ruin, building site, or built;
 - **+10 monsters beaten**, for the missions already taken.

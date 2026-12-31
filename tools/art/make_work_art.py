@@ -43,6 +43,8 @@ PLACES = {
                     'rows of apple trees far behind, warm sunlight, eye level' + PHOTO, NO + ', people, basket, ladder', 1216, 768),
     'place_mine': ('an open stone quarry beside a hill in medieval countryside, bare rocky ground in the foreground, grey rock walls with rusty iron ore veins at the far left and right, '
                    'a wooden mine entrance with timber posts in the middle distance, a wooden ore cart, warm afternoon light, eye level' + PHOTO, NO + ', people, pickaxe, rails in front', 1216, 768),
+    'place_hunt': ('a wide grassy clearing at the edge of an old oak and pine forest, tall grass and bushes at the far left and right, flat open meadow across the middle, misty morning sun, '
+                   'medieval countryside, eye level' + PHOTO, NO + ', people, animals, buildings, path, road, fence', 1216, 768),
     'card_build': ('a carpenter building a wooden bench in a medieval village square, planks, saw and wood shavings, warm light' + PHOTO, NO, 1024, 768),
     'card_help': ('a friendly old villager woman in simple medieval clothes at the door of her cottage, basket on her arm, warm light' + PHOTO, NO, 1024, 768),
     'card_weapon': ('a blacksmith forge, a glowing hot steel sword blade on an anvil, sparks, dark workshop' + PHOTO, NO, 1024, 768),
@@ -66,11 +68,19 @@ THINGS = {
     'golden': ('one apple made of shining polished gold with a golden stem and a golden leaf' + THING, NO_THING + ', red, green', 1024, 1024),
     'rotten': ('one rotten brown apple, wrinkled skin, black spots and mould' + THING, NO_THING + ', fresh, red, leaf', 1024, 1024),
     'basket': ('a deep woven wicker harvest basket standing on the floor, its tall woven side seen from the front, side view at eye level, the rim a thin ellipse' + THING, NO_THING + ', fruit, top view, from above, plate, bowl, inside', 1024, 1024),
-    'stone': ('one rough rounded boulder of light grey granite lying on the floor, side view at eye level, lit from the left, dark shaded right side' + THING, NO_THING + ', moss, grass, top view, gem, crystal, sculpture, face', 1024, 1024),
     'rock': ('one big rough boulder of dark grey rock with rusty orange iron ore veins and small shining metal specks, taller than wide, standing on the floor, side view at eye level' + THING, NO_THING + ', moss, grass, top view, sculpture, face, crystal', 1024, 1024),
     'rock_half': ('one split half of a grey boulder standing upright, its flat freshly broken face full of shining silver and rusty orange iron ore, rough rock on its other side' + THING, NO_THING + ', moss, grass, sculpture, face', 832, 1216),
     'pickaxe': ('a medieval miner\'s pickaxe standing straight up, curved forged steel pick head with two points at the top, long straight wooden handle down to the bottom, front view, vertical, symmetrical' + THING, NO_THING + ', diagonal, lying, axe blade, hammer', 832, 1216),
     'shard': ('one small sharp broken splinter of grey stone, seen from above' + THING, NO_THING + ', wood, crystal, tool', 1024, 1024),
+    'keg': ('one small old wooden gunpowder keg standing upright, dark iron hoops, a short thick rope fuse sticking out of its top, black powder on the lid, seen from the front' + THING, NO_THING + ', tap, wine, text, label, dynamite', 1024, 1024),
+    'rabbit': ('one wild brown hare running, long ears, legs stretched out' + ', wildlife photograph, exact side view facing right, single animal, whole body and all legs visible, centered, plain light grey background, soft light, realistic, highly detailed', NO + ', two animals, front view, cropped, cut off, scenery, grass, extra legs', 1216, 832),
+    'pheasant': ('one male ring-necked pheasant walking, long tail, colourful feathers' + ', wildlife photograph, exact side view facing right, single animal, whole body and all legs visible, centered, plain light grey background, soft light, realistic, highly detailed', NO + ', two animals, front view, cropped, cut off, scenery, grass, extra legs', 1216, 832),
+    'deer': ('one red deer stag with antlers leaping, front legs lifted' + ', wildlife photograph, exact side view facing right, single animal, whole body and all legs visible, centered, plain light grey background, soft light, realistic, highly detailed', NO + ', two animals, front view, cropped, cut off, scenery, grass, extra legs', 1216, 832),
+    'fox': ('one red fox running, bushy tail stretched behind' + ', wildlife photograph, exact side view facing right, single animal, whole body and all legs visible, centered, plain light grey background, soft light, realistic, highly detailed', NO + ', two animals, front view, cropped, cut off, scenery, grass, extra legs', 1216, 832),
+    'boar': ('one big dark wild boar with tusks charging at a run' + ', wildlife photograph, exact side view facing right, single animal, whole body and all legs visible, centered, plain light grey background, soft light, realistic, highly detailed', NO + ', two animals, front view, cropped, cut off, scenery, grass, extra legs', 1216, 832),
+    'wolf': ('one grey wolf running fast' + ', wildlife photograph, exact side view facing right, single animal, whole body and all legs visible, centered, plain light grey background, soft light, realistic, highly detailed', NO + ', two animals, front view, cropped, cut off, scenery, grass, extra legs', 1216, 832),
+    'shaft': ('one medieval wooden hunting arrow lying exactly horizontal, iron arrowhead at the right end, grey feather fletching at the left end, side view' + THING, NO_THING + ', bow, diagonal, two arrows', 1536, 640),
+    'bow': ('one simple medieval wooden longbow standing upright, curved to the left, thin bowstring on its right side, leather grip in the middle, side view, vertical' + THING, NO_THING + ', arrow, modern bow, diagonal', 832, 1216),
     'pole': ('one long straight wooden carrying pole lying horizontally, smooth worn brown wood, side view' + THING, NO_THING + ', knife', 1536, 640),
     'leaf': ('one single fresh green apple tree leaf lying flat, seen from above' + THING, NO_THING + ', stem with many leaves, branch, fruit', 1024, 1024),
     'chip': ('one small split splinter of fresh pine wood, sharp torn edges, pale wood grain, seen from above' + THING, NO_THING + ', log, bark, tool', 1024, 1024),
@@ -78,12 +88,13 @@ THINGS = {
 }
 PICK = {   # name: seed (chosen by looking at the sheets)
     'place_chop': 3, 'place_water': 3, 'place_fruit': 1, 'card_build': 1, 'card_help': 2, 'card_weapon': 3, 'card_tower': 1, 'board': 2, 'paper': 4,
-    'stump': 3, 'log': 2, 'log_half': 1, 'axe': 2, 'carrier': 4, 'bucket': 4, 'bucket_empty': 4, 'apple': 1, 'golden': 1, 'rotten': 4, 'basket': 3, 'pole': 2, 'drop': 1, 'leaf': 1, 'chip': 1, 'stone': 4,
-    'place_mine': 2, 'rock': 1, 'rock_half': 4, 'pickaxe': 2, 'shard': 2,
+    'stump': 3, 'log': 2, 'log_half': 1, 'axe': 2, 'carrier': 4, 'bucket': 4, 'bucket_empty': 4, 'apple': 1, 'golden': 1, 'rotten': 4, 'basket': 3, 'pole': 2, 'drop': 1, 'leaf': 1, 'chip': 1,
+    'place_mine': 2, 'rock': 1, 'rock_half': 4, 'pickaxe': 2, 'shard': 2, 'keg': 3, 'place_hunt': 1, 'rabbit': 1, 'pheasant': 3, 'deer': 3, 'fox': 3, 'boar': 3, 'wolf': 1, 'shaft': 1, 'bow': 1,
 }
+MIRROR = ('deer', 'bow')   # drawn looking left: the game wants them to the right
 SIZE = {   # a thing's longest side on the page: about twice what the field shows (job_play.cpp)
-    'stump': 480, 'log': 300, 'log_half': 300, 'carrier': 620, 'bucket': 260, 'bucket_empty': 260, 'apple': 128, 'golden': 128, 'rotten': 128, 'basket': 340, 'pole': 780, 'drop': 96, 'axe': 330, 'leaf': 64, 'chip': 72, 'stone': 200,
-    'rock': 340, 'rock_half': 300, 'pickaxe': 380, 'shard': 72,
+    'stump': 480, 'log': 300, 'log_half': 300, 'carrier': 620, 'bucket': 260, 'bucket_empty': 260, 'apple': 128, 'golden': 128, 'rotten': 128, 'basket': 340, 'pole': 780, 'drop': 96, 'axe': 330, 'leaf': 64, 'chip': 72,
+    'rock': 340, 'rock_half': 300, 'pickaxe': 380, 'shard': 72, 'keg': 220, 'rabbit': 240, 'pheasant': 260, 'deer': 360, 'fox': 300, 'boar': 320, 'wolf': 330, 'shaft': 260, 'bow': 420,
 }
 
 
@@ -201,6 +212,9 @@ def soft_shapes():
     thick = 10.0 * np.sqrt(np.clip(1 - ((xd - 44) / 11) ** 2, 0, 1)) * (xd >= 44) + 10.0 * np.clip(xd / 44, 0, 1) ** 1.5 * (xd < 44)
     drop = np.clip(thick - np.abs(yd - 11.5) + 0.5, 0, 1) * (0.55 + 0.45 * np.clip((np.abs(yd - 9) < 2.5) * (xd > 22), 0, 1))
     shadow = white(np.clip(1 - r, 0, 1) ** 1.2 * 0.9)
+    arrow = Image.new('L', (640, 320), 0)   # the wind's, to the right
+    ImageDraw.Draw(arrow).polygon([(16, 112), (340, 112), (340, 20), (624, 160), (340, 300), (340, 208), (16, 208)], fill=255)
+    arrow = white(np.asarray(arrow.filter(ImageFilter.GaussianBlur(5)).resize((160, 80), Image.LANCZOS), dtype=np.float32) / 255)
     yb, xb = np.mgrid[0:32, 0:96]
     d = np.hypot(np.maximum(np.abs(xb - 47.5) - 32, 0), yb - 15.5)
     yg = np.linspace(1, 0, 64)[:, None].repeat(8, 1)
@@ -208,7 +222,7 @@ def soft_shapes():
         'glow': white(np.clip(1 - r, 0, 1) ** 3), 'dust': white(np.clip(1 - r, 0, 1) ** 0.9 * np.clip(noise * 1.9 - 0.45, 0, 1)), 'ring': white(np.exp(-((r - 0.86) / 0.055) ** 2)),
         'star': white(star + np.clip(1 - r * 5, 0, 1)), 'shadow': shadow.resize((128, 40), Image.LANCZOS), 'bar': white(16.2 - d), 'shade': white(yg ** 1.5),
         'streak': white((np.clip(1 - np.abs(np.mgrid[0:16, 0:96][0] - 7.5) / 8, 0, 1) ** 1.6) * np.sin(np.mgrid[0:16, 0:96][1] / 95 * np.pi)),
-        'bead': white(drop),
+        'bead': white(drop), 'arrow': arrow,
     }
 
 
@@ -216,7 +230,7 @@ def sheet_of_things():
     """Every thing and every particle on one page (atlas/work.atlas), so a job is drawn in a few calls."""
     parts = {}
     for name, longest in SIZE.items():
-        im = cut(name)
+        im = ImageOps.mirror(cut(name)) if name in MIRROR else cut(name)
         im.thumbnail((longest, longest), Image.LANCZOS)
         if name.endswith('_half'):   # the two halves: one picture, turned over
             parts[name[:-4] + 'left'], parts[name[:-4] + 'right'] = bleed(im), bleed(ImageOps.mirror(im))
@@ -232,7 +246,7 @@ def sheet_of_things():
     front.putalpha(ImageChops.multiply(front.getchannel('A'), mask.resize(front.size, Image.LANCZOS)))
     parts['basket_front'] = front
     parts.update(soft_shapes())
-    page, x, y, row, lines = Image.new('RGBA', (1024, 2048)), 2, 2, 0, []
+    page, x, y, row, lines = Image.new('RGBA', (1024, 4096)), 2, 2, 0, []
     for name, im in sorted(parts.items(), key=lambda kv: -kv[1].height):
         if x + im.width + 2 > page.width:
             x, y, row = 2, y + row + 4, 0

@@ -1,6 +1,5 @@
-// job_moment.h -- the harder levels' moments in time (docs/gameplay/50 §2.2): now and then a bar comes up, a mark runs over it once,
-// and the player taps while it is in the green part, or holds and lets go there. Carrying water it is a stone to step over, picking
-// fruit the branch to shake. Rules: town_work.json "moment". A press long before the green part is not meant for it (a finger
+// job_moment.h -- picking fruit, the harder levels' moments in time (docs/gameplay/50 §2.2): now and then a bar comes up, a mark runs over it once,
+// and the player taps while it is in the green part, or holds and lets go there: the branch is shaken. Rules: town_work.json "moment". A press long before the green part is not meant for it (a finger
 // steers too); just before it is too early.
 #pragma once
 

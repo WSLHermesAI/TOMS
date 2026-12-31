@@ -3,7 +3,10 @@
 
 #include "field_keys.h"
 #include "cinema_names.h"
+#include "climb_names.h"   // field "hint"
 #include "job_moment.h"
+#include "job_play_hunt.h"
+#include "job_play_mine.h"
 #include "work_names.h"
 
 #include <glm/glm.hpp>
@@ -23,14 +26,13 @@ float f_Pair(const nlohmann::json& l_jRules, const char* l_pszKey, size_t l_nAt,
     return l_it != l_jRules.end() && l_it->is_array() && l_it->size() > l_nAt ? (*l_it)[l_nAt].get<float>() : l_fElse;
 }
 
-// ---- chop wood: a mark goes to and fro over a bar; a tap while it is over the green part splits the log. Harder: a log takes several
-// blows ("blows"); "hold": the mark runs only while held, and the axe comes down as the player lets go. Digging ore is the same with a rock and a pickaxe ----
-struct sChopLook { const char* m_pszBase, * m_pszWhole, * m_pszLeft, * m_pszRight, * m_pszTool; glm::vec2 m_v2Base, m_v2Whole, m_v2Half; float m_fToolWide; };   // toolWide: x its length
-const sChopLook g_oWood = {work_art::g_pszStump, work_art::g_pszLog, work_art::g_pszLogLeft, work_art::g_pszLogRight, work_art::g_pszAxe, {220.0f, 138.0f}, {101.0f, 136.0f}, {56.0f, 134.0f}, 0.34f};
-const sChopLook g_oRock = {work_art::g_pszStone, work_art::g_pszRock, work_art::g_pszRockLeft, work_art::g_pszRockRight, work_art::g_pszPickaxe, {262.0f, 144.0f}, {172.0f, 138.0f}, {78.0f, 134.0f}, 0.46f};
+// ---- chop wood: a mark goes to and fro over a bar; a tap while it is over the green part splits the log; a log may take several
+// blows ("blows"). "hold": the mark runs only while held, and the axe comes down as the player lets go ----
+const glm::vec2 g_v2Stump(220.0f, 138.0f), g_v2Log(101.0f, 136.0f), g_v2Half(56.0f, 134.0f);
+constexpr float g_fAxeWide = 0.34f;   // x its length
 class cChopPlay final : public cJobPlay {
 public:
-    cChopPlay(const nlohmann::json& l_jR, uint32_t l_uSeed, const sChopLook& l_oLook) : m_oLook(l_oLook), m_oRng(l_uSeed) {
+    cChopPlay(const nlohmann::json& l_jR, uint32_t l_uSeed) : m_oRng(l_uSeed) {
         m_iLogs = std::max(1, l_jR.value(field::g_pszLogs, 8));
         m_fGood0 = f_Pair(l_jR, field::g_pszGood, 0, 0.26f);
         m_fGood1 = f_Pair(l_jR, field::g_pszGood, 1, 0.14f);
@@ -61,19 +63,19 @@ public:
 
     void f_Draw(std::vector<sJobSprite>& l_vOut) const override {
         l_vOut.push_back({work_art::g_pszShadow, m_fX, m_fTop + 116.0f, 330.0f, 46.0f, 0.0f, 0.75f});
-        l_vOut.push_back({m_oLook.m_pszBase, m_fX, m_fTop + 59.0f, m_oLook.m_v2Base.x, m_oLook.m_v2Base.y});
+        l_vOut.push_back({work_art::g_pszStump, m_fX, m_fTop + 59.0f, g_v2Stump.x, g_v2Stump.y});
         const float l_fHit = m_fStruck - m_fImpactS;   // seconds since the axe was down
         if (m_fHalves >= 0.0f) {   // the last log's halves fly apart, lie, and fade once the next one stands
             const float l_fT = std::min(1.0f, m_fHalves / m_fFlyS), l_fAlpha = std::clamp(1.0f - (m_fHalves - 0.75f) / 0.35f, 0.0f, 1.0f);
             for (const float l_fSide : {-1.0f, 1.0f}) {
                 const float l_fHx = m_fX + l_fSide * (20.0f + l_fT * 140.0f);
                 l_vOut.push_back({work_art::g_pszShadow, l_fHx, m_fTop + 100.0f, 60.0f + 90.0f * l_fT, 26.0f, 0.0f, 0.6f * l_fT * l_fAlpha});
-                l_vOut.push_back({l_fSide < 0 ? m_oLook.m_pszLeft : m_oLook.m_pszRight, l_fHx, m_fTop - 60.0f - std::sin(l_fT * g_fPi) * 58.0f + l_fT * l_fT * 128.0f, m_oLook.m_v2Half.x, m_oLook.m_v2Half.y, l_fSide * l_fT * 88.0f, l_fAlpha});
+                l_vOut.push_back({l_fSide < 0 ? work_art::g_pszLogLeft : work_art::g_pszLogRight, l_fHx, m_fTop - 60.0f - std::sin(l_fT * g_fPi) * 58.0f + l_fT * l_fT * 128.0f, g_v2Half.x, g_v2Half.y, l_fSide * l_fT * 88.0f, l_fAlpha});
             }
         }
         if (!f_Over() && !(f_Splits() && l_fHit >= 0.0f)) {   // the log: it drops onto the stump; a blow beside it makes it shake
             const float l_fIn = std::min(1.0f, m_fTime / m_fLogInS), l_fShake = !f_Splits() && l_fHit > 0.0f ? std::sin(l_fHit * 55.0f) * 6.0f * std::exp(-l_fHit * 7.0f) : 0.0f;
-            l_vOut.push_back({m_oLook.m_pszWhole, m_fX + l_fShake, m_fTop - 60.0f - (m_bLogIn ? 0.0f : (1.0f - l_fIn * l_fIn) * 120.0f), m_oLook.m_v2Whole.x, m_oLook.m_v2Whole.y, l_fShake * 0.7f + (m_iBlow > 0 ? (m_iBlow & 1 ? 2.5f : -2.0f) : 0.0f), m_bLogIn ? 1.0f : 0.3f + 0.7f * l_fIn});
+            l_vOut.push_back({work_art::g_pszLog, m_fX + l_fShake, m_fTop - 60.0f - (m_bLogIn ? 0.0f : (1.0f - l_fIn * l_fIn) * 120.0f), g_v2Log.x, g_v2Log.y, l_fShake * 0.7f + (m_iBlow > 0 ? (m_iBlow & 1 ? 2.5f : -2.0f) : 0.0f), m_bLogIn ? 1.0f : 0.3f + 0.7f * l_fIn});
         }
         const float l_fNow = f_Down(m_fStruck) - 0.26f * f_Raised();
         if (m_fStruck >= 0.0f && m_fStruck < m_fImpactS + 0.07f)   // where the axe just was: it is too fast to see
@@ -135,7 +137,7 @@ private:
         const float l_fTurn = 30.0f + std::sin(m_fClock * 2.4f) * 1.6f - l_fDown * 98.0f, l_fA = l_fTurn * g_fPi / 180.0f;
         if (l_fAlpha >= 1.0f && m_fCharge >= 0.0f && m_fStruck < 0.0f && std::fabs(f_Mark() - m_fAt) <= m_fHalf)   // let go now
             l_vOut.push_back({work_art::g_pszGlow, l_fPx + std::sin(l_fA) * l_fLong * 0.9f, l_fPy - std::cos(l_fA) * l_fLong * 0.9f, 190.0f, 190.0f, 0.0f, 0.9f});
-        l_vOut.push_back({m_oLook.m_pszTool, l_fPx + std::sin(l_fA) * l_fLong * 0.5f, l_fPy - std::cos(l_fA) * l_fLong * 0.5f, l_fLong * m_oLook.m_fToolWide, l_fLong, l_fTurn, l_fAlpha});
+        l_vOut.push_back({work_art::g_pszAxe, l_fPx + std::sin(l_fA) * l_fLong * 0.5f, l_fPy - std::cos(l_fA) * l_fLong * 0.5f, l_fLong * g_fAxeWide, l_fLong, l_fTurn, l_fAlpha});
     }
     float f_Mark() const { return m_bHold ? std::max(0.0f, m_fCharge) : 0.5f - 0.5f * std::cos(m_fPhase * 2.0f * g_fPi); }
     bool f_Splits() const { return m_iLast > 0 && m_iBlow + 1 >= m_iBlows; }   // the last blow, and it hit
@@ -156,7 +158,6 @@ private:
     }
     void f_Strike(int l_iPoints, eJobCue l_eC) { m_iPoints += l_iPoints; m_iLast = l_iPoints; m_eVerdict = l_eC; m_fStruck = 0.0f; f_Cue(eJobCue::Swing, m_fX + 196.0f, m_fTop - 60.0f); }
 
-    const sChopLook& m_oLook;
     std::mt19937 m_oRng;
     int m_iBlows = 1, m_iBlow = 0;     // a log's, those done
     float m_fCharge = -1.0f;           // held so far, 0..1; -1: not
@@ -169,7 +170,7 @@ private:
 };
 
 // ---- carry water: the pole tips by itself, faster the more it leans; the arrows, a finger's side or the phone's tilt hold it level.
-// Harder: stones on the path ("moment"), each to be stepped over in time, or he stumbles ("jolt", "trip": the water it costs) ----
+// The wind pushes it to one side, then to the other ("windMs"); with "hint" an arrow shows its way, turning a moment before the wind does ----
 class cWaterPlay final : public cJobPlay {
 public:
     cWaterPlay(const nlohmann::json& l_jR, uint32_t l_uSeed) : m_oRng(l_uSeed) {
@@ -179,13 +180,12 @@ public:
         m_fPull = l_jR.value(field::g_pszSteer, 4.2f);
         m_fSafe = l_jR.value(field::g_pszSafe, 0.34f);
         m_fSpill = l_jR.value(field::g_pszSpill, 0.3f);
-        m_fJolt = l_jR.value(field::g_pszJolt, 1.4f);
-        m_fTrip = l_jR.value(field::g_pszTrip, 0.08f);
-        m_oStone.f_Load(l_jR.value(field::g_pszMoment, nlohmann::json()), m_fSeconds, 0.4f, m_oRng);
+        m_fWind0 = f_Pair(l_jR, field::g_pszWindMs, 0, 1500.0f) / 1000.0f;
+        m_fWind1 = std::max(m_fWind0 + 0.01f, f_Pair(l_jR, field::g_pszWindMs, 1, 2200.0f) / 1000.0f);
+        m_bHint = l_jR.value(field::g_pszHint, false);
+        f_NextWind();
     }
-    void f_Finger(bool l_bDown, float l_fX) override { m_iFinger = !l_bDown || std::fabs(l_fX - m_fFieldW * 0.5f) < m_fMiddle ? 0 : l_fX < m_fFieldW * 0.5f ? -1 : 1; }   // (the middle: only a tap)
-    void f_Press() override { if (!f_Over()) f_StepOver(m_oStone.f_Press()); }
-    void f_Release() override { if (!f_Over()) f_StepOver(m_oStone.f_Release()); }
+    void f_Finger(bool l_bDown, float l_fX) override { m_iFinger = !l_bDown ? 0 : l_fX < m_fFieldW * 0.5f ? -1 : 1; }
     bool f_Over() const override { return m_fTime >= m_fSeconds || m_fWater <= 0.0f; }
     int f_Score() const override { return (int)std::lround(m_fWater * 100.0f); }
     float f_Left() const override { return std::clamp(1.0f - m_fTime / m_fSeconds, 0.0f, 1.0f); }
@@ -195,43 +195,35 @@ public:
     void f_Draw(std::vector<sJobSprite>& l_vOut) const override {   // seen from behind, he walks into the picture (f_Near)
         if (const int l_iWay = f_Way(); l_iWay != 0 && m_iFinger + m_iSteer != 0) l_vOut.push_back({work_art::g_pszGlow, l_iWay < 0 ? -50.0f : 750.0f, 210.0f, 460.0f, 900.0f, 0.0f, 0.3f});   // the side he leans to
         const float l_fTurn = m_fTilt * 26.0f, l_fX = f_X(), l_fBob = f_Bob();
-        const float l_fStone = m_oStone.f_Runs() ? m_oStone.f_Mark() / m_oStone.f_At() : 0.0f;   // 1: at his feet, as the mark is in the green
-        auto l_fnStone = [&] {   // it comes nearer on the path, beside him, then under his foot; over it, it is before him and gone
-            const float l_fK = std::min(1.3f, l_fStone * l_fStone), l_fW = 30.0f + 62.0f * l_fK, l_fSx = l_fX + (m_iStones & 1 ? -1.0f : 1.0f) * (84.0f - 52.0f * std::min(1.0f, l_fK)), l_fSy = 318.0f + 74.0f * l_fK;
-            const float l_fA = std::clamp(l_fStone * 5.0f, 0.0f, 1.0f) * std::clamp((1.25f - l_fStone) / 0.15f, 0.0f, 1.0f);
-            l_vOut.push_back({work_art::g_pszShadow, l_fSx, l_fSy + l_fW * 0.32f, l_fW * 1.35f, l_fW * 0.34f, 0.0f, 0.75f * l_fA});
-            l_vOut.push_back({work_art::g_pszStone, l_fSx, l_fSy, l_fW, l_fW * 0.76f, 0.0f, l_fA});
-        };
-        if (l_fStone > 0.0f && l_fStone <= 1.0f) l_fnStone();
         l_vOut.push_back({work_art::g_pszShadow, l_fX, 412.0f, 210.0f - l_fBob * 5.0f, 34.0f, 0.0f, 0.8f});
-        l_vOut.push_back({work_art::g_pszCarrier, l_fX, 272.0f - l_fBob, 281.0f, 290.0f, m_fTilt * 4.0f + std::sin(m_fTime * 7.0f) * 0.8f + (m_fStumble < 0.5f ? std::sin(m_fStumble * 25.0f) * 7.0f * (0.5f - m_fStumble) * 2.0f : 0.0f)});
+        l_vOut.push_back({work_art::g_pszCarrier, l_fX, 272.0f - l_fBob, 281.0f, 290.0f, m_fTilt * 4.0f + std::sin(m_fTime * 7.0f) * 0.8f});
         for (const float l_fSide : {-1.0f, 1.0f}) {
             const glm::vec2 l_v2End = f_End(l_fSide);
             const float l_fA = m_fSway * g_fPi / 180.0f;
             l_vOut.push_back({work_art::g_pszShadow, l_v2End.x, 408.0f, 104.0f, 22.0f, 0.0f, std::clamp(0.45f + l_fSide * m_fTilt * 0.4f, 0.1f, 0.85f)});
             l_vOut.push_back({m_fWater > 0.05f ? work_art::g_pszBucket : work_art::g_pszBucketEmpty, l_v2End.x - std::sin(l_fA) * 58.0f, l_v2End.y + std::cos(l_fA) * 58.0f, 88.0f, 124.0f, m_fSway});
         }
-        if (l_fStone > 1.0f) l_fnStone();
         l_vOut.push_back({work_art::g_pszPole, l_fX, f_Shoulder(), 390.0f, 10.0f, l_fTurn});
         l_vOut.push_back({work_art::g_pszTrack, 350.0f, m_fBarY, 372.0f, 30.0f});   // how it leans
         l_vOut.push_back({work_art::g_pszGood, 350.0f, m_fBarY, 360.0f * m_fSafe, 22.0f});
         l_vOut.push_back({work_art::g_pszMark, 350.0f + m_fTilt * 176.0f, m_fBarY, 9.0f, 44.0f});
-        m_oStone.f_Draw(l_vOut, m_fBarY + 44.0f);
+        if (m_bHint) {   // the wind's way, on the side it comes from; bigger as it blows harder, sliding along with it
+            const float l_fNow = m_fBump == 0.0f || m_fBumpIn < m_fAheadS ? m_fNextBump : m_fBump, l_fWay = l_fNow < 0.0f ? -1.0f : 1.0f, l_fBig = 0.75f + 0.45f * std::fabs(l_fNow) / std::max(0.01f, m_fPush);
+            const float l_fSlide = std::fmod(m_fTime * 1.3f, 1.0f);
+            l_vOut.push_back({work_art::g_pszArrow, 350.0f - l_fWay * (212.0f - l_fSlide * 50.0f), 136.0f, 150.0f * l_fBig, 75.0f * l_fBig, l_fWay < 0.0f ? 180.0f : 0.0f, 0.55f + 0.45f * std::sin(l_fSlide * g_fPi)});
+        }
     }
 
 protected:
     void f_Step(float l_fDt) override {
         if (f_Over()) return;
         m_fTime += l_fDt;
-        if ((m_fBumpIn -= l_fDt) <= 0.0f) {   // a stone in the way, a breath of wind
-            m_fBump = std::uniform_real_distribution<float>(0.45f, 1.0f)(m_oRng) * (m_oRng() & 1u ? m_fPush : -m_fPush);
-            m_fBumpIn = std::uniform_real_distribution<float>(0.7f, 1.3f)(m_oRng);
-            f_Cue(eJobCue::Gust, 350.0f, 0.0f, m_fBump < 0.0f ? -1 : 1);
+        if ((m_fBumpIn -= l_fDt) <= 0.0f) {   // the wind turns, or blows harder or weaker
+            m_fBump = m_fNextBump;
+            m_fBumpIn = std::uniform_real_distribution<float>(m_fWind0, m_fWind1)(m_oRng);
+            f_NextWind();
+            if (m_bHint) f_Cue(eJobCue::Gust, 350.0f, 0.0f, m_fBump < 0.0f ? -1 : 1);   // (no hint: not to be seen or heard)
         }
-        m_fHop += l_fDt;
-        m_fStumble += l_fDt;
-        f_StepOver(m_oStone.f_Step(l_fDt));
-        if (m_bAnswered && !m_oStone.f_Runs()) { m_bAnswered = false; m_iStones++; }   // the next one on his other side
         const int l_iWay = f_Way();
         if (l_iWay != 0 && l_iWay != m_iWasWay) { const glm::vec2 l_v2End = f_End((float)l_iWay); f_Cue(eJobCue::Push, l_v2End.x, l_v2End.y, l_iWay); }
         m_iWasWay = l_iWay;
@@ -260,26 +252,16 @@ protected:
 private:
     static constexpr float m_fBarY = 72.0f;
     bool f_Spills() const { return std::fabs(m_fTilt) > m_fSafe && m_fWater > 0.0f; }
-    static constexpr float m_fMiddle = 90.0f, m_fHopS = 0.42f;
+    static constexpr float m_fAheadS = 0.4f;   // the arrow turns so long before the wind
+    void f_NextWind() { m_fNextBump = std::uniform_real_distribution<float>(0.55f, 1.0f)(m_oRng) * (m_oRng() & 1u ? m_fPush : -m_fPush); }
     int f_Way() const { return m_iFinger ? m_iFinger : m_iSteer ? m_iSteer : m_fLean < -0.25f ? -1 : m_fLean > 0.25f ? 1 : 0; }
-    void f_StepOver(eMoment l_eM) {
-        if (l_eM == eMoment::None) return;
-        m_bAnswered = true;
-        if (l_eM != eMoment::Miss) { m_fHop = 0.0f; f_Cue(eJobCue::Hop, f_X(), 408.0f, l_eM == eMoment::Perfect ? 1 : -1); return; }
-        m_fStumble = 0.0f;   // it goes on tipping the way it leans already
-        m_fSpeed += (m_fTilt < 0.0f ? -1.0f : 1.0f) * m_fJolt;
-        m_fWater = std::max(0.0f, m_fWater - m_fTrip);
-        f_Cue(eJobCue::Trip, f_X(), 404.0f);
-    }
     float f_X() const { return 350.0f + std::sin(m_fTime * 3.5f) * 6.0f; }
-    float f_Bob() const { return m_fHop < m_fHopS ? std::sin(m_fHop / m_fHopS * g_fPi) * 34.0f : std::fabs(std::sin(m_fTime * 7.0f)) * 5.0f; }   // over a stone: a high step
+    float f_Bob() const { return std::fabs(std::sin(m_fTime * 7.0f)) * 5.0f; }
     float f_Shoulder() const { return 176.0f - f_Bob(); }
     glm::vec2 f_End(float l_fSide) const { const float l_fA = m_fTilt * 26.0f * g_fPi / 180.0f; return {f_X() + l_fSide * 176.0f * std::cos(l_fA), f_Shoulder() + l_fSide * 176.0f * std::sin(l_fA)}; }   // the pole's
     std::mt19937 m_oRng, m_oFxRng{7};
-    cJobMoment m_oStone;
-    int m_iStones = 0;
-    bool m_bAnswered = false;
-    float m_fJolt = 1.4f, m_fTrip = 0.08f, m_fHop = 9.0f, m_fStumble = 9.0f;   // hop, stumble: seconds since
+    bool m_bHint = false;
+    float m_fWind0 = 1.5f, m_fWind1 = 2.2f, m_fNextBump = 0.0f;
     float m_fSeconds, m_fTips, m_fPush, m_fPull, m_fSafe, m_fSpill;
     float m_fTime = 0.0f, m_fTilt = 0.0f, m_fSpeed = 0.0f, m_fBump = 0.0f, m_fBumpIn = 0.8f, m_fWater = 1.0f;
     float m_fSway = 0.0f, m_fSwaySpeed = 0.0f, m_fSpillIn = 0.0f;   // the buckets', degrees
@@ -414,8 +396,9 @@ private:
 }  // namespace
 
 std::unique_ptr<cJobPlay> cJobPlay::f_Make(const std::string& l_strPlay, const nlohmann::json& l_jRules, uint32_t l_uSeed) {
-    if (l_strPlay == town_job::g_pszChop) return std::make_unique<cChopPlay>(l_jRules, l_uSeed, g_oWood);
-    if (l_strPlay == town_job::g_pszMine) return std::make_unique<cChopPlay>(l_jRules, l_uSeed, g_oRock);
+    if (l_strPlay == town_job::g_pszChop) return std::make_unique<cChopPlay>(l_jRules, l_uSeed);
+    if (l_strPlay == town_job::g_pszMine) return std::make_unique<cMinePlay>(l_jRules, l_uSeed);
+    if (l_strPlay == town_job::g_pszHunt) return std::make_unique<cHuntPlay>(l_jRules, l_uSeed);
     if (l_strPlay == town_job::g_pszWater) return std::make_unique<cWaterPlay>(l_jRules, l_uSeed);
     if (l_strPlay == town_job::g_pszFruit) return std::make_unique<cFruitPlay>(l_jRules, l_uSeed);
     return nullptr;

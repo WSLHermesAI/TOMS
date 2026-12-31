@@ -308,8 +308,15 @@ void cTownWork::f_Happens(const sJobCue& l_oC) {
         {eJobCue::Land, key::g_pszSfxHitWood3, 0.8f, 0.4f, nullptr, true, 0, nullptr},
         {eJobCue::Step, key::g_pszSfxWalk, 1.0f, 0.4f, nullptr, true, 0, nullptr},
         {eJobCue::Ground, key::g_pszSfxHitFlesh1, 0.75f, 0.45f, nullptr, true, 0, nullptr},
-        {eJobCue::Hop, key::g_pszSfxSwordSlash, 1.4f, 0.5f, WORK_TEXT::g_pszShoutHop, true, 0, key::g_pszSfxConfirmClick},
-        {eJobCue::Trip, key::g_pszSfxHitWood3, 0.6f, 1.0f, WORK_TEXT::g_pszShoutTrip, false, 40, key::g_pszSfxBattleMiss},
+        {eJobCue::Hit, key::g_pszSfxHitStone1, 1.1f, 0.8f, nullptr, true, 0, nullptr},
+        {eJobCue::Hot, key::g_pszSfxBattleMiss, 1.3f, 1.0f, WORK_TEXT::g_pszShoutHot, false, 0, nullptr},
+        {eJobCue::Boom, key::g_pszSfxExplosion, 0.9f, 1.0f, WORK_TEXT::g_pszShoutBoom, false, 85, nullptr},
+        {eJobCue::Keg, key::g_pszSfxHitWood3, 1.0f, 0.8f, WORK_TEXT::g_pszShoutKeg, true, 0, nullptr},
+        {eJobCue::Rustle, key::g_pszSfxWalk, 1.5f, 0.9f, nullptr, true, 0, nullptr},
+        {eJobCue::Shoot, key::g_pszSfxSwordSlash, 1.5f, 0.8f, nullptr, true, 0, nullptr},
+        {eJobCue::Stray, key::g_pszSfxHitWood3, 1.2f, 0.7f, WORK_TEXT::g_pszShoutStray, false, 0, nullptr},
+        {eJobCue::Flee, key::g_pszSfxBattleMiss, 1.0f, 0.8f, WORK_TEXT::g_pszShoutFlee, false, 0, nullptr},
+        {eJobCue::Blast, key::g_pszSfxExplosion, 1.2f, 1.0f, WORK_TEXT::g_pszShoutBlast, true, 85, key::g_pszSfxBattlePerfect},
         {eJobCue::Shake, key::g_pszSfxHitWood1, 0.7f, 0.9f, WORK_TEXT::g_pszShoutShake, true, 40, key::g_pszSfxBattlePerfect},
         {eJobCue::Slip, key::g_pszSfxHitWood3, 1.3f, 0.5f, WORK_TEXT::g_pszShoutSlip, false, 0, key::g_pszSfxBattleMiss},
         {eJobCue::Charge, key::g_pszSfxWalk, 0.7f, 0.6f, nullptr, true, 0, nullptr},
@@ -328,7 +335,7 @@ void cTownWork::f_Happens(const sJobCue& l_oC) {
         m_oAudio.f_Play(l_pszSound, l_oS.m_fPitch + (l_oC.m_eKind == eJobCue::Get ? 0.06f * (float)std::min(10, m_iStreak++) : 0.0f), l_oS.m_fVolume);
         if (l_oS.m_pszSound2) m_oAudio.f_Play(l_oS.m_pszSound2);
         m_iHoldMs = std::max(m_iHoldMs, l_oS.m_iHoldMs);
-        if (l_oS.m_pszText) { m_strShout = m_oLocale.f_Tr(l_bMine && l_oC.m_eKind == eJobCue::Miss ? WORK_TEXT::g_pszShoutClink : l_oS.m_pszText); m_bShoutGood = l_oS.m_bGood; m_iShoutMs = g_iShoutMs; }
+        if (l_oS.m_pszText) { m_strShout = m_oLocale.f_Tr(l_oS.m_pszText); m_bShoutGood = l_oS.m_bGood; m_iShoutMs = g_iShoutMs; }
     }
 }
 
@@ -455,7 +462,7 @@ void cTownWork::f_Pointer(int l_iPhase, float l_fX, float l_fY) {
     if (m_oState.m_ePage != eWorkPage::Play || !m_upPlay) return;
     if (l_iPhase == 0) f_Happens({eJobCue::Tap, l_fX, l_fY, 0});
     if (m_bWaits) { if (l_iPhase == 0) f_Begin(); return; }
-    if (l_iPhase == 0) m_upPlay->f_Press();
+    if (l_iPhase == 0) m_upPlay->f_Tap(l_fX, l_fY);
     m_upPlay->f_Finger(l_iPhase != 2, l_fX);
     if (l_iPhase == 2) m_upPlay->f_Release();
 }

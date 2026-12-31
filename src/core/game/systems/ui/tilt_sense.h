@@ -1,5 +1,5 @@
 // tilt_sense.h -- how far a phone is tilted to the left or the right, from its gyroscope and its accelerometer together
-// (docs/gameplay/50 §2.3): the gyroscope follows a turn at once, the accelerometer knows where down is and keeps it from drifting.
+// (docs/gameplay/50 §2.5): the gyroscope follows a turn at once, the accelerometer knows where down is and keeps it from drifting.
 // Works however the phone is held, upright or flat, and whichever way its screen is turned. No SDL here: app_tilt.cpp feeds it
 // (unit.town_work_test).
 #pragma once

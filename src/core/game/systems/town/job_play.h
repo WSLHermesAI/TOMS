@@ -1,6 +1,5 @@
-// job_play.h -- the little games of the town's jobs (docs/gameplay/50_TOWN_WORK.md §2): chop wood and dig ore (a tap in time), carry
-// water (keep the pole level), pick fruit (the basket under what falls). Their harder levels ask for more taps, or to hold and let go in time
-// (job_moment.h). Each is made for one go with its rules
+// job_play.h -- the little games of the town's jobs (docs/gameplay/50_TOWN_WORK.md §2): chop wood (in time), dig ore (tapped fast, but not
+// too long: job_play_mine.h), carry water (keep the pole level in the wind), shoot animals (quickly: job_play_hunt.h), pick fruit (the basket under what falls; harder: the branch shaken in time, job_moment.h). Each is made for one go with its rules
 // (town_work.json "rules"), told what the player does, and says how it stands: a score 0..100 and the pictures to draw.
 // No game, no window: town_work_test.cpp plays them.
 #pragma once
@@ -20,7 +19,9 @@ enum class eJobCue { Good, Perfect, Miss, Get, Golden, Bad, Drop,
                      Swing, LogIn, Land,              // chop: the axe starts down, a log stands, its halves lie
                      Step, Push, Gust, Spill, Splash, // water: a foot, the player's push, the wind's, water over the rim, on the ground
                      Fall, Trail, Ground, Run,        // fruit: one lets go, a golden one on its way, one on the ground, the basket runs
-                     Hop, Trip, Shake, Slip, Charge,  // the harder levels: over a stone, against it; the branch shaken, or not; held, to let go in time
+                     Shake, Slip, Charge,             // the branch shaken, or not; held, to let go in time
+                     Hit, Hot, Boom, Keg, Blast,      // mine: a tap on the marked place; too hot; it blew up; a powder keg stands there, and is lit
+                     Rustle, Shoot, Stray, Flee,      // hunt: a bush, an arrow off, into the ground; the animal is gone
                      Tap, Finish };                   // the player's finger; the job is done, well enough
 
 struct sJobCue { eJobCue m_eKind = eJobCue::Tap; float m_fX = 0.0f, m_fY = 0.0f; int m_iWay = 0; };   // way: -1 left, 1 right
@@ -45,6 +46,7 @@ public:
     virtual ~cJobPlay() = default;
 
     virtual void f_Press() {}                       // a tap anywhere, Enter, Space
+    virtual void f_Tap(float l_fX, float l_fY) { (void)l_fX; (void)l_fY; f_Press(); }   // a finger or the mouse, where
     virtual void f_Release() {}                     // ... let go
     void f_Steer(int l_iWay) { m_iSteer = l_iWay; } // the arrows held: -1, 0, 1
     void f_Lean(float l_fLean) { m_fLean = l_fLean; }   // the phone tilted (tilt_sense.h): -1 left .. 1 right, 0 level

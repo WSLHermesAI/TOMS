@@ -1,5 +1,5 @@
 {
-  "_comment": "A developer's run (started from Visual Studio): the button in the board's left corner opens everything (docs/gameplay/50 §2.4). The 13 houses to build stand first on the board. Level 3 of chopping wood is chosen and played at once: 49 gold for 90 points.",
+  "_comment": "A developer's run (started from Visual Studio): the button in the board's left corner opens everything (docs/gameplay/50 §2.6). The 13 houses to build stand first on the board. Level 3 of chopping wood is chosen and played at once: 49 gold for 90 points.",
   "scene": "main",
   "actors3d": true,
   "developer": true,

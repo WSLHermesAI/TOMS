@@ -1,0 +1,19 @@
+{
+  "_comment": "Hunting (docs/gameplay/50 §2.4), from its sign in the town: arrows shot with a key, then the job done with 90 points: 16 gold at level 1.",
+  "scene": "main",
+  "actors3d": true,
+  "player": {
+    "gold": 100
+  },
+  "test": {
+    "frames": 420,
+    "acts": "main_town@5,work_job_hunt@30,finishJob:90@380",
+    "keys": "enter@50,enter@130,enter@170,enter@210,enter@250,enter@290,enter@330"
+  },
+  "expect": {
+    "gold": 116,
+    "tower": {
+      "workPage": 3
+    }
+  }
+}

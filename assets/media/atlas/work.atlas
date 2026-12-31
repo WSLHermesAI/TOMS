@@ -1,69 +1,87 @@
 work.webp
-size: 1024, 1932
+size: 1024, 2388
 format: RGBA8888
 filter: Linear, Linear
 repeat: none
 carrier
   bounds: 2, 2, 600, 620
+bow
+  bounds: 606, 2, 95, 420
 pickaxe
-  bounds: 606, 2, 176, 380
+  bounds: 705, 2, 176, 380
+deer
+  bounds: 2, 626, 360, 342
 axe
-  bounds: 786, 2, 113, 330
+  bounds: 366, 626, 113, 330
 stump
-  bounds: 2, 626, 480, 301
+  bounds: 483, 626, 480, 301
 log
-  bounds: 486, 626, 223, 300
+  bounds: 2, 972, 223, 300
 log_left
-  bounds: 713, 626, 125, 300
+  bounds: 229, 972, 125, 300
 log_right
-  bounds: 842, 626, 125, 300
+  bounds: 358, 972, 125, 300
 rock_left
-  bounds: 2, 931, 176, 300
+  bounds: 487, 972, 176, 300
 rock_right
-  bounds: 182, 931, 176, 300
+  bounds: 667, 972, 176, 300
 rock
-  bounds: 362, 931, 340, 278
+  bounds: 2, 1276, 340, 278
 basket
-  bounds: 2, 1235, 340, 275
+  bounds: 346, 1276, 340, 275
 basket_front
-  bounds: 346, 1235, 340, 275
+  bounds: 2, 1558, 340, 275
 bucket
-  bounds: 690, 1235, 186, 260
+  bounds: 346, 1558, 186, 260
 bucket_empty
-  bounds: 2, 1514, 179, 260
-stone
-  bounds: 185, 1514, 200, 162
+  bounds: 536, 1558, 179, 260
+keg
+  bounds: 719, 1558, 146, 220
+boar
+  bounds: 2, 1837, 320, 195
+pheasant
+  bounds: 326, 1837, 260, 188
+wolf
+  bounds: 590, 1837, 330, 180
+rabbit
+  bounds: 2, 2036, 240, 161
 apple
-  bounds: 389, 1514, 96, 128
+  bounds: 246, 2036, 96, 128
 golden
-  bounds: 489, 1514, 94, 128
+  bounds: 346, 2036, 94, 128
 glow
-  bounds: 587, 1514, 128, 128
+  bounds: 444, 2036, 128, 128
 dust
-  bounds: 719, 1514, 128, 128
+  bounds: 576, 2036, 128, 128
 ring
-  bounds: 851, 1514, 128, 128
+  bounds: 708, 2036, 128, 128
 star
-  bounds: 2, 1778, 128, 128
+  bounds: 840, 2036, 128, 128
 rotten
-  bounds: 134, 1778, 128, 125
+  bounds: 2, 2201, 128, 125
+fox
+  bounds: 134, 2201, 300, 119
 drop
-  bounds: 266, 1778, 81, 96
+  bounds: 438, 2201, 81, 96
+arrow
+  bounds: 523, 2201, 160, 80
 chip
-  bounds: 351, 1778, 64, 72
+  bounds: 687, 2201, 64, 72
 shard
-  bounds: 419, 1778, 45, 72
+  bounds: 755, 2201, 45, 72
 leaf
-  bounds: 468, 1778, 57, 64
+  bounds: 804, 2201, 57, 64
 shade
-  bounds: 529, 1778, 8, 64
+  bounds: 865, 2201, 8, 64
 shadow
-  bounds: 541, 1778, 128, 40
+  bounds: 877, 2201, 128, 40
 bar
-  bounds: 673, 1778, 96, 32
+  bounds: 2, 2330, 96, 32
+shaft
+  bounds: 102, 2330, 260, 26
 bead
-  bounds: 773, 1778, 56, 24
+  bounds: 366, 2330, 56, 24
 pole
-  bounds: 2, 1910, 780, 20
+  bounds: 2, 2366, 780, 20
 streak
-  bounds: 786, 1910, 96, 16
+  bounds: 786, 2366, 96, 16

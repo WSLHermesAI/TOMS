@@ -31,42 +31,78 @@ const sJobSprite* f_Find(const std::vector<sJobSprite>& l_vS, const char* l_pszA
     return nullptr;
 }
 
-// Played to its end by what it draws, as a player would: well, or not touched at all
-int f_Play(const sTownJob& l_oJ, int l_iLevel, bool l_bLean, unsigned l_uSeed, bool l_bWell, int& l_iMs, std::map<eJobCue, int>& l_mapCues, std::set<std::string>& l_setArt) {
+bool f_Is(const sJobSprite& l_oS, std::initializer_list<const char*> l_vArt) {
+    return std::any_of(l_vArt.begin(), l_vArt.end(), [&](const char* l_psz) { return std::string(l_oS.m_pszArt) == l_psz; });
+}
+
+struct sPlayer {               // who plays: by what is drawn, as a person would
+    bool m_bWell = true;       // false: nothing is touched
+    bool m_bLean = false;      // water: with the phone tilted
+    int m_iLateMs = 0;         // sees everything so long after it happens (water, hunt)
+    bool m_bStubborn = false;  // mine: never leaves a rock
+};
+
+int f_Play(const sTownJob& l_oJ, int l_iLevel, const sPlayer& l_oWho, unsigned l_uSeed, int& l_iMs, std::map<eJobCue, int>& l_mapCues, std::set<std::string>& l_setArt) {
     const auto l_upP = cJobPlay::f_Make(l_oJ.m_strPlay, l_oJ.f_Level(l_iLevel).m_jRules, l_uSeed);
     CHECK(l_upP != nullptr, "a play called " + l_oJ.m_strPlay);
     if (!l_upP) return 0;
     const nlohmann::json& l_jRules = l_oJ.f_Level(l_iLevel).m_jRules;
     const bool l_bHoldsBlow = l_jRules.value("hold", false), l_bHoldsMoment = l_jRules.contains("moment") && l_jRules["moment"].value("hold", false);
     bool l_bHeld = false;
+    std::vector<float> l_vMarks;      // water: where the mark was, a frame each
+    float l_fRockX = -1.0f, l_fRockY = 0.0f;   // mine: the ring tapped now
+    int l_iSeen = 0, l_iNextTap = 0;  // hunt, mine
     for (l_iMs = 0; !l_upP->f_Over() && l_iMs < 120000; l_iMs += 16) {
         std::vector<sJobSprite> l_vS;
         l_upP->f_Draw(l_vS);
-        if (l_bWell && (l_oJ.m_strPlay == town_job::g_pszChop || l_oJ.m_strPlay == town_job::g_pszMine)) {
+        if (!l_oWho.m_bWell) {
+        } else if (l_oJ.m_strPlay == town_job::g_pszChop) {
             const sJobSprite* l_pMark = f_Find(l_vS, work_art::g_pszMark), * l_pBest = f_Find(l_vS, work_art::g_pszPerfect);
             if (l_bHoldsBlow && !l_bHeld) { l_upP->f_Press(); l_bHeld = true; }
             else if (l_pMark && l_pBest && std::fabs(l_pMark->m_fX - l_pBest->m_fX) < l_pBest->m_fW * 0.5f) { if (l_bHeld) l_upP->f_Release(); else l_upP->f_Press(); l_bHeld = false; }
             else if (l_bHeld && l_pMark && l_pMark->m_fX < 72.0f && l_iMs % 400 == 0) { l_upP->f_Release(); l_bHeld = false; }   // (pressed while a log fell: once more)
-        } else if (l_bWell && l_oJ.m_strPlay == town_job::g_pszWater) {
+        } else if (l_oJ.m_strPlay == town_job::g_pszMine) {   // six taps a second; a rock half red is left for the coolest one; a keg at once
+            const auto l_fnHeat = [&](const sJobSprite& l_oRing) { float l_fW = 0.0f, l_fNear = 110.0f; for (const sJobSprite& l_oS : l_vS) if (f_Is(l_oS, {work_art::g_pszHot}) && l_oS.m_fY > l_oRing.m_fY && std::hypot(l_oS.m_fX - l_oRing.m_fX, l_oS.m_fY - l_oRing.m_fY) < l_fNear) { l_fNear = std::hypot(l_oS.m_fX - l_oRing.m_fX, l_oS.m_fY - l_oRing.m_fY); l_fW = l_oS.m_fW; } return l_fW; };
+            const sJobSprite* l_pKeg = f_Find(l_vS, work_art::g_pszKeg), * l_pNow = nullptr, * l_pCool = nullptr;
+            float l_fCool = 1e9f, l_fNear = 75.0f;
+            for (const sJobSprite& l_oS : l_vS) if (f_Is(l_oS, {work_art::g_pszRing})) {
+                if (const float l_fD = std::hypot(l_oS.m_fX - l_fRockX, l_oS.m_fY - l_fRockY); l_fD < l_fNear) { l_fNear = l_fD; l_pNow = &l_oS; }
+                if (const float l_fH = l_fnHeat(l_oS); l_fH < l_fCool) { l_fCool = l_fH; l_pCool = &l_oS; }
+            }
+            if (l_iMs >= l_iNextTap) {
+                l_iNextTap = l_iMs + (l_oWho.m_bStubborn ? 130 : 165);
+                if (l_pKeg && !l_oWho.m_bStubborn) l_upP->f_Tap(l_pKeg->m_fX, l_pKeg->m_fY);
+                else {
+                    if (!l_oWho.m_bStubborn && (!l_pNow || l_fnHeat(*l_pNow) > 55.0f)) { l_pNow = l_pCool; l_iNextTap += 120; }   // (the way there)
+                    if (l_oWho.m_bStubborn && !l_pNow) l_pNow = l_pCool;
+                    if (l_pNow) { l_fRockX = l_pNow->m_fX; l_fRockY = l_pNow->m_fY; if (l_oWho.m_bStubborn || l_fnHeat(*l_pNow) < 60.0f) l_upP->f_Tap(l_fRockX, l_fRockY); }
+                }
+            }
+        } else if (l_oJ.m_strPlay == town_job::g_pszHunt) {
+            const sJobSprite* l_pOut = nullptr;
+            for (const sJobSprite& l_oS : l_vS) if (!l_pOut && f_Is(l_oS, {work_art::g_pszRabbit, work_art::g_pszPheasant, work_art::g_pszDeer, work_art::g_pszFox, work_art::g_pszBoar, work_art::g_pszWolf}) && l_oS.m_fX > 0.0f && l_oS.m_fX < 700.0f && std::fabs(l_oS.m_fTurn) < 6.0f) l_pOut = &l_oS;
+            l_iSeen = l_pOut ? l_iSeen + 16 : 0;
+            if (l_pOut && l_iSeen > 120 + l_oWho.m_iLateMs) { if (l_uSeed & 1u) l_upP->f_Tap(l_pOut->m_fX, l_pOut->m_fY); else l_upP->f_Press(); l_iSeen = 0; }
+        } else if (l_oJ.m_strPlay == town_job::g_pszWater) {
             const sJobSprite* l_pMark = f_Find(l_vS, work_art::g_pszMark);
-            if (l_bLean) l_upP->f_Lean(l_pMark ? std::clamp((350.0f - l_pMark->m_fX) / 30.0f, -1.0f, 1.0f) : 0.0f);
-            else l_upP->f_Steer(l_pMark && l_pMark->m_fX > 356.0f ? -1 : l_pMark && l_pMark->m_fX < 344.0f ? 1 : 0);
-        } else if (l_bWell) {   // the lowest good fruit still over the basket (those in it are drawn smaller)
+            l_vMarks.push_back(l_pMark ? l_pMark->m_fX : 350.0f);
+            const float l_fSees = l_vMarks[(size_t)std::max(0, (int)l_vMarks.size() - 1 - l_oWho.m_iLateMs / 16)];
+            if (l_oWho.m_bLean) l_upP->f_Lean(std::clamp((350.0f - l_fSees) / 30.0f, -1.0f, 1.0f));
+            else l_upP->f_Steer(l_fSees > 362.0f ? -1 : l_fSees < 338.0f ? 1 : 0);
+        } else {   // the lowest good fruit still over the basket (those in it are drawn smaller)
             const sJobSprite* l_pNext = nullptr;
             for (const sJobSprite& l_oS : l_vS)
-                if ((std::string(l_oS.m_pszArt) == work_art::g_pszApple || std::string(l_oS.m_pszArt) == work_art::g_pszGoldenApple) && l_oS.m_fW > 42.0f && l_oS.m_fY < 330.0f && (!l_pNext || l_oS.m_fY > l_pNext->m_fY)) l_pNext = &l_oS;
+                if (f_Is(l_oS, {work_art::g_pszApple, work_art::g_pszGoldenApple}) && l_oS.m_fW > 42.0f && l_oS.m_fY < 330.0f && (!l_pNext || l_oS.m_fY > l_pNext->m_fY)) l_pNext = &l_oS;
             l_upP->f_Finger(l_pNext != nullptr, l_pNext ? l_pNext->m_fX : 0.0f);
         }
-        if (l_bWell && l_jRules.contains("moment")) {   // the second bar: tapped, or let go, as its mark is in the middle
-            const float l_fY = l_oJ.m_strPlay == town_job::g_pszWater ? 116.0f : 82.0f;
-            const sJobSprite* l_pMark = nullptr, * l_pBest = nullptr;
-            for (const sJobSprite& l_oS : l_vS) if (l_oS.m_fY == l_fY) { if (std::string(l_oS.m_pszArt) == work_art::g_pszMark) l_pMark = &l_oS; else if (std::string(l_oS.m_pszArt) == work_art::g_pszPerfect) l_pBest = &l_oS; }
+        if (l_oWho.m_bWell && l_jRules.contains("moment")) {   // the bar over the tree: tapped, or let go, as its mark is in the middle
+            const sJobSprite* l_pMark = f_Find(l_vS, work_art::g_pszMark), * l_pBest = f_Find(l_vS, work_art::g_pszPerfect);
             const bool l_bNow = l_pMark && l_pBest && std::fabs(l_pMark->m_fX - l_pBest->m_fX) < l_pBest->m_fW * 0.5f;
             if (l_bHoldsMoment && l_pMark && !l_bHeld && !l_bNow) { l_upP->f_Press(); l_bHeld = true; }
             else if (l_bNow) { if (l_bHoldsMoment) l_upP->f_Release(); else l_upP->f_Press(); l_bHeld = false; }
         }
         l_upP->f_Update(16);
-        for (const sJobSprite& l_oS : l_vS) { l_setArt.insert(l_oS.m_pszArt); CHECK(std::isfinite(l_oS.m_fX) && std::isfinite(l_oS.m_fY) && std::isfinite(l_oS.m_fTurn) && l_oS.m_fW > 0.0f && l_oS.m_fAlpha >= 0.0f && l_oS.m_fAlpha <= 1.01f, "a picture with a place"); }
+        for (const sJobSprite& l_oS : l_vS) { l_setArt.insert(l_oS.m_pszArt); CHECK(std::isfinite(l_oS.m_fX) && std::isfinite(l_oS.m_fY) && std::isfinite(l_oS.m_fTurn) && l_oS.m_fW != 0.0f && l_oS.m_fH > 0.0f && l_oS.m_fAlpha >= 0.0f && l_oS.m_fAlpha <= 1.01f, l_oJ.m_strId + ": a picture as it should be: " + l_oS.m_pszArt); }
         for (const sJobCue& l_oC : l_upP->f_TakeCues()) { l_mapCues[l_oC.m_eKind]++; CHECK(l_oC.m_fX > -60.0f && l_oC.m_fX < cJobPlay::m_fFieldW + 60.0f && l_oC.m_fY > -60.0f && l_oC.m_fY < cJobPlay::m_fFieldH + 60.0f, "a cue on the field"); }
     }
     return l_upP->f_Score();
@@ -88,22 +124,25 @@ int main() {   // (run in assets/)
                       [&](const std::string& l_s, int l_i) { l_mapVars[l_s] = l_i; }, [&](const std::string& l_s) { return l_mapBag[l_s]; }, [&](const std::string& l_s) { return l_setCleared.count(l_s) > 0; }, [&](const std::string& l_s) { return l_setHome.count(l_s) > 0; }});
 
     // ---- the plays: a careful player passes every time, nobody at them fails
-    CHECK(l_oB.f_Jobs().size() == 4, "four jobs");
+    CHECK(l_oB.f_Jobs().size() == 5, "five jobs");
     std::map<eJobCue, int> l_mapCues;   // what the effects and sounds follow (job_view.cpp, town_work.cpp)
     std::set<std::string> l_setArt;
     for (const sTownJob& l_oJ : l_oB.f_Jobs()) CHECK(l_oJ.m_vLevels.size() == 3, l_oJ.m_strId + ": three levels");
     for (const sTownJob& l_oJ : l_oB.f_Jobs()) for (int l_iLevel = 1; l_iLevel <= 3; l_iLevel++) {
         const sJobLevel& l_oL = l_oJ.f_Level(l_iLevel);
         const std::string l_strName = l_oJ.m_strId + " " + std::to_string(l_iLevel);
-        int l_iWorst = 100, l_iBestIdle = 0, l_iWorstLean = 100, l_iMs = 0;
+        int l_iWorst = 100, l_iBestIdle = 0, l_iWorstLean = 100, l_iWorstLate = 100, l_iMs = 0;
         for (unsigned l_uSeed = 1; l_uSeed <= 20; l_uSeed++) {
-            l_iWorst = std::min(l_iWorst, f_Play(l_oJ, l_iLevel, false, l_uSeed, true, l_iMs, l_mapCues, l_setArt));
+            l_iWorst = std::min(l_iWorst, f_Play(l_oJ, l_iLevel, {}, l_uSeed, l_iMs, l_mapCues, l_setArt));
             CHECK(l_iMs < 60000, l_oJ.m_strId + " is over in a minute");
-            l_iBestIdle = std::max(l_iBestIdle, f_Play(l_oJ, l_iLevel, false, l_uSeed, false, l_iMs, l_mapCues, l_setArt));
+            l_iBestIdle = std::max(l_iBestIdle, f_Play(l_oJ, l_iLevel, {false}, l_uSeed, l_iMs, l_mapCues, l_setArt));
             CHECK(l_iMs < 100000, l_strName + " is over soon, not touched");
-            if (l_oJ.m_strPlay == town_job::g_pszWater) l_iWorstLean = std::min(l_iWorstLean, f_Play(l_oJ, l_iLevel, true, l_uSeed, true, l_iMs, l_mapCues, l_setArt));
+            if (l_oJ.m_strPlay == town_job::g_pszWater) l_iWorstLean = std::min(l_iWorstLean, f_Play(l_oJ, l_iLevel, {true, true}, l_uSeed, l_iMs, l_mapCues, l_setArt));
+            if (l_oJ.m_strPlay == town_job::g_pszWater || l_oJ.m_strPlay == town_job::g_pszHunt) l_iWorstLate = std::min(l_iWorstLate, f_Play(l_oJ, l_iLevel, {true, false, 250}, l_uSeed, l_iMs, l_mapCues, l_setArt));
+            if (l_oJ.m_strPlay == town_job::g_pszMine) { sPlayer l_oS; l_oS.m_bStubborn = true; const int l_iS = f_Play(l_oJ, l_iLevel, l_oS, l_uSeed, l_iMs, l_mapCues, l_setArt); CHECK(l_iS < l_oB.f_PassScore(), l_strName + ": a rock never left alone blows up, " + std::to_string(l_iS)); }
         }
-        std::printf("%s: played well at least %d, by tilting %d, not touched at most %d\n", l_strName.c_str(), l_iWorst, l_iWorstLean, l_iBestIdle);
+        std::printf("%s: played well at least %d, by tilting %d, 250 ms late %d, not touched at most %d\n", l_strName.c_str(), l_iWorst, l_iWorstLean, l_iWorstLate, l_iBestIdle);
+        CHECK(l_iWorstLate >= (l_iLevel == 1 ? l_oB.f_LevelScore() : l_oB.f_PassScore()), l_strName + ": a slow player passes, and does level 1 well");
         CHECK(l_iWorst > l_oB.f_LevelScore() && l_iWorstLean > l_oB.f_LevelScore(), l_strName + ": played well it is over the score that opens the next level");
         CHECK(l_iBestIdle < l_oB.f_PassScore(), l_oJ.m_strId + ": not touched fails");
         CHECK(l_oB.f_Pay(l_oL, l_oB.f_PassScore() - 1, 0) == 0 && l_oB.f_Pay(l_oL, l_oB.f_PassScore(), 0) == l_oL.m_iGoldLow && l_oB.f_Pay(l_oL, 100, 0) == l_oL.m_iGoldHigh, "the pay by the score");
@@ -116,26 +155,35 @@ int main() {   // (run in assets/)
         CHECK(l_oB.f_Find(l_oL, 10, l_oRng) == nullptr && l_setLow.size() >= 3 && l_setHigh.size() > l_setLow.size(), "the best finds only for a fine score");
         for (const sWorkFind& l_oF : l_oL.m_vFinds) CHECK(l_jItems.contains(l_oF.m_strItem), "an item found: " + l_oF.m_strItem);
     }
-    for (const auto l_upP = cJobPlay::f_Make(town_job::g_pszChop, l_oB.f_Job(town_job::g_pszChop)->f_Level(1).m_jRules, 3); !l_upP->f_Over(); l_upP->f_Update(16)) {   // tapped at the green part's edge: good, not perfect
+    for (const auto l_upP = cJobPlay::f_Make(town_job::g_pszChop, l_oB.f_Job(town_job::g_pszChop)->f_Level(2).m_jRules, 3); !l_upP->f_Over(); l_upP->f_Update(16)) {   // tapped at the green part's edge: good, not perfect
         std::vector<sJobSprite> l_vS;
         l_upP->f_Draw(l_vS);
         const float l_fOff = std::fabs(f_Find(l_vS, work_art::g_pszMark)->m_fX - f_Find(l_vS, work_art::g_pszGood)->m_fX);
         if (l_fOff < f_Find(l_vS, work_art::g_pszGood)->m_fW * 0.5f && l_fOff > f_Find(l_vS, work_art::g_pszPerfect)->m_fW * 0.5f) l_upP->f_Press();
         for (const sJobCue& l_oC : l_upP->f_TakeCues()) l_mapCues[l_oC.m_eKind]++;
     }
+    {
+        const auto l_upP = cJobPlay::f_Make(town_job::g_pszHunt, l_oB.f_Job(town_job::g_pszHunt)->f_Level(1).m_jRules, 3);
+        l_upP->f_Tap(350.0f, 60.0f);
+        l_upP->f_Tap(350.0f, 60.0f);
+        const auto l_vC = l_upP->f_TakeCues();
+        CHECK(std::count_if(l_vC.begin(), l_vC.end(), [](const sJobCue& l_oC) { return l_oC.m_eKind == eJobCue::Shoot; }) == 1, "the next arrow is not on the bow yet");
+        for (const sJobCue& l_oC : l_vC) l_mapCues[l_oC.m_eKind]++;
+    }
     for (const eJobCue l_eC : {eJobCue::Good, eJobCue::Perfect, eJobCue::Miss, eJobCue::Get, eJobCue::Golden, eJobCue::Bad, eJobCue::Drop, eJobCue::Swing, eJobCue::LogIn, eJobCue::Land, eJobCue::Step, eJobCue::Push,
-                               eJobCue::Gust, eJobCue::Spill, eJobCue::Splash, eJobCue::Fall, eJobCue::Trail, eJobCue::Ground, eJobCue::Run, eJobCue::Hop, eJobCue::Trip, eJobCue::Shake, eJobCue::Slip, eJobCue::Charge})
+                               eJobCue::Gust, eJobCue::Spill, eJobCue::Splash, eJobCue::Fall, eJobCue::Trail, eJobCue::Ground, eJobCue::Run, eJobCue::Shake, eJobCue::Slip, eJobCue::Charge,
+                               eJobCue::Hit, eJobCue::Hot, eJobCue::Boom, eJobCue::Keg, eJobCue::Blast, eJobCue::Rustle, eJobCue::Shoot, eJobCue::Stray, eJobCue::Flee})
         CHECK(l_mapCues[l_eC] > 0, "a cue that comes: " + std::to_string((int)l_eC));
     // what is drawn is on the page, every effect in its file (tools/art/make_work_art.py, make_work_fx.py)
     std::ifstream l_oPage("media/atlas/work.atlas", std::ios::binary);
     std::set<std::string> l_setOnPage, l_setFx;
     for (std::string l_strLine; std::getline(l_oPage, l_strLine);) l_setOnPage.insert(l_strLine);
-    for (const char* l_pszBar : {work_art::g_pszTrack, work_art::g_pszGood, work_art::g_pszPerfect, work_art::g_pszMark}) l_setArt.erase(l_pszBar);
+    for (const char* l_pszBar : {work_art::g_pszTrack, work_art::g_pszGood, work_art::g_pszPerfect, work_art::g_pszMark, work_art::g_pszHot}) l_setArt.erase(l_pszBar);
     for (const char* l_pszA : {work_art::g_pszBar, work_art::g_pszShade}) l_setArt.insert(l_pszA);
     for (const std::string& l_strA : l_setArt) CHECK(l_setOnPage.count(l_strA) > 0, "on work.atlas: " + l_strA);
     const nlohmann::json l_jFx = f_Read("media/fx/town_work.particle");
     for (const nlohmann::json& l_jE : l_jFx["effects"]) l_setFx.insert(l_jE["name"].get<std::string>());
-    for (const char* l_pszF : {work_fx::g_pszTap, work_fx::g_pszChopGood, work_fx::g_pszChopPerfect, work_fx::g_pszChopMiss, work_fx::g_pszLogIn, work_fx::g_pszLand, work_fx::g_pszStep, work_fx::g_pszPushL, work_fx::g_pszPushR, work_fx::g_pszSpillL,
+    for (const char* l_pszF : {work_fx::g_pszTap, work_fx::g_pszHit, work_fx::g_pszSteam, work_fx::g_pszBoom, work_fx::g_pszBlast, work_fx::g_pszRustle, work_fx::g_pszChopGood, work_fx::g_pszChopPerfect, work_fx::g_pszChopMiss, work_fx::g_pszLogIn, work_fx::g_pszLand, work_fx::g_pszStep, work_fx::g_pszPushL, work_fx::g_pszPushR, work_fx::g_pszSpillL,
                                work_fx::g_pszSpillR, work_fx::g_pszSplash, work_fx::g_pszGustL, work_fx::g_pszGustR, work_fx::g_pszFall, work_fx::g_pszTrail, work_fx::g_pszCatch, work_fx::g_pszGoldenCatch, work_fx::g_pszRottenCatch, work_fx::g_pszGround, work_fx::g_pszFinish})
         CHECK(l_setFx.count(l_pszF) > 0, std::string("in town_work.particle: ") + l_pszF);
     for (const sTownJob& l_oJ : l_oB.f_Jobs()) CHECK(l_setFx.count(work_fx::g_pszAir + l_oJ.m_strPlay) > 0, "what floats in the air: " + l_oJ.m_strPlay);

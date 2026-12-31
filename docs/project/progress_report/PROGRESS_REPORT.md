@@ -15,6 +15,11 @@
 
 ## ▶ Next Step
 
+**The town's jobs each play differently, and hunting** (2026-12-31, late; [DAILY_2026-12-31.md](DAILY_2026-12-31.md)):
+- **Jobs** (docs/gameplay/50 §2–2.4): digging ore is fast tapping on rocks that overheat, with powder kegs; carrying water is much easier; chopping's levels changed places; hunting is new, with six animals.
+- Windows, changed-only: 90 of 628 passed; 315 more selected ones are switched off and were not run. Not played by a person. **Not online**: the web is still version 53.
+- **Next:** the owner plays the five jobs and says whether the powder keg is what was meant.
+
 **Special attacks for the wand, the twin daggers and the war hammer, the daggers' new attack, no more art styles** (2026-12-31, night; [DAILY_2026-12-31.md](DAILY_2026-12-31.md)):
 - **Weapons** (docs/gameplay/22 §4.4–4.6, 54): Comet Drop, Shadow Dance, Mountain Breaker; the twin daggers follow a row of arrows and dots, each right one a harder cut.
 - **Taken out:** the art style setting with its pictures and code. **For testing:** every town job at levels 1 to 3 from Visual Studio (docs/gameplay/50 §2.4).

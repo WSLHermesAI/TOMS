@@ -1,5 +1,5 @@
 // app_tilt.cpp -- see app.h: a phone's gyroscope and accelerometer, open only while the game plays something that is steered by
-// tilting it (carrying water, docs/gameplay/50 §2.3). On a PC and in a scripted run: --tilt=<degrees@frame,...> stands for them.
+// tilting it (carrying water, docs/gameplay/50 §2.5). On a PC and in a scripted run: --tilt=<degrees@frame,...> stands for them.
 // (A browser on an iPhone gives no motion without asking the player first: there it stays unknown, and a finger steers.)
 #include "app.h"
 

@@ -10,7 +10,7 @@ or the town's own, with quests that help the town grow. All its pictures are to 
 
 Since 2026-12-30 each quest also raises a villager's affinity, and the board has a Villagers tab: [51](51_TOWN_BONDS.md).
 
-Since 2026-12-31 there is a fourth job, digging ore, and the missions that build the ruined village again stand at the top of the board:
+Since 2026-12-31 there are two more jobs, digging ore and hunting (§2.3, §2.4), and the missions that build the ruined village again stand at the top of the board:
 [53](53_TOWN_REBUILD.md).
 
 ## 1. The notice board
@@ -24,17 +24,20 @@ Since 2026-12-31 there is a fourth job, digging ore, and the missions that build
   opens it (a chapter, or another quest).
 - **Keys:** arrows choose a row or a tab, Enter does it, Esc closes. A finger or the mouse works everywhere.
 
-Four signs in the town (砍柴, 挑水, 撿水果, 挖礦) start their job at once when the hero walks up to them.
+Five signs in the town (砍柴, 挑水, 撿水果, 挖礦, 打獵) start their job at once when the hero walks up to them.
 
-## 2. The three jobs
+## 2. The five jobs
 
-This is level 1 of each; the harder levels are in §2.2.
+This is level 1 of each; the harder levels are in §2.2. Each job is played with another skill (the owner, 2026-12-31: "the small games are too
+much alike"): timing, balance, catching, fast tapping, quick reactions.
 
 | Job | What the player does | The score |
 |---|---|---|
-| **Chop wood** | 8 logs. Tap while the white mark is over the green part; the green part gets smaller and the mark faster | a hit in the middle counts fully, a hit in the green counts a part, a miss nothing |
-| **Carry water** | 15 seconds. Hold the left or right side to keep the pole level | the water left in the two buckets |
+| **Chop wood** | 7 logs. Hold: the axe goes up and the white mark runs; let go in the green part. The green part gets smaller and the mark faster | a hit in the middle counts fully, a hit in the green counts a part, a miss nothing |
+| **Carry water** | 15 seconds. A big arrow shows which way the wind blows; hold the other side to keep the pole level | the water left in the two buckets |
 | **Pick fruit** | 16 seconds. Pull the basket under the apples | caught apples; a golden one counts three, a rotten one takes one away |
+| **Dig ore** | 24 seconds, 3 rocks at once. Tap the ring on a rock fast; leave a rock before it gets too hot (§2.3) | the rocks opened, out of 8 |
+| **Hunt** | 8 animals. A bush rustles, an animal comes out: tap it to shoot (§2.4) | each animal by how quickly it was hit |
 
 A job waits until the first tap, so the player can read how it is played. The numbers are in `assets/data/town_work.json`, `"rules"`.
 
@@ -51,13 +54,18 @@ drawn nor moved. Behind the board is a dark, soft picture of a job's place.
 | a miss | dust beside the log, the log shakes |
 | the halves, the next log | the halves fly apart, land in dust and stay a moment; the next log drops onto the stump |
 | **Water:** walking | dust and a sound at each step, the buckets hang and swing |
-| the player's push, the wind | light on the side held; wind and leaves from the side it blows |
+| the player's push, the wind | light on the side held; at level 1 wind and leaves from the side it blows (no sign of it at levels 2 and 3) |
 | a spill | water over the rim, and splashes on the ground |
 | **Fruit:** an apple lets go | leaves; a golden one shines and leaves a trail; each has a growing shadow where it will land |
 | caught | light, a ring, the basket gives; the apples pile up in it; the sound goes up with each one in a row |
 | golden, rotten | golden stars; brown dust and a shake |
 | not caught | it bounces, rolls and is gone |
 | the basket runs | it leans, with dust behind it |
+| **Mine:** a tap; hot | sparks and splinters, the rock shakes; hot, it glows and steams, with the words "too hot" |
+| a rock opened; blown up | it breaks in two; fire, smoke and a shake |
+| the powder keg | it drops in with a burning fuse and blinks before it goes; lit, one great blast opens every rock |
+| **Hunt:** a bush | it rustles, with leaves, where the animal will come out |
+| the arrow; a hit | the bow turns to the place and the arrow flies; stars and a ring, a golden one when it was quick |
 | A job done well enough | leaves and gold rain down |
 
 Settings > reduce effects takes away the shake, the push forward and what floats in the air.
@@ -66,24 +74,51 @@ Settings > reduce effects takes away the shake, the push forward and what floats
 
 Each job has three levels. Level 1 is the table above.
 
-| Job | Level 2: more taps | Level 3: hold and let go in time |
+| Job | Level 2 | Level 3 |
 |---|---|---|
-| **Chop wood** | 7 hard logs, three blows each, a faster mark | 7 logs, two blows each. Hold: the axe goes up and the mark runs; let go in the green. Held too long, it misses |
-| **Carry water** | 20 seconds, stronger wind, stones on the path: tap in the green to step over | 24 seconds, still stronger wind: hold, and let go in the green to jump |
+| **Chop wood** | 8 logs: tap while the mark is over the green part | 7 hard logs, three blows each, a faster mark |
+| **Carry water** | 18 seconds, no arrow: see which way the pole tips. The green part is 30 % of the bar (level 1: 40 %) | 20 seconds, no arrow, the green part is 20 %, and the wind changes about every second instead of every 2 to 3 |
 | **Pick fruit** | 20 seconds, faster apples: a tap in the green shakes the branch and 3 more fall | 24 seconds: hold to bend the branch, let go in the green and 4 fall |
+| **Dig ore** | 26 seconds, 4 rocks, 10 to open; the ring moves every 4 taps, a rock is hot sooner | 28 seconds, 5 rocks, 12 to open; the ring moves every 2 taps, the kegs stay a shorter time |
+| **Hunt** | 10 deer and foxes: they stop for 0.65 down to 0.35 seconds | 12 boars and wolves: they do not stop, and cross in 1.5 down to 1 second |
 
-- **A stone not stepped over** makes him stumble: some water is lost and the pole tips. **A perfect shake** makes one of the apples golden.
+- **Chopping was moved about** (the owner, 2026-12-31): the old level 3 (hold and let go) is now level 1, made easier; the old levels 1 and 2 are
+  now 2 and 3. **The water** was too hard: the wind is much weaker, and the stones to step over are gone.
+- **A perfect shake** makes one of the apples golden.
 - **The next level opens** after 3 goes over 80 points at the level before it, or after 30 goes at it, good or bad. A dialog says so. A go that
   was given up does not count.
 - **Choosing:** the three buttons on the job's paper (keys 1, 2, 3), or "Try level 2" on the result. The paper says what the next level still
   needs. A sign in the town and a villager's errand start the chosen level. Every level counts the same for quests.
 - In `town_work.json`: `"levels"` of a job, and `levelScore`, `levelGood`, `levelPlays`. `cJobMoment` (`job_moment.h`) is the timing bar of
-  the water and the fruit.
+  the fruit.
 
-### 2.3 Tilting the phone
+### 2.3 Digging ore (the owner, 2026-12-31)
+
+It was nearly the same as chopping. Now it is fast tapping (`cMinePlay`, `job_play_mine.h`).
+
+- **The rocks** stand side by side, each with a ring. Taps on the ring open it; the yellow bar under it shows how far it is. An opened rock is
+  followed by a new one.
+- **The heat:** each tap also makes the rock hotter (the red bar). Left alone, it cools. Warned by "too hot", the player goes to another rock;
+  at the end of the red bar it **blows up**: the rock is lost, one is taken from the count, and nothing can be tapped for 0.9 seconds.
+- **The powder keg** comes from time to time and stays 3 seconds (1.7 at level 3). **One tap on it opens every rock on the screen.**
+- **Keys:** ← → choose a rock or the keg, Space strikes.
+- Rules: `rocks`, `opened` (for 100 points), `taps`, `heatTaps`, `cool`, `spotTaps`, `kegMs`, `kegStayMs`.
+
+### 2.4 Hunting (the owner, 2026-12-31)
+
+A new job for quick reactions (`cHuntPlay`, `job_play_hunt.h`). Its sign stands at the edge of the woods in the west.
+
+- **An animal** is announced by a rustling bush, comes out, and runs off on the other side. A tap on it (or Space) shoots.
+- **The score of a hit** is 100 when it was quick, down to 70 when the animal was nearly gone; one that got away gives nothing. After each arrow
+  the bow needs 0.35 to 0.45 seconds, so shooting at random does not help.
+- **The animals:** hare and pheasant at level 1, deer and fox at level 2, boar and wolf at level 3.
+- **The pay** is a little higher than the others'; feathers, bowstrings, bones, stew and star dust are found. No quest asks for hunting.
+- Rules: `count`, `animals`, `standMs` (how long it stops), `crossMs` (how long it runs), `waitMs`, `quickMs` (a hit in this time is quick), `reloadMs`.
+
+### 2.5 Tilting the phone
 
 **Carrying water, the phone can be tilted** to the left and right to keep the pole level (the owner, 2026-12-31). A finger still works, and
-wins while it presses a side; a press in the middle of the picture only answers a stone and does not tip the pole.
+wins while it presses a side.
 
 - However the phone is held at the first tap is level. 20 degrees are the full push, under 2 degrees nothing.
 - `cTiltSense` (`systems/ui/tilt_sense.h`) joins the gyroscope and the accelerometer, so it is quick and does not drift. It works upright, flat
@@ -91,13 +126,13 @@ wins while it presses a side; a press in the middle of the picture only answers 
 - On a PC `--tilt=<degrees@frame,...>` stands for the phone (tests).
 - **Not tried on a real phone yet.** A browser on an iPhone gives no motion without a permission question, which is not built: there the finger steers.
 
-### 2.4 The debug button (the owner, 2026-12-31)
+### 2.6 The debug button (the owner, 2026-12-31)
 
 **Run from Visual Studio** (F5 or Ctrl+F5), the board has a button in its left top corner: "Debug: open all". Pressed, every level of the
 jobs, every quest and every villager is open, and the pay does not run out. Pressed again, all is as it was. It is off at each start and is
 not saved; the gold, items and finished quests are. The players' version never shows it.
 
-Two more ways to levels 2 and 3 (the owner, 2026-12-31), for all four jobs:
+Two more ways to levels 2 and 3 (the owner, 2026-12-31), for all five jobs:
 
 - **On the job itself and on its result,** also when it was started at its sign in the town: "Debug: play level" with a button for each level, at
   the bottom left (upright: under the title). A press starts that job at that level at once, open or not.
@@ -111,6 +146,7 @@ Two more ways to levels 2 and 3 (the owner, 2026-12-31), for all four jobs:
 | 2 | 14 to 32 | 2, better ones |
 | 3 | 26 to 55 | 3, the best ones |
 
+Mine and hunt pay a little more (`"gold"` of the level).
 
 - **From 50 points a job is paid,** by the score. It grows by a quarter with every chapter of the first story that was
   cleared.
@@ -150,7 +186,7 @@ python tools/art/make_work_fx.py                    # the particle effects: asse
 
 | Where | What |
 |---|---|
-| `atlas/work.atlas` | every thing of the three jobs, and the light, dust, ring, drop the effects are made of: one page |
+| `atlas/work.atlas` | every thing of the five jobs, and the light, dust, ring, drop the effects are made of: one page |
 | `work/<job>.webp`, `work/<job>_soft.webp` | a job's place, and the soft one behind the board |
 | `ui/photo/work/` | the board, the paper, the cards |
 
@@ -161,6 +197,7 @@ Pictures in a folder named `photo` are drawn smooth; the game's pixel art keeps 
 | Class | What it does |
 |---|---|
 | `cJobPlay` (`systems/town/job_play.h`) | one go of a small game; knows no window, so its test plays it |
+| `cMinePlay`, `cHuntPlay` (`job_play_mine.h`, `job_play_hunt.h`) | the two jobs that share little with the others; `cJobPlay` owns one |
 | `cJobView` (`job_view.h`) | draws the job in the game layer, under the words: the place, the things, the bars, the effects and the shake for each cue |
 | `cTownWorkBook` (`town_work_book.h`) | the data: jobs, quests, what is open, the pay, what stands in the town |
 | `cTownWork` (`town_work.h`) | the board, the job on the screen, its result; tells the game through events |
@@ -175,8 +212,8 @@ A play says what happened and where (`sJobCue`). `cTownWork` plays its sound and
 
 In Debug the first opening of the board takes 35 ms once and the first start of a job about 85 ms once (new letters are drawn).
 
-**Tests:** `town_work_test` (a careful player gets at least 90 in every job and level, also by tilting; somebody who does nothing never passes; how the levels open), `town_folk_test`
-(the villagers find their way with everything built), and the scenarios `town_work_job`, `town_work_levels`, `town_work_quest`, `town_work_towers`.
+**Tests:** `town_work_test` (a careful player gets at least 90 in every job and level, also by tilting; one who reacts a quarter of a second late still passes; somebody who does nothing never passes; how the levels open), `town_folk_test`
+(the villagers find their way with everything built), and the scenarios `town_work_job`, `town_work_hunt`, `town_work_levels`, `town_work_quest`, `town_work_towers`.
 
 ## 8. Questions (all answered 2026-12-30)
 

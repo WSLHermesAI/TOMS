@@ -2,7 +2,7 @@
   "_doc": [
     "The town's jobs and quests (docs/gameplay/50_TOWN_WORK.md), on the town's notice board.",
     "paidTimes: jobs paid between two climbs (more can be played, and still count for quests); passScore: from this score (0..100) a job is paid, counts for a quest and brings a find; perChapter: the pay grows by this share with each of the first story's chapters cleared.",
-    "jobs: play (chop, water, fruit, mine: job_play.h) and its levels, each harder than the one before: how (the words before it starts), gold [at the pass score, at 100], findCount (how many things are found) out of finds (by weight, from minScore on), rules of its play (work_names.h says each).",
+    "jobs: play (chop, water, fruit, mine, hunt: job_play.h) and its levels, each harder than the one before: how (the words before it starts), gold [at the pass score, at 100], findCount (how many things are found) out of finds (by weight, from minScore on), rules of its play (work_names.h says each).",
     "levelScore, levelGood, levelPlays: a job's next level opens after levelGood goes over levelScore points at the level before it, or after levelPlays goes at it, good or bad.",
     "quests: kind rebuild (the house in town.json with \"build\": its id; docs/gameplay/53_TOWN_REBUILD.md), build (what it builds stands in town.json with \"quest\": its id), help (a villager's), weapon (its material, for the store to build the weapon: store.json \"build\"). goals: a job done well so many times since it was taken, or items handed in; the job \"defeat\": so many monsters beaten. gold, items: the reward. rescued: open once this villager is home (town_people.json); after: open once this chapter was cleared; afterQuest: once that quest was done. friend, affinity: whose affinity it raises, by how much (town_bonds.json)."
   ],
@@ -20,9 +20,9 @@
       "desc": {"zh_TW": "村子過冬要用的木柴，愈多愈好。", "en": "Firewood for the village's winter: the more the better."},
       "levels": [
         {
-          "how": {"zh_TW": "白線走到綠色範圍時點一下（或按 Enter／空白鍵）。正中間最好！", "en": "Tap (or press Enter / Space) while the white mark is over the green part. The middle is best!"},
+          "how": {"zh_TW": "按住不放把斧頭舉高，白線走到綠色範圍時放開！按太久就砍歪了。", "en": "Hold to raise the axe, and let go while the mark is in the green part. Held too long, it goes wide."},
           "gold": [6, 16], "findCount": 1,
-          "rules": {"logs": 8, "good": [0.26, 0.14], "perfect": 0.34, "swingMs": [1900, 1200], "limitMs": 5000},
+          "rules": {"logs": 7, "hold": true, "good": [0.27, 0.17], "perfect": 0.36, "swingMs": [1700, 1200], "limitMs": 6000},
           "finds": [
             {"item": "junk_bat_wing", "weight": 4},
             {"item": "junk_bone", "weight": 4},
@@ -31,9 +31,9 @@
           ]
         },
         {
-          "how": {"zh_TW": "硬木頭！每根要砍兩、三下，每一下都要在綠色範圍時點（或按 Enter／空白鍵）。", "en": "Hard wood! Each log takes several blows: tap (or press Enter / Space) over the green part for each."},
+          "how": {"zh_TW": "白線會來回走，走到綠色範圍時點一下（或按 Enter／空白鍵）。正中間最好！", "en": "The mark runs to and fro: tap (or press Enter / Space) while it is over the green part. The middle is best!"},
           "gold": [14, 32], "findCount": 2,
-          "rules": {"logs": 7, "blows": 3, "good": [0.24, 0.13], "perfect": 0.34, "swingMs": [1500, 950], "limitMs": 4000},
+          "rules": {"logs": 8, "good": [0.25, 0.13], "perfect": 0.34, "swingMs": [1800, 1100], "limitMs": 5000},
           "finds": [
             {"item": "junk_bat_wing", "weight": 2, "count": 2},
             {"item": "junk_bone", "weight": 2, "count": 2},
@@ -43,9 +43,9 @@
           ]
         },
         {
-          "how": {"zh_TW": "按住不放把斧頭舉高，白線走到綠色範圍時放開！按太久就砍歪了。每根要砍兩下。", "en": "Hold to raise the axe, and let go while the mark is in the green part. Held too long, it goes wide. Two blows a log."},
+          "how": {"zh_TW": "硬木頭！每根要砍三下，每一下都要在綠色範圍時點（或按 Enter／空白鍵）。", "en": "Hard wood! Each log takes three blows: tap (or press Enter / Space) over the green part for each."},
           "gold": [26, 55], "findCount": 3,
-          "rules": {"logs": 7, "blows": 2, "hold": true, "good": [0.2, 0.11], "perfect": 0.36, "swingMs": [1350, 850], "limitMs": 4500},
+          "rules": {"logs": 7, "blows": 3, "good": [0.24, 0.13], "perfect": 0.34, "swingMs": [1500, 950], "limitMs": 4000},
           "finds": [
             {"item": "mat_bowstring", "weight": 4, "count": 2},
             {"item": "mat_iron_ore", "weight": 3},
@@ -62,9 +62,9 @@
       "desc": {"zh_TW": "從井邊把水挑回村裡，別灑出來。", "en": "From the well back to the village, without spilling it."},
       "levels": [
         {
-          "how": {"zh_TW": "按住畫面左邊或右邊（或 ← →），讓扁擔保持水平。", "en": "Hold the left or right side of the picture (or ← →) to keep the pole level."},
+          "how": {"zh_TW": "箭頭是風吹的方向。風往右吹就按住左邊，往左吹就按住右邊（或 ← →），讓白線留在綠色裡，水就不會灑。", "en": "The arrow shows where the wind blows. Blowing right: hold the left side; blowing left: the right side (or ← →). While the mark is in the green, no water is lost."},
           "gold": [6, 16], "findCount": 1,
-          "rules": {"seconds": 15, "lean": 2.4, "push": 1.5, "steer": 4.2, "safe": 0.34, "spill": 0.3},
+          "rules": {"seconds": 15, "lean": 0.8, "push": 0.7, "steer": 1.2, "safe": 0.4, "spill": 0.3, "windMs": [2200, 3200], "hint": true},
           "finds": [
             {"item": "junk_slime_gel", "weight": 4},
             {"item": "mat_iron_ore", "weight": 3},
@@ -73,9 +73,9 @@
           ]
         },
         {
-          "how": {"zh_TW": "路上有石頭！石頭到腳邊、白線走到綠色時點一下跨過去。同時按住左右兩邊（或 ← →）保持平衡，點中間不會影響平衡。", "en": "Stones on the path! Tap as the mark is in the green to step over one, and keep the pole level by holding a side (or ← →). A tap in the middle does not tip it."},
+          "how": {"zh_TW": "這次沒有箭頭！看扁擔往哪邊歪，就按住另一邊（或 ← →），讓白線留在綠色裡。", "en": "No arrow this time! See which way the pole tips and hold the other side (or ← →). Keep the mark in the green."},
           "gold": [14, 32], "findCount": 2,
-          "rules": {"seconds": 20, "lean": 2.5, "push": 1.7, "steer": 4.4, "safe": 0.34, "spill": 0.32, "jolt": 1.3, "trip": 0.08, "moment": {"firstMs": 1800, "everyMs": 2600, "runMs": [1500, 1200], "good": 0.2, "perfect": 0.4}},
+          "rules": {"seconds": 18, "lean": 0.8, "push": 0.7, "steer": 1.2, "safe": 0.3, "spill": 0.3, "windMs": [1800, 2600]},
           "finds": [
             {"item": "junk_slime_gel", "weight": 3, "count": 2},
             {"item": "mat_iron_ore", "weight": 3},
@@ -84,9 +84,9 @@
           ]
         },
         {
-          "how": {"zh_TW": "大石頭要用跳的！先按住（或按住空白鍵），白線走到綠色時放開就跳過去。風也更大，繼續用左右兩邊（或 ← →）保持平衡。", "en": "Big stones: hold (or hold Space), and let go as the mark is in the green to jump. The wind is stronger too: keep the pole level with the sides (or ← →)."},
+          "how": {"zh_TW": "沒有箭頭，風還變得很快，綠色範圍也更窄！輕輕按，馬上修正（或 ← →）。", "en": "No arrow, a wind that keeps turning, and a narrower green part! Short presses, and correct at once (or ← →)."},
           "gold": [26, 55], "findCount": 3,
-          "rules": {"seconds": 24, "lean": 2.7, "push": 2.0, "steer": 4.8, "safe": 0.32, "spill": 0.34, "jolt": 1.6, "trip": 0.1, "moment": {"hold": true, "firstMs": 1800, "everyMs": 2300, "runMs": [1400, 950], "good": 0.17, "perfect": 0.4}},
+          "rules": {"seconds": 20, "lean": 0.8, "push": 0.7, "steer": 1.2, "safe": 0.2, "spill": 0.3, "windMs": [800, 1400]},
           "finds": [
             {"item": "mat_mana_shard", "weight": 4, "count": 2},
             {"item": "mat_iron_ore", "weight": 3, "count": 2},
@@ -148,17 +148,10 @@
       "desc": {"zh_TW": "蓋房子要石頭，打鐵要礦石。敲開大石頭，看看裡面有什麼！", "en": "Houses need stone and the smith needs ore. Crack the big rocks open and see what is inside!"},
       "levels": [
         {
-          "how": {"zh_TW": "白線走到綠色範圍時點一下（或按 Enter／空白鍵），鎬子就會敲中。每塊石頭要敲兩下。", "en": "Tap (or press Enter / Space) while the white mark is over the green part: the pickaxe strikes true. Two blows a rock."},
+          "how": {"zh_TW": "快速連點石頭上的光圈，把石頭敲開！紅條滿了石頭會爆炸，變燙就先換一塊。點火藥桶會把石頭全部炸開！（鍵盤：← → 選石頭，空白鍵敲）", "en": "Tap the ring on a rock fast to crack it! When the red bar is full the rock blows up: leave a hot one and go to another. Tap a powder keg and every rock bursts open! (Keys: ← → choose, Space strikes)"},
           "gold": [7, 17],
           "findCount": 1,
-          "rules": {
-            "logs": 5,
-            "blows": 2,
-            "good": [0.27, 0.16],
-            "perfect": 0.34,
-            "swingMs": [1900, 1300],
-            "limitMs": 5000
-          },
+          "rules": {"seconds": 24, "rocks": 3, "opened": 8, "taps": 8, "heatTaps": 7, "cool": 0.5, "kegMs": 7000, "kegStayMs": 3000},
           "finds": [
             {"item": "mat_iron_ore", "weight": 5},
             {"item": "junk_rusty_coin", "weight": 3},
@@ -167,17 +160,10 @@
           ]
         },
         {
-          "how": {"zh_TW": "硬石頭！每塊要敲三下，綠色範圍更小、白線更快。", "en": "Hard rock! Three blows each, a smaller green part and a faster mark."},
+          "how": {"zh_TW": "光圈會換地方，跟著它連點！石頭更硬、也更快變燙，記得換一塊。火藥桶一樣有用！", "en": "The ring moves about: follow it! The rocks are harder and get hot sooner, so change over. Powder kegs still help!"},
           "gold": [15, 34],
           "findCount": 2,
-          "rules": {
-            "logs": 7,
-            "blows": 3,
-            "good": [0.22, 0.13],
-            "perfect": 0.34,
-            "swingMs": [1450, 920],
-            "limitMs": 4000
-          },
+          "rules": {"seconds": 26, "rocks": 4, "opened": 10, "taps": 9, "heatTaps": 6, "cool": 0.42, "spotTaps": 4, "kegMs": 7500, "kegStayMs": 2300},
           "finds": [
             {"item": "mat_iron_ore", "weight": 5, "count": 2},
             {"item": "junk_rusty_coin", "weight": 2, "count": 2},
@@ -186,22 +172,58 @@
           ]
         },
         {
-          "how": {"zh_TW": "按住不放把鎬子舉高，白線走到綠色範圍時放開！按太久就敲歪了。每塊要敲三下。", "en": "Hold to raise the pickaxe, and let go while the mark is in the green part. Held too long, it goes wide. Three blows a rock."},
+          "how": {"zh_TW": "光圈一直換地方，石頭點幾下就會變燙！五塊輪流敲，別錯過一下就消失的火藥桶。", "en": "The ring keeps moving and a few taps make a rock hot! Go round all five, and do not miss the kegs: they are soon gone."},
           "gold": [27, 58],
           "findCount": 3,
-          "rules": {
-            "logs": 5,
-            "blows": 3,
-            "hold": true,
-            "good": [0.2, 0.11],
-            "perfect": 0.36,
-            "swingMs": [1300, 830],
-            "limitMs": 4500
-          },
+          "rules": {"seconds": 28, "rocks": 5, "opened": 12, "taps": 10, "heatTaps": 5, "cool": 0.36, "spotTaps": 2, "kegMs": 8000, "kegStayMs": 1700},
           "finds": [
             {"item": "mat_iron_ore", "weight": 4, "count": 3},
             {"item": "mat_mana_shard", "weight": 3, "count": 2},
             {"item": "mat_steel_ingot", "weight": 3},
+            {"item": "mat_star_dust", "weight": 1, "minScore": 88}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hunt",
+      "play": "hunt",
+      "title": {"zh_TW": "打獵", "en": "Hunting"},
+      "desc": {"zh_TW": "森林裡的動物跑得很快。用弓箭打獵，讓村子有肉吃！", "en": "The animals of the forest are quick. Take the bow, so that the village has meat!"},
+      "levels": [
+        {
+          "how": {"zh_TW": "草叢沙沙響，動物就要出來了！牠停下來時點牠一箭（或按空白鍵），愈快射中分數愈高。", "en": "A bush rustles: an animal is coming! Tap it (or press Space) while it stops. The quicker the hit, the more it counts."},
+          "gold": [8, 18],
+          "findCount": 1,
+          "rules": {"count": 8, "animals": ["rabbit", "pheasant"], "standMs": [1500, 1000], "crossMs": [1500, 1200], "waitMs": [500, 1300], "quickMs": 1300, "reloadMs": 350},
+          "finds": [
+            {"item": "junk_bone", "weight": 4},
+            {"item": "junk_bat_wing", "weight": 3},
+            {"item": "mat_eagle_feather", "weight": 2},
+            {"item": "mat_bowstring", "weight": 1, "minScore": 90}
+          ]
+        },
+        {
+          "how": {"zh_TW": "鹿和狐狸只停一下就跑！看到就馬上射，射偏了要等下一支箭。", "en": "Deer and foxes stop for a moment only! Shoot at once; after a miss the next arrow takes a while."},
+          "gold": [16, 36],
+          "findCount": 2,
+          "rules": {"count": 10, "animals": ["deer", "fox"], "standMs": [650, 350], "crossMs": [1250, 1000], "waitMs": [400, 1500], "quickMs": 900, "reloadMs": 400},
+          "finds": [
+            {"item": "junk_bone", "weight": 3, "count": 2},
+            {"item": "mat_eagle_feather", "weight": 3},
+            {"item": "mat_bowstring", "weight": 3},
+            {"item": "food_stew", "weight": 1, "minScore": 85}
+          ]
+        },
+        {
+          "how": {"zh_TW": "山豬和狼會直接衝過去，完全不停！眼睛盯緊草叢，一出來就射。", "en": "Boars and wolves charge right across and never stop! Watch the bushes and shoot the moment they come."},
+          "gold": [28, 60],
+          "findCount": 3,
+          "rules": {"count": 12, "animals": ["boar", "wolf"], "crossMs": [1500, 1000], "waitMs": [250, 1700], "quickMs": 620, "reloadMs": 450},
+          "finds": [
+            {"item": "mat_eagle_feather", "weight": 4, "count": 2},
+            {"item": "mat_bowstring", "weight": 4, "count": 2},
+            {"item": "food_stew", "weight": 2},
             {"item": "mat_star_dust", "weight": 1, "minScore": 88}
           ]
         }
