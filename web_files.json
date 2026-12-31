@@ -2132,6 +2132,10 @@
    "bytes": 7420,
    "md5": "aa050ab03df0ad86188f6571c3df5b83"
   },
+  "sfx/comet_fall.ogg": {
+   "bytes": 11286,
+   "md5": "aa87143e03463052f5ee95be85d2ef97"
+  },
   "sfx/cry_beast_1.ogg": {
    "bytes": 6538,
    "md5": "436d204a2ab9449117ac673831839958"
@@ -2243,6 +2247,10 @@
   "sfx/enemy_attack.ogg": {
    "bytes": 6000,
    "md5": "1ecd78c5565a5f24c4e58db0024de77c"
+  },
+  "sfx/hammer_quake.ogg": {
+   "bytes": 9574,
+   "md5": "c8031ecf6c9e18b9660a8d85a3b0f08b"
   },
   "sfx/heartbeat.ogg": {
    "bytes": 5814,
@@ -2424,6 +2432,10 @@
    "bytes": 9466,
    "md5": "43ab934a32e8e8b81c78aa96ace569a4"
   },
+  "sfx/shout_comet_drop.ogg": {
+   "bytes": 11437,
+   "md5": "6175258eb0d9c97c1aac54112cb4e159"
+  },
   "sfx/shout_cyclone_volley.ogg": {
    "bytes": 13006,
    "md5": "592619db5d31090cbdd2cffcd2492133"
@@ -2471,6 +2483,14 @@
   "sfx/shout_moon_ring.ogg": {
    "bytes": 11332,
    "md5": "b1c3c415e654039ecec4dfea90be9cb8"
+  },
+  "sfx/shout_mountain_breaker.ogg": {
+   "bytes": 12071,
+   "md5": "3f4323717f7f3074de5c276854788f14"
+  },
+  "sfx/shout_shadow_dance.ogg": {
+   "bytes": 11576,
+   "md5": "b62e96c83dc342e6ec7ca0dc29a4374a"
   },
   "sfx/shout_sigil_chain.ogg": {
    "bytes": 11480,
@@ -2520,6 +2540,10 @@
    "bytes": 16228,
    "md5": "87343c5d42f958c4703a42a4140b034d"
   },
+  "sfx/ult_comet_drop.ogg": {
+   "bytes": 15936,
+   "md5": "914ef23f1e3622ab6dd91e9ffc8b0f3d"
+  },
   "sfx/ult_cyclone_volley.ogg": {
    "bytes": 17531,
    "md5": "c2842c5b3e6abf3748d01933a1d18472"
@@ -2535,6 +2559,14 @@
   "sfx/ult_moon_ring.ogg": {
    "bytes": 13014,
    "md5": "21e173a4b23bc3f168c81f4d9b870c2a"
+  },
+  "sfx/ult_mountain_breaker.ogg": {
+   "bytes": 19925,
+   "md5": "31174a0485153762bb48b967a21f4122"
+  },
+  "sfx/ult_shadow_dance.ogg": {
+   "bytes": 17968,
+   "md5": "d7984ccefced039e45dc72f811cb7733"
   },
   "sfx/ult_sigil_chain.ogg": {
    "bytes": 16608,
@@ -3992,6 +4024,7 @@
    "sfx/battle_perfect.ogg",
    "sfx/battle_phase.ogg",
    "sfx/battle_ultimate.ogg",
+   "sfx/comet_fall.ogg",
    "sfx/cry_beast_1.ogg",
    "sfx/cry_beast_2.ogg",
    "sfx/cry_bug_1.ogg",
@@ -4020,6 +4053,7 @@
    "sfx/die_small.ogg",
    "sfx/die_stone.ogg",
    "sfx/enemy_attack.ogg",
+   "sfx/hammer_quake.ogg",
    "sfx/heartbeat.ogg",
    "sfx/hit_bone_1.ogg",
    "sfx/hit_bone_2.ogg",
@@ -4064,6 +4098,7 @@
    "sfx/shout_bow_3.ogg",
    "sfx/shout_bow_4.ogg",
    "sfx/shout_bow_5.ogg",
+   "sfx/shout_comet_drop.ogg",
    "sfx/shout_cyclone_volley.ogg",
    "sfx/shout_earth_splitter.ogg",
    "sfx/shout_falcon_rain.ogg",
@@ -4076,6 +4111,8 @@
    "sfx/shout_magic_3.ogg",
    "sfx/shout_magic_4.ogg",
    "sfx/shout_moon_ring.ogg",
+   "sfx/shout_mountain_breaker.ogg",
+   "sfx/shout_shadow_dance.ogg",
    "sfx/shout_sigil_chain.ogg",
    "sfx/shout_star_piercer.ogg",
    "sfx/shout_star_seal.ogg",
@@ -4088,10 +4125,13 @@
    "sfx/shout_thunder_call.ogg",
    "sfx/shout_tiger_wind.ogg",
    "sfx/ult_azure_hexagram.ogg",
+   "sfx/ult_comet_drop.ogg",
    "sfx/ult_cyclone_volley.ogg",
    "sfx/ult_earth_splitter.ogg",
    "sfx/ult_falcon_rain.ogg",
    "sfx/ult_moon_ring.ogg",
+   "sfx/ult_mountain_breaker.ogg",
+   "sfx/ult_shadow_dance.ogg",
    "sfx/ult_sigil_chain.ogg",
    "sfx/ult_star_piercer.ogg",
    "sfx/ult_star_seal.ogg",
@@ -6749,5 +6789,5 @@
    "town/weavers.glb": "town/weavers.small.glb"
   }
  },
- "version": 52
+ "version": 53
 }
