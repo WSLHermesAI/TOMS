@@ -340,6 +340,22 @@ The other bosses keep the shared attacks but get names of their own, and one of 
 - **Quality:** today's sounds are made by formulas and marked as placeholders (Q86). For hits and voices, recorded CC0 sounds would be a clear step up (Q290).
 - The type of each monster is one word in `enemies.json` (`"material"`, `"voice"`), used by the sound and by the pieces of §6.
 
+### 9.3 The hero's voice, and a sound for each special attack (the owner, built 2026-12-31)
+
+- **He shouts with each attack that lands (a miss is silent):** sword 5 shouts, bow 5, heavy weapons 4, magic 4. One is picked at random, never the same
+  twice in a row, once for a whole attack (not for each cut of a combo).
+- **Each of the 11 special attacks has its own sound**, and he calls the attack's name in English when it succeeds.
+- **To change it:** `battle.json` `"heroVoice"` (volume, how many, which weapon uses which group), `special_moves.json`
+  `"shout"`. The texts and voices are in `tools/audio/hero_voice.json`: `python tools/audio/make_hero_voice.py` makes them
+  again (docs/engine/23 §5). The special attacks' sounds are `ult_*` in `tools/audio/sfx_recipes.json`.
+- Code: `cHeroVoice` (`systems/battle/hero_voice.h`), with `unit.hero_voice_test`.
+
+### 9.4 Music in a row of fights (the owner, built 2026-12-31)
+
+In a row of fights the music of the last fight's enemies plays from the first fight on and does not stop between them. The
+victory or defeat piece plays only when the whole row is over; a defeat always ends it. A single fight is unchanged.
+Tests: `scenario.battle_music_sequence`, `scenario.battle_music_single`.
+
 ## 10. Order, and your questions
 
 Each step can be played when it is done, with before and after pictures. Windows only.

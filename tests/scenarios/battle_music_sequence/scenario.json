@@ -1,0 +1,42 @@
+{
+  "_comment": "A sequence (docs/gameplay/42 §9.4; the owner, 2026-12-31): its first monster falls, and the boss's music, which has played since the start, goes on: no victory piece until the last one falls.",
+  "scene": "battle",
+  "battle3d": true,
+  "player": {
+    "attrs": {
+      "dex": 10
+    },
+    "equip": [
+      "sword"
+    ]
+  },
+  "battle": {
+    "command": "attack",
+    "enemy": "hivebear",
+    "gauntlet": [
+      "bat",
+      "slime"
+    ],
+    "hp": 1,
+    "atk_interval_ms": 60000,
+    "play": "weapon",
+    "rules": {
+      "plays": {
+        "dexWayDeg": 100,
+        "dexWayMaxDeg": 180
+      }
+    }
+  },
+  "test": {
+    "frames": 135,
+    "drags": "300:500:380:420:4@40,300:500:380:420:4@76,300:500:380:420:4@112"
+  },
+  "expect": {
+    "music": "music.boss_stage",
+    "battleEvents": {
+      "attackCry": 1,
+      "resultMusic": 0
+    }
+  },
+  "actors3d": true
+}

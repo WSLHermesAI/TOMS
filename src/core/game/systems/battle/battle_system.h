@@ -9,6 +9,7 @@
 #include "battle_materials.h"   // toms::cBattleMaterials: what a monster is made of, its voice
 #include "memory_echo.h"
 #include "boss_show.h"           // toms::cBossShow: how a boss arrives, its second phase
+#include "hero_voice.h"         // toms::cHeroVoice: his shouts with his attacks
 #include "battle_music.h"       // toms::cBattleMusic: the track for the place, the boss and how far the fight is
 #include "battle_places.h"      // toms::cBattlePlaces: where the fight takes place
 #include "battle_shots.h"
@@ -368,6 +369,7 @@ public:
     void f_EndSkill();
     glm::vec2 f_SkillCentre() const;
     void f_HeroShout(const std::string& l_strOutcome);
+    void f_AttackCry();   // his shout with an attack, once each (hero_voice.h)
     void f_FollowBowPlay();
     glm::vec2 f_SkillShapeCentre(const toms::sSpecialMove& l_oD) const;
     std::string f_SkillName() const;
@@ -538,6 +540,7 @@ private:
     toms::cBattlePlaces m_oPlaces;
     std::string m_strAskedPlace;
     toms::cBattleMusic m_oMusic;
+    toms::cHeroVoice m_oVoice;
     toms::cBattleMaterials m_oMaterials;
     toms::cBossShow m_oBossShow;
     toms::cMemoryGuard m_oMemory;             // what the remembered monsters have seen of him

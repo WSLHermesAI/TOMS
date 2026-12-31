@@ -1355,5 +1355,62 @@
     "price": 600,
     "sell": 200,
     "important": false
+  },
+  "food_honey_bread": {
+    "type": "consumable",
+    "sprite": "item_bread_loaf.png",
+    "name": "item.food_honey_bread.name",
+    "desc": "item.food_honey_bread.desc",
+    "stats": {
+      "hp": 60
+    },
+    "price": 4,
+    "important": false
+  },
+  "food_herb_tea": {
+    "type": "consumable",
+    "sprite": "item_mushroom_basket.png",
+    "name": "item.food_herb_tea.name",
+    "desc": "item.food_herb_tea.desc",
+    "stats": {
+      "hp": 50,
+      "mp": 30
+    },
+    "price": 8,
+    "important": false
+  },
+  "food_stew": {
+    "type": "consumable",
+    "sprite": "item_wine_bottle.png",
+    "name": "item.food_stew.name",
+    "desc": "item.food_stew.desc",
+    "stats": {
+      "hp": 150
+    },
+    "price": 14,
+    "important": false
+  },
+  "food_fruit_pie": {
+    "type": "consumable",
+    "sprite": "item_red_apple.png",
+    "name": "item.food_fruit_pie.name",
+    "desc": "item.food_fruit_pie.desc",
+    "stats": {
+      "hp": 120,
+      "mp": 60
+    },
+    "price": 20,
+    "important": false
+  },
+  "food_cheese": {
+    "type": "consumable",
+    "sprite": "item_cheese_wheel.png",
+    "name": "item.food_cheese.name",
+    "desc": "item.food_cheese.desc",
+    "stats": {
+      "hp": 100
+    },
+    "price": 9,
+    "important": false
   }
 }

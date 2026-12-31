@@ -451,6 +451,70 @@
       "ko": "언어 및 인터페이스 옵션",
       "es": "Opciones de idioma e interfaz"
     },
+    "song.name": {
+      "zh_TW": "帶你回家",
+      "en": "Bring You Home",
+      "zh_CN": "带你回家",
+      "ja": "君と帰る家",
+      "ko": "집으로 데려갈게",
+      "es": "Te llevaré a casa"
+    },
+    "song.play": {
+      "zh_TW": "播放主題曲",
+      "en": "Play the theme song",
+      "zh_CN": "播放主题曲",
+      "ja": "主題歌を聴く",
+      "ko": "주제가 재생",
+      "es": "Poner la canción"
+    },
+    "song.stop": {
+      "zh_TW": "停止播放",
+      "en": "Stop the song",
+      "zh_CN": "停止播放",
+      "ja": "歌を止める",
+      "ko": "노래 멈추기",
+      "es": "Parar la canción"
+    },
+    "song.loading": {
+      "zh_TW": "正在下載歌曲 {n} %",
+      "en": "Downloading the song {n} %",
+      "zh_CN": "正在下载歌曲 {n} %",
+      "ja": "歌をダウンロード中 {n} %",
+      "ko": "노래 다운로드 중 {n} %",
+      "es": "Descargando la canción {n} %"
+    },
+    "song.failed": {
+      "zh_TW": "歌曲下載失敗",
+      "en": "The download failed",
+      "zh_CN": "歌曲下载失败",
+      "ja": "ダウンロードに失敗しました",
+      "ko": "다운로드 실패",
+      "es": "La descarga falló"
+    },
+    "song.again": {
+      "zh_TW": "按一下再試一次",
+      "en": "Press to try again",
+      "zh_CN": "点一下再试一次",
+      "ja": "押すともう一度試します",
+      "ko": "누르면 다시 시도합니다",
+      "es": "Pulsa para intentarlo de nuevo"
+    },
+    "song.ask": {
+      "zh_TW": "要下載主題曲「{name}」嗎？",
+      "en": "Download the song \"{name}\"?",
+      "zh_CN": "要下载主题曲“{name}”吗？",
+      "ja": "主題歌「{name}」をダウンロードしますか？",
+      "ko": "주제가 '{name}'을(를) 다운로드할까요?",
+      "es": "¿Descargar la canción «{name}»?"
+    },
+    "song.ask_body": {
+      "zh_TW": "大小 {size}，下載完就會播放。",
+      "en": "{size}. It plays as soon as it is here.",
+      "zh_CN": "大小 {size}，下载完就会播放。",
+      "ja": "サイズは {size}。ダウンロードが終わると再生します。",
+      "ko": "크기 {size}, 다운로드가 끝나면 재생됩니다.",
+      "es": "{size}. Sonará en cuanto se descargue."
+    },
     "menu.back": {
       "zh_TW": "返回",
       "en": "Back",
@@ -2488,7 +2552,7 @@
       "en": "Opens when floor {n}'s boss is beaten"
     },
     "tower.dungeon_boss": {
-      "zh_TW": "你打倒了第 {n} 層的頭目！往上的路開了。\n現在放棄這次挑戰的話，找到的東西可以全部帶走。",
+      "zh_TW": "你打倒了第 {n} 層的頭目！往上的路開了。\n現在回到城鎮的話，找到的東西可以全部帶走。",
       "en": "You beat the boss of floor {n}! The way up is open.\nGive up the climb now and you keep everything you found."
     },
     "tower.dungeon_boss_last": {
@@ -9060,16 +9124,32 @@
       "en": "Challenge \"{name}\"?"
     },
     "tower.tally_gave_up": {
-      "zh_TW": "放棄挑戰",
-      "en": "Climb given up"
+      "zh_TW": "結束這次挑戰",
+      "en": "Climb ended"
+    },
+    "tower.start_high": {
+      "zh_TW": "從最高的 {floor} 開始",
+      "en": "Start at {floor}, the highest"
+    },
+    "tower.start_first": {
+      "zh_TW": "從 {floor} 開始",
+      "en": "Start at {floor}"
+    },
+    "tower.start_high_hint": {
+      "zh_TW": "救出地圖師、幫忙重建小屋後，就可以從到過的最高樓層開始。",
+      "en": "Rescue the map maker and build their cottage again, and you can start at the highest floor you reached."
+    },
+    "tower.start_high_open": {
+      "zh_TW": "地圖師畫好了魔塔的地圖！進入章節時，可以選擇從到過的最高樓層開始。",
+      "en": "The map maker has drawn the tower! When you enter a chapter, you can now start at the highest floor you reached."
     },
     "menu.give_up": {
-      "zh_TW": "放棄挑戰",
-      "en": "Give up the climb"
+      "zh_TW": "回到城鎮",
+      "en": "Back to town"
     },
     "menu.give_up_confirm": {
-      "zh_TW": "放棄這次挑戰，回到主畫面？已得到的金幣和水晶都會保留。",
-      "en": "Give up this climb and go back to the main screen? The gold and crystals found are kept."
+      "zh_TW": "結束這次挑戰，回到城鎮？已得到的金幣和水晶都會保留。",
+      "en": "End this climb and go back to town? The gold and crystals found are kept."
     },
     "battle.result_ready": {
       "zh_TW": "{name} 可以升到 Lv{n}：到鐵匠鋪升級",
@@ -10499,6 +10579,8 @@
     "npc.vorkath_later.name": { "zh_TW": "沃卡司", "en": "Vorkath" },
     "work.title": { "zh_TW": "任務與打工", "en": "Quests and Jobs" },
     "work.tab_town": { "zh_TW": "城鎮", "en": "The Town" },
+    "work.debug_off": { "zh_TW": "除錯：全部開放", "en": "Debug: open all" },
+    "work.debug_on": { "zh_TW": "除錯：已全開 ✓", "en": "Debug: all open ✓" },
     "work.close": { "zh_TW": "關閉", "en": "Close" },
     "work.board": { "zh_TW": "回布告欄", "en": "To the board" },
     "work.section_jobs": { "zh_TW": "打工", "en": "Part-time jobs" },
@@ -10507,7 +10589,7 @@
     "work.section_weapon": { "zh_TW": "打造武器的材料", "en": "Materials for weapons" },
     "work.paid_left": { "zh_TW": "（下次爬塔前還有 {n} 次有薪水）", "en": "({n} more paid before the next climb)" },
     "work.paid_none": { "zh_TW": "（薪水領完了，再爬一次塔就有新工作；現在做仍算任務進度）", "en": "(No more pay until the next climb; it still counts for quests)" },
-    "work.pay": { "zh_TW": "薪水：{low}～{high} 金幣，還會撿到隨機道具", "en": "Pay: {low} to {high} gold, and a random find" },
+    "work.pay": { "zh_TW": "薪水：{low}～{high} 金幣，還會撿到 {n} 件隨機道具", "en": "Pay: {low} to {high} gold, and {n} random find(s)" },
     "work.gold": { "zh_TW": "{n} 金幣", "en": "{n} gold" },
     "work.and": { "zh_TW": "、", "en": ", " },
     "work.btn_work": { "zh_TW": "開始打工", "en": "Work" },
@@ -10533,6 +10615,16 @@
     "work.shout_get": { "zh_TW": "接到了！", "en": "Got it!" },
     "work.shout_golden": { "zh_TW": "金蘋果！", "en": "A golden one!" },
     "work.shout_bad": { "zh_TW": "是爛蘋果！", "en": "A rotten one!" },
+    "work.shout_hop": { "zh_TW": "跨過去了！", "en": "Over it!" },
+    "work.shout_trip": { "zh_TW": "絆到石頭了！", "en": "You stumble!" },
+    "work.shout_shake": { "zh_TW": "嘩啦啦！", "en": "Down they come!" },
+    "work.shout_slip": { "zh_TW": "沒搖動！", "en": "Nothing falls!" },
+    "work.level": { "zh_TW": "第 {n} 級", "en": "Level {n}" },
+    "work.level_need": { "zh_TW": "在第 {from} 級再 {n} 次超過 {score} 分，或再玩 {plays} 次，就開放第 {level} 級", "en": "Level {level} opens after {n} more over {score} points at level {from}, or {plays} more goes" },
+    "work.level_next": { "zh_TW": "挑戰第 {n} 級", "en": "Try level {n}" },
+    "work.level_open_title": { "zh_TW": "新的等級開放了！", "en": "A new level is open!" },
+    "work.level_open": { "zh_TW": "「{name}」開放第{n}級了！比較難，但金幣和道具都更多。可以在佈告欄選等級。", "en": "Level {n} of \"{name}\" is open. It is harder, and brings more gold and more items. Choose a level on the notice board." },
+    "work.how_tilt": { "zh_TW": "手機也可以左右傾斜來保持平衡。", "en": "You can also tilt the phone to the left and right to keep it level." },
     "work.shout_drop": { "zh_TW": "水灑出來了！", "en": "It is spilling!" },
     "work.result_good": { "zh_TW": "做得好！", "en": "Well done!" },
     "work.result_bad": { "zh_TW": "再試一次吧！", "en": "Try again!" },
@@ -10557,6 +10649,49 @@
     "work.sign_water": { "zh_TW": "挑水", "en": "Carry water" },
     "work.sign_fruit": { "zh_TW": "撿水果", "en": "Pick fruit" },
     "store.debug_buy_title": { "zh_TW": "除錯：免費取得？", "en": "Debug: get it for free?" },
+    "work.sign_mine": { "zh_TW": "挖礦", "en": "Dig ore" },
+    "work.section_rebuild": { "zh_TW": "重建家園", "en": "Build the village again" },
+    "work.defeat": { "zh_TW": "打倒怪物", "en": "Monsters beaten" },
+    "work.defeat_done": { "zh_TW": "「{name}」：怪物清完了！", "en": "{name}: the monsters are beaten!" },
+    "work.need_rescued": { "zh_TW": "救出「{name}」後開放", "en": "Opens once the {name} is rescued" },
+    "work.house_built": { "zh_TW": "房子蓋好了！村子又熱鬧了一點，去看看吧！", "en": "The house stands again! Go and see how lively the village is." },
+    "work.store_more": { "zh_TW": "商店多了新商品：{items}", "en": "New in the shop: {items}" },
+    "work.news_title": { "zh_TW": "重建家園", "en": "Build the village again" },
+    "work.news_first": { "zh_TW": "村子被燒成了廢墟。\n到布告欄接任務，砍柴、挖礦、打倒怪物，把房子一間一間蓋回來。救回愈多村民，能蓋的房子和能買的東西就愈多！", "en": "The village lies in ruins.\nTake quests at the notice board: chop wood, dig ore, beat monsters, and build it again house by house. The more villagers you rescue, the more there is to build and to buy!" },
+    "work.news_body": { "zh_TW": "村民回來了，布告欄有新的任務：\n{lines}", "en": "Villagers are home again. New on the notice board:\n{lines}" },
+    "work.shout_clink": { "zh_TW": "敲歪了！", "en": "Off the mark!" },
+    "work.tab_trial": { "zh_TW": "除錯：村民", "en": "Debug: villagers" },
+    "work.trial_section": { "zh_TW": "除錯：選誰回家、哪些房子蓋好（不存檔，回塔裡不算）", "en": "Debug: who is home and what stands (not saved; the tower does not see it)" },
+    "work.trial_people": { "zh_TW": "除錯：村民", "en": "Debug: villagers" },
+    "work.trial_houses": { "zh_TW": "除錯：房子", "en": "Debug: houses" },
+    "work.trial_all": { "zh_TW": "一次全部", "en": "All at once" },
+    "work.trial_all_desc": { "zh_TW": "選好後關閉布告欄，看看城鎮的樣子。", "en": "Then close the board and look at the town." },
+    "work.trial_away": { "zh_TW": "還沒救出", "en": "Not rescued" },
+    "work.trial_home": { "zh_TW": "已回家", "en": "Home" },
+    "work.trial_ruin": { "zh_TW": "廢墟", "en": "Ruin" },
+    "work.trial_site": { "zh_TW": "建造中", "en": "Being built" },
+    "work.trial_built": { "zh_TW": "蓋好了", "en": "Built" },
+    "work.trial_all_home": { "zh_TW": "全部救出", "en": "All rescued" },
+    "work.trial_none_home": { "zh_TW": "都沒救出", "en": "None rescued" },
+    "work.trial_all_built": { "zh_TW": "全部蓋好", "en": "All built" },
+    "work.trial_all_ruin": { "zh_TW": "全部廢墟", "en": "All ruins" },
+    "work.trial_real": { "zh_TW": "真實進度", "en": "Real progress" },
+    "work.trial_beaten": { "zh_TW": "打倒怪物 +10", "en": "Monsters beaten +10" },
+    "work.trial_beaten_desc": { "zh_TW": "接了的任務馬上算進度（這一項會存檔）。", "en": "Counts for the quests taken (this one is saved)." },
+    "work.trial_add": { "zh_TW": "加 10", "en": "Add 10" },
+    "store.town_need_status": { "zh_TW": "需「{name}」", "en": "First: {name}" },
+    "store.town_need_title": { "zh_TW": "還沒有賣", "en": "Not sold yet" },
+    "store.town_need_body": { "zh_TW": "「{name}」要等村子重建後才買得到。\n到城鎮的布告欄完成「{quest}」。", "en": "The {name} is sold once the village stands again.\nFinish \"{quest}\" from the town's notice board." },
+    "item.food_honey_bread.name": { "zh_TW": "蜂蜜麵包", "en": "Honey Bread" },
+    "item.food_honey_bread.desc": { "zh_TW": "剛出爐的熱麵包，恢復 60 點生命。", "en": "Hot from the oven. Restores 60 HP." },
+    "item.food_herb_tea.name": { "zh_TW": "藥草茶", "en": "Herb Tea" },
+    "item.food_herb_tea.desc": { "zh_TW": "恢復 50 點生命和 30 點魔力。", "en": "Restores 50 HP and 30 MP." },
+    "item.food_stew.name": { "zh_TW": "旅店燉肉", "en": "Inn Stew" },
+    "item.food_stew.desc": { "zh_TW": "熱騰騰的一大碗，恢復 150 點生命。", "en": "A big hot bowl. Restores 150 HP." },
+    "item.food_fruit_pie.name": { "zh_TW": "媽媽的水果派", "en": "Mother's Fruit Pie" },
+    "item.food_fruit_pie.desc": { "zh_TW": "家的味道，恢復 120 點生命和 60 點魔力。", "en": "It tastes of home. Restores 120 HP and 60 MP." },
+    "item.food_cheese.name": { "zh_TW": "西屋乳酪", "en": "West House Cheese" },
+    "item.food_cheese.desc": { "zh_TW": "又香又濃，恢復 100 點生命。", "en": "Rich and creamy. Restores 100 HP." },
     "store.debug_buy_body": { "zh_TW": "「{name}」現在不能買。\n{lines}\n\n要直接拿到嗎？不花金幣，也不用材料。（只有從 Visual Studio 執行時才會出現）", "en": "\"{name}\" cannot be bought now.\n{lines}\n\nGet it anyway? No gold, no materials. (Only when run from Visual Studio)" },
     "npc.boy_star.name": { "zh_TW": "男孩", "en": "The Boy" },
     "npc.mira_later.name": { "zh_TW": "米菈老師", "en": "Miss Mira" },

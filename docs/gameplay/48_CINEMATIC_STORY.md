@@ -240,24 +240,61 @@ and the parents have one (Grey Mask's is still the Chronoknight's).
 
 ## 9. The scenes
 
-Rescues, each with its own idea. The monster is a proposal; its strength is checked against the floor when the scene is made.
+**Built 2026-12-31 (the owner: "all and make ending a cut scene too"):** every rescue, the choice at the Star, and the eight endings of the two
+stories. Not yet: the big moments at the end of this section.
 
-| Floor | Who | Danger | What makes it different |
+### 9.1 The rescues
+
+All are in `cinematics/chNN/`. Losing a fight puts the player back in the scene just before it.
+
+| Floor | Scene | Danger | What happens |
 |---|---|---|---|
-| F01 | Tobi | slime | it sniffs at his barrel; the barrel tries to sneak away. The first small fight |
-| F02 | The blacksmith | skeleton guard | he is in the cage and bends its bars himself while the hero fights |
-| **F03** | **The baker** | **bandit** | **the example of §3** |
-| F05 | The healer and her sheep | thorn boar | a chase: she runs, the hero jumps between |
-| F09 | The cartographer | vine snake | hanging upside down, he still corrects his map |
-| F11 | The innkeeper | kobold | it eats her stew. No fight if the player answers well |
-| F13 | The scholar | living books | he scolds the books that bury him |
-| F16 | The dwarf | mole miner | the ground breaks open beside him |
-| F20 | The archer | bone archer | arrows fly; she fires the last one herself |
-| F23 | Miller, weaver, fisherman, tailor | guards | the slime army arrives, if the Slime King was freed |
-| F24 | Mira | none | she has dug herself out; Kai sees her |
-| F28 | The children | none | quiet: the lights go on one after another |
+| F01 | `c1_rescue_tobi` | slime | it sniffs at his barrel. The first small fight |
+| F02 | `c1_rescue_blacksmith` | skeleton guard | the key jams; he bends the bars himself while the hero fights |
+| F03 | `c1_rescue_baker` | bandit | the example of §3 |
+| F05 | `c1_rescue_healer` | thorn boar | it charges at her and her sheep; the hero jumps between |
+| F09 | `c2_rescue_cartographer` | vine snake | hanging upside down, he still corrects his map |
+| F11 | `c3_rescue_innkeeper` | kobold | it eats her stew. The right answer wins it over without a fight |
+| F13 | `c3_rescue_scholar` | two living books | he scolds the books that bury him |
+| F16 | `c4_rescue_dwarf` | mole miner | the ground breaks open beside him |
+| F20 | `c4_rescue_archer` | bone archer | arrows fly from the dark; she can fire the last one |
+| F23 | `c5_rescue_cells` | two guards | miller, weaver, fisherman, tailor. If the Slime King was freed, his army can do the fighting |
+| F24 | `c5_rescue_mira` | none | she has nearly dug herself out with a spoon; Kai sees her |
+| F28 | `c6_rescue_children` | none | quiet: three crystal cradles to break, gently |
 
-The main story's big moments:
+### 9.2 The Star and the endings
+
+The scene of an ending plays first, then its page of text as before.
+
+| Ending | Scene | Where |
+|---|---|---|
+| The choice (F35) | `ch07/c7_star` | before the Star, with Liora |
+| Home (`e_home`) | `ch07/end_home` | the village: his parents, Kai, Liora |
+| The Avenger (`e_avenger`) | `ch07/end_avenger` | under the scorched oak; his mother comes |
+| The God (`e_god`) | `ch07/end_god` | the throne; Liora leaves alone |
+| The secret one (`e_secret`) | `ch07/end_secret` | the feast, with everybody |
+| Ten Years Later: best (`e_l_best`) | `later/end_best` | the boy comes home |
+| Whole (`e_l_whole`) | `later/end_whole` | puddles on the way home, with Nia |
+| Lamplighter (`e_l_lamplighter`) | `later/end_lamplighter` | the Star Festival; everybody waves to him |
+| Ashes (`e_l_ashes`) | `later/end_ashes` | dinner; he has forgotten everything |
+
+**The village in these scenes is the player's own:** a house not built yet (docs/gameplay/53) is still a ruin there. The 15 endings of the old
+story have no scene.
+
+### 9.3 What starts a scene, and what is new in the file
+
+| Where | Field | Does |
+|---|---|---|
+| An NPC's line (`npcs/*.json`) | `"scene": "ch01/c1_rescue_tobi"` | plays the scene instead of the talk. `"dialogue"` stays: auto-play and replays use it |
+| An ending (`story/endings.json`) | `"scene"` | plays before the ending's page |
+| An event | the action `cinematic` | as before |
+| A step or an answer | `"requires"` | left out unless its condition holds (the slime army of F23) |
+| A step | `"next": "end"` | the scene ends there |
+| A cast entry, or a cue `"do": "tilt"` | `"tilt"` | leans or lays somebody down, in degrees: lying in a cradle, hanging upside down |
+
+The Cinematic Editor has a form for `tilt`; `"requires"` is written in the file.
+
+### 9.4 Still to make
 
 | Scene | Where | Priority |
 |---|---|---|
@@ -267,7 +304,6 @@ The main story's big moments:
 | The unmasking and the choice | F25 | high |
 | The parents found | F30 | high |
 | Vorkath's truth | F33 | middle |
-| The Star, and each of the four endings | F35 | high |
 
 **The other talks** stay talks. In step C6 they get a simple automatic staging: both people in 3D, the camera on whoever speaks. No
 scene has to be made for them.
@@ -330,7 +366,7 @@ built now with the editor (Q309). For the four below, the baker's scene uses "Yo
 
 ## 14. What is built, and what is not (2026-12-27)
 
-**To see it:** walk to the baker on F03. **To change it:** `Editor\CinematicEditor.cmd`, scene `ch01/c1_rescue_baker`; the game reads the file at its
+**To see it:** walk to the baker on F03, or open the blacksmith's cage on F02 with the key. **To change it:** `Editor\CinematicEditor.cmd`, scene `ch01/c1_rescue_baker`; the game reads the file at its
 next start.
 
 | | Plan | Now |

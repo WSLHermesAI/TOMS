@@ -4,6 +4,7 @@
 // game.cpp — implementation of Game.
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_internal.h"
+#include "title_song.h"
 #include "file_gate.h"
 #include "floor_rules.h"
 #include "game_ui_system.h"
@@ -62,7 +63,7 @@ void cGame::f_ConfirmStageTransition() {
     m_oTravel.m_bStairsConfirmOpen = false;
     m_oTravel.m_strStairsConfirmTarget.clear();
     if (m_oStory.f_ClimbStairs(l_strTarget, l_bIsUp)) return;   // a climb: its last floor's stairs up clear the chapter (docs/gameplay/27 §3.1)
-    if (m_oTower.m_oClimb.m_bOn) m_oTower.m_oClimb.m_setFloors.insert(l_strTarget);
+    m_oStory.f_FloorReached(l_strTarget);
     // Q7: taking stairs a finished event opened finishes their "go to the stairs" event.
     const std::string l_strGo = m_oTravel.m_strStairsConfirmGoEvent;
     m_oTravel.m_strStairsConfirmGoEvent.clear();
@@ -100,6 +101,7 @@ void cGame::f_Update(int l_iDtMs) {
     if (m_oTown.f_IsOpen() && !m_oOverlays.f_MainOpen()) m_oTown.f_SetOpen(false);   // a climb started, the title: the town closes
     if (m_oOverlays.f_MainOpen() && !m_oTitle.f_IsOpen()) m_oTown.f_KeepReady(l_iDtMs);
     if (!m_oWorkState.f_On()) m_oTown.f_Update(l_iDtMs, f_TownPlays());   // (it stands still behind the board and a job)
+    m_oSong.f_Update(l_iDtMs, m_oTitle.f_IsOpen());   // the title's song (docs/gameplay/52)
     f_StepWork(l_iDtMs);   // the town's jobs (docs/gameplay/50)
     f_StepBonds(l_iDtMs);  // ... and its people's affinity (docs/gameplay/51)
     m_oStory.f_StepStamina(l_iDtMs);      // the stamina's real-time clock (docs/gameplay/27 §3.5)

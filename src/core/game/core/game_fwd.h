@@ -74,6 +74,7 @@ class cTimerQueue;
 class cTouchPlay;
 class cTitleScreen;
 class cTownView;
+class cTitleSong;
 class cTownWork;
 class cJobView;
 struct sTownWorkState;

@@ -12,7 +12,12 @@ inline constexpr const char g_pszFinds[]      = "finds";        // a job: what m
 inline constexpr const char g_pszMinScore[]   = "minScore";
 inline constexpr const char g_pszGoals[]      = "goals";
 inline constexpr const char g_pszAfterQuest[] = "afterQuest";   // a quest: open once that one is done
+inline constexpr const char g_pszOpens[]      = "opens";        // town_work.json: a quest: a text key, what else it opens
 inline constexpr const char g_pszQuest[]      = "quest";        // town.json: a prop or tree that stands once this quest is done
+inline constexpr const char g_pszUntilQuest[] = "untilQuest";   // ... that lies there only until it is done
+inline constexpr const char g_pszBuildQuest[] = "build";        // ... a plot: the quest that builds its house; its "ruin" until then (docs/gameplay/53)
+inline constexpr const char g_pszBuilt[]      = "built";        // ... false: a ruin or a building site stands there (cTownWorkBook::f_BuiltTown writes it)
+inline constexpr const char g_pszRescued[]    = "rescued";      // a quest: open once this villager is home
 inline constexpr const char g_pszLogs[]       = "logs";         // chop: how many; good: the green part, first and last log; perfect: its middle; swingMs: there and back
 inline constexpr const char g_pszSwingMs[]    = "swingMs";
 inline constexpr const char g_pszLimitMs[]    = "limitMs";
@@ -23,6 +28,17 @@ inline constexpr const char g_pszSpill[]      = "spill";
 inline constexpr const char g_pszFallMs[]     = "fallMs";       // fruit ("everyMs": one falls): how long; golden, rotten: how many of them are
 inline constexpr const char g_pszGolden[]     = "golden";
 inline constexpr const char g_pszRotten[]     = "rotten";
+inline constexpr const char g_pszBlows[]      = "blows";        // the harder levels (docs/gameplay/50 §2.2). chop: how many a log takes ("hold": held and let go)
+inline constexpr const char g_pszMoment[]     = "moment";       // water, fruit: to be answered in time (job_moment.h): hold, firstMs, everyMs, runMs [slow, fast], good, perfect
+inline constexpr const char g_pszFirstMs[]    = "firstMs";
+inline constexpr const char g_pszRunMs[]      = "runMs";
+inline constexpr const char g_pszJolt[]       = "jolt";         // water: a stumble's push, and the share of the water it costs
+inline constexpr const char g_pszTrip[]       = "trip";
+inline constexpr const char g_pszShower[]     = "shower";       // fruit: how many fall when the branch is shaken in time
+inline constexpr const char g_pszFindCount[]  = "findCount";    // a level: how many things are found at it
+inline constexpr const char g_pszLevelScore[] = "levelScore";   // the next level opens after "levelGood" goes over this score, or after "levelPlays" goes
+inline constexpr const char g_pszLevelGood[]  = "levelGood";
+inline constexpr const char g_pszLevelPlays[] = "levelPlays";
 inline constexpr const char g_pszEventFolders[] = "eventFolders";   // tower_run.json, a story: whose events are its own (the folder's first letters)
 inline constexpr const char g_pszQuests[]     = "quests";
 inline constexpr const char g_pszHigh[]       = "high";         // a text: the pay from {low} to {high}
@@ -34,9 +50,12 @@ namespace toms::town_job {   // the three plays (job_play.h), "play" in town_wor
 inline constexpr const char g_pszChop[]  = "chop";
 inline constexpr const char g_pszWater[] = "water";
 inline constexpr const char g_pszFruit[] = "fruit";
+inline constexpr const char g_pszMine[]  = "mine";
+inline constexpr const char g_pszDefeat[] = "defeat";   // no play: a quest's goal, so many monsters beaten in the tower
 }  // namespace toms::town_job
 
 namespace toms::quest_kind {   // the board's sections
+inline constexpr const char g_pszRebuild[] = "rebuild";  // a house of the village built again (docs/gameplay/53)
 inline constexpr const char g_pszBuild[]  = "build";     // the town grows
 inline constexpr const char g_pszHelp[]   = "help";      // a villager's part-time job
 inline constexpr const char g_pszWeapon[] = "weapon";    // a material the store builds a weapon from
@@ -44,13 +63,19 @@ inline constexpr const char g_pszWeapon[] = "weapon";    // a material the store
 
 namespace toms::run_flag {
 inline constexpr const char g_pszWorkPaid[] = "town.work_paid";   // a run variable: jobs paid since the last climb
+inline constexpr const char g_pszWorkNews[] = "town.news_told";    // the first news of the ruined village was told
+inline constexpr const char g_pszNewsInTest[] = "town.news_in_test"; // a test scenario that wants the news (the others are not stopped by it)
 }  // namespace toms::run_flag
 
 namespace toms::key_prefix {
 inline constexpr const char g_pszWorkPass[]  = "town.work.";         // a run variable: that job done well enough so many times
 inline constexpr const char g_pszQuestOn[]   = "town.quest_on.";     // a run flag: that quest was taken
 inline constexpr const char g_pszQuestDone[] = "town.quest_done.";   // ... and done
+inline constexpr const char g_pszQuestTold[] = "town.quest_told.";   // ... and told as news
 inline constexpr const char g_pszQuestFrom[] = "town.quest_from.";   // a run variable, + quest + "." + job: the job's count when it was taken
+inline constexpr const char g_pszWorkPlays[] = "town.work_plays.";   // run variables, + job + "." + level: goes played, goes over "levelScore"
+inline constexpr const char g_pszWorkHigh[]  = "town.work_high.";
+inline constexpr const char g_pszWorkLevel[] = "town.work_level.";   // a run variable, + job: the level chosen
 inline constexpr const char g_pszWorkEvent[] = "work_";              // the board's UI events
 inline constexpr const char g_pszWorkJob[]   = "work_job_";          // ... + a job's id: that job at once (a sign in the town)
 }  // namespace toms::key_prefix
@@ -61,6 +86,10 @@ inline constexpr const char g_pszLog[]         = "log";
 inline constexpr const char g_pszLogLeft[]     = "log_left";
 inline constexpr const char g_pszLogRight[]    = "log_right";
 inline constexpr const char g_pszAxe[]         = "axe";
+inline constexpr const char g_pszRock[]        = "rock";
+inline constexpr const char g_pszRockLeft[]    = "rock_left";
+inline constexpr const char g_pszRockRight[]   = "rock_right";
+inline constexpr const char g_pszPickaxe[]     = "pickaxe";
 inline constexpr const char g_pszCarrier[]     = "carrier";
 inline constexpr const char g_pszPole[]        = "pole";
 inline constexpr const char g_pszBucket[]      = "bucket";
@@ -70,6 +99,7 @@ inline constexpr const char g_pszGoldenApple[] = "golden";
 inline constexpr const char g_pszRottenApple[] = "rotten";
 inline constexpr const char g_pszBasket[]      = "basket";
 inline constexpr const char g_pszBasketFront[] = "basket_front"; // over what lies in it
+inline constexpr const char g_pszStone[]       = "stone";
 inline constexpr const char g_pszShadow[]      = "shadow";
 inline constexpr const char g_pszGlow[]        = "glow";         // light, added
 inline constexpr const char g_pszBar[]         = "bar";          // a rounded bar, its middle stretched
@@ -110,6 +140,7 @@ inline constexpr const char g_pszTower[] = "tower";
 }  // namespace toms::work_card
 
 namespace toms::scenario_act {
+inline constexpr const char g_pszJobLevel[]  = "jobLevel";       // the job played now, again at this level, open or not
 inline constexpr const char g_pszFinishJob[] = "finishJob";      // the job played now is over with this score
 }  // namespace toms::scenario_act
 
@@ -131,6 +162,11 @@ inline constexpr const char g_pszWorkHover[]  = "work_hover";
 inline constexpr const char g_pszWorkClose[]  = "work_close";
 inline constexpr const char g_pszWorkQuit[]   = "work_quit";     // the job given up, or its result closed: the board again
 inline constexpr const char g_pszWorkAgain[]  = "work_again";
+inline constexpr const char g_pszWorkLevelPick[] = "work_level";    // arg: the row * 10 + the level, from 1
+inline constexpr const char g_pszWorkNext[]   = "work_next";     // the result: the next level at once
+inline constexpr const char g_pszWorkDebug[]  = "work_debug";    // a developer's run: everything on the board open, or as it was
+inline constexpr const char g_pszDebugText[]  = "debug_text";
+inline constexpr const char g_pszDebugOn[]    = "debug_on";
 inline constexpr const char g_pszWorkRowSelected[] = ".wrow.selected";
 inline constexpr const char g_pszNoteLine[]   = "note_line";
 inline constexpr const char g_pszCloseText[]  = "close_text";
@@ -149,4 +185,5 @@ inline constexpr const char g_pszResultScore[] = "result_score";
 inline constexpr const char g_pszResultLines[] = "result_lines";
 inline constexpr const char g_pszAgainText[]  = "again_text";
 inline constexpr const char g_pszBackText[]   = "back_text";
+inline constexpr const char g_pszNextText[]   = "next_text";
 }  // namespace toms::ui

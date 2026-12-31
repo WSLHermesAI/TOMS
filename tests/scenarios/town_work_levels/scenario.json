@@ -1,0 +1,18 @@
+{
+  "_comment": "A job's levels (docs/gameplay/50 §2.2): three goes at chopping wood with 90 points open level 2, a dialog says so, and the result's button starts it at once (work_next does nothing while the level is closed). Paid 14 gold each time.",
+  "scene": "main",
+  "actors3d": true,
+  "player": {
+    "gold": 100
+  },
+  "test": {
+    "frames": 200,
+    "acts": "main_town@5,work_job_chop@30,finishJob:90@50,work_next@55,work_again@60,finishJob:90@80,work_again@90,finishJob:90@110,notice_ok:0@140,work_next@160"
+  },
+  "expect": {
+    "gold": 142,
+    "tower": {
+      "workPage": 2
+    }
+  }
+}

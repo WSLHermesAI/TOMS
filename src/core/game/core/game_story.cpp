@@ -11,6 +11,7 @@
 #include "stair_links.h"   // toms::fillText
 #include "story_actions.h"
 #include "talk_system.h"
+#include "town_work.h"
 
 #include <functional>
 
@@ -44,6 +45,7 @@ void cGame::f_WireMissionEvents() {
     });
     m_vBusSubs.push_back(toms::f_GlobalEventBus().f_Listen<toms::sEnemyDefeated>([this](const toms::sEnemyDefeated& l_oE) {
         m_oStory.f_MissionProgress(toms::mission::g_pszDefeat, l_oE.m_strEnemyId);
+        m_oWork.f_NoteDefeat();
     }));
     m_vBusSubs.push_back(toms::f_GlobalEventBus().f_Listen<toms::sItemCollected>([this](const toms::sItemCollected& l_oE) {
         m_oStory.f_MissionProgress(toms::mission::g_pszCollect, l_oE.m_strItemId);

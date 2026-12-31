@@ -143,6 +143,19 @@ void f_BookTests() {
     f_Check(cSceneBook::f_Read(json(3)).m_vSteps.empty() && !cSceneBook::f_Problems(json(3), {}).empty(), "no scene at all");
 }
 
+// Steps and answers with a condition: only those that hold now are played (docs/gameplay/48 §9)
+void f_ForNowTests() {
+    json l_jS = f_Small();
+    const size_t l_nAll = l_jS["steps"].size();
+    l_jS["steps"][0]["requires"] = {{"flag", "never"}};
+    l_jS["steps"][1]["choices"][1]["requires"] = {{"flag", "never"}};
+    l_jS["steps"][2]["requires"] = {{"flag", "now"}};
+    const json l_jNow = cSceneBook::f_ForNow(l_jS, [](const json& l_jC) { return l_jC.value("flag", "") == "now"; });
+    f_Check(l_jNow["steps"].size() == l_nAll - 1 && l_jNow["steps"][0]["id"] == "ask", "a step whose condition fails is left out, one whose holds stays");
+    f_Check(l_jNow["steps"][0]["choices"].size() == 1, "...and so is an answer");
+    f_Check(cSceneBook::f_ForNow(json(), [](const json&) { return true; }).is_null(), "no scene stays no scene");
+}
+
 void f_CameraTests() {
     const sSceneBody l_oA{glm::vec3(-1.0f, 0.0f, -2.0f), 0.4f, 1.4f}, l_oB{glm::vec3(1.6f, 0.0f, -1.0f), -0.8f, 1.8f};
     for (float l_fWide : {16.0f, 4.0f, 9.0f}) {
@@ -187,12 +200,21 @@ void f_ShippedScenes() {
         f_Check(l_jScene.is_object() && l_jScene.value("id", "") == l_oE.path().stem().string(), "a scene's id is its file's name");
     }
     f_Check(l_iScenes >= 1, "there are scenes");
+    for (const auto& l_jE : f_Load("data/story/endings.json").value("endings", json::array())) {   // the endings of the two stories have one each
+        const std::string l_strS = l_jE.value("scene", ""), l_strId = l_jE.value("id", "");
+        f_Check(l_strS.empty() == (l_strId.size() == 4) && (l_strS.empty() || std::filesystem::exists("data/cinematics/" + l_strS + ".json")), ("the ending's scene is there: " + l_strId).c_str());
+    }
+    for (const auto& l_oE : std::filesystem::directory_iterator("data/npcs"))
+        for (const auto& l_jL : f_Load(l_oE.path()).value("chat", json::object()).value("lines", json::array()))
+            if (l_jL.is_object() && l_jL.contains("scene"))
+                f_Check(std::filesystem::exists("data/cinematics/" + l_jL["scene"].get<std::string>() + ".json") && !l_jL.value("dialogue", "").empty(), "a talk's scene is there, and its words for where it cannot be shown");
 }
 
 }  // namespace
 
 int main() {
     f_BookTests();
+    f_ForNowTests();
     f_PlayerTests();
     f_CameraTests();
     f_ShippedScenes();

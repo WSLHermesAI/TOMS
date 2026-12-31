@@ -5,7 +5,8 @@
 //   "fadeInMs": how long a track takes to come in over the one before; "secondFadeInMs": the same for a boss's second part
 //   "duck":  {"level": 0..1, "inMs", "outMs"}: quieter while a banner introduces someone
 //   "lowHp": {"below": share of his HP, "sound": key, "everyMs"}: the music dull and a heartbeat
-//   "result": {"win": key, "lose": key}: a short piece when the fight is over (played once)
+//   "result": {"win": key, "lose": key}: a short piece when the fight is over (played once); a list of keys: one of them, never the
+//   same twice in a row
 // An enemy's own: "music": key, or {"start": key, "low": key, "lowAt": share of its HP}: the second part from there on.
 // The second part is a variation of the first, as long as it and on the same beat (tools/audio/make_game_music.py): it goes on
 // from the same place in the music.
@@ -15,6 +16,7 @@
 
 #include <json.hpp>
 
+#include <random>
 #include <string>
 
 namespace toms {
@@ -40,12 +42,13 @@ public:
     bool f_InSecondPart() const { return m_bSecond; }           // (f_Track said it)
     int f_FadeInMs() const { return m_bSecond ? m_iSecondFadeMs : m_iFadeMs; }   // for the track f_Track gave last
     sMusicNow f_Update(int l_iDtMs, bool l_bIntroduced, float l_fHeroHp, bool l_bFighting);
-    std::string f_Result(bool l_bWon) const;                    // the short piece at the end ("": none)
+    std::string f_Result(bool l_bWon);                          // the short piece at the end ("": none); of a list, another each time
     std::string f_Heartbeat() const { return m_strBeat; }
 
 private:
     nlohmann::json m_jRules = nlohmann::json::object();
-    std::string m_strBeat;
+    std::string m_strBeat, m_strLastResult;
+    std::minstd_rand m_oDice{std::random_device{}()};           // (only for what is heard: a replay need not match)
     float m_fDuck = 0.4f, m_fLowHp = 0.0f, m_fLevel = 1.0f;
     int m_iDuckInMs = 200, m_iDuckOutMs = 600, m_iBeatEveryMs = 1000, m_iBeatMs = 0;
     int m_iFadeMs = 400, m_iSecondFadeMs = 400;

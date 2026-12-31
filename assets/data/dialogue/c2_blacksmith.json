@@ -1,5 +1,5 @@
 {
-  "_comment": "The blacksmith's rescue (docs/gameplay/30 §2; first docs/gameplay/23 §4 on F08): locked in an iron cage on F02; the cage key (Sir Wobbles') opens it, and he goes home: the forge opens (the main screen's Smith).",
+  "_comment": "The blacksmith on F02 (docs/gameplay/30 §2; docs/gameplay/48 §9): locked in an iron cage; with the cage key (Sir Wobbles') the choice starts his scene, cinematics/ch01/c1_rescue_blacksmith; where it cannot be shown, the talk c2_blacksmith_free.",
   "npcId": "blacksmith",
   "start": [
     {
@@ -43,16 +43,12 @@
             "zh_TW": "（用鑰匙打開籠子）",
             "en": "(Open the cage with the key)"
           },
-          "next": "free",
+          "next": null,
           "actions": [
             {
-              "type": "take",
-              "itemId": "key_cage"
-            },
-            {
-              "type": "rescue",
-              "npc": "blacksmith",
-              "text": "village.smith_rescued"
+              "type": "cinematic",
+              "scene": "ch01/c1_rescue_blacksmith",
+              "talk": "c2_blacksmith_free"
             }
           ]
         },
@@ -60,21 +56,6 @@
           "label": {
             "zh_TW": "「等一下。」",
             "en": "\"Hold on.\""
-          },
-          "next": null
-        }
-      ]
-    },
-    "free": {
-      "text": {
-        "zh_TW": "鐵條「喀啦」一聲升起，鐵匠伸了伸懶腰。「謝啦，里歐！我這就回村子把爐火燒起來——帶著金幣和材料來找我，我幫你把武器升級！」",
-        "en": "The bars rise with a clank, and the blacksmith stretches. \"Thanks, Leo! I'll head home and light the forge. Bring me gold and materials and I'll upgrade your weapons!\""
-      },
-      "choices": [
-        {
-          "label": {
-            "zh_TW": "「一言為定！」",
-            "en": "\"Deal!\""
           },
           "next": null
         }

@@ -10,10 +10,9 @@ def f_Range(v):
 
 # ----------------------------------------------------------------------------------------------------------------- town
 def f_Town(d, w):
-    town, folk = d.town, d.town_people
-    people, sizes = folk['people'], town['sizes']
-    grow = [s['people'] for s in sizes if s['people']]
-    toc = [('what', 'The town', '城鎮'), ('views', 'Two views', '兩種視角'), ('grow', 'It grows', '城鎮會成長'),
+    folk = d.town_people
+    people = folk['people']
+    toc = [('what', 'The town', '城鎮'), ('views', 'Two views', '兩種視角'), ('grow', 'Built again', '重建'),
            ('people', 'The people', '居民'), ('gifts', 'Gifts and requests', '謝禮與請託'), ('light', 'The light', '光線'),
            ('later', 'Not built yet', '尚未製作')]
     b = h2('what', 'The town', '城鎮')
@@ -29,20 +28,22 @@ def f_Town(d, w):
         [T('Walk', '走路'), T('arrow keys, WASD, or tap the ground', '方向鍵、WASD，或點地面'), T('the same; up is always away from the camera', '相同；上永遠是遠離鏡頭')],
         [T('Turn', '轉動'), T('drag, or Q / E', '拖曳，或 Q / E'), T('drag (up and down too), or Q / E', '拖曳（也可上下），或 Q / E')],
         [T('Switch', '切換'), T('the button at the bottom right, or Tab', '右下角的按鈕，或 Tab'), T('the same', '相同')]])
-    b += h2('grow', 'It grows', '城鎮會成長')
-    b += p('The town grows with the number of people rescued, at %s: new houses, roads and land.' % ' and '.join(str(n) for n in grow),
-           '城鎮隨著救出的人數成長（%s 人時）：新的房子、道路和土地。' % '、'.join(str(n) for n in grow))
-    names = {'west_house': ('West house', '西邊的房子'), 'east_house': ('East house', '東邊的房子'), 'bakery': ('Bakery', '麵包店'), 'inn': ('Inn', '旅店'),
-             'clinic': ('Healer\'s house', '治療師的家'), 'library': ('Library', '圖書館'), 'family': ('The family\'s house', '主角的家'),
-             'mill': ('Mill', '磨坊'), 'weavers': ('Weavers\' house', '織布人的家')}
+    b += h2('grow', 'Built again', '重建')
+    houses = [q for q in d.town_work['quests'] if q.get('kind') == 'rebuild']
+    b += p('At the story\'s start only the castle and the tower stand: the other %d houses are burnt ruins. Each villager rescued brings a '
+           'mission to the notice board; when it is done, their house stands again and the shop sells more.' % len(houses),
+           '故事開始時只有王城和魔塔完好，其他 %d 間房子都是燒毀的廢墟。每救出一位村民，布告欄就多一個任務；完成後他的房子重新蓋好，商店的商品也變多。' % len(houses))
+    who = {q['id']: q['name'] for q in people}
+    jobs = {'chop': ('chop wood', '砍柴'), 'mine': ('dig ore', '挖礦'), 'water': ('carry water', '挑水'), 'fruit': ('pick fruit', '撿水果'),
+            'defeat': ('beat monsters', '打倒怪物')}
+    goods = d.store['items'] if isinstance(d.store, dict) else d.store
     rows = []
-    for i, s in enumerate(sizes):
-        size = '%g × %g m' % (s['to'][0] - s['from'][0], s['to'][1] - s['from'][1])
-        new = [d.f_Tr(q['name']) if 'name' in q else names.get(q['id'], (q['id'], q['id']))
-               for q in town['plots'] if q.get('people', 0) == s['people']]
-        rows.append([str(s['people']), size, TE(', '.join(n[0] for n in new), '、'.join(n[1] for n in new))])
-    b += table([('Rescued', '救出人數'), ('Size', '大小'), ('Buildings that appear', '出現的建築')], rows)
-    b += p('The smith is a ruin until the blacksmith is rescued.', '鐵匠鋪在救出鐵匠之前是一座廢墟。')
+    for q in houses:
+        home = TE(*d.f_Tr(who[q['rescued']])) if q.get('rescued') else T('open from the start', '一開始就開放')
+        goals = '<br>'.join((TE(*jobs[g['job']]) if 'job' in g else w.f_ItemLink(g['item'])) + ' ×%d' % g['count'] for g in q['goals'])
+        sells = '<br>'.join(w.f_ItemLink(g.get('id') or g['item']) for g in goods if g.get('town') == q['id'])
+        rows.append([TE(q['title']['en'], q['title']['zh_TW']), home, goals, sells or '-'])
+    b += table([('Mission', '任務'), ('Rescued first', '先救出'), ('Asks for', '條件'), ('New in the shop', '商店新增')], rows)
     b += h2('people', 'The people', '居民')
     b += p('%d people have a life of their own: they walk the roads, work, stop, chat with each other, and go home. Near the hero they turn '
            'and greet him; Enter or a tap opens their talk. At most %s are out at a time. Somebody just rescued waits with a golden "!".'

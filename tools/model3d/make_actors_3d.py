@@ -143,6 +143,8 @@ PEOPLE = {
     'farmer_wife': {'model': str(MODELS / 'folk_farmer_wife_rigged.glb'), 'triangles': 6000, 'arms_out': 8, 'apron': [0.27, 0.58]},
     'children': {'model': str(MODELS / 'folk_children_rigged.glb'), 'triangles': 6000, 'arms_out': 10},
     'nia': {'model': str(MODELS / 'folk_nia_rigged.glb'), 'triangles': 6000, 'arms_out': 8},
+    'liora': {'model': str(MODELS / 'folk_liora_rigged.glb'), 'triangles': 8000, 'arms_out': 8},
+    'kai': {'model': str(MODELS / 'folk_kai_rigged.glb'), 'triangles': 8000, 'arms_out': 12},
 }
 # The bosses keep every triangle: they stand near the camera (the owner, 2026-12-23). head: from where to where up the model the skin
 # goes over to the head alone, and how far out (person_blender.py solid); body: the same for the chest,

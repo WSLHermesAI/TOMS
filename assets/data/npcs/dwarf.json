@@ -5,6 +5,7 @@
   "chat": {
     "lines": [
       {
+        "scene": "ch04/c4_rescue_dwarf",
         "dialogue": "c4_dwarf",
         "requires": {
           "not": {

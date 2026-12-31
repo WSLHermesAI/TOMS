@@ -78,6 +78,8 @@
         <!-- a chapter picked: challenge it? (docs/gameplay/30 §4) -->
         <div id="mconfirm" class="box" data-if="main.main_confirm">
             <div id="ctext">{{main.main_confirm_text}}</div>
+            <div id="chigh" class="btn btn-yes" data-if="main.main_confirm_high != ''" data-event-click="act('main_confirm_yes', 1)">{{main.main_confirm_high}}</div>
+            <div id="chint" data-if="main.main_confirm_hint != ''">{{main.main_confirm_hint}}</div>
             <div id="cbtns">
                 <div class="btn btn-yes" data-event-click="act('main_confirm_yes')">{{main.yes_label}}</div>
                 <div class="btn btn-plain" data-event-click="act('main_confirm_no')">{{main.no_label}}</div>

@@ -16,6 +16,8 @@ uniform vec4 u_oceanZenith;    // Y, x, y at the zenith, already divided by F(0,
 uniform vec4 u_oceanClouds;    // cover 0..1, scale, speed, how dark their undersides are
 uniform vec4 u_oceanDeep;      // deep water rgb, roughness
 uniform vec4 u_oceanScatter;   // light scattered in the waves rgb, its strength
+uniform vec4 u_oceanNight;     // 0 day .. 1 night, how much the stars show, -, -
+uniform vec4 u_oceanMoon;      // the way to the moon xyz, its light's strength (0: none)
 uniform vec4 u_oceanFoam;      // foam's brightness, fog distance (m), reflection strength, the sun path's strength
 
 float oceanFract(float x) { return x - floor(x); }
@@ -86,13 +88,47 @@ vec3 oceanClearSky(vec3 dir)
     sky = mix(sky, sky * tint, low);
     // A closed sky has no colour of its own: grey, right down to the horizon.
     float overcast = clamp((u_oceanClouds.x - 0.6) / 0.3, 0.0, 1.0);
-    return mix(sky, vec3_splat(dot(sky, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.95, 1.0, 1.06), overcast);
+    sky = mix(sky, vec3_splat(dot(sky, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.95, 1.0, 1.06), overcast);
+    // Night: deep blue, a little lighter at the horizon and round the moon.
+    float moonNear = max(dot(dir, u_oceanMoon.xyz), 0.0);
+    vec3 night = mix(vec3(0.055, 0.105, 0.215), vec3(0.008, 0.017, 0.055), sqrt(clamp(dir.y * 1.6, 0.0, 1.0)));
+    night += vec3(0.16, 0.21, 0.30) * u_oceanMoon.w * (pow(moonNear, 12.0) * 0.22 + pow(moonNear, 180.0) * 0.8);
+    return mix(sky, night, u_oceanNight.x);
 }
 
-// The sky with its clouds. octaves 0: no clouds.
-vec3 oceanSky(vec3 dir, int octaves)
+// One layer of stars: at most one a cell, each with its own place, brightness and twinkle.
+float oceanStarLayer(vec2 p, float size)
+{
+    vec2 cell = floor(p);
+    vec2 at = p - cell - vec2(0.2 + 0.6 * oceanHash(cell + vec2(17.0, 3.0)), 0.2 + 0.6 * oceanHash(cell + vec2(5.0, 29.0)));
+    float bright = oceanHash(cell + vec2(41.0, 11.0));
+    bright = bright * bright * bright * bright;
+    float twinkle = 0.8 + 0.2 * sin(u_oceanSun.w * (1.0 + 2.5 * oceanHash(cell + vec2(2.0, 7.0))) + bright * 60.0);
+    return clamp(1.0 - length(at) / size, 0.0, 1.0) * bright * twinkle;
+}
+
+// The stars and the moon's disc, behind the clouds.
+vec3 oceanNightLights(vec3 dir)
+{
+    vec2 p = dir.xz / (1.0 + dir.y);   // the half sphere on a disc
+    float stars = oceanStarLayer(p * 70.0, 0.085) * 1.6 + oceanStarLayer(p * 130.0 + vec2(37.0, 91.0), 0.10) * 0.6;
+    stars *= clamp(dir.y * 7.0, 0.0, 1.0) * u_oceanNight.y;
+    vec3 color = vec3(0.85, 0.92, 1.0) * stars * 2.6;
+    if (u_oceanMoon.w > 0.0) {
+        float cosMoon = dot(dir, u_oceanMoon.xyz);
+        float disc = clamp((cosMoon - 0.99958) / 0.00006, 0.0, 1.0);
+        vec3 side = dir - u_oceanMoon.xyz * cosMoon;   // where on its face
+        float seas = oceanNoise(side.xy * 95.0 + side.zz * 60.0 + vec2(8.3, 2.9));
+        color = mix(color, vec3(1.0, 0.97, 0.88) * (3.4 - 1.9 * seas * seas), disc * u_oceanMoon.w);
+    }
+    return color;
+}
+
+// The sky with its clouds. octaves 0: no clouds. lights: the stars and the moon (oceanNightLights), or none (the water).
+vec3 oceanSky(vec3 dir, int octaves, vec3 lights)
 {
     vec3 sky = oceanClearSky(dir);
+    sky += lights;
     if (octaves <= 0 || u_oceanClouds.x <= 0.0) return sky;
     float up = max(dir.y, 0.0);
     // A flat cloud layer overhead: the +0.28 keeps it from smearing into streaks toward the horizon.
@@ -112,6 +148,7 @@ vec3 oceanSky(vec3 dir, int octaves)
     // A closed sky lets little light through: its clouds are grey, not white.
     float thick = 1.0 - 0.75 * clamp((u_oceanClouds.x - 0.55) / 0.4, 0.0, 1.0);
     vec3 cloud = mix(ambient * (1.0 - u_oceanClouds.w) + vec3_splat(0.015), (u_oceanSunColor.xyz * 0.42 + ambient * 0.6) * thick, lit);
+    cloud += vec3(0.10, 0.13, 0.19) * u_oceanMoon.w * lit * (0.3 + 0.7 * max(dot(dir, u_oceanMoon.xyz), 0.0));   // moonlight
     float overcast = clamp((u_oceanClouds.x - 0.6) / 0.3, 0.0, 1.0);
     cloud = mix(cloud, vec3_splat(dot(cloud, vec3(0.2126, 0.7152, 0.0722))), overcast);
     float horizon = clamp(up / 0.06, 0.0, 1.0);

@@ -9,6 +9,7 @@
 #include "game_fwd.h"
 #include "town_bonds.h"
 #include "town_work_book.h"
+#include "town_trial.h"
 #include "town_work_state.h"
 
 #include <functional>
@@ -34,6 +35,9 @@ struct sWorkHooks {
     std::function<int()> m_fnChapters;                                 // how many of the first story are cleared: the pay
     std::function<std::vector<sWorkTower>()> m_fnTowers;
     std::function<bool(const std::string&)> m_fnPlaceOpen;             // a village place: whoever lives there is home
+    std::function<std::string(const std::string&)> m_fnPlaceFlag;      // ... and the run flag that says so
+    std::function<std::vector<std::string>(const std::string&)> m_fnStoreSells;   // what the shop sells once this quest is done
+    std::function<bool()> m_fnDeveloper;                               // a developer's run: the board has the button that opens everything
 };
 
 struct sTownWorkData {
@@ -69,18 +73,27 @@ public:
     void f_Confirm();
     void f_Back();
     void f_Steer(int l_iWay);                                          // held
+    void f_HoldKey(bool l_bDown);                                      // Enter or Space, every frame: let go is an answer too
+    void f_Tilt(bool l_bHas, float l_fAngle);                          // the phone's (tilt_sense.h), radians; level is how it was held as the job began
+    bool f_WantsTilt() const;                                          // a job steered by it is on the screen
+    void f_ChooseLevel(int l_iLevel);                                  // the chosen row's job
     void f_Pointer(int l_iPhase, float l_fX, float l_fY);              // 0 pressed, 1 moved, 2 let go; on the job's field
+
+    void f_NoteDefeat();                                               // a monster beaten in the tower: the quests that ask for it
+    std::string f_News();                                              // the houses that can be built since the last time, told once; "": none
 
     void f_Build(sUiWork& l_oOut) const;
     sJobScene f_Scene() const;                                         // for the view (job_view.h)
     std::vector<sJobCue> f_TakeShown();                                // what happened since the last call
+    void f_DebugLevel(int l_iLevel);                                   // a test: the job played now, again at this level
     void f_DebugFinish(int l_iScore);                                  // a test: the job over with this score
 
 private:
-    enum class eRow { Job, Quest, Tower, Friend };
+    enum class eRow { Job, Quest, Tower, Friend, Trial };
     struct sRow { eRow m_eKind; int m_iAt; std::string m_strSection; };
     void f_MakeRows();
-    void f_StartJob(const std::string& l_strId);
+    void f_StartJob(const std::string& l_strId, int l_iLevel = 0);     // 0: the level chosen
+    void f_Begin();                                                    // the first tap
     void f_EndJob(int l_iScore);
     void f_DoRow(int l_iRow);
     void f_Claim(const sTownQuest& l_oQ);
@@ -88,11 +101,16 @@ private:
     void f_FillFriend(const sTownBond& l_oB, sUiWorkRow& l_oOut) const;
     std::string f_BondGain(const std::string& l_strWho, int l_iPoints) const;
     int f_FriendTab() const { return (int)m_vTowers.size() + 1; }
+    int f_LastTab() const { return f_FriendTab() + (f_Developer() ? 1 : 0); }   // a developer's: who is home, what stands (town_trial.h)
     void f_SetPage(eWorkPage l_eP);
+    bool f_Developer() const { return m_oHooks.m_fnDeveloper && m_oHooks.m_fnDeveloper(); }
     void f_FillJob(const sTownJob& l_oJ, sUiWorkRow& l_oOut) const;
     void f_FillQuest(const sTownQuest& l_oQ, sUiWorkRow& l_oOut) const;
     std::string f_GoalText(const sTownQuest& l_oQ, const sQuestGoal& l_oG) const;
     std::string f_RewardText(const sTownQuest& l_oQ) const;
+    std::string f_StoreMore(const sTownQuest& l_oQ) const;              // "New in the shop: ..."; "": nothing
+    std::string f_LevelName(int l_iLevel) const;
+    std::string f_LevelNeed(const sTownJob& l_oJ) const;               // what still opens the next one; "": all open
     std::string f_Gold(int l_iN) const;
     std::string f_ItemText(const std::string& l_strId, int l_iCount) const;
     void f_Give(const std::string& l_strId, int l_iCount);
@@ -101,6 +119,7 @@ private:
 
     cTownWorkBook m_oBook;
     cTownBonds m_oBonds;
+    cTownTrial m_oTrial;
     sWorkHooks m_oHooks;
     std::mt19937 m_oRng{std::random_device{}()};
     std::vector<sWorkTower> m_vTowers;                                 // read as the board opens
@@ -108,6 +127,9 @@ private:
     int m_iTab = 0, m_iSel = 0;
     // ---- the job
     std::string m_strJob;
+    int m_iLevel = 1;
+    bool m_bKeyHeld = false, m_bHasTilt = false;
+    float m_fTilt = 0.0f, m_fLevelTilt = 0.0f;
     std::unique_ptr<cJobPlay> m_upPlay;
     bool m_bWaits = false;                                             // how it is played, until the first tap
     int m_iEndMs = 0, m_iShoutMs = 0, m_iHoldMs = 0;                   // hold: a hit stops the play a moment

@@ -335,3 +335,15 @@ and a 2048 texture, because a boss stands near the camera.
 
 **Not good yet:** faces do not move, and all bosses move alike. The three biggest (Usurper Maul, Tithemaw, Night Mirage) still have the
 top of the head behind the name bar, as in 2D.
+
+## 11. Things and people for the scenes (2026-12-31)
+
+Liora (`folk_liora`) and Kai (`folk_kai`) are 3D people like the town's (§9). The things of the rescue and ending scenes (barrel, books, stew, star, cradle,
+bucket, table, feast, throne, oak, sheep) are made from pictures too:
+
+1. `paint_props.py <name>` paints the picture with ComfyUI.
+2. `make_prop.py <name>` makes the model, the lighter copy and `prop_<name>.glb`, standing on the floor and 1 tall. It prints how wide it is;
+   the scene's `"height"` sets the size. `--only-place` repeats only the last step.
+3. One line in `actors3d.json`.
+
+The ropes are drawn round a body by `make_scene_props.py`, so each fits one person only. Sir Wobbles is a slime with the bucket attached (`slime_knight`).

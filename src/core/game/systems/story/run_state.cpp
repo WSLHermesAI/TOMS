@@ -52,10 +52,12 @@ void cRunStoryState::f_SetSideStoryState(const std::string& l_strId, const std::
 
 void cRunStoryState::f_SetFlag(const std::string& l_strFlag, bool l_bOn) {
     if (l_strFlag.empty()) return;
+    if (m_bTrial) m_mapTrial.erase(l_strFlag);
     m_mapFlags[l_strFlag] = l_bOn;
 }
 
 bool cRunStoryState::f_Flag(const std::string& l_strFlag) const {
+    if (m_bTrial) if (const auto l_itT = m_mapTrial.find(l_strFlag); l_itT != m_mapTrial.end()) return l_itT->second;
     auto l_itIt = m_mapFlags.find(l_strFlag);
     return l_itIt != m_mapFlags.end() && l_itIt->second;
 }
@@ -107,6 +109,7 @@ void cRunStoryState::f_Reset(bool l_bKeepShards) {
     m_mapCounters.clear();
     m_mapSideStories.clear();
     m_mapFlags.clear();
+    m_mapTrial.clear();
     m_vClearedFloors.clear();
     m_vEventsStarted.clear();
     m_vEventsFinished.clear();

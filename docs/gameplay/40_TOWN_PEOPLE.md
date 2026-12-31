@@ -98,6 +98,9 @@ in the house ──> out by the door ──> walks to a place ──> works, or 
 
 ## 6. How the town grows
 
+**Changed 2026-12-31 ([53](53_TOWN_REBUILD.md)):** the town now has its full size from the start and lies in ruins; each house is built again by a
+mission. The table is how it was before; `"people": N` still works for a single piece.
+
 Everything in [town.json](../../assets/data/town.json) can carry `"people": N`: it stands there once N people are rescued.
 
 | Rescued | Size | New |

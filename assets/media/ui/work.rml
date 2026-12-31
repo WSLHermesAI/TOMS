@@ -9,7 +9,8 @@
      go to the game (cTownWork::f_Pointer). The pictures: photo/work/, by tools/art/make_work_art.py. -->
 <body data-model="game">
     <div id="board" data-if="work.page == 1">
-        <div id="b-title">{{work.title}}</div>
+        <div id="b-debug" class="wbtn" data-if="work.debug_text != ''" data-class-on="work.debug_on" data-event-click="act('work_debug')">{{work.debug_text}}</div>
+        <div id="b-title" data-class-moved="work.debug_text != ''">{{work.title}}</div>
         <div id="b-gold">{{work.note_line}}</div>
         <div id="b-close" class="wbtn" data-event-click="act('work_close')">{{work.close_text}}</div>
         <div id="tabs"><div class="tabw" data-for="t, i : work.tabs"><div class="wtab" data-class-selected="t.selected" data-event-click="act('work_tab', i)">{{t.label}}</div></div></div>
@@ -26,6 +27,7 @@
                         <div class="name">{{r.title}}</div>
                         <div class="bond" data-if="r.bar != ''"><div class="fill" data-style-width="r.bar"></div><div class="tick t10"></div><div class="tick t30"></div><div class="tick t50"></div><div class="tick t70"></div></div>
                         <div class="desc" data-if="r.desc != ''">{{r.desc}}</div>
+                        <div class="levels" data-if="r.levels.size > 0"><div class="lvw" data-for="l, k : r.levels"><div class="lv" data-class-selected="l.selected" data-class-closed="!l.enabled" data-event-click="act('work_level', i * 10 + k + 1)">{{l.label}}</div></div></div>
                         <div class="goal" data-if="r.goal != ''">{{r.goal}}</div>
                         <div class="reward" data-if="r.reward != ''">{{r.reward}}</div>
                     </div>
@@ -48,6 +50,7 @@
         <div id="r-score">{{work.result_score}}</div>
         <div id="r-lines">{{work.result_lines}}</div>
         <div id="r-buttons">
+            <div class="wbtn next" data-if="work.next_text != ''" data-event-click="act('work_next')">{{work.next_text}}</div>
             <div class="wbtn" data-event-click="act('work_again')">{{work.again_text}}</div>
             <div class="wbtn plain" data-event-click="act('work_quit')">{{work.back_text}}</div>
         </div>

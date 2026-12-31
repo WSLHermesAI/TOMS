@@ -1,0 +1,258 @@
+{
+ "id": "c4_rescue_dwarf",
+ "title": {"zh_TW": "不要再往下挖了", "en": "Stop Digging"},
+ "place": "cave",
+ "cast": {
+  "leo": {"actor": "@hero", "at": "door", "face": "dwarf", "height": 1.7, "name": {"zh_TW": "里歐", "en": "Leo"}, "color": "#9fd4ff", "hidden": true},
+  "dwarf": {"actor": "folk_dwarf_tied", "at": "wall", "face": "rock", "height": 1.3, "name": "npc.dwarf.name", "color": "#ffbf80", "clip": "struggle"},
+  "post": {"actor": "prop_post", "at": "post_at", "height": 1.6},
+  "mole": {"actor": "mon_mole_miner", "at": "hole", "face": "dwarf", "height": 1.2, "color": "#ff9c86", "hidden": true}
+ },
+ "marks": {"wall": [1.4, 0, -1.0], "post_at": [1.5, 0, -1.32], "rock": [0.5, 0, 3], "door": [-3.3, 0, 3.1], "near": [-0.6, 0, 0.2], "hole": [2.9, -1.4, -0.4], "hole_up": [2.9, 0, -0.4], "hit": [2.25, 0, -0.6], "guard": [1.75, 0, 0.05], "by": [0.3, 0, -0.2], "home": [-3.7, 0, 4.2]},
+ "steps": [
+  {
+   "id": "come",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["dwarf", "leo"], "cut": true, "dist": 1.1},
+    {"at": 2500, "shot": "close", "of": ["dwarf"], "cut": true, "side": -1, "dist": 1.25}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "show"},
+    {"at": 50, "who": "leo", "do": "walk", "to": "near", "speed": 1.7},
+    {"at": 2300, "who": "leo", "do": "face", "to": "dwarf"}
+   ],
+   "words": [
+    {"at": 400, "who": "dwarf", "text": {"zh_TW": "不挖！說不挖就不挖！綁我也不挖！", "en": "No more digging! Tie me up all you like!"}},
+    {"at": 2700, "who": "dwarf", "text": {"zh_TW": "……咦，你不是收集者。你太矮了。", "en": "...Hm. You're no Collector. You're too short."}}
+   ],
+   "sounds": [
+    {"at": 0, "music": "music.stage_walk", "volume": 0.35, "ms": 1500},
+    {"at": 200, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 600, "sound": "sfx.hit_wood_1", "volume": 0.5},
+    {"at": 650, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1100, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1300, "sound": "sfx.hit_wood_1", "volume": 0.5},
+    {"at": 1550, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2000, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 60, "do": "fade", "to": 0, "ms": 700}]
+  },
+  {
+   "id": "short",
+   "end": "choice",
+   "again": true,
+   "camera": [{"at": 0, "shot": "two", "of": ["leo", "dwarf"], "cut": true, "dist": 1.05}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "show"},
+    {"at": 0, "who": "leo", "do": "put", "to": "near"},
+    {"at": 0, "who": "leo", "do": "face", "to": "dwarf"},
+    {"at": 0, "who": "dwarf", "do": "clip", "clip": "tied"}
+   ],
+   "choices": [
+    {"label": {"zh_TW": "「你也沒有比我高啊。」", "en": "\"You're not taller than me.\""}, "next": "cheek"},
+    {"label": {"zh_TW": "「你為什麼不挖了？」", "en": "\"Why did you stop digging?\""}, "next": "why"}
+   ]
+  },
+  {
+   "id": "cheek",
+   "end": "press",
+   "next": "why",
+   "camera": [{"at": 0, "shot": "close", "of": ["dwarf"], "cut": true, "side": -1, "dist": 1.25}],
+   "actors": [{"at": 200, "who": "dwarf", "do": "sign", "sign": "？！", "ms": 1300}, {"at": 1300, "who": "dwarf", "do": "clip", "clip": "struggle"}],
+   "words": [{"at": 200, "who": "dwarf", "text": {"zh_TW": "哈！我喜歡你，小子。", "en": "Ha! I like you, lad."}}]
+  },
+  {
+   "id": "why",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "close", "of": ["dwarf"], "cut": true, "side": -1, "dist": 1.2},
+    {"at": 3000, "shot": "orbit", "of": ["dwarf", "leo"], "cut": true, "deg": 18, "ms": 6000}
+   ],
+   "actors": [{"at": 0, "who": "dwarf", "do": "clip", "clip": "tied"}, {"at": 3200, "who": "leo", "do": "sign", "sign": "……", "ms": 1500}],
+   "words": [
+    {"at": 200, "who": "dwarf", "text": {"zh_TW": "他們要我挖到「沉睡的東西」。我挖到了。", "en": "They wanted me to dig down to \"the sleeping things\". I did."}},
+    {"at": 3000, "who": "dwarf", "text": {"zh_TW": "石頭後面，有東西在呼吸。那麼大的呼吸。", "en": "Something was breathing behind the rock. Very, very big breaths."}}
+   ],
+   "sounds": [
+    {"at": 0, "stop": true, "ms": 1200},
+    {"at": 3300, "sound": "sfx.heartbeat", "volume": 0.8},
+    {"at": 4400, "sound": "sfx.heartbeat", "volume": 0.8}
+   ]
+  },
+  {
+   "id": "quake",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["leo", "dwarf", "hole_up"], "cut": true, "dist": 1.0},
+    {"at": 300, "shake": 0.12, "ms": 1500},
+    {"at": 2200, "shot": "low", "of": ["mole"], "cut": true}
+   ],
+   "actors": [
+    {"at": 300, "who": "dwarf", "do": "sign", "sign": "!", "ms": 1300},
+    {"at": 300, "who": "dwarf", "do": "clip", "clip": "scared"},
+    {"at": 400, "who": "leo", "do": "sign", "sign": "!", "ms": 1300},
+    {"at": 700, "who": "leo", "do": "face", "to": "hole_up"},
+    {"at": 1200, "who": "mole", "do": "show"},
+    {"at": 1250, "who": "mole", "do": "walk", "to": "hole_up", "speed": 2.4},
+    {"at": 2200, "who": "mole", "do": "face", "to": "leo"},
+    {"at": 2300, "who": "mole", "do": "clip", "clip": "raise"}
+   ],
+   "words": [
+    {"at": 300, "text": {"zh_TW": "（地面裂開了！）", "en": "(The ground splits open!)"}},
+    {"at": 2400, "who": "mole", "text": {"zh_TW": "（牠戴著安全帽。牠很不高興有人停工。）", "en": "(It wears a hard hat. It does not like people stopping work.)"}}
+   ],
+   "sounds": [
+    {"at": 300, "sound": "sfx.hit_stone_3", "volume": 1.0},
+    {"at": 1100, "sound": "sfx.explosion", "volume": 0.6},
+    {"at": 1300, "music": "music.battle_cave", "volume": 0.45, "ms": 1500},
+    {"at": 2400, "sound": "sfx.roar_beast", "volume": 0.6}
+   ],
+   "effects": [{"at": 1200, "fx": "miss_puff", "on": "hole_up"}, {"at": 1300, "fx": "mat_stone", "on": "hole_up"}]
+  },
+  {
+   "id": "blow",
+   "end": "play",
+   "camera": [{"at": 0, "shot": "two", "of": ["mole", "dwarf"], "cut": true, "dist": 1.2}],
+   "actors": [
+    {"at": 0, "who": "mole", "do": "show"},
+    {"at": 0, "who": "mole", "do": "put", "to": "hole_up"},
+    {"at": 0, "who": "mole", "do": "face", "to": "dwarf"},
+    {"at": 0, "who": "leo", "do": "put", "to": "near"},
+    {"at": 200, "who": "mole", "do": "run", "to": "hit", "speed": 0.8},
+    {"at": 500, "who": "leo", "do": "run", "to": "guard", "speed": 2.0},
+    {"at": 800, "who": "mole", "do": "clip", "clip": "raise"}
+   ],
+   "words": [{"at": 0, "text": {"zh_TW": "十字鎬揮向矮人！", "en": "The pick swings at the dwarf!"}}],
+   "sounds": [{"at": 200, "sound": "sfx.heartbeat", "volume": 1.0}],
+   "play": {"ms": 1600, "from": 0.5, "to": 0.8},
+   "good": {"next": "caught"},
+   "late": {"next": "bite"}
+  },
+  {
+   "id": "caught",
+   "end": "time",
+   "ms": 1800,
+   "next": "fight",
+   "camera": [{"at": 0, "shot": "wide", "of": ["mole", "leo", "dwarf"], "cut": true, "dist": 0.95}, {"at": 320, "shake": 0.07, "ms": 420}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "guard"},
+    {"at": 0, "who": "mole", "do": "put", "to": "hit"},
+    {"at": 0, "who": "leo", "do": "face", "to": "mole"},
+    {"at": 0, "who": "mole", "do": "face", "to": "leo"},
+    {"at": 10, "who": "mole", "do": "clip", "clip": "attack"},
+    {"at": 80, "who": "leo", "do": "clip", "clip": "attack"},
+    {"at": 700, "who": "mole", "do": "clip", "clip": "hurt"}
+   ],
+   "words": [{"at": 500, "who": "dwarf", "text": {"zh_TW": "接得好！這小子有鐵匠的手！", "en": "Good catch! The lad has a smith's hands!"}}],
+   "sounds": [{"at": 300, "sound": "sfx.battle_parry", "volume": 1.0}],
+   "effects": [{"at": 320, "fx": "monster_parried", "on": "mole"}]
+  },
+  {
+   "id": "bite",
+   "end": "time",
+   "ms": 1800,
+   "next": "fight",
+   "camera": [{"at": 0, "shot": "wide", "of": ["mole", "leo", "dwarf"], "cut": true, "dist": 0.95}, {"at": 320, "shake": 0.1, "ms": 420}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "guard"},
+    {"at": 0, "who": "mole", "do": "put", "to": "hit"},
+    {"at": 0, "who": "leo", "do": "face", "to": "mole"},
+    {"at": 0, "who": "mole", "do": "face", "to": "leo"},
+    {"at": 10, "who": "mole", "do": "clip", "clip": "attack"},
+    {"at": 340, "who": "leo", "do": "clip", "clip": "hurt"}
+   ],
+   "words": [{"at": 500, "who": "leo", "text": {"zh_TW": "唔！……好重！", "en": "Ugh! ...That's heavy!"}}],
+   "sounds": [{"at": 330, "sound": "sfx.hit_metal_2", "volume": 1.0}],
+   "effects": [{"at": 340, "fx": "sword_hit_1", "on": "leo"}],
+   "story": [{"at": 340, "type": "addStat", "stat": "hp", "delta": -8}]
+  },
+  {
+   "id": "fight",
+   "end": "fight",
+   "watch": ["dwarf", "post"],
+   "monsters": ["mole_miner"]
+  },
+  {
+   "id": "free",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "two", "of": ["leo", "dwarf"], "cut": true, "dist": 1.05},
+    {"at": 2300, "shot": "close", "of": ["dwarf"], "cut": true, "side": -1, "dist": 1.25}
+   ],
+   "actors": [
+    {"at": 0, "who": "mole", "do": "hide", "ms": 0},
+    {"at": 0, "who": "leo", "do": "put", "to": "by"},
+    {"at": 0, "who": "leo", "do": "face", "to": "dwarf"},
+    {"at": 0, "who": "dwarf", "do": "clip", "clip": "tied"},
+    {"at": 900, "who": "leo", "do": "clip", "clip": "attack"},
+    {"at": 1250, "who": "dwarf", "do": "hide", "part": "rope"},
+    {"at": 1300, "who": "dwarf", "do": "clip", "clip": "idle"},
+    {"at": 1300, "who": "dwarf", "do": "face", "to": "leo"},
+    {"at": 2200, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 2400, "who": "dwarf", "do": "clip", "clip": "cheer"}
+   ],
+   "words": [
+    {"at": 200, "who": "leo", "text": {"zh_TW": "村子裡的石頭比較乖。跟我回去吧。", "en": "The rocks in my village behave. Come back with me."}},
+    {"at": 2500, "who": "dwarf", "text": {"zh_TW": "哈！好小子！", "en": "Ha! Good lad!"}}
+   ],
+   "sounds": [{"at": 0, "music": "music.stage_walk", "volume": 0.4, "ms": 2500}, {"at": 1050, "sound": "sfx.sword_slash", "volume": 0.7}],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 60, "do": "fade", "to": 0, "ms": 700}],
+   "story": [{"at": 1300, "type": "rescue", "npc": "dwarf"}]
+  },
+  {
+   "id": "warn",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "shoulder", "of": ["dwarf", "leo"], "cut": true}],
+   "actors": [
+    {"at": 0, "who": "dwarf", "do": "face", "to": "leo"},
+    {"at": 0, "who": "dwarf", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 200, "who": "dwarf", "text": {"zh_TW": "再往上，腳步放輕一點。下面的東西睡得不沉。", "en": "Tread lightly from here on. The things below are not sleeping deeply."}}
+   ],
+   "sounds": [{"at": 200, "stop": true, "ms": 1200}, {"at": 1500, "sound": "sfx.heartbeat", "volume": 0.6}]
+  },
+  {
+   "id": "home",
+   "end": "time",
+   "ms": 4300,
+   "camera": [{"at": 0, "shot": "wide", "of": ["dwarf", "leo"], "ms": 900, "dist": 1.25}],
+   "actors": [
+    {"at": 0, "who": "dwarf", "do": "clip", "clip": "wave"},
+    {"at": 1300, "who": "dwarf", "do": "walk", "to": "home", "speed": 1.7},
+    {"at": 1300, "who": "leo", "do": "face", "to": "dwarf"}
+   ],
+   "words": [{"at": 100, "who": "dwarf", "text": {"zh_TW": "對了，你們村裡有啤酒嗎？", "en": "By the way, does your village have beer?"}}],
+   "sounds": [
+    {"at": 0, "music": "music.stage_walk", "volume": 0.35, "ms": 1200},
+    {"at": 1400, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1780, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2160, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2540, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2920, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 3300, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 3800, "do": "fade", "to": 1, "ms": 600}]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_dwarf_tied", "mon_mole_miner", "prop_post"],
+  "places": ["cave"],
+  "effects": ["mat_stone", "miss_puff", "monster_parried", "sword_hit_1"],
+  "sounds": [
+   "sfx.battle_parry",
+   "sfx.explosion",
+   "sfx.heartbeat",
+   "sfx.hit_metal_2",
+   "sfx.hit_stone_3",
+   "sfx.hit_wood_1",
+   "sfx.roar_beast",
+   "sfx.sword_slash",
+   "sfx.walk"
+  ],
+  "music": ["music.battle_cave", "music.stage_walk"],
+  "monsters": ["mole_miner"]
+ }
+}

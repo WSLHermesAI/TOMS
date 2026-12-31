@@ -307,3 +307,14 @@ Build\windows-release\bin\actor_editor.exe --actor=hero_bow --target=1 --picture
 **三隻普通怪物也用同一組動畫**，每隻 800 個三角形：[31](31_LOW_POLY_MONSTERS.md)。
 
 **還不夠好的地方：** 臉不會動，所有頭目的動作都一樣。最大的三隻（篡位巨鎚王、千牙供奉獸、夜之幻影騎士）頭頂仍會被名稱列擋住，和 2D 時一樣。
+
+## 11. 演出用的物品和人物（2026-12-31）
+
+莉歐拉（`folk_liora`）和凱（`folk_kai`）和城鎮居民（§9）一樣是 3D 人物。救援和結局演出用的物品（木桶、書堆、燉鍋、星星、搖籃、水桶、桌子、宴會桌、王座、橡樹、羊）
+也是由圖片製作：
+
+1. `paint_props.py <名稱>` 用 ComfyUI 畫出圖片。
+2. `make_prop.py <名稱>` 製作模型、較輕的版本和 `prop_<名稱>.glb`，立在地面、高度為 1，並印出寬度；實際大小由場景的 `"height"` 決定。`--only-place` 只重做最後一步。
+3. 在 `actors3d.json` 加一行。
+
+繩子由 `make_scene_props.py` 依身體繞出來，所以每條只適合一個人。晃晃爵士是頭上裝了水桶的史萊姆（`slime_knight`）。

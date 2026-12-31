@@ -122,7 +122,7 @@ On ComfyUI 0.21.1 with PyTorch 2.6 (RTX 4070), ACE-Step made bad numbers (NaN) i
 | 30 s of music, default settings | Crash | **13 s** |
 | 60 s of music, default settings | Crash | **16 s** |
 
-ComfyUI 0.44 needs PyTorch 2.7 or newer: with 2.6 it does not start. `--force-fp32` is no longer used.
+Since 2026-12-31 it is **0.50.0**, with the same PyTorch. ComfyUI 0.44 needs PyTorch 2.7 or newer: with 2.6 it does not start. `--force-fp32` is no longer used.
 
 **What the script still does:**
 
@@ -190,5 +190,17 @@ start from a sound. The music before is in `Build/art_out/audio/music_before_ace
 - **What it costs on the RTX 4070:** 26 to 36 s for a track of 50 to 80 s; the card was at 10.6 to 10.9 GB with other programs.
 - **Licence:** its own community licence. The music may be used in a game that is sold, while yearly income stays under USD 500,000; above that a written licence is needed. The music
   itself needs no credit. Not allowed: training another AI on it.
+- **Four victory pieces** (2026-12-31, the owner: "should more cheer up", then chose four of eight): a heroic fanfare, a village festival, a playful jingle and a big celebration. A win plays
+  one of them, never the same twice in a row: `battle.json` `"music"` `"result"` `"win"` is a key or a list. They use the style `"cheer"`, may have more high sound (`"high"`, 7 %), and
+  end on their home chord (`"chord"`: between which seconds), because the model just stops at the length asked for.
 - **Measured:** every track is at -18 LUFS, as before. The share above 2 kHz is 0 to 3.1 %. The final boss is the highest (3.1 %): in the trial the battles had more sound above
-  5 kHz than the old ones, so listen there first if something is too sharp (§7). A second half is exactly as long as its first. 20 files, 10.9 MB (it was 10.0 MB).
+  5 kHz than the old ones, so listen there first if something is too sharp (§7). A second half is exactly as long as its first. 23 files with the new victory pieces, 11.2 MB (it was 10.0 MB).
+
+## 10. The game's song, with a singer (2026-12-31)
+
+`python tools/audio/make_song.py` makes the title's song ([gameplay 52](../gameplay/52_TITLE_SONG.md)) from `tools/audio/song.json` with ACE-Music-V1-Flash: its words, two voices
+(girl, boy), three takes of each, with a page to listen: `Build/art_out/audio/song/index.html`. `--to-game girl_13` puts one into the game.
+
+- **Cost:** 70 to 110 s a take of 3 minutes. It uses the ComfyUI at port 8188 when that one runs.
+- **File:** 44.1 kHz, quality 4 (the other music: 32 kHz, quality 3), 2.5 to 2.8 MB, at the same -18 LUFS. Its highs are left as they are.
+- **Not checked by a tool:** whether every word is sung clearly. Listen for that.

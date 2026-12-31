@@ -5,6 +5,7 @@
   "chat": {
     "lines": [
       {
+        "scene": "ch02/c2_rescue_cartographer",
         "dialogue": "c2_cartographer",
         "requires": {
           "not": {

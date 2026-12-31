@@ -1,0 +1,23 @@
+{
+  "_comment": "The game's song (docs/engine/22_AUDIO_GENERATION.md section 10), made by tools/audio/make_song.py with ACE-Music-V1-Flash. The words follow the story (docs/gameplay/23): a boy climbs the tower to bring his family home; it starts at sunset and ends under the stars, as the title's sea does while it plays.",
+  "name": "theme_song",
+  "title": {"zh_TW": "帶你回家", "en": "Bring You Home"},
+  "seconds": 185, "bpm": 84, "key": "G major",
+  "voices": {
+    "girl": "Mandarin Chinese pop ballad, theme song of a fantasy adventure game, warm clear young female lead vocal, close and tender in the verses, soaring and hopeful in the chorus",
+    "boy": "Mandarin Chinese pop ballad, theme song of a fantasy adventure game, warm clear young male tenor lead vocal, close and tender in the verses, soaring and hopeful in the chorus"
+  },
+  "words": "acoustic guitar and soft piano, cello and warm strings growing, light drums from the first chorus, big emotional last chorus with choir, gentle music box ending, clear diction, rounded highs",
+  "seeds": [11, 12, 13],
+  "lyrics": [
+    "[Intro]", "",
+    "[Verse 1]", "夕陽落在海的那一邊", "風把村莊的炊煙吹遠", "媽媽織的圍巾還在我身邊", "輕輕握著，就不怕黑天", "",
+    "[Verse 2]", "石階一層一層通向雲端", "每一扇門後都有新的考驗", "手裡的弓，心裡的諾言", "說好回家，我從沒改變", "",
+    "[Pre-Chorus]", "太陽睡了，星星會醒來", "照著我，越過這片海", "",
+    "[Chorus]", "我要登上最高的塔，帶你回家", "就算黑夜很長，我也不害怕", "滿天的星星啊，替我說句話", "再等我一下，我就到了", "",
+    "[Verse 3]", "不想成為誰口中的神話", "只想做你們長不大的娃", "桌上的熱湯，窗邊的燈花", "那就是我，全部的天下", "",
+    "[Pre-Chorus]", "太陽睡了，星星會醒來", "照著我，越過這片海", "",
+    "[Chorus]", "我要登上最高的塔，帶你回家", "就算黑夜很長，我也不害怕", "滿天的星星啊，替我說句話", "再等我一下，我就到了", "",
+    "[Outro]", "星光落在海的那一邊", "我們一起，走回家"
+  ]
+}

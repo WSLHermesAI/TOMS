@@ -32,6 +32,7 @@ bool f_ParseNpc(const nlohmann::json& l_jJ, sNpcDef& l_oOut, std::string* l_pErr
             if (l_jL.is_string()) l_oLine.m_strDialogue = l_jL.get<std::string>();
             else if (l_jL.is_object()) {
                 l_oLine.m_strDialogue = f_Str(l_jL, toms::field::g_pszDialogue);
+                l_oLine.m_strScene = f_Str(l_jL, toms::field::g_pszScene);
                 if (l_jL.contains(toms::field::g_pszRequires)) l_oLine.m_jRequires = l_jL[toms::field::g_pszRequires];
                 if (l_jL.contains(toms::field::g_pszActions)) l_oLine.m_jActions = l_jL[toms::field::g_pszActions];
             }

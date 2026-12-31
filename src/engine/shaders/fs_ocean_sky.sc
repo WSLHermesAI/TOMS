@@ -13,7 +13,9 @@ void main()
         return;
     }
     vec3 dir = normalize(vec3(raw.x, max(raw.y, 0.0), raw.z));
-    vec3 color = oceanSky(dir, int(u_oceanDetail.x));
+    vec3 lights = vec3_splat(0.0);
+    if (u_oceanNight.y + u_oceanMoon.w > 0.0) lights = oceanNightLights(dir);
+    vec3 color = oceanSky(dir, int(u_oceanDetail.x), lights);
     float cosGamma = dot(dir, u_oceanSun.xyz);
     float disc = clamp((cosGamma - 0.99985) / 0.00005, 0.0, 1.0);
     float glow = pow(max(cosGamma, 0.0), 800.0) * 0.6;

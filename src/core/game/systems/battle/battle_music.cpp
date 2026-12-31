@@ -4,6 +4,7 @@
 #include "field_keys.h"   // toms::field: every data field by its constant
 
 #include <algorithm>
+#include <vector>
 
 namespace {
 std::string f_Key(const nlohmann::json& l_jIn, const char* l_pszList, const std::string& l_strName) {
@@ -59,4 +60,15 @@ toms::sMusicNow toms::cBattleMusic::f_Update(int l_iDtMs, bool l_bIntroduced, fl
     return l_oN;
 }
 
-std::string toms::cBattleMusic::f_Result(bool l_bWon) const { return f_Key(m_jRules, field::g_pszResult, l_bWon ? field::g_pszWin : field::g_pszLose); }
+std::string toms::cBattleMusic::f_Result(bool l_bWon) {
+    const nlohmann::json l_jResult = m_jRules.value(field::g_pszResult, nlohmann::json::object());
+    const auto l_oIt = l_jResult.find(l_bWon ? field::g_pszWin : field::g_pszLose);
+    if (l_oIt == l_jResult.end()) return {};
+    if (l_oIt->is_string()) return l_oIt->get<std::string>();
+    std::vector<std::string> l_vKeys;
+    for (const nlohmann::json& l_jKey : *l_oIt)
+        if (l_jKey.is_string() && (l_oIt->size() == 1 || l_jKey.get<std::string>() != m_strLastResult)) l_vKeys.push_back(l_jKey.get<std::string>());
+    if (l_vKeys.empty()) return {};
+    m_strLastResult = l_vKeys[m_oDice() % l_vKeys.size()];
+    return m_strLastResult;
+}

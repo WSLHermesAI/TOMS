@@ -93,6 +93,9 @@ Code: `cWeaponInfo` (`systems/ui/weapon_info.h`; `weapon_info_test`), filled by 
   3. **F02, the cage:** a 3 × 1 iron cage at tiles (5..7, 1): `K B K`, legend `"K": "cage:blacksmith"`,
      `"B": "npc:blacksmith"`. Neither the cage nor the smith inside can be stepped on; bumping either talks to him
      (`CageObject`, map_objects.cpp). Without the key he says who has it; with it, "（用鑰匙打開籠子）" or "「等一下。」".
+     **Since 2026-12-31 opening it plays a scene** (`cinematics/ch01/c1_rescue_blacksmith`, doc 48 §9): the key jams, a
+     skeleton guard comes, and the smith bends his own bars during the fight. Auto-play and replays use the short talk
+     `dialogue/c2_blacksmith_free.json` instead, with the same result.
   4. **Opened:** the key is used, the bars rise and fade (1.2 s), he thanks Leo and goes home: the run flag
      `home.blacksmith` (`toms::flag::g_pszSmithHome`), the notice "鐵匠鋪開張：主畫面的「鐵匠」可以升級武器".
   - The cage is drawn in 3D (`Game::f_DrawWalk3DCages`): bars on its four sides, three rails, a padlock on the south
@@ -121,12 +124,14 @@ Code: `cWeaponInfo` (`systems/ui/weapon_info.h`; `weapon_info_test`), filled by 
 
 Picking a chapter (a band of the tower, or a row of the chapter list) opens "挑戰「{name}」？" with 是 / 否 before the
 climb starts (`m_strMainConfirm`). A locked chapter only says no, as before.
+Once the map maker's cottage stands again, the box also asks where to start (doc 27 §3.6).
 
-## 5. Giving up a climb
+## 5. Back to town
 
-During a climb the menu's System list has **放棄挑戰** (above 回標題). It asks first ("…已得到的金幣和水晶都會保留"), then
-the climb ends where it is: **everything found is kept**, HP is full, and the tally shows "放棄挑戰" with its only
-button, 回主畫面 (`Game::f_ClimbGiveUp`).
+During a climb the menu's System list has **回到城鎮** (above 回標題; until 2026-12-31 it was 放棄挑戰). It asks first,
+then the climb ends where it is: **everything found is kept**, HP is full, and the tally shows 結束這次挑戰 with its only
+button, **回到城鎮**, which opens the town (`f_ClimbGiveUp`, `f_TallyHome`). Where a story has no town, the button is
+回主畫面 as before.
 
 ## 6. Code, data, tests
 

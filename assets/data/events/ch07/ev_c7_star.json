@@ -18,8 +18,9 @@
   },
   "actions": [
     {
-      "type": "startDialogue",
-      "dialogue": "c7_star"
+      "type": "cinematic",
+      "scene": "ch07/c7_star",
+      "talk": "c7_star"
     }
   ]
 }

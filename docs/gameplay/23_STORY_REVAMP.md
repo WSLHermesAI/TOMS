@@ -214,6 +214,8 @@ comic side quest, the boss with a scene before and after, and every NPC met with
 
 ## 6. Choices and endings
 
+> **Since 2026-12-31** each of the four endings, and every rescue, plays as a scene first: [48](48_CINEMATIC_STORY.md) §9.
+
 Three new counters (the story data already has counters, `story/counters.json`; today's are `humanity`, `insight`, ...):
 **mercy** (spared, forgiven), **vengeance** (punished, taken back), **trust** (Kai's and Liora's trust). The big choice in chapter 5 (Grey Mask) and the last one in
 chapter 7 decide the ending, with the counters:

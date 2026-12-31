@@ -84,6 +84,8 @@
  "Sound": "聲音",
  "Sounds": "聲音",
  "Only this part (weapon, rope)": "只針對這個部分（weapon、rope）",
+ "Tilted: forward, sideways (degrees)": "傾斜：向前、向旁（度）",
+ "Takes (ms)": "花多久（毫秒）",
  "Fade (0: at once)": "淡入淡出（0：立即）",
  "Speed (m/s)": "速度（公尺／秒）",
  "Stands at": "站在",

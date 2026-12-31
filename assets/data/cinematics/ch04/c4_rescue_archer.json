@@ -1,0 +1,271 @@
+{
+ "id": "c4_rescue_archer",
+ "title": {"zh_TW": "最後一枝箭", "en": "The Last Arrow"},
+ "place": "cave",
+ "cast": {
+  "leo": {"actor": "@hero", "at": "door", "face": "archer", "height": 1.7, "name": {"zh_TW": "里歐", "en": "Leo"}, "color": "#9fd4ff", "hidden": true},
+  "archer": {"actor": "folk_archer_scout", "at": "crack", "face": "front", "height": 1.65, "name": "npc.archer_scout.name", "color": "#b8f0a8", "clip": "kneel"},
+  "rock": {"actor": "prop_barrel", "at": "rock_at", "height": 0.72},
+  "bone": {"actor": "mon_bone_archer", "at": "far", "face": "leo", "height": 1.55, "color": "#ff9c86", "hidden": true}
+ },
+ "marks": {"crack": [1.5, 0, -1.2], "rock_at": [1.75, 0, -0.35], "front": [0, 0, 4], "door": [-3.3, 0, 3.2], "near": [-0.7, 0, 0.4], "cover": [0.4, 0, -0.8], "far": [-4.4, 0, -3.4], "stand": [-2.9, 0, -1.9], "step_out": [0.35, 0, 0.45], "stand_a": [0.6, 0, -0.5], "by": [-0.55, 0, -0.1], "home": [-3.7, 0, 4.2]},
+ "steps": [
+  {
+   "id": "come",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["archer", "leo"], "cut": true, "dist": 1.1},
+    {"at": 2300, "shot": "close", "of": ["archer"], "cut": true, "side": -1, "dist": 1.25}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "show"},
+    {"at": 50, "who": "leo", "do": "walk", "to": "near", "speed": 1.7},
+    {"at": 2200, "who": "leo", "do": "face", "to": "archer"},
+    {"at": 2300, "who": "archer", "do": "clip", "clip": "scared"},
+    {"at": 2300, "who": "archer", "do": "sign", "sign": "!", "ms": 1300}
+   ],
+   "words": [
+    {"at": 400, "who": "leo", "text": {"zh_TW": "（咚。有什麼東西，剛剛從耳朵旁邊飛過去。）", "en": "(Thunk. Something just flew past my ear.)"}},
+    {"at": 2500, "who": "archer", "text": {"zh_TW": "趴下！", "en": "Get down!"}}
+   ],
+   "sounds": [
+    {"at": 0, "music": "music.stage_walk", "volume": 0.35, "ms": 1500},
+    {"at": 200, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 650, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1100, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1550, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2000, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 60, "do": "fade", "to": 0, "ms": 700}]
+  },
+  {
+   "id": "shot",
+   "end": "play",
+   "camera": [{"at": 0, "shot": "shoulder", "of": ["bone", "leo"], "cut": true, "dist": 1.3}],
+   "actors": [
+    {"at": 0, "who": "bone", "do": "show"},
+    {"at": 0, "who": "bone", "do": "put", "to": "stand"},
+    {"at": 0, "who": "bone", "do": "face", "to": "leo"},
+    {"at": 0, "who": "leo", "do": "put", "to": "near"},
+    {"at": 200, "who": "bone", "do": "clip", "clip": "charge"},
+    {"at": 300, "who": "leo", "do": "face", "to": "bone"},
+    {"at": 300, "who": "leo", "do": "sign", "sign": "!", "ms": 1000}
+   ],
+   "words": [{"at": 0, "text": {"zh_TW": "黑暗裡，弓弦拉緊了。", "en": "In the dark, a bowstring creaks."}}],
+   "sounds": [{"at": 0, "stop": true, "ms": 300}, {"at": 200, "sound": "sfx.bow_charge", "volume": 0.8}],
+   "play": {"ms": 1700, "from": 0.5, "to": 0.8},
+   "good": {"next": "dodge"},
+   "late": {"next": "graze"}
+  },
+  {
+   "id": "dodge",
+   "end": "time",
+   "ms": 1700,
+   "next": "talk",
+   "camera": [{"at": 0, "shot": "wide", "of": ["leo", "archer"], "cut": true, "dist": 1.0}, {"at": 250, "shake": 0.05, "ms": 420}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "run", "to": "cover", "speed": 4.5},
+    {"at": 0, "who": "bone", "do": "clip", "clip": "attack"},
+    {"at": 700, "who": "leo", "do": "face", "to": "archer"}
+   ],
+   "words": [{"at": 500, "who": "archer", "text": {"zh_TW": "動作不錯嘛！", "en": "Nice moves!"}}],
+   "sounds": [{"at": 50, "sound": "sfx.shout_sword_2", "volume": 0.7}, {"at": 250, "sound": "sfx.hit_wood_2", "volume": 1.0}]
+  },
+  {
+   "id": "graze",
+   "end": "time",
+   "ms": 1900,
+   "next": "talk",
+   "camera": [{"at": 0, "shot": "wide", "of": ["leo", "archer"], "cut": true, "dist": 1.0}, {"at": 200, "shake": 0.09, "ms": 420}],
+   "actors": [
+    {"at": 0, "who": "bone", "do": "clip", "clip": "attack"},
+    {"at": 180, "who": "leo", "do": "clip", "clip": "hurt"},
+    {"at": 700, "who": "leo", "do": "run", "to": "cover", "speed": 4.5},
+    {"at": 1300, "who": "leo", "do": "face", "to": "archer"}
+   ],
+   "words": [{"at": 500, "who": "archer", "text": {"zh_TW": "我說了趴下！", "en": "I SAID get down!"}}],
+   "sounds": [{"at": 180, "sound": "sfx.monster_impact", "volume": 1.0}],
+   "effects": [{"at": 200, "fx": "sword_hit_1", "on": "leo"}],
+   "story": [{"at": 200, "type": "addStat", "stat": "hp", "delta": -10}]
+  },
+  {
+   "id": "talk",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "two", "of": ["leo", "archer"], "cut": true, "dist": 0.95},
+    {"at": 3000, "shot": "close", "of": ["archer"], "cut": true, "side": 1, "dist": 1.2}
+   ],
+   "actors": [
+    {"at": 0, "who": "bone", "do": "hide", "ms": 0},
+    {"at": 0, "who": "leo", "do": "put", "to": "cover"},
+    {"at": 0, "who": "leo", "do": "face", "to": "archer"},
+    {"at": 0, "who": "archer", "do": "face", "to": "leo"},
+    {"at": 0, "who": "archer", "do": "clip", "clip": "kneel"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 2900, "who": "archer", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 200, "who": "archer", "text": {"zh_TW": "王都的斥候。被那副骨頭困在這裡兩天了。", "en": "Scout, from the capital. That heap of bones has pinned me here for two days."}},
+    {"at": 3000, "who": "archer", "text": {"zh_TW": "我只剩一枝箭。只夠射一次。", "en": "I have one arrow left. That's one shot."}}
+   ],
+   "sounds": [{"at": 200, "music": "music.battle_cave", "volume": 0.4, "ms": 1500}]
+  },
+  {
+   "id": "plan",
+   "end": "choice",
+   "again": true,
+   "camera": [{"at": 0, "shot": "two", "of": ["archer", "leo"], "cut": true, "dist": 1.0}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "cover"},
+    {"at": 0, "who": "leo", "do": "face", "to": "archer"},
+    {"at": 0, "who": "archer", "do": "face", "to": "leo"},
+    {"at": 0, "who": "archer", "do": "clip", "clip": "kneel"}
+   ],
+   "words": [{"at": 100, "who": "archer", "text": {"zh_TW": "有主意嗎，小不點？", "en": "Any ideas, small one?"}}],
+   "choices": [
+    {"label": {"zh_TW": "「我當誘餌，你來射！」", "en": "\"I'll be the bait. You shoot!\""}, "next": "bait"},
+    {"label": {"zh_TW": "「我自己打倒牠！」", "en": "\"I'll beat it myself!\""}, "next": "self"}
+   ]
+  },
+  {
+   "id": "bait",
+   "end": "press",
+   "next": "weak",
+   "camera": [
+    {"at": 0, "shot": "follow", "of": ["leo"], "cut": true, "dist": 1.6},
+    {"at": 1900, "shot": "close", "of": ["archer"], "cut": true, "side": 1, "dist": 1.25},
+    {"at": 3300, "shot": "low", "of": ["bone"], "cut": true},
+    {"at": 3650, "shake": 0.08, "ms": 420}
+   ],
+   "actors": [
+    {"at": 0, "who": "bone", "do": "show"},
+    {"at": 0, "who": "bone", "do": "put", "to": "stand"},
+    {"at": 100, "who": "leo", "do": "run", "to": "step_out", "speed": 2.2},
+    {"at": 300, "who": "bone", "do": "face", "to": "leo"},
+    {"at": 1200, "who": "leo", "do": "face", "to": "bone"},
+    {"at": 1800, "who": "archer", "do": "clip", "clip": "idle"},
+    {"at": 1800, "who": "archer", "do": "face", "to": "bone"},
+    {"at": 3600, "who": "bone", "do": "clip", "clip": "hurt"}
+   ],
+   "words": [
+    {"at": 200, "who": "leo", "text": {"zh_TW": "喂！骨頭架子！這邊！", "en": "Hey! Bag of bones! Over here!"}},
+    {"at": 2000, "who": "archer", "text": {"zh_TW": "……呼。", "en": "...Breathe."}}
+   ],
+   "sounds": [
+    {"at": 2000, "sound": "sfx.bow_charge", "volume": 0.8},
+    {"at": 3400, "sound": "sfx.shout_bow_1", "volume": 0.5},
+    {"at": 3600, "sound": "sfx.hit_bone_2", "volume": 1.0}
+   ],
+   "effects": [{"at": 3620, "fx": "bow_hit_2", "on": "bone"}]
+  },
+  {
+   "id": "weak",
+   "end": "fight",
+   "next": "after",
+   "monsters": [{"enemy": "bone_archer", "hp": 150, "atk": 109, "def": 167, "exp": 370, "gold": 3}]
+  },
+  {
+   "id": "self",
+   "end": "press",
+   "next": "strong",
+   "camera": [
+    {"at": 0, "shot": "close", "of": ["archer"], "cut": true, "side": 1, "dist": 1.2},
+    {"at": 2500, "shot": "low", "of": ["bone"], "cut": true}
+   ],
+   "actors": [
+    {"at": 0, "who": "bone", "do": "show"},
+    {"at": 0, "who": "bone", "do": "put", "to": "stand"},
+    {"at": 300, "who": "archer", "do": "clip", "clip": "nod"},
+    {"at": 2200, "who": "leo", "do": "run", "to": "step_out", "speed": 2},
+    {"at": 2500, "who": "bone", "do": "face", "to": "leo"},
+    {"at": 2600, "who": "bone", "do": "clip", "clip": "threaten"}
+   ],
+   "words": [
+    {"at": 200, "who": "archer", "text": {"zh_TW": "有膽量。那這枝箭，我先替你留著。", "en": "Brave. I'll save this arrow for you, then."}},
+    {"at": 2600, "who": "bone", "text": {"zh_TW": "喀啦喀啦喀啦！", "en": "Clack-clack-clack!"}}
+   ],
+   "sounds": [{"at": 2600, "sound": "sfx.hit_bone_1", "volume": 0.8}]
+  },
+  {
+   "id": "strong",
+   "end": "fight",
+   "next": "after",
+   "monsters": ["bone_archer"]
+  },
+  {
+   "id": "after",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "two", "of": ["leo", "archer"], "cut": true, "dist": 1.05},
+    {"at": 2800, "shot": "close", "of": ["archer"], "cut": true, "side": -1, "dist": 1.2}
+   ],
+   "actors": [
+    {"at": 0, "who": "bone", "do": "hide", "ms": 0},
+    {"at": 0, "who": "leo", "do": "put", "to": "by"},
+    {"at": 0, "who": "archer", "do": "put", "to": "stand_a"},
+    {"at": 0, "who": "leo", "do": "face", "to": "archer"},
+    {"at": 0, "who": "archer", "do": "face", "to": "leo"},
+    {"at": 0, "who": "archer", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 300, "who": "archer", "text": {"zh_TW": "你就是那個手會發光的孩子吧。", "en": "So you're the kid with the glowing hands."}},
+    {"at": 2800, "who": "archer", "text": {"zh_TW": "我在跟蹤灰面。他往上去了。", "en": "I've been tailing Grey Mask. He went up."}}
+   ],
+   "sounds": [{"at": 0, "music": "music.stage_walk", "volume": 0.35, "ms": 2500}],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 60, "do": "fade", "to": 0, "ms": 700}],
+   "story": [{"at": 300, "type": "rescue", "npc": "archer_scout"}]
+  },
+  {
+   "id": "bran",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "orbit", "of": ["archer", "leo"], "cut": true, "deg": 20, "ms": 8000}],
+   "actors": [{"at": 0, "who": "archer", "do": "clip", "clip": "look"}, {"at": 3200, "who": "leo", "do": "sign", "sign": "……？", "ms": 1600}],
+   "words": [
+    {"at": 200, "who": "archer", "text": {"zh_TW": "有人在他背後喊了一聲「布蘭」。他整個人抖了一下。", "en": "Someone behind him called out \"Bran\". He flinched, all over."}},
+    {"at": 3200, "who": "leo", "text": {"zh_TW": "布蘭……（好像在哪裡聽過。）", "en": "Bran... (I've heard that somewhere.)"}}
+   ],
+   "sounds": [{"at": 100, "stop": true, "ms": 1500}]
+  },
+  {
+   "id": "home",
+   "end": "time",
+   "ms": 4400,
+   "camera": [{"at": 0, "shot": "wide", "of": ["archer", "leo"], "ms": 900, "dist": 1.25}],
+   "actors": [
+    {"at": 0, "who": "archer", "do": "clip", "clip": "wave"},
+    {"at": 1400, "who": "archer", "do": "walk", "to": "home", "speed": 2.2},
+    {"at": 1400, "who": "leo", "do": "face", "to": "archer"}
+   ],
+   "words": [{"at": 100, "who": "archer", "text": {"zh_TW": "剩下的回村再說。小心背後。", "en": "The rest in the village. Watch your back."}}],
+   "sounds": [
+    {"at": 0, "music": "music.stage_walk", "volume": 0.35, "ms": 1200},
+    {"at": 1500, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1830, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2160, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2490, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2820, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 3150, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 3900, "do": "fade", "to": 1, "ms": 600}]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_archer_scout", "mon_bone_archer", "prop_barrel"],
+  "places": ["cave"],
+  "effects": ["bow_hit_2", "sword_hit_1"],
+  "sounds": [
+   "sfx.bow_charge",
+   "sfx.hit_bone_1",
+   "sfx.hit_bone_2",
+   "sfx.hit_wood_2",
+   "sfx.monster_impact",
+   "sfx.shout_bow_1",
+   "sfx.shout_sword_2",
+   "sfx.walk"
+  ],
+  "music": ["music.battle_cave", "music.stage_walk"],
+  "monsters": ["bone_archer"]
+ }
+}

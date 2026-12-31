@@ -67,7 +67,7 @@
   "combo_runs_through_attacks": true,
   "attack_holds_foe_fire": true,
   "damageFormula": {
-    "_comment": "A hit's damage before the play's multipliers (the owner 2026-12-08, Dragon Quest style; docs/gameplay/32 §9.4; damage_formula.h): a dodge (the monster's enemies.json eva, 0-1), a crit (critBase + DEX x critPerDex, at most critMax; foeCritBase for monsters, with their dex), base ATK / atkDiv - DEF / defDiv (a crit: ATK x critAtkMul, DEF skipped; under 1: 0 or 1), x random(1 - spread, 1 + spread). A monster with metal: true takes 0 or 1 unless critical. on: false = the old max(1, ATK - DEF), no rolls. weaponScale: a weapon's hit (bar tap, play, its small hits, ultimate) x this, at least 1; spells not (the owner 2026-12-19: weapons too strong; 0.45 measured with tools/balance/run_profiles.py average_70 seeds 1-6: F01-F20 median 2 hero attacks, no deaths to F20; was 1.0: median 1).",
+    "_comment": "A hit's damage before the play's multipliers (the owner 2026-12-08, Dragon Quest style; docs/gameplay/32 §9.3; damage_formula.h): a dodge (the monster's enemies.json eva, 0-1), a crit (critBase + DEX x critPerDex, at most critMax; foeCritBase for monsters, with their dex), base ATK / atkDiv - DEF / defDiv (a crit: ATK x critAtkMul, DEF skipped; under 1: 0 or 1), x random(1 - spread, 1 + spread). A monster with metal: true takes 0 or 1 unless critical. on: false = the old max(1, ATK - DEF), no rolls. weaponScale: a weapon's hit (bar tap, play, its small hits, ultimate) x this, at least 1; spells not (the owner 2026-12-19: weapons too strong; 0.45 measured with tools/balance/run_profiles.py average_70 seeds 1-6: F01-F20 median 2 hero attacks, no deaths to F20; was 1.0: median 1).",
     "on": true, "atkDiv": 2, "defDiv": 4, "spread": 0.0625,
     "critBase": 0.03125, "critPerDex": 0.01, "critMax": 0.5, "critAtkMul": 1.0, "foeCritBase": 0.03125,
     "weaponScale": 0.45
@@ -143,7 +143,7 @@
                          "volcano": "music.battle_desert", "ocean": "music.battle_village", "river": "music.forest_battle", "cavern": "music.battle_cave", "sky": "music.battle_crystal",
                          "snow": "music.battle_ice", "desert": "music.battle_desert", "maple": "music.forest_battle", "grave": "music.battle_crypt", "starsea": "music.battle_shadow" },
              "duck": { "level": 0.45, "inMs": 200, "outMs": 700 }, "lowHp": { "below": 0.25, "sound": "sfx.heartbeat", "everyMs": 1000 },
-             "result": { "win": "music.battle_win", "lose": "music.battle_lose" } },
+             "result": { "win": ["music.battle_win", "music.battle_win_2", "music.battle_win_3", "music.battle_win_4"], "lose": "music.battle_lose" } },
   "gauntlet": { "fromFloor": true, "count": 3, "rounds": [1, 2, 4], "step": [0.0, 0.0, -3.5], "travelMs": 1500, "waitingShade": 0.0, "waitingAlpha": 0.85, "waitingSide": 0.9,
                 "run": { "dust": "miss_puff", "dustScale": 0.6 } },
   "stages3d": [
@@ -172,7 +172,12 @@
         { "model": "battle3d/moonlit_ruins/stone_fire_pit.glb", "at": [3.4, 0.15, -8.0], "turn": 40, "scale": 0.8 },
         { "model": "battle3d/moonlit_ruins/fern_02.glb", "at": [-3.2, 0, 3.2], "turn": 0, "scale": 1.0 },
         { "model": "battle3d/moonlit_ruins/fern_02.glb", "at": [3.8, 0, -3.5], "turn": 120, "scale": 1.2 },
-        { "model": "battle3d/moonlit_ruins/fern_02.glb", "at": [-5.0, 0, -5.0], "turn": 240, "scale": 1.1 }
+        { "model": "battle3d/moonlit_ruins/fern_02.glb", "at": [-5.0, 0, -5.0], "turn": 240, "scale": 1.1 },
+        { "model": "battle3d/moonlit_ruins/fort_pieces.glb", "node": "wall_thin_straight_03", "at": [-8.5, 0, 11.5], "turn": 90, "scale": 0.55 },
+        { "model": "battle3d/moonlit_ruins/fort_pieces.glb", "node": "wall_thin_gate_01", "at": [-3.5, 0, 12.5], "turn": 90, "scale": 0.55 },
+        { "model": "battle3d/moonlit_ruins/fort_pieces.glb", "node": "wall_thick_end_01", "at": [2.5, 0, 12.0], "turn": 90, "scale": 0.55 },
+        { "model": "battle3d/moonlit_ruins/fort_pieces.glb", "node": "wall_thin_straight_03", "at": [7.5, 0, 11.5], "turn": 90, "scale": 0.55 },
+        { "model": "battle3d/moonlit_ruins/fort_pieces.glb", "node": "wall_thick_end_02", "at": [12.5, 0, 5.0], "turn": 10, "scale": 0.55 }
       ],
       "fires": [
         { "at": [-2.8, 0.3, -6.8], "fx": "stage_fire", "size": 1.6, "color": [1.0, 0.55, 0.22], "intensity": 16, "range": 11, "flicker": 0.35 },
@@ -579,6 +584,14 @@
                  "max": 100, "start": 50, "regen": 5, "specialCost": 50 },
   "heroVoice": { "_comment": "The hero's shout when his move's play ends (the owner, 2026-11-25): one at random from full (every step done: excited), partial (landed, not all) or fizzle (too few). Sound keys (resources.json); the recipes: Build/art_out/voice/recipes (ComfyLive speech, docs/engine/23). off: true silences it.",
                  "volume": 1.0,
+                 "_attack": "His shout with an attack that lands (the owner, 2026-12-31; docs/gameplay/42 §9.3): one of his weapon's voice, at random, never the same twice in a row, once an attack. weapons: which voice each has. An ultimate has a shout of its own (special_moves.json \"shout\"). Made by tools/audio/make_hero_voice.py.",
+                 "attackVolume": 0.8,
+                 "attack": { "sword": ["sfx.shout_sword_1", "sfx.shout_sword_2", "sfx.shout_sword_3", "sfx.shout_sword_4", "sfx.shout_sword_5"],
+                             "bow": ["sfx.shout_bow_1", "sfx.shout_bow_2", "sfx.shout_bow_3", "sfx.shout_bow_4", "sfx.shout_bow_5"],
+                             "heavy": ["sfx.shout_heavy_1", "sfx.shout_heavy_2", "sfx.shout_heavy_3", "sfx.shout_heavy_4"],
+                             "magic": ["sfx.shout_magic_1", "sfx.shout_magic_2", "sfx.shout_magic_3", "sfx.shout_magic_4"] },
+                 "weapons": { "sword": "sword", "qingxiao_blade": "sword", "memory_blade": "sword", "twin_daggers": "sword", "bow": "bow", "long_bow": "bow",
+                              "war_hammer": "heavy", "greatsword": "heavy", "wand": "magic", "staff": "magic" },
                  "full": ["sfx.voice_eat_this", "sfx.voice_see_my_power", "sfx.voice_this_ends_now", "sfx.voice_take_that"],
                  "partial": ["sfx.voice_oh_shit", "sfx.voice_argh"],
                  "fizzle": ["sfx.voice_whoops", "sfx.voice_aw_man", "sfx.voice_oh_shit"] },

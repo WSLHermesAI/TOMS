@@ -1,0 +1,40 @@
+{
+  "_comment": "The blacksmith's rescue as a talk, where his scene cannot be shown (docs/gameplay/48): the key is used and he goes home.",
+  "npcId": "blacksmith",
+  "start": [
+    {
+      "requires": {
+        "type": "always"
+      },
+      "node": "free"
+    }
+  ],
+  "nodes": {
+    "free": {
+      "text": {
+        "zh_TW": "鐵條「喀啦」一聲升起，鐵匠伸了伸懶腰。「謝啦，里歐！我這就回村子把爐火燒起來——帶著金幣和材料來找我，我幫你把武器升級！」",
+        "en": "The bars rise with a clank, and the blacksmith stretches. \"Thanks, Leo! I'll head home and light the forge. Bring me gold and materials and I'll upgrade your weapons!\""
+      },
+      "choices": [
+        {
+          "label": {
+            "zh_TW": "「一言為定！」",
+            "en": "\"Deal!\""
+          },
+          "next": null,
+          "actions": [
+            {
+              "type": "take",
+              "itemId": "key_cage"
+            },
+            {
+              "type": "rescue",
+              "npc": "blacksmith",
+              "text": "village.smith_rescued"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

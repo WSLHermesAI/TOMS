@@ -14,6 +14,7 @@
 #include "damage_formula.h"
 #include "equipment_actives.h"
 #include "equipment_system.h"
+#include "climb_names.h"
 #include "field_keys.h"   // toms::field: every data field by its constant
 #include "game_content.h"
 #include "game_helpers.h"
@@ -118,6 +119,8 @@ void toms::cBattleSystem::f_ResolveAttackTap() {
 
     l_iDmg = f_MetalCap(m_oCs.m_iTarget, f_MemoryHit(m_oCs.m_iTarget, l_iDmg), l_oRoll.m_bCrit);
     f_BattleEvent(toms::battle_event::g_pszHit, -1, m_oCs.m_iTarget, l_iDmg);
+    if (l_iDmg > 0) f_AttackCry();
+    m_oVoice.f_AttackOver();
     toms::sHeroBlow l_oBlow;
     l_oBlow.m_iFoe = m_oCs.m_iTarget;
     l_oBlow.m_iDamage = l_iDmg;
@@ -267,6 +270,8 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     l_iDmg = f_MetalCap(l_iT, l_iDmg, l_oRoll.m_bCrit);   // a metal body: 0 or 1 unless critical
     f_BattleEvent(toms::battle_event::g_pszHit, -1, l_iT, l_iDmg);
     m_oBView.m_iLastAttackDamage = l_oR.m_bFailed || l_oR.m_iHits == 0 ? 0 : std::max(l_iDmg, l_iDealt);   // the battle rig: attack, or miss for a fail
+    if (m_oBView.m_iLastAttackDamage > 0 && !l_bUlt) f_AttackCry();   // (a combo shouted at its first cut)
+    m_oVoice.f_AttackOver();
     if (l_iDmg > 0 && !l_oR.m_bFailed) m_oCs.m_iSuperCharge = std::min(m_oRun.f_SuperMax(), m_oCs.m_iSuperCharge + 1);
     if (l_pRes && !l_pRes->m_strSound.empty()) m_oAudio.f_Play(l_pRes->m_strSound);
     else f_PlayerLook(toms::state::g_pszAttack);

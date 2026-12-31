@@ -325,6 +325,20 @@
 - **品質：** 現在的音效是用公式合成的，並標為暫用（Q86）。命中和怪物聲音改用錄製的 CC0 音效，會明顯更好（Q290）。
 - 每種怪物的類型是 `enemies.json` 裡的一個字（`"material"`、`"voice"`），音效和 §6 的碎片都用它。
 
+### 9.3 主角的喊聲，以及每個絕招的音效（擁有者，2026-12-31 完成）
+
+- **每次命中的攻擊都會喊一聲（沒打中就不喊）：**劍 5 種、弓 5 種、重武器 4 種、魔法 4 種。隨機挑一種，不會連續兩次相同；一次攻擊只喊一聲（連擊的每一刀不會各喊一次）。
+- **11 個絕招各有自己的音效**，成功時主角會用英文喊出招式名稱。
+- **要修改：**`battle.json` 的 `"heroVoice"`（音量、數量、哪種武器用哪一組）、`special_moves.json` 的 `"shout"`。
+  台詞和聲音在 `tools/audio/hero_voice.json`，用 `python tools/audio/make_hero_voice.py` 重做（docs/engine/23 §5）。
+  絕招音效是 `tools/audio/sfx_recipes.json` 裡的 `ult_*`。
+- 程式：`cHeroVoice`（`systems/battle/hero_voice.h`），測試 `unit.hero_voice_test`。
+
+### 9.4 連續戰鬥的音樂（擁有者，2026-12-31 完成）
+
+連續戰鬥時，從第一場起就播放最後一場敵人的音樂，中間不中斷。整串戰鬥結束時才播放勝利或失敗音樂；中途落敗也算結束。
+單場戰鬥不變。測試：`scenario.battle_music_sequence`、`scenario.battle_music_single`。
+
 ## 10. 順序，以及要您決定的問題
 
 每一步做完都能玩，並附前後對照圖。只做 Windows 版。

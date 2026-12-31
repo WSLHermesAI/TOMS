@@ -101,6 +101,16 @@ sViewFit f_Fit(uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
 
 }  // namespace
 
+void cGameSession::f_SeaForSong() {
+    const float l_fNight = m_upGame->f_SongNight();
+    if (l_fNight > 0.0f && !m_upTitleScene->f_IsOcean() && !m_bSeaTried) {
+        m_bSeaTried = true;
+        std::string l_strWhy;
+        if (!m_upTitleScene->f_LoadOcean(l_strWhy, m_iSeaQuality)) std::fprintf(stderr, "[title] no ocean for the song: %s\n", l_strWhy.c_str());
+    }
+    m_upTitleScene->f_SetNight(l_fNight);
+}
+
 // ---- render -----------------------------------------------------------------------------------------------------------
 // In bgfx's views, back to front: the 3D scene of the screen (the title's, the battle's stage or the floor; one at most),
 // the game's sprites, the UI, ImGui, the HUD.
@@ -110,6 +120,7 @@ void cGameSession::f_Render(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uD
     toms::perf::cProfiler::f_Get().f_SetShown(l_oG.f_PerfShown());
     // The title's 3D scene: its own views, run between the screen clear and the sprites.
     const bool l_bScene = m_upTitleScene && l_oG.f_TitleOpen();
+    if (l_bScene) f_SeaForSong();
     if (l_bScene) { toms::perf::cScope l_oP(toms::perf::section::g_pszRenderTitleScene); m_upTitleScene->f_Draw(l_iDtMs / 1000.0, l_uDeviceW, l_uDeviceH); }
     const sSceneShown l_oBattle = f_RenderBattleStage(l_bScene, l_iDtMs, l_uDeviceW, l_uDeviceH);
     const sSceneShown l_oWalk = f_RenderWalkStage(l_bScene || l_oBattle.m_bShown, l_iDtMs, l_uDeviceW, l_uDeviceH);

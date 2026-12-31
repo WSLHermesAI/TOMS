@@ -3,7 +3,7 @@
 中文：[zh_TW/39_TOWN_3D.md](zh_TW/39_TOWN_3D.md).
 
 **Status: the first town to walk in is in the game since 2026-12-23 (§4.0).** Rescued people live in it and it grows with
-them ([40](40_TOWN_PEOPLE.md)). The owner (2026-12-23) wants the main screen to be a 3D town that grows.
+them ([40](40_TOWN_PEOPLE.md)). Since 2026-12-31 it starts in ruins and is built again by missions ([53](53_TOWN_REBUILD.md)). The owner (2026-12-23) wants the main screen to be a 3D town that grows.
 
 **The next version of the town is planned in §9** (2026-12-25): AAA rendering, and buildings the player upgrades.
 

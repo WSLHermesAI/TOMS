@@ -3,42 +3,42 @@
   "fallback": "e_05",
   "endings": [
     {
-      "id": "e_god", "chapter": "ch_07", "name": "story.ending.e_god.name", "text": "story.ending.e_god.text",
+      "id": "e_god", "chapter": "ch_07", "scene": "ch07/end_god", "name": "story.ending.e_god.name", "text": "story.ending.e_god.text",
       "tone": "dark", "allowsRebirth": false, "unlocksHint": "",
       "requires": {"all": [{"type": "runFlagSet", "flag": "c7.took_power"}]}
     },
     {
-      "id": "e_secret", "chapter": "ch_07", "name": "story.ending.e_secret.name", "text": "story.ending.e_secret.text",
+      "id": "e_secret", "chapter": "ch_07", "scene": "ch07/end_secret", "name": "story.ending.e_secret.name", "text": "story.ending.e_secret.text",
       "tone": "secret-good", "allowsRebirth": false, "unlocksHint": "",
       "requires": {"all": [{"type": "runFlagSet", "flag": "c7.star_lit"}, {"type": "runFlagSet", "flag": "home.parents"}, {"type": "runFlagSet", "flag": "home.children"}, {"type": "runFlagSet", "flag": "home.mira"}, {"type": "runFlagSet", "flag": "home.healer"}, {"type": "runFlagSet", "flag": "home.baker"}, {"type": "runFlagSet", "flag": "c4.slime_king"}, {"type": "runFlagSet", "flag": "c6.mirror"}, {"not": {"type": "runFlagSet", "flag": "c5.bran_killed"}}, {"type": "counterAtLeast", "counter": "mercy", "min": 4}]}
     },
     {
-      "id": "e_avenger", "chapter": "ch_07", "name": "story.ending.e_avenger.name", "text": "story.ending.e_avenger.text",
+      "id": "e_avenger", "chapter": "ch_07", "scene": "ch07/end_avenger", "name": "story.ending.e_avenger.name", "text": "story.ending.e_avenger.text",
       "tone": "good-bittersweet", "allowsRebirth": false, "unlocksHint": "",
       "requires": {"any": [{"type": "runFlagSet", "flag": "c5.bran_killed"}, {"type": "counterAtLeast", "counter": "vengeance", "min": 4}]}
     },
     {
-      "id": "e_home", "chapter": "ch_07", "name": "story.ending.e_home.name", "text": "story.ending.e_home.text",
+      "id": "e_home", "chapter": "ch_07", "scene": "ch07/end_home", "name": "story.ending.e_home.name", "text": "story.ending.e_home.text",
       "tone": "good", "allowsRebirth": false, "unlocksHint": "",
       "requires": {"type": "always"}
     },
     {
-      "id": "e_l_best", "chapter": "n_05", "name": "story.ending.e_l_best.name", "text": "story.ending.e_l_best.text",
+      "id": "e_l_best", "chapter": "n_05", "scene": "later/end_best", "name": "story.ending.e_l_best.name", "text": "story.ending.e_l_best.text",
       "tone": "secret-good", "allowsRebirth": false, "unlocksHint": "",
       "requires": {"all": [{"type": "runFlagSet", "flag": "n3.nia_climbs"}, {"type": "runFlagSet", "flag": "n2.elder_truth"}, {"any": [{"type": "varAtLeast", "var": "n5_gifts", "value": 4}, {"all": [{"type": "varAtLeast", "var": "n5_gifts", "value": 3}, {"type": "runFlagSet", "flag": "home.children"}, {"type": "counterAtLeast", "counter": "mercy", "min": 4}]}]}]}
     },
     {
-      "id": "e_l_whole", "chapter": "n_05", "name": "story.ending.e_l_whole.name", "text": "story.ending.e_l_whole.text",
+      "id": "e_l_whole", "chapter": "n_05", "scene": "later/end_whole", "name": "story.ending.e_l_whole.name", "text": "story.ending.e_l_whole.text",
       "tone": "good", "allowsRebirth": false, "unlocksHint": "",
       "requires": {"type": "runFlagSet", "flag": "n5.held"}
     },
     {
-      "id": "e_l_lamplighter", "chapter": "n_05", "name": "story.ending.e_l_lamplighter.name", "text": "story.ending.e_l_lamplighter.text",
+      "id": "e_l_lamplighter", "chapter": "n_05", "scene": "later/end_lamplighter", "name": "story.ending.e_l_lamplighter.name", "text": "story.ending.e_l_lamplighter.text",
       "tone": "good-bittersweet", "allowsRebirth": false, "unlocksHint": "",
       "requires": {"type": "always"}
     },
     {
-      "id": "e_l_ashes", "chapter": "n_05", "name": "story.ending.e_l_ashes.name", "text": "story.ending.e_l_ashes.text",
+      "id": "e_l_ashes", "chapter": "n_05", "scene": "later/end_ashes", "name": "story.ending.e_l_ashes.name", "text": "story.ending.e_l_ashes.text",
       "tone": "dark", "allowsRebirth": false, "unlocksHint": "",
       "requires": {"type": "always"}
     },

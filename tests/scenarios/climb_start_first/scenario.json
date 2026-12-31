@@ -1,0 +1,20 @@
+{
+  "_comment": "The same, but \"start at F01\": the first floor.",
+  "scene": "main",
+  "test": {
+    "frames": 90,
+    "acts": "main_chapter:0@20,main_confirm_yes@50"
+  },
+  "expect": {
+    "scene": "climb",
+    "stage": "F01",
+    "tower": {
+      "climb": true,
+      "startHigh": false
+    }
+  },
+  "flags": [
+    "town.quest_done.rebuild_east_house",
+    "tower.cleared.ch_01"
+  ]
+}

@@ -40,6 +40,8 @@ struct sArgs {
     struct sDrag { float m_fX0, m_fY0, m_fX1, m_fY1; int m_iFrames, m_iFrame; bool m_bCircle = false; };   // a circle: centre x0,y0, radius x1, turns y1
     std::vector<sDrag> m_vDrags;     // --drag=<x0:y0:x1:y1:frames@f,...>: press, move, let go (tests)
     std::vector<sWheel> m_vWheels;   // --wheel=<x:y:delta@f,...>: the mouse wheel at a design point (tests)
+    struct sTiltAt { float m_fDegrees; int m_iFrame; };
+    std::vector<sTiltAt> m_vTilts;   // --tilt=<degrees@f,...>: a phone tilted so far to its right from that frame on (tests)
     std::vector<std::string> m_vGive;     // --give=<id,...>
     std::string m_strStairLock;             // --stair-lock=<floor>:<event>
     std::vector<std::string> m_vEventsDone;   // --events-done=<id,...>
@@ -75,6 +77,7 @@ void f_ParseKeys(const std::string& l_strList, sArgs& l_oA);
 void f_ParseClicks(const std::string& l_strList, sArgs& l_oA);
 void f_ParseDrags(const std::string& l_strList, sArgs& l_oA);
 void f_ParseWheels(const std::string& l_strList, sArgs& l_oA);
+void f_ParseTilts(const std::string& l_strList, sArgs& l_oA);
 sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv);
 
 }  // namespace toms::next

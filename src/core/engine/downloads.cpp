@@ -390,6 +390,30 @@ void cDownloads::f_Request(const std::vector<std::string>& l_vRels) {
     for (const std::string& l_strR : l_vRels) f_RequestLocked(l_strR);
 }
 
+void cDownloads::f_RequestNow(const std::vector<std::string>& l_vRels) {
+    std::lock_guard<std::mutex> l_oLock(m_oMutex);
+    for (const std::string& l_strR : l_vRels) {
+        f_RequestLocked(l_strR);
+        if (!m_setHave.count(l_strR)) m_setNow.insert(l_strR);
+    }
+}
+
+sProgress cDownloads::f_ProgressOf(const std::vector<std::string>& l_vRels) const {
+    std::lock_guard<std::mutex> l_oLock(m_oMutex);
+    sProgress l_oP;
+    for (const std::string& l_strR : l_vRels) {
+        const sFileEntry* l_pE = m_oList.f_Find(l_strR);
+        if (!l_pE) continue;
+        l_oP.m_iFiles++;
+        l_oP.m_u64Bytes += l_pE->m_u64Bytes;
+        if (m_bReady && m_setHave.count(l_strR)) { l_oP.m_iFilesDone++; l_oP.m_u64BytesDone += l_pE->m_u64Bytes; continue; }
+        const auto l_itP = m_mapPending.find(l_strR);
+        if (l_itP != m_mapPending.end()) l_oP.m_u64BytesDone += std::min(l_itP->second.m_u64Got, l_pE->m_u64Bytes);
+        if (m_setFailed.count(l_strR)) { l_oP.m_bFailed = true; l_oP.m_strFailedFile = l_strR; l_oP.m_strError = m_strFailedError; }
+    }
+    return l_oP;
+}
+
 bool cDownloads::f_Busy() const {
     std::lock_guard<std::mutex> l_oLock(m_oMutex);
     return !m_vQueue.empty() || !m_mapPending.empty();
@@ -498,6 +522,7 @@ void cDownloads::f_Arrived(const std::string& l_strRel, const std::string& l_str
         return;
     }
     m_setHave.insert(l_strRel);
+    m_setNow.erase(l_strRel);
     m_iArrived++;
     m_iBatchDone++;
     m_u64BatchDoneBytes += l_pE ? l_pE->m_u64Bytes : 0;
@@ -518,7 +543,7 @@ void cDownloads::f_SaveIndex() const {
 void cDownloads::f_Update(int l_iDtMs) {
     if (!m_bActive) return;
     if (m_upSource) m_upSource->f_Update(l_iDtMs);
-    if (!m_bReady || m_bHeld) return;
+    if (!m_bReady || (m_bHeld && m_setNow.empty())) return;
     std::vector<std::string> l_vStart;
     {
         std::lock_guard<std::mutex> l_oLock(m_oMutex);
@@ -527,9 +552,11 @@ void cDownloads::f_Update(int l_iDtMs) {
             if (l_oP.m_bInFlight) { l_iInFlight++; continue; }
             if ((l_oP.m_iWaitMs -= std::max(0, l_iDtMs)) <= 0) { l_vStart.push_back(l_strRel); l_iInFlight++; }   // a retry
         }
-        while (l_iInFlight < g_iMaxInFlight && !m_vQueue.empty()) {
-            const std::string l_strR = m_vQueue.front();
-            m_vQueue.erase(m_vQueue.begin());
+        while (l_iInFlight < g_iMaxInFlight) {
+            const auto l_itNext = m_bHeld ? std::find_if(m_vQueue.begin(), m_vQueue.end(), [this](const std::string& l_strQ) { return m_setNow.count(l_strQ) > 0; }) : m_vQueue.begin();
+            if (l_itNext == m_vQueue.end()) break;
+            const std::string l_strR = *l_itNext;
+            m_vQueue.erase(l_itNext);
             if (m_setHave.count(l_strR) || m_mapPending.count(l_strR)) continue;
             l_vStart.push_back(l_strR);
             m_mapPending[l_strR] = sPending{};
@@ -537,13 +564,14 @@ void cDownloads::f_Update(int l_iDtMs) {
         }
     }
     for (const std::string& l_strR : l_vStart) f_StartFetch(l_strR);
-    bool l_bIdle;
+    bool l_bIdle, l_bSave;
     {
         std::lock_guard<std::mutex> l_oLock(m_oMutex);
         l_bIdle = m_vQueue.empty() && m_mapPending.empty();
+        l_bSave = m_mapPending.empty() && (m_vQueue.empty() || m_bHeld);   // (held: what was asked for at once is here)
         if (l_bIdle && m_setFailed.empty()) { m_iBatchFiles = m_iBatchDone = 0; m_u64BatchBytes = m_u64BatchDoneBytes = 0; }
     }
-    if (l_bIdle && m_bDirty) {   // a batch done: the cache's index, and IndexedDB (main_sdl.cpp's Module.__tomsSyncfs)
+    if (l_bSave && m_bDirty) {   // a batch done: the cache's index, and IndexedDB (main_sdl.cpp's Module.__tomsSyncfs)
         m_bDirty = false;
         f_SaveIndex();
 #if defined(__EMSCRIPTEN__)

@@ -39,7 +39,7 @@ FADE_S = 4.0
 LOUDNESS, PEAK_DB = -18.0, -1.5
 GAME_FORMAT = ['-ar', '32000', '-c:a', 'libvorbis', '-q:a', '3']   # (the music has nothing above 16 kHz)
 FPS = 25
-HIGH_MOST = 2.5   # % of the sound over 2 kHz
+HIGH_MOST = 2.5   # % of the sound over 2 kHz (a track's "high": its own)
 BRIDGE_UNDER = 0.35   # the ends less alike than this: the join is made anew
 
 
@@ -194,12 +194,12 @@ def high_share(samples):
     return 100 * float(spectrum[np.fft.rfftfreq(len(samples), 1 / RATE) >= 2000].sum() / spectrum.sum())
 
 
-def round_highs(samples):
-    """Turns down what is over about 2 kHz when it is more than HIGH_MOST of the sound (the owner found that shrill)."""
+def round_highs(samples, most=HIGH_MOST):
+    """Turns down what is over about 2 kHz when it is more than this much of the sound (the owner found that shrill)."""
     much = high_share(samples)
-    if much <= HIGH_MOST:
+    if much <= most:
         return samples
-    less = np.sqrt(HIGH_MOST / much)
+    less = np.sqrt(most / much)
     frequency = np.fft.rfftfreq(len(samples), 1 / RATE)
     slope = np.clip(np.log2(np.maximum(frequency, 1) / 1500), 0, 1)   # all of it from 3 kHz
     return np.fft.irfft(np.fft.rfft(samples, axis=0) * (1 + (less - 1) * slope)[:, None], len(samples), axis=0)
@@ -210,9 +210,38 @@ def loudness(path):
     return float(said.rsplit('I:', 1)[1].split('LUFS')[0])
 
 
-def write_track(name, samples):
+def notes(samples):
+    """How strong each of the 12 notes is (C first), as a direction."""
+    power = np.abs(np.fft.rfft(samples.mean(1) * np.hanning(len(samples)), 65536)) ** 2
+    frequency = np.fft.rfftfreq(65536, 1 / RATE)
+    low, out = (frequency > 60) & (frequency < 1500), np.zeros(12)
+    np.add.at(out, (np.round(12 * np.log2(frequency[low] / 261.63)) % 12).astype(int), power[low])
+    out = np.sqrt(out)
+    return out / np.linalg.norm(out)
+
+
+def last_chord(samples, first, last):
+    """Ends a short piece on a strong beat between these seconds that sounds like its home chord, and lets that ring out: the model
+    just stops at the length asked for."""
+    major = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88])
+    heard = notes(samples)
+    key = max(range(12), key=lambda i: np.corrcoef(np.roll(major, i), heard)[0, 1])
+    home = np.zeros(12)
+    home[[key, (key + 4) % 12, (key + 7) % 12]] = 1.2, 0.8, 0.9
+    home /= np.linalg.norm(home)
+    hits, step = onsets(samples), RATE // FPS
+    beats = [i for i in range(int(first * FPS), min(len(hits), int(last * FPS))) if hits[i] > 1.0 and hits[i] == hits[max(0, i - 3):i + 4].max()]
+    at = step * max(beats, key=lambda i: float(notes(samples[i * step:i * step + int(0.45 * RATE)]) @ home) + 0.05 * min(hits[i], 4) + 0.02 * i / FPS)
+    ring = min(int(1.3 * RATE), len(samples) - at)
+    out, size = samples[:at + ring].copy(), int(ring * 0.8)
+    out[-size:] *= (np.cos(np.linspace(0, np.pi / 2, size)) ** 1.5)[:, None]
+    out[at:] *= 1.12
+    return out
+
+
+def write_track(name, samples, high=HIGH_MOST):
     """At the game's one loudness; a rare drum hit over the top is rounded down, never cut flat."""
-    samples = round_highs(samples)
+    samples = round_highs(samples, high)
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / 'a.wav'
         write_wav(path, samples / np.abs(samples).max() * 0.9)
@@ -233,6 +262,10 @@ def make_track(name, track, style):
     takes = []
     for seed in track['seeds']:
         raw = make_take(name, track, words, seed)
+        if 'chord' in track:   # a short piece that ends on its last chord
+            done = last_chord(mm.trim_silence(raw), *track['chord'])
+            takes.append((high_share(done), seed, raw, done, None))
+            continue
         if 'ends' in track:   # a short piece: played once, its end fades away
             done = mm.trim_silence(raw)[:int(track['ends'] * RATE)].copy()
             size = int(1.8 * RATE)
@@ -248,7 +281,7 @@ def make_track(name, track, style):
     print(f'{name}: take {seed}')
     if alike is not None and alike < BRIDGE_UNDER:
         done = even_out(bridge(name, track, words, seed, done))
-    write_track(name, done)
+    write_track(name, done, track.get('high', HIGH_MOST))
     if 'second' in track:
         second = track['second']
         other = make_take(second['name'], {**track, 'model': 'stable3'}, second['words'] + ', ' + style, seed, start=around(done, FADE_S + 1), change=second['change'])

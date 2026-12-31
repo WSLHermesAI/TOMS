@@ -31,10 +31,11 @@ void cWalkHero3D::f_Move(const sWalkHeroFrame& l_oF, float l_fMs) {
     const bool l_bWalked = l_fMs > 0.0f && l_fWent > 0.002f && l_fWent < g_fJump && l_oF.m_strFloor == m_strFloor;
     m_fStillMs = l_bWalked ? 0.0f : m_fStillMs + l_fMs;
     if (l_bWalked) m_fSpeed += (l_fWent / l_fS - m_fSpeed) * std::min(1.0f, l_fS * 12.0f);
-    // turned the way he goes, the short way round
-    const float l_fWant = l_oF.m_bEased ? l_oF.m_fFaceYaw : l_bWalked ? std::atan2(l_v3Went.x, l_v3Went.z) : m_fYaw;
-    const float l_fTurn = std::remainder(l_fWant - m_fYaw, glm::two_pi<float>());
-    m_fYaw += l_oF.m_bEased ? l_fTurn : l_fTurn * std::min(1.0f, l_fS * 16.0f);
+    // turned the way he goes, the short way round; a new way asked for turns him also where a wall or a monster stops him
+    if (l_oF.m_bEased || l_oF.m_fFaceYaw != m_fFaceWas) m_fYawTo = l_oF.m_fFaceYaw;
+    else if (l_bWalked) m_fYawTo = std::atan2(l_v3Went.x, l_v3Went.z);
+    m_fFaceWas = l_oF.m_fFaceYaw;
+    m_fYaw += std::remainder(m_fYawTo - m_fYaw, glm::two_pi<float>()) * (l_oF.m_bTurned ? 1.0f : std::min(1.0f, l_fS * 16.0f));
     m_v3Before = m_v3Feet;
     m_strFloor = l_oF.m_strFloor;
 }
@@ -49,6 +50,8 @@ bool cWalkHero3D::f_Draw(cActorCast& l_oCast, cIRenderer* l_pRen, const sWalkHer
         if (!m_bOn) return false;
         m_strMade = l_pDef->m_strName;
         m_v3Feet = m_v3Before = l_oF.m_v3At;
+        m_fFaceWas = l_oF.m_fFaceYaw;
+        if (l_oF.m_bEased) m_fYaw = l_oF.m_fFaceYaw;
     }
     const float l_fMs = m_dClockMs < 0.0 ? 0.0f : (float)std::clamp(l_oF.m_dClockMs - m_dClockMs, 0.0, 100.0);
     m_dClockMs = l_oF.m_dClockMs;

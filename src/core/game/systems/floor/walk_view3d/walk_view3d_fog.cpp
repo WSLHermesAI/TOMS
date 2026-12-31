@@ -155,10 +155,11 @@ void toms::cWalkView3D::f_ApplyView() {
 }
 
 // The only way the camera turns: the player's left / right (a key, the screen's arrows). A walk (a step, a click-to-move
-// path, a step back or aside) never turns it (the owner, 2026-11-30).
+// path, a step back or aside) never turns it (the owner, 2026-11-30); the hero in it turns the way he goes (2026-12-31).
 void toms::cWalkView3D::f_FpTurn(int l_iQuarters) {
     m_oWalk.m_fFpYawTarget += 90.0f * (float)l_iQuarters;
     m_oWalk.m_iFpFacing = (((int)std::lround(m_oWalk.m_fFpYawTarget / 90.0f)) % 4 + 4) % 4;
+    toms::cHeroMover::f_FirstPersonStep(m_oWalk.m_iFpFacing, 0, -1, m_oWalk.m_v2HeroFace.x, m_oWalk.m_v2HeroFace.y);   // he turns with it
 }
 
 void toms::cWalkView3D::f_MoveByArrow(int l_iDx, int l_iDy) {

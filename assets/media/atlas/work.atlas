@@ -1,12 +1,14 @@
 work.webp
-size: 1024, 1628
+size: 1024, 1932
 format: RGBA8888
 filter: Linear, Linear
 repeat: none
 carrier
   bounds: 2, 2, 600, 620
+pickaxe
+  bounds: 606, 2, 176, 380
 axe
-  bounds: 606, 2, 113, 330
+  bounds: 786, 2, 113, 330
 stump
   bounds: 2, 626, 480, 301
 log
@@ -15,43 +17,53 @@ log_left
   bounds: 713, 626, 125, 300
 log_right
   bounds: 842, 626, 125, 300
+rock_left
+  bounds: 2, 931, 176, 300
+rock_right
+  bounds: 182, 931, 176, 300
+rock
+  bounds: 362, 931, 340, 278
 basket
-  bounds: 2, 931, 340, 275
+  bounds: 2, 1235, 340, 275
 basket_front
-  bounds: 346, 931, 340, 275
+  bounds: 346, 1235, 340, 275
 bucket
-  bounds: 690, 931, 186, 260
+  bounds: 690, 1235, 186, 260
 bucket_empty
-  bounds: 2, 1210, 179, 260
+  bounds: 2, 1514, 179, 260
+stone
+  bounds: 185, 1514, 200, 162
 apple
-  bounds: 185, 1210, 96, 128
+  bounds: 389, 1514, 96, 128
 golden
-  bounds: 285, 1210, 94, 128
+  bounds: 489, 1514, 94, 128
 glow
-  bounds: 383, 1210, 128, 128
+  bounds: 587, 1514, 128, 128
 dust
-  bounds: 515, 1210, 128, 128
+  bounds: 719, 1514, 128, 128
 ring
-  bounds: 647, 1210, 128, 128
+  bounds: 851, 1514, 128, 128
 star
-  bounds: 779, 1210, 128, 128
+  bounds: 2, 1778, 128, 128
 rotten
-  bounds: 2, 1474, 128, 125
+  bounds: 134, 1778, 128, 125
 drop
-  bounds: 134, 1474, 81, 96
+  bounds: 266, 1778, 81, 96
 chip
-  bounds: 219, 1474, 64, 72
+  bounds: 351, 1778, 64, 72
+shard
+  bounds: 419, 1778, 45, 72
 leaf
-  bounds: 287, 1474, 57, 64
+  bounds: 468, 1778, 57, 64
 shade
-  bounds: 348, 1474, 8, 64
+  bounds: 529, 1778, 8, 64
 shadow
-  bounds: 360, 1474, 128, 40
+  bounds: 541, 1778, 128, 40
 bar
-  bounds: 492, 1474, 96, 32
+  bounds: 673, 1778, 96, 32
 bead
-  bounds: 592, 1474, 56, 24
+  bounds: 773, 1778, 56, 24
 pole
-  bounds: 2, 1603, 780, 20
+  bounds: 2, 1910, 780, 20
 streak
-  bounds: 786, 1603, 96, 16
+  bounds: 786, 1910, 96, 16

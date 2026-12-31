@@ -31,6 +31,24 @@ glm::mat4 f_LevelView(const glm::mat4& l_mat4World) {
     return glm::lookAt(l_v3Eye, l_v3Eye + l_v3Fwd, glm::vec3(0, 1, 0));
 }
 
+constexpr float g_fSunDeg = 14.0f;   // the sun by day
+
+float f_Ease(float l_fFrom, float l_fTo, float l_fX) {
+    const float l_fT = std::clamp((l_fX - l_fFrom) / (l_fTo - l_fFrom), 0.0f, 1.0f);
+    return l_fT * l_fT * (3.0f - 2.0f * l_fT);
+}
+
+// The sun goes down until 0.6, the sky's day fades into the night over it, then the moon comes up.
+void f_LookAtNight(ocean::sLook& l_oLook, float l_fNight) {
+    l_oLook.m_fSunElevationDeg = g_fSunDeg - 17.0f * std::min(l_fNight / 0.6f, 1.0f);
+    l_oLook.m_fSunStrength = f_Ease(-2.5f, 1.0f, l_oLook.m_fSunElevationDeg);
+    l_oLook.m_fNight = f_Ease(0.35f, 0.95f, l_fNight);
+    l_oLook.m_fStars = f_Ease(0.55f, 1.0f, l_fNight);
+    l_oLook.m_fMoon = f_Ease(0.62f, 1.0f, l_fNight);
+    l_oLook.m_fMoonElevationDeg = 4.0f + 6.0f * f_Ease(0.6f, 1.0f, l_fNight);   // between the title's letters and its menu
+    l_oLook.m_fMoonAzimuthDeg = 12.0f;   // where the sun was: its path lies on the same water
+}
+
 }  // namespace
 
 bool cTitleScene::f_Load(const std::string& l_strPath, std::string& l_strError) {
@@ -72,7 +90,7 @@ bool cTitleScene::f_LoadOcean(std::string& l_strError, int l_iQuality) {
     m_oOceanLook.m_fExposure = 0.4f;
     m_oOceanLook.m_fCloudCover = 0.28f;
     // A low sun ahead, so its light lies on the water in view (the view's turn sweeps across it), with a wide sun path.
-    m_oOceanLook.m_fSunElevationDeg = 14.0f;
+    m_oOceanLook.m_fSunElevationDeg = g_fSunDeg;
     m_oOceanLook.m_fSunAzimuthDeg = 12.0f;
     m_oOceanLook.m_fSunGlint = 3.0f;
     m_iOceanRows = l_oQ.m_iGridRows;
@@ -100,6 +118,7 @@ void cTitleScene::f_DrawOcean(double l_dDtSeconds, uint32_t l_uWidth, uint32_t l
         m_fOceanPendingDt = 0.0f;
     }
     m_iOceanFrame++;
+    f_LookAtNight(m_oOceanLook, m_fNight);
     ocean::sBoatCamera l_oBoat;
     l_oBoat.m_fYawDeg = g_fOceanTurnDeg * (float)std::sin(m_dTime * 6.283185307179586 / g_dOceanTurnSeconds);
     ocean::f_PlaceBoatCamera(m_oOceanLook, l_oBoat, m_dTime, l_uWidth, l_uHeight);

@@ -1,0 +1,15 @@
+{
+  "_comment": "An item sold only once a house of the town stands again (docs/gameplay/53 §4): with 500 gold it is still not sold, and a dialog names the quest.",
+  "scene": "store",
+  "player": {
+    "gold": 500
+  },
+  "test": {
+    "frames": 70,
+    "acts": "store_buy:9@20"
+  },
+  "expect": {
+    "scene": "notice",
+    "gold": 500
+  }
+}

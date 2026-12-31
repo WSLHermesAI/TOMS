@@ -89,6 +89,7 @@ struct sTowerRunRules {
     std::vector<sRankRule> m_vRanks;      // best first
     std::vector<sTowerStory> m_vStories;
     std::vector<sTowerFriend> m_vFriends;
+    std::string m_strHighQuest, m_strHighHint;   // "startHigh": the town quest that lets a climb start at the highest floor reached, and its hint (climb_start.h)
 };
 sTowerRunRules f_TowerRunFromJson(const nlohmann::json& l_jJ);
 

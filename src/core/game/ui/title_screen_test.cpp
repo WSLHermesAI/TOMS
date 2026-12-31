@@ -487,6 +487,22 @@ int main() {
         CHECK(l_oT.f_StyleIndex() == 2, "an out-of-range style index is ignored");
     }
 
+    {   // the song's row (docs/gameplay/52): the last of the menu, its question
+        cTitleScreen l_oS;
+        l_oS.f_Open();
+        CHECK(l_oS.f_ClickRow(3) == eTitleAction::None, "no song: no fourth row");
+        l_oS.f_SetSongRow(true);
+        l_oS.f_MoveVertical(-1);
+        CHECK(l_oS.f_MenuSelection() == 3 && l_oS.f_Activate() == eTitleAction::PressSong, "up from the first row: the song");
+        l_oS.f_AskSong();
+        CHECK(l_oS.f_AnyConfirmOpen() && l_oS.f_ClickRow(0) == eTitleAction::None && l_oS.f_Activate() == eTitleAction::DownloadSong && !l_oS.f_AnyConfirmOpen(), "asked: Yes is marked");
+        l_oS.f_AskSong();
+        l_oS.f_MoveHorizontal(1);
+        CHECK(l_oS.f_Activate() == eTitleAction::DismissSong, "an arrow: No");
+        l_oS.f_AskSong();
+        CHECK(l_oS.f_Cancel() == eTitleAction::DismissSong && l_oS.f_AnswerConfirm(true) == eTitleAction::None, "Esc: closed");
+    }
+
     if (g_iFail == 0) { printf("title_screen_test: ALL PASS\n"); return 0; }
     printf("title_screen_test: %d CHECK(s) FAILED\n", g_iFail);
     return 1;

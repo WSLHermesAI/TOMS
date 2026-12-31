@@ -5,6 +5,7 @@
   "chat": {
     "lines": [
       {
+        "scene": "ch01/c1_rescue_tobi",
         "dialogue": "village_boy_f01",
         "requires": {
           "not": {

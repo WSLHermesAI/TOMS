@@ -173,7 +173,7 @@ void toms::cBattleSystem::f_UpdatePlace(int l_iDtMs) {
             const std::string& l_strStageMusic = l_itStage->get_ref<const std::string&>();
             if (m_oAudio.f_MusicKey() != l_strStageMusic)
                 m_oAudio.f_PlayMusic(l_strStageMusic, l_jMusic.value(toms::field::g_pszStageVolume, 0.35f), l_jMusic.value(toms::field::g_pszStageFadeInMs, 1200));
-        } else if (!m_oAudio.f_MusicKey().empty()) {
+        } else if (!m_oAudio.f_MusicKey().empty() && !m_oAudio.f_SongOn()) {   // (the title's song plays on)
             m_oAudio.f_StopMusic(l_jMusic.value(toms::field::g_pszFadeOutMs, 800));
         }
         m_oBView.m_bPlacePicked = m_oBView.m_bStageAsked = false;

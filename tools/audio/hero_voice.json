@@ -1,0 +1,42 @@
+{
+  "_comment": "The hero's shouts for tools/audio/make_hero_voice.py: what he says, how, and the seeds (two takes each).",
+  "speaker": "Ryan", "language": "English",
+  "styles": {
+    "bow": "a young archer releasing an arrow, a very short focused shout, breathy and sharp",
+    "heavy": "a young hero swinging a very heavy weapon, a short deep grunt of effort, strained and powerful",
+    "magic": "a young mage hurling a spell, a short bright commanding shout, confident",
+    "special": "a young hero shouting the name of his ultimate attack at the top of his voice, epic, long and powerful",
+    "sword": "a young hero swinging a sword, a very short sharp battle shout, forceful, explosive"
+  },
+  "shouts": {
+    "bow_1": {"text": "Hup!", "style": "bow", "seeds": [910, 911]},
+    "bow_2": {"text": "Fly!", "style": "bow", "seeds": [912, 913]},
+    "bow_3": {"text": "There!", "style": "bow", "seeds": [914, 915]},
+    "bow_4": {"text": "Got you!", "style": "bow", "seeds": [916, 917]},
+    "bow_5": {"text": "Hah!", "style": "bow", "seeds": [918, 919]},
+    "heavy_1": {"text": "Hrraah!", "style": "heavy", "seeds": [920, 921]},
+    "heavy_2": {"text": "Raaah!", "style": "heavy", "seeds": [922, 923]},
+    "heavy_3": {"text": "Crush!", "style": "heavy", "seeds": [924, 925]},
+    "heavy_4": {"text": "Hmmph!", "style": "heavy", "seeds": [926, 927]},
+    "magic_1": {"text": "Go!", "style": "magic", "seeds": [928, 929]},
+    "magic_2": {"text": "Burst!", "style": "magic", "seeds": [930, 931]},
+    "magic_3": {"text": "Now!", "style": "magic", "seeds": [932, 933]},
+    "magic_4": {"text": "Shine!", "style": "magic", "seeds": [934, 935]},
+    "azure_hexagram": {"text": "Azure Hexagram!", "style": "special", "seeds": [980, 981]},
+    "cyclone_volley": {"text": "Cyclone Volley!", "style": "special", "seeds": [966, 967]},
+    "earth_splitter": {"text": "Earth Splitter!", "style": "special", "seeds": [974, 975]},
+    "falcon_rain": {"text": "Falcon Rain!", "style": "special", "seeds": [970, 971]},
+    "moon_ring": {"text": "Moon Ring!", "style": "special", "seeds": [972, 973]},
+    "sigil_chain": {"text": "Sigil Chain!", "style": "special", "seeds": [962, 963]},
+    "star_piercer": {"text": "Star Piercer!", "style": "special", "seeds": [976, 977]},
+    "star_seal": {"text": "Star Seal!", "style": "special", "seeds": [960, 961]},
+    "taichi_spin": {"text": "Taichi Spin!", "style": "special", "seeds": [964, 965]},
+    "thunder_call": {"text": "Thunder Call!", "style": "special", "seeds": [978, 979]},
+    "tiger_wind": {"text": "Tiger Wind!", "style": "special", "seeds": [968, 969]},
+    "sword_1": {"text": "Hah!", "style": "sword", "seeds": [900, 901]},
+    "sword_2": {"text": "Hyah!", "style": "sword", "seeds": [902, 903]},
+    "sword_3": {"text": "Haaah!", "style": "sword", "seeds": [904, 905]},
+    "sword_4": {"text": "Take this!", "style": "sword", "seeds": [906, 907]},
+    "sword_5": {"text": "Yaah!", "style": "sword", "seeds": [908, 909]}
+  }
+}

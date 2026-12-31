@@ -9,4 +9,13 @@ inline constexpr const char g_pszWalkSpeed[]  = "walkSpeed";    // metres a seco
 inline constexpr const char g_pszRunAfterMs[] = "runAfterMs";   // he runs after walking this long, if the way is still long
 }  // namespace field
 
+namespace town_model {   // town.json "models"
+inline constexpr const char g_pszSite[] = "site";   // a house being built
+inline constexpr float g_fSiteWide = 5.2f, g_fSiteHigh = 3.9f;   // metres, at scale 1: it is made as wide as the house's walls
+}  // namespace town_model
+
+namespace town_plot {   // town.json "plots"
+inline constexpr const char g_pszCastle[] = "castle";   // whose house is a ruin sleeps here
+}  // namespace town_plot
+
 }  // namespace toms

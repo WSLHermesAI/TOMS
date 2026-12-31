@@ -12,6 +12,7 @@
 #include "story_system.h"
 #include "text_keys.h"
 #include "title_screen.h"
+#include "town_view.h"
 #include "town_work.h"
 
 #include <json.hpp>
@@ -24,12 +25,14 @@ void cGame::f_StepBonds(int l_iDtMs) {
     }
     if ((m_oBondRun.m_iLookMs -= l_iDtMs) > 0) return;
     m_oBondRun.m_iLookMs = 250;
+    if (m_oRun.f_HasTrial()) return;   // (a developer's trial of the town: no friendship and no reward from houses that are not real)
     if (!m_oOverlays.f_MainOpen() || m_oTitle.f_IsOpen() || m_oCinema.f_On() || m_oOverlays.f_NewsOpen()) return;
     if (m_oWorkState.m_ePage != toms::eWorkPage::Board && m_oOverlays.f_OverMain()) return;   // (a talk, a shop, a job: after it)
     const toms::sBondStep l_oS = m_oWork.f_Bonds().f_Pending();
     if (l_oS.m_iWho < 0) return;
     m_oBondRun.m_iWho = l_oS.m_iWho;
     m_oBondRun.m_iStep = l_oS.m_iStep;
+    m_oTown.f_LookAgain();   // (the house that brought it stands in the scene)
     if (!f_StartScene(m_oWork.f_Bonds().f_Scene(l_oS), std::string())) f_GiveBond();   // (3D switched off: the reward without its scene)
 }
 

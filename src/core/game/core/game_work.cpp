@@ -2,7 +2,14 @@
 #include "game.h"
 
 #include "battle_state.h"
+#include "cinema_system.h"
+#include "event_bus.h"
 #include "field_keys.h"
+#include "game_events.h"
+#include "localization.h"
+#include "shop_state.h"
+#include "text_keys.h"
+#include "work_names.h"
 #include "game_art.h"
 #include "game_helpers.h"
 #include "game_ui_system.h"
@@ -32,11 +39,32 @@ void cGame::f_SetUpWork() {
     };
     l_oH.m_fnTowers = [this] { return m_oUi.f_TowerQuests(); };
     l_oH.m_fnPlaceOpen = [this](const std::string& l_strPlace) { const auto l_itP = m_oData.m_mapHubDefs.find(l_strPlace); return l_itP != m_oData.m_mapHubDefs.end() && m_oRun.f_Flag(l_itP->second.m_strUnlockFlag); };
+    l_oH.m_fnPlaceFlag = [this](const std::string& l_strPlace) { const auto l_itP = m_oData.m_mapHubDefs.find(l_strPlace); return l_itP == m_oData.m_mapHubDefs.end() ? std::string() : l_itP->second.m_strUnlockFlag; };
+    l_oH.m_fnStoreSells = [this](const std::string& l_strQuest) {
+        std::vector<std::string> l_vOut;
+        for (const sStoreItemDef& l_oD : m_oShop.m_vStoreItems) if (l_oD.m_strTown == l_strQuest) l_vOut.push_back(l_oD.m_strId);
+        return l_vOut;
+    };
+    l_oH.m_fnDeveloper = [this] { return m_oTower.m_bDeveloper; };
     m_oWork.f_SetHooks(std::move(l_oH));
+}
+
+void cGame::f_StepTownNews(int l_iDtMs) {
+    if ((m_oWorkState.m_iNewsMs -= l_iDtMs) > 0) return;
+    m_oWorkState.m_iNewsMs = 400;
+    if (!m_oTown.f_IsOpen() || m_oWorkState.f_On() || m_oOverlays.f_OverMain() || m_oOverlays.f_NewsOpen() || m_oCinema.f_On()) return;
+    if (!m_oScenario.m_jScenarioExpect.is_null() && !m_oRun.f_Flag(toms::run_flag::g_pszNewsInTest)) return;
+    const std::string l_strNews = m_oWork.f_News();
+    if (l_strNews.empty()) return;
+    m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::WORK_TEXT::g_pszNewsTitle), l_strNews});
+    m_oBus.f_Publish(toms::sProgressChanged{});
 }
 
 void cGame::f_StepWork(int l_iDtMs) {
     const bool l_bMain = m_oOverlays.f_MainOpen() && !m_oTitle.f_IsOpen();
+    m_oRun.f_UseTrial(l_bMain);   // (a developer's trial of the town: the tower plays the real story)
+    if (m_oTitle.f_IsOpen()) m_oRun.f_ClearTrial();
+    if (l_bMain) f_StepTownNews(l_iDtMs);
     if (m_oWorkState.f_On() && !l_bMain) m_oWork.f_Close();   // a climb began, back to the title
     if (!m_oWorkState.f_On()) {
         m_oJobView.f_Close();

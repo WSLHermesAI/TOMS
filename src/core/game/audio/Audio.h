@@ -29,6 +29,10 @@ struct sAudio : public cTrackable {
     // same length and beat as its first), so the change is one of sound, not of piece.
     void f_PlayMusic(const std::string& l_strKey, float l_fVolume, int l_iFadeInMs, bool l_bSamePlace = false);
     void f_StopMusic(int l_iFadeOutMs);
+    // A song: music played once, not round and round, from its start (docs/gameplay/52). f_SongOn: it is the music now, also when it
+    // has come to its end (f_MusicPlaying is false then); other music or f_StopMusic ends it.
+    void f_PlaySong(const std::string& l_strKey, float l_fVolume);
+    bool f_SongOn() const { return m_bSong && !m_strMusicKey.empty(); }
     // The music now: its share of the volume it was started with, and dull (only its low notes: the hero nearly beaten).
     // Asked every frame of a fight; a new track starts full and clear.
     void f_SetMusicMood(float l_fLevel, bool l_bDull);
@@ -57,6 +61,7 @@ private:
     std::string m_strMusicKey;
     float m_fMusicLevel = 1.0f;
     bool m_bMusicDull = false;
+    bool m_bSong = false;                    // f_PlaySong's: not repeated
     void* m_pMusic = nullptr;                // the track playing
     std::vector<void*> m_vFadingMusic;       // tracks fading out
     float m_fMaster = 1.0f;

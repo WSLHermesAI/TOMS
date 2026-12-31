@@ -82,6 +82,7 @@ struct sSkillPlaySpec {
 
 struct sSpecialMove {
     std::string m_strId, m_strName, m_strWeapon, m_strUse = toms::move_use::g_pszUltimate;   // use: ultimate, skill, guard
+    std::string m_strShout;            // "shout": the sound of the hero calling its name (docs/gameplay/42 §9.3)
     int m_iWeaponLevel = 1;            // "weaponLevel": it opens when the weapon is at this level (docs/gameplay/42 §8)
     sSkillPlaySpec m_oPlay;
     std::vector<sShowBeat> m_vDemo, m_vStep, m_vFinish;

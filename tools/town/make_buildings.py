@@ -43,6 +43,10 @@ LOOKS = {
     'farmhouse': {'source': 'farmhouse', 'glow': [LINES, PANES], 'strong': 2.2},
     'house_blue': {'source': 'house_blue', 'glow': [LINES, PANES], 'strong': 2.2},
     'ruin': {'source': 'ruin', 'glow': [], 'strong': 1.0, 'most': 1024},
+    'ruin_low': {'source': 'ruin_low', 'glow': [], 'strong': 1.0, 'most': 1024},
+    'ruin_tall': {'source': 'ruin_tall', 'glow': [], 'strong': 1.0, 'most': 1024},
+    'rubble': {'source': 'rubble', 'glow': [], 'strong': 1.0, 'most': 1024, 'small': True},   # small: many of them, the light copy everywhere
+    'site': {'source': 'site', 'glow': [], 'strong': 1.0, 'most': 1024},
     'fountain': {'source': 'fountain', 'glow': [(170, 200, 0.55, 0.80, 1.0)], 'strong': 2.0, 'most': 1024},
     'stall': {'source': 'stall', 'glow': [LINES], 'strong': 2.0, 'most': 1024},
     'cart': {'source': 'cart', 'glow': [], 'strong': 1.0, 'most': 1024},
@@ -122,7 +126,7 @@ def main():
         light(folder, words[1:])
     for name in words[1:] or LOOKS:
         look = LOOKS[name]
-        dress(name, folder / (look['source'] + '_24000.glb'), GAME / (name + '.glb'), look)
+        dress(name, folder / (look['source'] + ('_7000.glb' if look.get('small') else '_24000.glb')), GAME / (name + '.glb'), look)
         dress(name, folder / (look['source'] + '_7000.glb'), WEB / (name + '.glb'), look)
 
 

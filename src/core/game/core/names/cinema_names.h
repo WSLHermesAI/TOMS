@@ -21,6 +21,7 @@ inline constexpr const char g_pszPart[]       = "part";         // show, hide: o
 inline constexpr const char g_pszPlaces[]     = "places";       // uses
 inline constexpr const char g_pszShake[]      = "shake";        // camera: metres
 inline constexpr const char g_pszSide[]       = "side";         // camera: 1 or -1
+inline constexpr const char g_pszTilt[]       = "tilt";         // cast, "do": "tilt": [forward, sideways] degrees round his middle: [-90, 0] lies on the back, [0, 180] hangs upside down
 inline constexpr const char g_pszTile[]       = "tile";         // cast: where on the floor
 inline constexpr const char g_pszWatch[]      = "watch";        // fight: who stands by
 inline constexpr const char g_pszWords[]      = "words";
@@ -61,7 +62,8 @@ inline constexpr const char g_pszPut[]  = "put";    // there at once
 inline constexpr const char g_pszShow[] = "show";
 inline constexpr const char g_pszHide[] = "hide";
 inline constexpr const char g_pszSign[] = "sign";   // a sign over the head
-inline constexpr const char* const g_arrAll[] = {g_pszClip, g_pszWalk, g_pszRun, g_pszFace, g_pszPut, g_pszShow, g_pszHide, g_pszSign};
+inline constexpr const char g_pszTilt[] = "tilt";   // turned round his middle, in "ms"
+inline constexpr const char* const g_arrAll[] = {g_pszClip, g_pszWalk, g_pszRun, g_pszFace, g_pszPut, g_pszShow, g_pszHide, g_pszSign, g_pszTilt};
 }  // namespace cinema_do
 
 namespace cinema_word {

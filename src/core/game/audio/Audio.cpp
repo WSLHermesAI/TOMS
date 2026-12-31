@@ -224,6 +224,7 @@ void sAudio::f_ReapMusic(bool l_bAll) {
 
 void sAudio::f_StopMusic(int l_iFadeOutMs) {
     m_strMusicKey.clear();
+    m_bSong = false;
     m_bMusicWaiting = false;
     if (!m_pMusic) return;
     sMusicTrack* l_pT = (sMusicTrack*)m_pMusic;
@@ -278,6 +279,13 @@ void sAudio::f_PlayMusic(const std::string& l_strKey, float l_fVolume, int l_iFa
     if (l_iFadeInMs > 0) ma_sound_set_fade_in_milliseconds(&l_pT->m_oSound, 0.0f, 1.0f, (ma_uint64)l_iFadeInMs);
     ma_sound_start(&l_pT->m_oSound);
     m_pMusic = l_pT;
+}
+
+void sAudio::f_PlaySong(const std::string& l_strKey, float l_fVolume) {
+    f_StopMusic(400);
+    f_PlayMusic(l_strKey, l_fVolume, 0);
+    m_bSong = true;
+    if (m_pMusic) ma_sound_set_looping(&((sMusicTrack*)m_pMusic)->m_oSound, MA_FALSE);
 }
 
 void sAudio::f_SetMusicMood(float l_fLevel, bool l_bDull) {

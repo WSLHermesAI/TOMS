@@ -107,7 +107,10 @@ bool cGameSession::f_ReadKeys(const sInputState& l_oRaw, int l_iDtMs) {
         l_oG.f_TownHold(0, 0, 0);
         l_oWork.f_Steer((l_oIn.f_IsDown(eKey::Right) || l_oIn.f_IsDown(eKey::D) ? 1 : 0) - (l_oIn.f_IsDown(eKey::Left) || l_oIn.f_IsDown(eKey::A) ? 1 : 0));
         l_oWork.f_Move((l_oK.m_bRight ? 1 : 0) - (l_oK.m_bLeft ? 1 : 0), (l_oK.m_bDown ? 1 : 0) - (l_oK.m_bUp ? 1 : 0));
+        l_oWork.f_Tilt(l_oRaw.m_bHasTilt, l_oRaw.m_fTilt);
         if (l_oK.m_bEnter || l_oK.m_bSpace) l_oWork.f_Confirm();
+        l_oWork.f_HoldKey(l_oIn.f_IsDown(eKey::Enter) || l_oIn.f_IsDown(eKey::Space));
+        for (int l_iK = 0; l_iK < 3; l_iK++) if (f_KeyPressed(l_oIn, (eKey)((int)eKey::Num1 + l_iK))) l_oWork.f_ChooseLevel(l_iK + 1);
         if (l_oK.m_bEsc) l_oWork.f_Back();
     } else if (!l_oG.f_TitleOpen() && !l_oG.f_FileGateOn() && !l_oG.f_Replaying() && !l_oG.f_TunePaused() && !l_oG.f_AutoPaused()) {
         f_KeysMenus(l_oIn, l_oK);

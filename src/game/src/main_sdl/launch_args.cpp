@@ -61,6 +61,15 @@ void f_ParseWheels(const std::string& l_strList, sArgs& l_oA) {
     }
 }
 
+void f_ParseTilts(const std::string& l_strList, sArgs& l_oA) {
+    for (size_t l_nPos = 0; l_nPos < l_strList.size();) {
+        const size_t l_nEnd = std::min(l_strList.find(',', l_nPos), l_strList.size());
+        float l_fD = 0; int l_iF = 0;
+        if (std::sscanf(l_strList.substr(l_nPos, l_nEnd - l_nPos).c_str(), "%f@%d", &l_fD, &l_iF) == 2) l_oA.m_vTilts.push_back({l_fD, l_iF});
+        l_nPos = l_nEnd + 1;
+    }
+}
+
 sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
     sArgs l_oA;
     auto l_fnValue = [](const std::string& l_strArg, const char* l_pszPrefix) -> const char* {
@@ -79,6 +88,7 @@ sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
         else if (const char* l_pszV = l_fnValue(l_strS, "--keys=")) f_ParseKeys(l_pszV, l_oA);
         else if (const char* l_pszV = l_fnValue(l_strS, "--clicks=")) f_ParseClicks(l_pszV, l_oA);
         else if (const char* l_pszV = l_fnValue(l_strS, "--wheel=")) f_ParseWheels(l_pszV, l_oA);
+        else if (const char* l_pszV = l_fnValue(l_strS, "--tilt=")) f_ParseTilts(l_pszV, l_oA);
         else if (const char* l_pszV = l_fnValue(l_strS, "--drag=")) f_ParseDrags(l_pszV, l_oA);
         else if (const char* l_pszV = l_fnValue(l_strS, "--fixed-dt=")) l_oA.m_iFixedDtMs = std::atoi(l_pszV);
         else if (const char* l_pszV = l_fnValue(l_strS, "--anim=")) l_oA.m_strAnim = l_pszV;

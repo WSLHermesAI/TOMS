@@ -1,0 +1,241 @@
+{
+ "id": "c6_rescue_children",
+ "title": {"zh_TW": "水晶搖籃", "en": "The Crystal Cradles"},
+ "place": "crystal",
+ "cast": {
+  "leo": {"actor": "@hero", "at": "door", "face": "k1", "height": 1.7, "name": {"zh_TW": "里歐", "en": "Leo"}, "color": "#9fd4ff", "hidden": true},
+  "kai": {"actor": "folk_kai", "at": "door_k", "face": "k1", "height": 1.72, "name": {"zh_TW": "凱", "en": "Kai"}, "color": "#ffb27a", "hidden": true},
+  "c1": {"actor": "prop_cradle", "at": "b1", "height": 0.4, "face": "front"},
+  "c2": {"actor": "prop_cradle", "at": "b2", "height": 0.4, "face": "front"},
+  "c3": {"actor": "prop_cradle", "at": "b3", "height": 0.4, "face": "front"},
+  "k1": {"actor": "folk_children", "at": "l1", "face": "east", "height": 1.0, "name": "npc.children.name", "color": "#fff0a8", "tilt": [-90, 0]},
+  "k2": {"actor": "folk_village_boy", "at": "l2", "face": "east", "height": 1.05, "name": {"zh_TW": "男孩", "en": "A boy"}, "color": "#b8e8ff", "tilt": [-90, 0]},
+  "k3": {"actor": "folk_children", "at": "l3", "face": "east", "height": 1.1, "name": {"zh_TW": "女孩", "en": "A girl"}, "color": "#ffd1e8", "tilt": [-90, 0]}
+ },
+ "marks": {"b1": [0.2, 0, -1.2], "b2": [2.3, 0, -1.9], "b3": [-1.9, 0, -2.0], "l1": [0.2, -0.22, -1.2], "l2": [2.3, -0.24, -1.9], "l3": [-1.9, -0.26, -2.0], "east": [30, 0, -1.5], "front": [0.2, 0, 5], "door": [-3.4, 0, 3.4], "door_k": [-2.7, 0, 3.9], "near": [1.2, 0, -0.1], "near_k": [2.75, 0, 0.3], "f1": [0.2, -0.38, -1.2], "f2": [2.3, -0.4, -1.9], "f3": [-1.9, -0.42, -2.0], "u1": [0.05, 0, -0.35], "u2": [2.0, 0, -0.9], "u3": [-0.75, 0, -0.6], "home": [-3.8, 0, 4.4], "home2": [-3.0, 0, 4.6], "mid": [0.2, 0, -0.4]},
+ "steps": [
+  {
+   "id": "hall",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["k1", "k2", "k3"], "cut": true, "deg": 24, "ms": 6500, "dist": 1.1},
+    {"at": 3300, "shot": "wide", "of": ["leo", "kai", "k1"], "cut": true, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 3200, "who": "leo", "do": "show"},
+    {"at": 3200, "who": "kai", "do": "show"},
+    {"at": 3200, "who": "leo", "do": "walk", "to": "near", "speed": 1.5},
+    {"at": 3300, "who": "kai", "do": "walk", "to": "near_k", "speed": 1.5}
+   ],
+   "words": [
+    {"at": 400, "text": {"zh_TW": "（大廳裡排滿了水晶搖籃。每一個裡面，都睡著一個孩子。）", "en": "(The hall is lined with crystal cradles. In each one sleeps a child.)"}},
+    {"at": 3500, "who": "leo", "text": {"zh_TW": "……是名冊上的孩子。", "en": "...The children from the ledger."}}
+   ],
+   "sounds": [
+    {"at": 0, "music": "music.battle_crystal", "volume": 0.2, "ms": 2500},
+    {"at": 3300, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 3750, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 4200, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 4650, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 5100, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 60, "do": "fade", "to": 0, "ms": 700}]
+  },
+  {
+   "id": "breath",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "two", "of": ["kai", "k1"], "cut": true, "dist": 1.0},
+    {"at": 2400, "shot": "orbit", "of": ["c1", "c2"], "cut": true, "deg": 14, "ms": 6000, "dist": 0.9}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "near"},
+    {"at": 0, "who": "kai", "do": "put", "to": "near_k"},
+    {"at": 0, "who": "leo", "do": "face", "to": "k1"},
+    {"at": 0, "who": "kai", "do": "face", "to": "k1"},
+    {"at": 100, "who": "kai", "do": "clip", "clip": "look"}
+   ],
+   "words": [{"at": 300, "who": "kai", "text": {"zh_TW": "（很輕）他們還在呼吸。", "en": "(very softly) They're still breathing."}}],
+   "sounds": [{"at": 2500, "sound": "sfx.heartbeat", "volume": 0.5}, {"at": 3600, "sound": "sfx.heartbeat", "volume": 0.5}]
+  },
+  {
+   "id": "how",
+   "end": "choice",
+   "again": true,
+   "camera": [{"at": 0, "shot": "shoulder", "of": ["k1", "leo"], "cut": true}],
+   "actors": [{"at": 0, "who": "leo", "do": "put", "to": "near"}, {"at": 0, "who": "leo", "do": "face", "to": "k1"}],
+   "words": [{"at": 100, "who": "leo", "text": {"zh_TW": "要怎麼叫醒他們？", "en": "How do we wake them?"}}],
+   "choices": [
+    {"label": {"zh_TW": "（輕輕地敲碎水晶）", "en": "(Break the crystal, gently)"}, "next": "tap"},
+    {"label": {"zh_TW": "「早安！吃早餐了！」", "en": "\"Good morning! Breakfast!\""}, "next": "shout"}
+   ]
+  },
+  {
+   "id": "shout",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "wide", "of": ["kai", "leo", "k1"], "cut": true, "dist": 1.0}],
+   "actors": [
+    {"at": 0, "who": "kai", "do": "clip", "clip": "look"},
+    {"at": 0, "who": "kai", "do": "face", "to": "leo"},
+    {"at": 300, "who": "kai", "do": "sign", "sign": "？！", "ms": 1500},
+    {"at": 1400, "who": "k1", "do": "sign", "sign": "……", "ms": 1500}
+   ],
+   "words": [
+    {"at": 200, "who": "k1", "text": {"zh_TW": "（夢話）……鬆餅……兩個……", "en": "(asleep) ...Pancakes... two..."}},
+    {"at": 2400, "who": "kai", "text": {"zh_TW": "差一點就成功了。……用敲的吧。", "en": "That nearly worked. ...Let's try tapping."}}
+   ]
+  },
+  {
+   "id": "tap",
+   "end": "play",
+   "camera": [{"at": 0, "shot": "wide", "of": ["leo", "c1"], "cut": true, "dist": 0.95}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "near"},
+    {"at": 0, "who": "leo", "do": "face", "to": "k1"},
+    {"at": 100, "who": "leo", "do": "clip", "clip": "charge"}
+   ],
+   "words": [{"at": 0, "text": {"zh_TW": "輕輕地……對準裂縫……", "en": "Gently... right on the crack..."}}],
+   "sounds": [{"at": 200, "sound": "sfx.heartbeat", "volume": 0.6}],
+   "play": {"ms": 1800, "from": 0.45, "to": 0.82},
+   "good": {"next": "ring"},
+   "late": {"next": "clunk"}
+  },
+  {
+   "id": "ring",
+   "end": "time",
+   "ms": 2800,
+   "next": "wake",
+   "camera": [{"at": 0, "shot": "wide", "of": ["k1", "k2", "k3"], "cut": true, "dist": 1.0}, {"at": 350, "shake": 0.04, "ms": 300}],
+   "actors": [
+    {"at": 400, "who": "c1", "do": "hide"},
+    {"at": 450, "who": "k1", "do": "walk", "to": "f1", "speed": 0.5},
+    {"at": 700, "who": "c3", "do": "hide"},
+    {"at": 750, "who": "k3", "do": "walk", "to": "f3", "speed": 0.5},
+    {"at": 1000, "who": "c2", "do": "hide"},
+    {"at": 1050, "who": "k2", "do": "walk", "to": "f2", "speed": 0.5}
+   ],
+   "words": [{"at": 400, "text": {"zh_TW": "（叮——。一個一個，水晶像雪一樣散開了。）", "en": "(Ting. One after another, the crystals fall away like snow.)"}}],
+   "sounds": [
+    {"at": 300, "sound": "sfx.hit_crystal_1", "volume": 0.8},
+    {"at": 700, "sound": "sfx.hit_crystal_2", "volume": 0.7},
+    {"at": 1000, "sound": "sfx.hit_crystal_3", "volume": 0.7}
+   ],
+   "effects": [{"at": 380, "fx": "mat_crystal", "on": "k1"}, {"at": 700, "fx": "mat_crystal", "on": "k3"}, {"at": 1000, "fx": "mat_crystal", "on": "k2"}]
+  },
+  {
+   "id": "clunk",
+   "end": "time",
+   "ms": 2800,
+   "camera": [{"at": 0, "shot": "wide", "of": ["k1", "k2", "k3"], "cut": true, "dist": 1.0}, {"at": 350, "shake": 0.1, "ms": 400}],
+   "actors": [
+    {"at": 500, "who": "c1", "do": "hide"},
+    {"at": 500, "who": "leo", "do": "sign", "sign": "！", "ms": 1000},
+    {"at": 550, "who": "k1", "do": "walk", "to": "f1", "speed": 0.9},
+    {"at": 700, "who": "c3", "do": "hide"},
+    {"at": 750, "who": "k3", "do": "walk", "to": "f3", "speed": 0.9},
+    {"at": 900, "who": "c2", "do": "hide"},
+    {"at": 950, "who": "k2", "do": "walk", "to": "f2", "speed": 0.9}
+   ],
+   "words": [{"at": 400, "who": "leo", "text": {"zh_TW": "啊，太大力了！……還好，都沒事。", "en": "Oops, too hard! ...Phew. They're all fine."}}],
+   "sounds": [
+    {"at": 300, "sound": "sfx.hit_crystal_3", "volume": 1.0},
+    {"at": 500, "sound": "sfx.hit_crystal_2", "volume": 1.0},
+    {"at": 800, "sound": "sfx.hit_crystal_1", "volume": 1.0}
+   ],
+   "effects": [{"at": 380, "fx": "mat_crystal", "on": "k1"}, {"at": 700, "fx": "mat_crystal", "on": "k3"}, {"at": 900, "fx": "mat_crystal", "on": "k2"}]
+  },
+  {
+   "id": "wake",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["k1", "k2", "k3"], "cut": true, "dist": 0.95},
+    {"at": 3400, "shot": "two", "of": ["k1", "leo"], "cut": true, "dist": 0.95}
+   ],
+   "actors": [
+    {"at": 0, "who": "c1", "do": "hide", "ms": 0},
+    {"at": 0, "who": "c2", "do": "hide", "ms": 0},
+    {"at": 0, "who": "c3", "do": "hide", "ms": 0},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 500, "who": "k1", "do": "tilt", "tilt": [0, 0], "ms": 700},
+    {"at": 1000, "who": "k2", "do": "tilt", "tilt": [0, 0], "ms": 700},
+    {"at": 1300, "who": "k1", "do": "walk", "to": "u1", "speed": 0.9},
+    {"at": 1500, "who": "k3", "do": "tilt", "tilt": [0, 0], "ms": 700},
+    {"at": 1800, "who": "k2", "do": "walk", "to": "u2", "speed": 0.9},
+    {"at": 2300, "who": "k1", "do": "clip", "clip": "look"},
+    {"at": 2300, "who": "k3", "do": "walk", "to": "u3", "speed": 0.9},
+    {"at": 2600, "who": "k2", "do": "clip", "clip": "look"},
+    {"at": 2900, "who": "k3", "do": "clip", "clip": "look"},
+    {"at": 3300, "who": "k1", "do": "face", "to": "leo"},
+    {"at": 3400, "who": "k1", "do": "clip", "clip": "talk"},
+    {"at": 3400, "who": "leo", "do": "face", "to": "k1"}
+   ],
+   "words": [
+    {"at": 500, "text": {"zh_TW": "（孩子們揉著眼睛坐了起來。）", "en": "(The children sit up, rubbing their eyes.)"}},
+    {"at": 3500, "who": "k1", "text": {"zh_TW": "哥哥，你是來帶我們回家的嗎？", "en": "Big brother, have you come to take us home?"}}
+   ],
+   "sounds": [{"at": 0, "music": "music.theme_song", "volume": 0.35, "ms": 2500}]
+  },
+  {
+   "id": "yes",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "close", "of": ["leo"], "cut": true, "side": -1, "dist": 1.2},
+    {"at": 2400, "shot": "close", "of": ["kai"], "cut": true, "side": 1, "dist": 1.2}
+   ],
+   "actors": [
+    {"at": 0, "who": "k1", "do": "clip", "clip": "idle"},
+    {"at": 500, "who": "k2", "do": "clip", "clip": "cheer"},
+    {"at": 600, "who": "k3", "do": "clip", "clip": "hop"},
+    {"at": 2400, "who": "kai", "do": "clip", "clip": "idle"},
+    {"at": 2500, "who": "kai", "do": "clip", "clip": "nod"}
+   ],
+   "words": [
+    {"at": 200, "who": "leo", "text": {"zh_TW": "對。米菈在村子裡等你們。", "en": "Yes. Mira's waiting for you in the village."}},
+    {"at": 2500, "who": "kai", "text": {"zh_TW": "她會教你們用湯匙挖牆。拜託別學。", "en": "She'll teach you to dig walls with a spoon. Please don't learn."}}
+   ],
+   "story": [
+    {"at": 200, "type": "rescue", "npc": "children"},
+    {"at": 210, "type": "addCounter", "counter": "mercy", "delta": 1},
+    {"at": 220, "type": "setFlag", "flag": "c6.children"}
+   ]
+  },
+  {
+   "id": "home",
+   "end": "time",
+   "ms": 4300,
+   "camera": [{"at": 0, "shot": "wide", "of": ["k1", "k2", "k3", "leo"], "ms": 900, "dist": 1.25}],
+   "actors": [
+    {"at": 0, "who": "k1", "do": "clip", "clip": "cheer"},
+    {"at": 900, "who": "k2", "do": "run", "to": "home", "speed": 2.4},
+    {"at": 1000, "who": "leo", "do": "face", "to": "home"},
+    {"at": 1000, "who": "kai", "do": "face", "to": "home"},
+    {"at": 1100, "who": "k3", "do": "run", "to": "home2", "speed": 2.3},
+    {"at": 1500, "who": "k1", "do": "run", "to": "home", "speed": 2.3},
+    {"at": 1700, "who": "kai", "do": "clip", "clip": "wave"}
+   ],
+   "words": [{"at": 100, "who": "k2", "text": {"zh_TW": "最後到的人要洗碗！", "en": "Last one home does the dishes!"}}],
+   "sounds": [
+    {"at": 1000, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1220, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1440, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1660, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1880, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2100, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2320, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2540, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2760, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2980, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 3700, "do": "fade", "to": 1, "ms": 600}]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_children", "folk_kai", "folk_village_boy", "prop_cradle"],
+  "places": ["crystal"],
+  "effects": ["mat_crystal"],
+  "sounds": ["sfx.heartbeat", "sfx.hit_crystal_1", "sfx.hit_crystal_2", "sfx.hit_crystal_3", "sfx.walk"],
+  "music": ["music.battle_crystal", "music.theme_song"],
+  "monsters": []
+ }
+}

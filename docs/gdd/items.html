@@ -43,7 +43,7 @@
 <thead><tr><th><span class="en">Kind</span><span class="zh">種類</span></th><th><span class="en">Count</span><span class="zh">數量</span></th></tr></thead>
 <tbody>
 <tr><td>armor</td><td>3</td></tr>
-<tr><td>consumable</td><td>10</td></tr>
+<tr><td>consumable</td><td>15</td></tr>
 <tr><td>junk</td><td>4</td></tr>
 <tr><td>key</td><td>3</td></tr>
 <tr><td>material</td><td>7</td></tr>
@@ -92,6 +92,11 @@
 <tbody>
 <tr><td><span id="i_coin"></span><img class="icon" src="../../art_raw/sprites/coin.png" alt=""></td><td><span class="en">Gold Coin</span><span class="zh">金幣</span></td><td><span class="en">A gold coin. Added to your gold when picked up.</span><span class="zh">一枚金幣。撿到時立刻加進金幣。</span></td><td>gold +10</td><td>10</td></tr>
 <tr><td><span id="i_exp_up"></span><img class="icon" src="../../art_raw/sprites/exp_up.png" alt=""></td><td><span class="en">Experience Crystal</span><span class="zh">經驗水晶</span></td><td><span class="en">Absorb it to gain a large amount of experience, enough to level up.</span><span class="zh">吸收後獲得大量經驗，足以讓你升級。</span></td><td>exp +100</td><td>40</td></tr>
+<tr><td><span id="i_food_cheese"></span><img class="icon" src="../../art_raw/sprites/item_cheese_wheel.png" alt=""></td><td><span class="en">West House Cheese</span><span class="zh">西屋乳酪</span></td><td><span class="en">Rich and creamy. Restores 100 HP.</span><span class="zh">又香又濃，恢復 100 點生命。</span></td><td>hp +100</td><td>9</td></tr>
+<tr><td><span id="i_food_fruit_pie"></span><img class="icon" src="../../art_raw/sprites/item_red_apple.png" alt=""></td><td><span class="en">Mother&#x27;s Fruit Pie</span><span class="zh">媽媽的水果派</span></td><td><span class="en">It tastes of home. Restores 120 HP and 60 MP.</span><span class="zh">家的味道，恢復 120 點生命和 60 點魔力。</span></td><td>hp +120, mp +60</td><td>20</td></tr>
+<tr><td><span id="i_food_herb_tea"></span><img class="icon" src="../../art_raw/sprites/item_mushroom_basket.png" alt=""></td><td><span class="en">Herb Tea</span><span class="zh">藥草茶</span></td><td><span class="en">Restores 50 HP and 30 MP.</span><span class="zh">恢復 50 點生命和 30 點魔力。</span></td><td>hp +50, mp +30</td><td>8</td></tr>
+<tr><td><span id="i_food_honey_bread"></span><img class="icon" src="../../art_raw/sprites/item_bread_loaf.png" alt=""></td><td><span class="en">Honey Bread</span><span class="zh">蜂蜜麵包</span></td><td><span class="en">Hot from the oven. Restores 60 HP.</span><span class="zh">剛出爐的熱麵包，恢復 60 點生命。</span></td><td>hp +60</td><td>4</td></tr>
+<tr><td><span id="i_food_stew"></span><img class="icon" src="../../art_raw/sprites/item_wine_bottle.png" alt=""></td><td><span class="en">Inn Stew</span><span class="zh">旅店燉肉</span></td><td><span class="en">A big hot bowl. Restores 150 HP.</span><span class="zh">熱騰騰的一大碗，恢復 150 點生命。</span></td><td>hp +150</td><td>14</td></tr>
 <tr><td><span id="i_gem_atk"></span><img class="icon" src="../../art_raw/sprites/gem_atk.png" alt=""></td><td><span class="en">Attack Gem</span><span class="zh">攻擊寶石</span></td><td><span class="en">Permanently increases Attack when socketed.</span><span class="zh">鑲嵌後永久提升攻擊力。</span></td><td>atk +6</td><td>30</td></tr>
 <tr><td><span id="i_gem_def"></span><img class="icon" src="../../art_raw/sprites/gem_def.png" alt=""></td><td><span class="en">Defense Gem</span><span class="zh">防禦寶石</span></td><td><span class="en">Permanently increases Defense when socketed.</span><span class="zh">鑲嵌後永久提升防禦力。</span></td><td>def +5</td><td>30</td></tr>
 <tr><td><span id="i_potion_blue"></span><img class="icon" src="../../art_raw/sprites/potion_blue.png" alt=""></td><td><span class="en">Blue Health Potion</span><span class="zh">藍血瓶</span></td><td><span class="en">Instantly restores 80 HP.</span><span class="zh">立即恢復 80 點生命。</span></td><td>hp +80</td><td>6</td></tr>
@@ -244,6 +249,20 @@
 <tr><td><a href="items.html#i_chest_key_silver"><span class="en">Silver Chest Key</span><span class="zh">銀寶箱鑰匙</span></a></td><td>1200</td><td>1</td><td></td></tr>
 <tr><td><a href="items.html#i_chest_key_gold"><span class="en">Gold Chest Key</span><span class="zh">金寶箱鑰匙</span></a></td><td>2000</td><td>1</td><td></td></tr>
 <tr><td><a href="items.html#i_chest_key_diamond"><span class="en">Diamond Chest Key</span><span class="zh">鑽石寶箱鑰匙</span></a></td><td>3000</td><td>1</td><td></td></tr>
+<tr><td><a href="items.html#i_food_honey_bread"><span class="en">Honey Bread</span><span class="zh">蜂蜜麵包</span></a></td><td>4</td><td>1</td><td></td></tr>
+<tr><td><a href="items.html#i_potion_blue"><span class="en">Blue Health Potion</span><span class="zh">藍血瓶</span></a></td><td>6</td><td>2</td><td></td></tr>
+<tr><td><a href="items.html#i_food_herb_tea"><span class="en">Herb Tea</span><span class="zh">藥草茶</span></a></td><td>8</td><td>1</td><td></td></tr>
+<tr><td><a href="items.html#i_exp_up"><span class="en">Experience Crystal</span><span class="zh">經驗水晶</span></a></td><td>40</td><td>2</td><td></td></tr>
+<tr><td><a href="items.html#i_food_cheese"><span class="en">West House Cheese</span><span class="zh">西屋乳酪</span></a></td><td>9</td><td>1</td><td></td></tr>
+<tr><td><a href="items.html#i_food_stew"><span class="en">Inn Stew</span><span class="zh">旅店燉肉</span></a></td><td>14</td><td>1</td><td></td></tr>
+<tr><td><a href="items.html#i_food_fruit_pie"><span class="en">Mother&#x27;s Fruit Pie</span><span class="zh">媽媽的水果派</span></a></td><td>20</td><td>1</td><td></td></tr>
+<tr><td><a href="items.html#i_gem_def"><span class="en">Defense Gem</span><span class="zh">防禦寶石</span></a></td><td>30</td><td>2</td><td></td></tr>
+<tr><td><a href="items.html#i_mat_iron_ore"><span class="en">Iron Ore</span><span class="zh">鐵礦石</span></a></td><td>40</td><td>1</td><td></td></tr>
+<tr><td><a href="items.html#i_mat_steel_ingot"><span class="en">Steel Ingot</span><span class="zh">精鋼錠</span></a></td><td>120</td><td>1</td><td></td></tr>
+<tr><td><a href="items.html#i_mat_mana_shard"><span class="en">Mana Shard</span><span class="zh">魔力碎片</span></a></td><td>40</td><td>1</td><td></td></tr>
+<tr><td><a href="items.html#i_mat_bowstring"><span class="en">Bowstring</span><span class="zh">弓弦</span></a></td><td>40</td><td>1</td><td></td></tr>
+<tr><td><a href="items.html#i_mat_eagle_feather"><span class="en">Eagle Feather</span><span class="zh">鷹羽</span></a></td><td>120</td><td>1</td><td></td></tr>
+<tr><td><a href="items.html#i_mat_star_dust"><span class="en">Star Dust</span><span class="zh">星塵</span></a></td><td>120</td><td>1</td><td></td></tr>
 </tbody></table></div>
 <h2 id="forge"><span class="en">The smith and the forge</span><span class="zh">鐵匠與鍛造</span></h2>
 <div class="tw"><table class="">

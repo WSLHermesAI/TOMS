@@ -5,6 +5,7 @@
   "chat": {
     "lines": [
       {
+        "scene": "ch04/c4_rescue_archer",
         "dialogue": "c4_archer",
         "requires": {
           "not": {

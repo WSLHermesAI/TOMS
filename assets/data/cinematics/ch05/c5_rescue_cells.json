@@ -1,0 +1,341 @@
+{
+ "id": "c5_rescue_cells",
+ "title": {"zh_TW": "牢門打開的時候", "en": "When the Cell Door Opened"},
+ "place": "ruins",
+ "cast": {
+  "leo": {"actor": "@hero", "at": "door", "face": "miller", "height": 1.7, "name": {"zh_TW": "里歐", "en": "Leo"}, "color": "#9fd4ff", "hidden": true},
+  "kai": {"actor": "folk_kai", "at": "door_k", "face": "miller", "height": 1.72, "name": {"zh_TW": "凱", "en": "Kai"}, "color": "#ffb27a", "hidden": true},
+  "miller": {"actor": "folk_miller", "at": "a", "face": "door", "height": 1.65, "name": "npc.miller.name", "color": "#ffe0a8"},
+  "weaver": {"actor": "folk_weaver", "at": "b", "face": "door", "height": 1.6, "name": "npc.weaver.name", "color": "#ffb3d9"},
+  "fisherman": {"actor": "folk_fisherman", "at": "d", "face": "door", "height": 1.65, "name": "npc.fisherman.name", "color": "#9fe0ff"},
+  "tailor": {"actor": "folk_tailor", "at": "e", "face": "door", "height": 1.62, "name": "npc.tailor.name", "color": "#d3c4ff"},
+  "guard1": {"actor": "mon_skull_knight", "at": "g1_far", "face": "leo", "height": 1.75, "color": "#ff9c86", "hidden": true},
+  "guard2": {"actor": "mon_skeleton", "at": "g2_far", "face": "leo", "height": 1.6, "color": "#ff9c86", "hidden": true},
+  "king": {"actor": "slime_knight", "at": "k_far", "face": "guard1", "height": 1.15, "color": "#a8ff9c", "hidden": true, "name": {"zh_TW": "晃晃爵士", "en": "Sir Wobbles"}},
+  "s1": {"actor": "mon_slime", "at": "s1_far", "face": "guard1", "height": 0.7, "color": "#ff9c86", "hidden": true},
+  "s2": {"actor": "mon_slime", "at": "s2_far", "face": "guard2", "height": 0.6, "color": "#ff9c86", "hidden": true},
+  "s3": {"actor": "mon_slime", "at": "s3_far", "face": "guard2", "height": 0.75, "color": "#ff9c86", "hidden": true}
+ },
+ "marks": {"a": [1.5, 0, -0.7], "b": [2.35, 0, -1.3], "d": [1.0, 0, -1.7], "e": [2.0, 0, -2.1], "door": [-3.4, 0, 3.2], "door_k": [-3.9, 0, 2.4], "near": [0.3, 0, 0.1], "near_k": [-0.75, 0, -0.5], "g1_far": [-5.2, 0, -2.6], "g2_far": [-5.6, 0, -1.2], "g1": [-2.6, 0, -1.7], "g2": [-2.9, 0, -0.3], "turn": [-0.5, 0, 0.2], "turn_k": [-0.6, 0, -1.0], "bow": [0.7, 0, 1.3], "bow_to": [0.3, 0, 6], "k_far": [-0.4, 0, 3.9], "king_at": [-1.4, 0, 0.7], "s1_far": [-1.8, 0, 4.1], "s2_far": [-3.0, 0, 3.9], "s3_far": [0.6, 0, 4.0], "s1_at": [-2.1, 0, -1.0], "s2_at": [-2.35, 0, 0.25], "s3_at": [-3.2, 0, -1.0], "home": [-3.8, 0, 4.3], "home2": [-3.2, 0, 4.6]},
+ "steps": [
+  {
+   "id": "open",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["miller", "weaver", "fisherman", "tailor"], "cut": true, "dist": 1.0},
+    {"at": 2300, "shot": "wide", "of": ["leo", "miller", "kai"], "cut": true, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "miller", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "miller", "do": "face", "to": "door"},
+    {"at": 0, "who": "weaver", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "weaver", "do": "face", "to": "door"},
+    {"at": 0, "who": "fisherman", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "fisherman", "do": "face", "to": "door"},
+    {"at": 0, "who": "tailor", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "tailor", "do": "face", "to": "door"},
+    {"at": 0, "who": "leo", "do": "show"},
+    {"at": 0, "who": "kai", "do": "show"},
+    {"at": 300, "who": "leo", "do": "run", "to": "near"},
+    {"at": 400, "who": "kai", "do": "run", "to": "near_k"},
+    {"at": 1000, "who": "miller", "do": "clip", "clip": "look"},
+    {"at": 1300, "who": "miller", "do": "sign", "sign": "！", "ms": 1200},
+    {"at": 1500, "who": "weaver", "do": "sign", "sign": "！", "ms": 1200},
+    {"at": 2300, "who": "weaver", "do": "clip", "clip": "hop"},
+    {"at": 2300, "who": "leo", "do": "face", "to": "miller"},
+    {"at": 2400, "who": "tailor", "do": "clip", "clip": "cheer"}
+   ],
+   "words": [
+    {"at": 400, "text": {"zh_TW": "（門鎖掉在地上。黑暗裡，好幾雙眼睛看過來。）", "en": "(The lock hits the floor. In the dark, many eyes look up.)"}},
+    {"at": 2400, "who": "miller", "text": {"zh_TW": "里歐！？是里歐！", "en": "Leo!? It's Leo!"}}
+   ],
+   "sounds": [
+    {"at": 0, "music": "music.stage_walk", "volume": 0.4, "ms": 1500},
+    {"at": 200, "sound": "sfx.hit_metal_1", "volume": 0.8},
+    {"at": 400, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 730, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1060, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1390, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1720, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 60, "do": "fade", "to": 0, "ms": 700}]
+  },
+  {
+   "id": "crowd",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "close", "of": ["weaver"], "cut": true, "side": 1, "dist": 1.3},
+    {"at": 2300, "shot": "wide", "of": ["fisherman", "miller"], "cut": true, "dist": 0.8, "turn": 25}
+   ],
+   "actors": [
+    {"at": 0, "who": "miller", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "miller", "do": "face", "to": "leo"},
+    {"at": 0, "who": "weaver", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "weaver", "do": "face", "to": "leo"},
+    {"at": 0, "who": "fisherman", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "fisherman", "do": "face", "to": "leo"},
+    {"at": 0, "who": "tailor", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "tailor", "do": "face", "to": "leo"},
+    {"at": 0, "who": "weaver", "do": "clip", "clip": "talk"},
+    {"at": 2300, "who": "fisherman", "do": "clip", "clip": "talk"}
+   ],
+   "words": [
+    {"at": 200, "who": "weaver", "text": {"zh_TW": "你長高了！褲子都短了！回去我幫你改！", "en": "You've grown! Look at those trousers! I'll let them down for you!"}},
+    {"at": 2300, "who": "fisherman", "text": {"zh_TW": "噓！守衛聽得見……", "en": "Shh! The guards will hear..."}}
+   ]
+  },
+  {
+   "id": "guards",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "follow", "of": ["guard1"], "cut": true, "dist": 1.6},
+    {"at": 2500, "shot": "wide", "of": ["guard1", "guard2", "leo", "kai"], "cut": true, "dist": 0.95}
+   ],
+   "actors": [
+    {"at": 0, "who": "guard1", "do": "show"},
+    {"at": 0, "who": "guard2", "do": "show"},
+    {"at": 0, "who": "guard1", "do": "put", "to": "g1_far"},
+    {"at": 0, "who": "guard2", "do": "put", "to": "g2_far"},
+    {"at": 50, "who": "guard1", "do": "walk", "to": "g1", "speed": 1.4},
+    {"at": 200, "who": "guard2", "do": "walk", "to": "g2", "speed": 1.4},
+    {"at": 1500, "who": "miller", "do": "clip", "clip": "scared"},
+    {"at": 1500, "who": "weaver", "do": "clip", "clip": "scared"},
+    {"at": 1500, "who": "fisherman", "do": "clip", "clip": "scared"},
+    {"at": 1500, "who": "tailor", "do": "clip", "clip": "scared"},
+    {"at": 2000, "who": "leo", "do": "walk", "to": "turn"},
+    {"at": 2000, "who": "kai", "do": "walk", "to": "turn_k"},
+    {"at": 2500, "who": "leo", "do": "face", "to": "guard1"},
+    {"at": 2500, "who": "kai", "do": "face", "to": "guard1"},
+    {"at": 2500, "who": "guard1", "do": "face", "to": "leo"},
+    {"at": 2500, "who": "guard2", "do": "face", "to": "leo"},
+    {"at": 2700, "who": "guard1", "do": "clip", "clip": "threaten"}
+   ],
+   "words": [
+    {"at": 300, "who": "tailor", "text": {"zh_TW": "……已經聽見了。", "en": "...They heard."}},
+    {"at": 2600, "who": "kai", "text": {"zh_TW": "里歐，兩個。右邊的給我。", "en": "Two of them, Leo. The right one's mine."}}
+   ],
+   "sounds": [
+    {"at": 0, "stop": true, "ms": 500},
+    {"at": 200, "sound": "sfx.hit_metal_2", "volume": 0.5},
+    {"at": 900, "music": "music.battle_crypt", "volume": 0.45, "ms": 1500},
+    {"at": 900, "sound": "sfx.hit_metal_2", "volume": 0.6},
+    {"at": 1600, "sound": "sfx.hit_metal_2", "volume": 0.7}
+   ]
+  },
+  {
+   "id": "plan",
+   "end": "choice",
+   "again": true,
+   "camera": [{"at": 0, "shot": "shoulder", "of": ["guard1", "leo"], "cut": true}],
+   "actors": [
+    {"at": 0, "who": "guard1", "do": "put", "to": "g1"},
+    {"at": 0, "who": "guard2", "do": "put", "to": "g2"},
+    {"at": 0, "who": "guard1", "do": "show"},
+    {"at": 0, "who": "guard2", "do": "show"},
+    {"at": 0, "who": "leo", "do": "put", "to": "turn"},
+    {"at": 0, "who": "kai", "do": "put", "to": "turn_k"},
+    {"at": 0, "who": "leo", "do": "face", "to": "guard1"},
+    {"at": 0, "who": "kai", "do": "face", "to": "guard2"}
+   ],
+   "words": [{"at": 100, "who": "miller", "text": {"zh_TW": "小心啊，孩子！", "en": "Be careful, child!"}}],
+   "choices": [
+    {"label": {"zh_TW": "「晃晃爵士——就是現在！」", "en": "\"Sir Wobbles, now!\""}, "next": "slimes", "requires": {"type": "runFlagSet", "flag": "c4.slime_king"}},
+    {"label": {"zh_TW": "「大家退後，我們來！」", "en": "\"Everyone back. We've got this!\""}, "next": "fight"}
+   ]
+  },
+  {
+   "id": "slimes",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "follow", "of": ["king"], "cut": true, "dist": 1.5},
+    {"at": 2500, "shot": "wide", "of": ["guard1", "guard2", "king", "s1", "s2"], "cut": true, "dist": 1.0},
+    {"at": 2600, "shake": 0.08, "ms": 700}
+   ],
+   "actors": [
+    {"at": 0, "who": "guard1", "do": "put", "to": "g1"},
+    {"at": 0, "who": "guard2", "do": "put", "to": "g2"},
+    {"at": 0, "who": "guard1", "do": "show"},
+    {"at": 0, "who": "guard2", "do": "show"},
+    {"at": 0, "who": "king", "do": "show"},
+    {"at": 0, "who": "s1", "do": "show"},
+    {"at": 0, "who": "s2", "do": "show"},
+    {"at": 0, "who": "s3", "do": "show"},
+    {"at": 50, "who": "king", "do": "run", "to": "king_at", "speed": 1.9},
+    {"at": 100, "who": "s1", "do": "run", "to": "s1_at", "speed": 2.4},
+    {"at": 150, "who": "s3", "do": "run", "to": "s3_at", "speed": 2.5},
+    {"at": 250, "who": "s2", "do": "run", "to": "s2_at", "speed": 2.2},
+    {"at": 600, "who": "leo", "do": "face", "to": "king"},
+    {"at": 2500, "who": "king", "do": "clip", "clip": "raise"},
+    {"at": 2600, "who": "guard1", "do": "clip", "clip": "hurt"},
+    {"at": 2650, "who": "guard2", "do": "clip", "clip": "hurt"}
+   ],
+   "words": [
+    {"at": 300, "who": "king", "text": {"zh_TW": "為了水桶騎士！！", "en": "For Sir Leo of the Bucket!!"}},
+    {"at": 2700, "text": {"zh_TW": "（噗啾！噗啾！噗啾！守衛被黏得一動也不能動。）", "en": "(Squish! Squish! Squish! The guards are glued to the spot.)"}}
+   ],
+   "sounds": [
+    {"at": 0, "music": "music.stage_walk", "volume": 0.45, "ms": 500},
+    {"at": 200, "sound": "sfx.roar_jelly", "volume": 0.8},
+    {"at": 900, "sound": "sfx.cry_jelly_1", "volume": 0.6},
+    {"at": 1500, "sound": "sfx.cry_jelly_2", "volume": 0.6},
+    {"at": 2600, "sound": "sfx.hit_jelly_1", "volume": 1.0},
+    {"at": 2800, "sound": "sfx.hit_jelly_2", "volume": 1.0},
+    {"at": 3000, "sound": "sfx.hit_jelly_3", "volume": 1.0}
+   ],
+   "effects": [{"at": 2650, "fx": "mat_jelly", "on": "guard1"}, {"at": 2750, "fx": "mat_jelly", "on": "guard2"}],
+   "story": [{"at": 300, "type": "setFlag", "flag": "c5.slime_army"}]
+  },
+  {
+   "id": "admit",
+   "end": "press",
+   "next": "after",
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["kai", "leo"], "cut": true, "dist": 0.9},
+    {"at": 2600, "shot": "wide", "of": ["king", "leo"], "cut": true, "dist": 0.85}
+   ],
+   "actors": [
+    {"at": 0, "who": "guard1", "do": "put", "to": "g1"},
+    {"at": 0, "who": "guard2", "do": "put", "to": "g2"},
+    {"at": 0, "who": "guard1", "do": "show"},
+    {"at": 0, "who": "guard2", "do": "show"},
+    {"at": 0, "who": "kai", "do": "clip", "clip": "look"},
+    {"at": 0, "who": "kai", "do": "face", "to": "king"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 300, "who": "kai", "do": "sign", "sign": "……", "ms": 1800},
+    {"at": 2590, "who": "king", "do": "put", "to": "bow"},
+    {"at": 2600, "who": "king", "do": "face", "to": "bow_to"},
+    {"at": 2700, "who": "king", "do": "clip", "clip": "laugh"}
+   ],
+   "words": [
+    {"at": 300, "who": "kai", "text": {"zh_TW": "……我不想承認，但這很有用。", "en": "...I hate to admit it, but that worked."}},
+    {"at": 2700, "who": "king", "text": {"zh_TW": "本爵士的水桶，永遠為您服務！", "en": "My bucket is ever at your service!"}}
+   ]
+  },
+  {
+   "id": "fight",
+   "end": "fight",
+   "watch": ["miller", "weaver", "fisherman", "tailor"],
+   "monsters": ["skull_knight", "skeleton"]
+  },
+  {
+   "id": "after",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "wide", "of": ["leo", "miller", "weaver", "tailor", "fisherman"], "cut": true, "dist": 1.0}],
+   "actors": [
+    {"at": 0, "who": "guard1", "do": "hide", "ms": 0},
+    {"at": 0, "who": "guard2", "do": "hide", "ms": 0},
+    {"at": 0, "who": "king", "do": "hide", "ms": 0},
+    {"at": 0, "who": "s1", "do": "hide", "ms": 0},
+    {"at": 0, "who": "s2", "do": "hide", "ms": 0},
+    {"at": 0, "who": "s3", "do": "hide", "ms": 0},
+    {"at": 0, "who": "leo", "do": "put", "to": "near"},
+    {"at": 0, "who": "kai", "do": "put", "to": "near_k"},
+    {"at": 0, "who": "leo", "do": "face", "to": "miller"},
+    {"at": 0, "who": "kai", "do": "face", "to": "miller"},
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 0, "who": "miller", "do": "clip", "clip": "cheer"},
+    {"at": 0, "who": "miller", "do": "face", "to": "leo"},
+    {"at": 0, "who": "weaver", "do": "clip", "clip": "cheer"},
+    {"at": 0, "who": "weaver", "do": "face", "to": "leo"},
+    {"at": 0, "who": "fisherman", "do": "clip", "clip": "cheer"},
+    {"at": 0, "who": "fisherman", "do": "face", "to": "leo"},
+    {"at": 0, "who": "tailor", "do": "clip", "clip": "cheer"},
+    {"at": 0, "who": "tailor", "do": "face", "to": "leo"}
+   ],
+   "words": [{"at": 200, "who": "leo", "text": {"zh_TW": "大家，我們回家！", "en": "Everyone, we're going home!"}}],
+   "sounds": [{"at": 0, "music": "music.stage_walk", "volume": 0.45, "ms": 2000}, {"at": 300, "sound": "sfx.shout_sword_3", "volume": 0.4}],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 60, "do": "fade", "to": 0, "ms": 700}],
+   "story": [
+    {"at": 200, "type": "rescue", "npc": "miller"},
+    {"at": 201, "type": "rescue", "npc": "weaver"},
+    {"at": 202, "type": "rescue", "npc": "fisherman"},
+    {"at": 203, "type": "rescue", "npc": "tailor"},
+    {"at": 210, "type": "setFlag", "flag": "c5.cells"}
+   ]
+  },
+  {
+   "id": "parents",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "shoulder", "of": ["miller", "leo"], "cut": true},
+    {"at": 4200, "shot": "close", "of": ["leo"], "cut": true, "side": -1, "dist": 1.15}
+   ],
+   "actors": [
+    {"at": 0, "who": "miller", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "miller", "do": "face", "to": "leo"},
+    {"at": 0, "who": "weaver", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "weaver", "do": "face", "to": "leo"},
+    {"at": 0, "who": "fisherman", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "fisherman", "do": "face", "to": "leo"},
+    {"at": 0, "who": "tailor", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "tailor", "do": "face", "to": "leo"},
+    {"at": 0, "who": "miller", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 4200, "who": "miller", "do": "clip", "clip": "idle"}
+   ],
+   "words": [
+    {"at": 200, "who": "miller", "text": {"zh_TW": "你爹娘……前一晚被帶到更上面的神殿去了。他們一直在問，你有沒有好好吃飯。", "en": "Your parents... were taken up to the Sanctum, the night before. They kept asking if you were eating properly."}},
+    {"at": 4300, "who": "leo", "text": {"zh_TW": "……我有啦。", "en": "...I am."}}
+   ],
+   "sounds": [{"at": 100, "stop": true, "ms": 2000}]
+  },
+  {
+   "id": "home",
+   "end": "time",
+   "ms": 4600,
+   "camera": [{"at": 0, "shot": "wide", "of": ["miller", "weaver", "leo", "kai"], "ms": 900, "dist": 1.2}],
+   "actors": [
+    {"at": 0, "who": "miller", "do": "clip", "clip": "nod"},
+    {"at": 700, "who": "miller", "do": "walk", "to": "home2", "speed": 1.9},
+    {"at": 900, "who": "leo", "do": "face", "to": "home"},
+    {"at": 900, "who": "kai", "do": "face", "to": "leo"},
+    {"at": 950, "who": "weaver", "do": "walk", "to": "home", "speed": 1.9},
+    {"at": 1200, "who": "tailor", "do": "walk", "to": "home2", "speed": 1.9},
+    {"at": 1200, "who": "kai", "do": "clip", "clip": "nod"},
+    {"at": 1450, "who": "fisherman", "do": "walk", "to": "home", "speed": 1.9}
+   ],
+   "words": [{"at": 100, "who": "kai", "text": {"zh_TW": "他們會等到你的。走吧。", "en": "They'll see you again. Come on."}}],
+   "sounds": [
+    {"at": 0, "music": "music.stage_walk", "volume": 0.35, "ms": 1000},
+    {"at": 900, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1180, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1460, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1740, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2020, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2300, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2580, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2860, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 4100, "do": "fade", "to": 1, "ms": 600}]
+  }
+ ],
+ "uses": {
+  "actors": [
+   "folk_fisherman",
+   "folk_kai",
+   "folk_miller",
+   "folk_tailor",
+   "folk_weaver",
+   "mon_skeleton",
+   "mon_skull_knight",
+   "mon_slime",
+   "slime_knight"
+  ],
+  "places": ["ruins"],
+  "effects": ["mat_jelly"],
+  "sounds": [
+   "sfx.cry_jelly_1",
+   "sfx.cry_jelly_2",
+   "sfx.hit_jelly_1",
+   "sfx.hit_jelly_2",
+   "sfx.hit_jelly_3",
+   "sfx.hit_metal_1",
+   "sfx.hit_metal_2",
+   "sfx.roar_jelly",
+   "sfx.shout_sword_3",
+   "sfx.walk"
+  ],
+  "music": ["music.battle_crypt", "music.stage_walk"],
+  "monsters": ["skeleton", "skull_knight"]
+ }
+}

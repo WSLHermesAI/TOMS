@@ -42,6 +42,7 @@ struct sWalkState {
     // camera easing after him (position, yaw in degrees: 0 north, 90 east) ----
     bool m_bFirstPerson = false;
     int m_iFpFacing = 0;
+    glm::ivec2 m_v2HeroFace{0, -1};                      // the way he looks himself, on the map: his last step's, taken or stopped (sHeroFaces)
     float m_fFpYaw = 0.0f, m_fFpYawTarget = 0.0f;
     glm::vec2 m_v2FpPos{0.0f};
     std::string m_strFpFloor;

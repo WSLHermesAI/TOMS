@@ -15,7 +15,7 @@ struct sArenaNextAsked {};                                                      
 struct sClimbFightOver { bool m_bWon = false; };                                   // a climb counts the fight (docs/gameplay/27 §3.1)
 struct sClimbDied {};                                                              // a climb's hero fell: its tally
 struct sEndingAsked { std::string m_strEnding; };                                  // an ending starts
-struct sFloorAsked { std::string m_strFloor; };                                    // load this floor (fresh)
+struct sFloorAsked { std::string m_strFloor; bool m_bFromBelow = false; };                             // load this floor (fresh)
 struct sPlayerMenuCloseAsked {};                                                   // the player menu closes
 
 }  // namespace toms

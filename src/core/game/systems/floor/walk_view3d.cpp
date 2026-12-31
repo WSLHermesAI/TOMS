@@ -288,6 +288,7 @@ glm::vec2 toms::cWalkView3D::f_Walk3DToDesign(const glm::vec3& l_v3P, bool& l_bO
 // W38 off the screen: a stair that just opened and is not in view gets a gold badge at the screen's edge, its arrow
 // pointing the way to it (on the screen, over the 3D floor).
 void toms::cWalkView3D::f_DrawWalk3DStairPointer() {
+    if (m_oOverlays.f_ModalActive()) return;   // (over a scene or a dialog it would blink on top)
     const glm::vec4 l_v4Area = m_oMiniMap.f_Split() ? m_oMiniMap.f_GameArea() : glm::vec4(0.0f, 0.0f, (float)m_pRen->f_Width(), (float)m_pRen->f_Height());
     const float l_fW = l_v4Area.z, l_fH = l_v4Area.w, l_fU = 3.0f, l_fM = 40.0f;
     auto l_fnSolid = [&](float l_fX, float l_fY, float l_fSw, float l_fSh, float l_fR, float l_fG, float l_fB, float l_fA) {

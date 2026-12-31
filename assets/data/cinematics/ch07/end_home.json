@@ -1,0 +1,154 @@
+{
+ "id": "end_home",
+ "title": {"zh_TW": "回家", "en": "Home"},
+ "place": "town",
+ "spots": [{"at": [21.5, 37.4]}],
+ "cast": {
+  "leo": {"actor": "@hero", "at": "road", "face": "mom", "height": 1.7, "name": {"zh_TW": "里歐", "en": "Leo"}, "color": "#9fd4ff", "hidden": true},
+  "liora": {"actor": "folk_liora", "at": "road_l", "face": "mom", "height": 1.6, "name": {"zh_TW": "莉歐拉", "en": "Liora"}, "color": "#ffd6f5", "hidden": true},
+  "kai": {"actor": "folk_kai", "at": "gate", "face": "leo", "height": 1.72, "name": {"zh_TW": "凱", "en": "Kai"}, "color": "#ffb27a"},
+  "mom": {"actor": "folk_farmer_wife", "at": "door", "face": "leo", "height": 1.6, "name": {"zh_TW": "媽媽", "en": "Mom"}, "color": "#ffc27a"},
+  "dad": {"actor": "folk_farmer", "at": "door_d", "face": "leo", "height": 1.7, "name": {"zh_TW": "爸爸", "en": "Dad"}, "color": "#a9e3e0"},
+  "stew": {"actor": "prop_stew", "at": "pot", "height": 0.62}
+ },
+ "marks": {"road": [-3.6, 0, 2.2], "road_l": [-4.2, 0, 2.9], "gate": [-1.8, 0, -0.6], "meet": [-1.0, 0, 0.6], "meet_l": [-1.8, 0, 1.3], "door": [1.6, 0, -0.5], "door_d": [2.3, 0, -0.2], "pot": [2.6, 0, -1.4], "hug": [0.25, 0, 0.15], "hug_m": [0.78, 0, -0.05], "hug_d": [0.85, 0, 0.95], "hug_k": [-1.0, 0, -0.5]},
+ "steps": [
+  {
+   "id": "road",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "follow", "of": ["leo"], "cut": true, "dist": 1.8},
+    {"at": 2900, "shot": "close", "of": ["kai"], "cut": true, "side": 1, "dist": 1.2}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "show"},
+    {"at": 0, "who": "liora", "do": "show"},
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "meet", "speed": 1.3},
+    {"at": 200, "who": "liora", "do": "walk", "to": "meet_l", "speed": 1.3},
+    {"at": 2700, "who": "leo", "do": "face", "to": "kai"},
+    {"at": 2900, "who": "kai", "do": "clip", "clip": "wave"}
+   ],
+   "words": [
+    {"at": 400, "who": "liora", "text": {"zh_TW": "這就是你說的燉肉的味道？", "en": "Is that the stew you told me about?"}},
+    {"at": 3100, "who": "kai", "text": {"zh_TW": "慢死了。我都快睡著了。", "en": "Took you long enough. I nearly nodded off."}}
+   ],
+   "sounds": [
+    {"at": 0, "music": "music.theme_song", "volume": 0.45, "ms": 1500},
+    {"at": 200, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 650, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1100, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1550, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2000, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2450, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 60, "do": "fade", "to": 0, "ms": 700}]
+  },
+  {
+   "id": "see",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "shoulder", "of": ["mom", "leo"], "cut": true},
+    {"at": 2300, "shot": "close", "of": ["mom"], "cut": true, "side": 1, "dist": 1.2}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "show"},
+    {"at": 0, "who": "leo", "do": "put", "to": "meet"},
+    {"at": 0, "who": "liora", "do": "show"},
+    {"at": 0, "who": "liora", "do": "put", "to": "meet_l"},
+    {"at": 0, "who": "leo", "do": "face", "to": "mom"},
+    {"at": 600, "who": "dad", "do": "clip", "clip": "look"},
+    {"at": 900, "who": "mom", "do": "face", "to": "leo"},
+    {"at": 1500, "who": "mom", "do": "sign", "sign": "！", "ms": 1600}
+   ],
+   "words": [
+    {"at": 500, "text": {"zh_TW": "（門口的兩個人，同時停下了手上的事。）", "en": "(At the door, two people stop what they are doing at the same moment.)"}},
+    {"at": 2500, "who": "mom", "text": {"zh_TW": "……", "en": "..."}}
+   ]
+  },
+  {
+   "id": "run",
+   "end": "time",
+   "ms": 2600,
+   "camera": [
+    {"at": 0, "shot": "follow", "of": ["leo"], "cut": true, "dist": 1.6},
+    {"at": 1100, "shot": "wide", "of": ["leo", "mom", "dad"], "cut": true, "dist": 0.95}
+   ],
+   "actors": [
+    {"at": 50, "who": "leo", "do": "run", "to": "hug", "speed": 2.6},
+    {"at": 150, "who": "mom", "do": "run", "to": "hug_m", "speed": 2.0},
+    {"at": 300, "who": "dad", "do": "run", "to": "hug_d", "speed": 1.9},
+    {"at": 1300, "who": "leo", "do": "face", "to": "mom"},
+    {"at": 1400, "who": "mom", "do": "face", "to": "leo"},
+    {"at": 1500, "who": "dad", "do": "face", "to": "leo"},
+    {"at": 1500, "who": "mom", "do": "clip", "clip": "sway"}
+   ],
+   "words": [{"at": 200, "who": "leo", "text": {"zh_TW": "媽！爸！", "en": "Mom! Dad!"}}],
+   "sounds": [
+    {"at": 50, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 250, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 450, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 650, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 850, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1050, "sound": "sfx.walk", "volume": 1.0}
+   ]
+  },
+  {
+   "id": "eat",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["leo", "mom"], "cut": true, "deg": 26, "ms": 9000, "dist": 0.95},
+    {"at": 3600, "shot": "close", "of": ["leo"], "cut": true, "side": -1, "dist": 1.15}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "hug"},
+    {"at": 0, "who": "mom", "do": "put", "to": "hug_m"},
+    {"at": 0, "who": "dad", "do": "put", "to": "hug_d"},
+    {"at": 0, "who": "leo", "do": "face", "to": "mom"},
+    {"at": 0, "who": "mom", "do": "face", "to": "leo"},
+    {"at": 0, "who": "dad", "do": "face", "to": "leo"},
+    {"at": 0, "who": "mom", "do": "clip", "clip": "sway"},
+    {"at": 0, "who": "dad", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 300, "who": "dad", "text": {"zh_TW": "有沒有好好吃飯？", "en": "Have you been eating properly?"}},
+    {"at": 3700, "who": "leo", "text": {"zh_TW": "……有。可是沒有家裡的好吃。", "en": "...Yes. But it wasn't as good as home."}}
+   ]
+  },
+  {
+   "id": "all",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "wide", "of": ["leo", "mom", "dad", "kai", "liora"], "dist": 1.1, "ms": 1200}],
+   "actors": [
+    {"at": 0, "who": "mom", "do": "clip", "clip": "cheer"},
+    {"at": 0, "who": "mom", "do": "face", "to": "liora"},
+    {"at": 100, "who": "kai", "do": "walk", "to": "hug_k", "speed": 1.3},
+    {"at": 1600, "who": "kai", "do": "face", "to": "leo"},
+    {"at": 1700, "who": "liora", "do": "clip", "clip": "hop"},
+    {"at": 1800, "who": "kai", "do": "clip", "clip": "nod"}
+   ],
+   "words": [
+    {"at": 300, "who": "mom", "text": {"zh_TW": "都進來！每個人都有一碗！", "en": "Come in, all of you! There's a bowl for everyone!"}},
+    {"at": 2600, "who": "kai", "text": {"zh_TW": "胡蘿蔔給里歐。", "en": "Leo can have my carrots."}}
+   ]
+  },
+  {
+   "id": "last",
+   "end": "time",
+   "ms": 4300,
+   "camera": [{"at": 0, "shot": "orbit", "of": ["leo", "stew"], "cut": true, "deg": -20, "ms": 4200, "dist": 1.35}],
+   "actors": [{"at": 0, "who": "leo", "do": "face", "to": "stew"}, {"at": 300, "who": "dad", "do": "clip", "clip": "cheer"}],
+   "words": [{"at": 200, "who": "leo", "text": {"zh_TW": "我回來了。", "en": "I'm home."}}],
+   "effects": [{"at": 500, "fx": "star_burst_big", "on": "stew"}, {"at": 3200, "do": "fade", "to": 1, "ms": 900}]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_farmer", "folk_farmer_wife", "folk_kai", "folk_liora", "prop_stew"],
+  "places": ["town"],
+  "effects": ["star_burst_big"],
+  "sounds": ["sfx.walk"],
+  "music": ["music.theme_song"],
+  "monsters": []
+ }
+}

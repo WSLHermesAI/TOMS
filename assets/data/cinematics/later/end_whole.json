@@ -1,0 +1,116 @@
+{
+ "id": "end_whole",
+ "title": {"zh_TW": "水坑", "en": "The Puddle"},
+ "place": "town",
+ "spots": [{"at": [21.5, 37.4]}],
+ "cast": {
+  "leo": {"actor": "@hero", "at": "road", "face": "stop", "height": 1.7, "name": {"zh_TW": "里歐", "en": "Leo"}, "color": "#9fd4ff"},
+  "nia": {"actor": "folk_nia", "at": "road_n", "face": "leo", "height": 1.35, "name": "npc.nia.name", "color": "#ffe08a"},
+  "mom": {"actor": "folk_farmer_wife", "at": "mom_at", "face": "leo", "height": 1.6, "name": {"zh_TW": "媽媽", "en": "Mom"}, "color": "#ffc27a", "hidden": true},
+  "stew": {"actor": "prop_stew", "at": "pot", "height": 0.62}
+ },
+ "marks": {"road": [-3.6, 0, 2.0], "road_n": [-2.8, 0, 2.6], "stop": [-0.2, 0, 0.7], "stop_n": [1.1, 0, 0.35], "puddle": [0.0, 0, 0.7], "front": [0, 0, 5], "mom_at": [3.4, 0, -0.6], "mom_to": [2.0, 0, 0.0], "pot": [2.6, 0, -1.0]},
+ "steps": [
+  {
+   "id": "road",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "follow", "of": ["leo"], "cut": true, "dist": 1.8}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "stop", "speed": 1.2},
+    {"at": 200, "who": "nia", "do": "walk", "to": "stop_n", "speed": 1.2},
+    {"at": 3300, "who": "nia", "do": "face", "to": "leo"}
+   ],
+   "words": [{"at": 400, "who": "nia", "text": {"zh_TW": "塔躺下來睡覺了。這次是真的睡著了。", "en": "The tower has lain down to sleep. Really asleep, this time."}}],
+   "sounds": [
+    {"at": 0, "music": "music.theme_song", "volume": 0.35, "ms": 2500},
+    {"at": 300, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 750, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1200, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1650, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2100, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2550, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 3000, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 60, "do": "fade", "to": 0, "ms": 700}]
+  },
+  {
+   "id": "splash",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "close", "of": ["leo"], "cut": true, "side": 1, "dist": 1.4}, {"at": 300, "shake": 0.05, "ms": 250}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "stop"},
+    {"at": 0, "who": "nia", "do": "put", "to": "stop_n"},
+    {"at": 0, "who": "nia", "do": "face", "to": "leo"},
+    {"at": 0, "who": "leo", "do": "face", "to": "front"},
+    {"at": 700, "who": "leo", "do": "sign", "sign": "！", "ms": 1300}
+   ],
+   "words": [
+    {"at": 500, "text": {"zh_TW": "（啪唰。）", "en": "(Splash.)"}},
+    {"at": 2300, "who": "nia", "text": {"zh_TW": "里歐叔叔，那是水坑。", "en": "Uncle Leo, that's a puddle."}}
+   ],
+   "sounds": [{"at": 250, "sound": "sfx.hit_jelly_1", "volume": 0.8}],
+   "effects": [{"at": 280, "fx": "miss_puff", "on": "puddle"}]
+  },
+  {
+   "id": "again",
+   "end": "choice",
+   "again": true,
+   "camera": [{"at": 0, "shot": "two", "of": ["leo", "nia"], "cut": true, "dist": 1.0}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "stop"},
+    {"at": 0, "who": "leo", "do": "face", "to": "nia"},
+    {"at": 0, "who": "nia", "do": "face", "to": "leo"}
+   ],
+   "choices": [
+    {"label": {"zh_TW": "（再踩一次）", "en": "(Do it again)"}, "next": "jump"},
+    {"label": {"zh_TW": "（跳進去）", "en": "(Jump right in)"}, "next": "jump"}
+   ]
+  },
+  {
+   "id": "jump",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "wide", "of": ["leo", "nia"], "cut": true, "dist": 1.0}, {"at": 700, "shake": 0.08, "ms": 300}],
+   "actors": [{"at": 100, "who": "leo", "do": "clip", "clip": "win"}, {"at": 1200, "who": "nia", "do": "clip", "clip": "hop"}],
+   "words": [
+    {"at": 300, "who": "leo", "text": {"zh_TW": "哈哈……哈哈哈哈哈！", "en": "Haha... hahahahaha!"}},
+    {"at": 2600, "text": {"zh_TW": "（他笑得停不下來，像十二歲。）", "en": "(He can't stop laughing, like a boy of twelve.)"}}
+   ],
+   "sounds": [{"at": 650, "sound": "sfx.hit_jelly_2", "volume": 1.0}, {"at": 1300, "sound": "sfx.hit_jelly_1", "volume": 1.0}],
+   "effects": [{"at": 680, "fx": "miss_puff", "on": "puddle"}, {"at": 1320, "fx": "miss_puff", "on": "puddle"}]
+  },
+  {
+   "id": "inside",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "close", "of": ["nia"], "cut": true, "side": 1, "dist": 1.15}],
+   "actors": [{"at": 0, "who": "nia", "do": "face", "to": "leo"}, {"at": 300, "who": "nia", "do": "clip", "clip": "nod"}],
+   "words": [{"at": 300, "who": "nia", "text": {"zh_TW": "嗯。他在裡面。", "en": "Mm-hm. He's in there."}}],
+   "effects": [{"at": 700, "fx": "star_burst", "on": "leo"}]
+  },
+  {
+   "id": "last",
+   "end": "time",
+   "ms": 6100,
+   "camera": [{"at": 0, "shot": "wide", "of": ["leo", "mom", "nia", "stew"], "cut": true, "dist": 1.15}],
+   "actors": [
+    {"at": 0, "who": "mom", "do": "show"},
+    {"at": 50, "who": "mom", "do": "walk", "to": "mom_to", "speed": 1.4},
+    {"at": 1200, "who": "leo", "do": "face", "to": "mom"},
+    {"at": 2000, "who": "nia", "do": "run", "to": "mom_to", "speed": 2, "stop": 0.7}
+   ],
+   "words": [
+    {"at": 200, "who": "mom", "text": {"zh_TW": "鞋子脫在外面！……今天有胡蘿蔔喔。", "en": "Shoes off outside! ...There are carrots today."}},
+    {"at": 2900, "who": "leo", "text": {"zh_TW": "我要三碗。", "en": "Three bowls, please."}}
+   ],
+   "effects": [{"at": 5000, "do": "fade", "to": 1, "ms": 1000}]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_farmer_wife", "folk_nia", "prop_stew"],
+  "places": ["town"],
+  "effects": ["miss_puff", "star_burst"],
+  "sounds": ["sfx.hit_jelly_1", "sfx.hit_jelly_2", "sfx.walk"],
+  "music": ["music.theme_song"],
+  "monsters": []
+ }
+}

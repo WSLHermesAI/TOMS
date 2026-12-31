@@ -6,7 +6,8 @@ body { z-index: 28; }
 .place_chop, .chop { decorator: image( photo/work/card_chop.webp cover ); }
 .place_water, .water { decorator: image( photo/work/card_water.webp cover ); }
 .place_fruit, .fruit { decorator: image( photo/work/card_fruit.webp cover ); }
-.pic.build  { decorator: image( photo/work/card_build.webp cover ); }
+.place_mine, .mine { decorator: image( photo/work/card_mine.webp cover ); }
+.pic.rebuild, .pic.build  { decorator: image( photo/work/card_build.webp cover ); }
 .pic.help   { decorator: image( photo/work/card_help.webp cover ); }
 .pic.weapon { decorator: image( photo/work/card_weapon.webp cover ); }
 .pic.who_villager { decorator: image( photo/work/who_villager.webp cover ); }
@@ -35,6 +36,10 @@ body { z-index: 28; }
 /* ---- the board ---- */
 #board { position: absolute; left: 50%; margin-left: -470px; top: 24px; bottom: 24px; width: 940px; border: 3px #2b1c10; border-radius: 8px; decorator: image( photo/work/board.webp cover ); }
 #b-title { position: absolute; left: 28px; top: 16px; font-size: 32px; color: #ffe9b8; font-effect: shadow( 2px 2px #000000c0 ); }
+/* a developer's run (F5 in Visual Studio): the button that opens everything, in the left corner; the title makes room */
+#b-debug { position: absolute; left: 20px; top: 14px; width: 184px; height: 46px; line-height: 44px; background-color: #3b3f58f2; border-color: #8f9ad0; }
+#b-debug.on { background-color: #2f6b34f2; border-color: #a6d977; }
+#b-title.moved { left: 220px; }
 #b-gold  { position: absolute; right: 178px; top: 26px; font-size: 20dp; color: #ffdf7a; font-effect: shadow( 1px 2px #000000d0 ); }
 .wbtn { display: block; cursor: pointer; text-align: center; border-radius: 6px; background-color: #7a4a1ff2; border: 2px #d9a75a; color: #fff3d6; font-size: 19dp; }
 .wbtn:hover { background-color: #96602bf8; }
@@ -62,6 +67,13 @@ body { z-index: 28; }
 .desc   { margin-top: 5px; font-size: 18dp; line-height: 1.3; }
 .goal   { margin-top: 5px; font-size: 18dp; line-height: 1.3; color: #7a2f10; }
 .reward { margin-top: 3px; font-size: 18dp; line-height: 1.3; color: #1f5a2a; }
+/* a job's levels: the chosen one, and those still closed */
+.levels { display: block; margin: 8px 0 2px 0; }
+.lvw { display: inline-block; }
+.lv { display: block; min-width: 76px; height: 36px; line-height: 35px; margin-right: 8px; padding: 0 8px; text-align: center; cursor: pointer; font-size: 18dp; color: #4a3018; background-color: #d9c093; border: 2px #8a683c; border-radius: 6px; }
+.lv:hover { background-color: #e8d3a8; }
+.lv.selected { color: #fff3d6; background-color: #7a4a1f; border-color: #ffc64d; }
+.lv.closed { opacity: 0.45; }
 /* a villager's affinity, with a mark at each step */
 .bond { position: relative; display: block; height: 14px; margin: 7px 0 3px 0; border: 2px #5d452c; border-radius: 7px; background-color: #cdb58a; }
 .bond .fill { position: absolute; left: 0; top: 0; height: 14px; border-radius: 5px; background-color: #d8476a; }
@@ -80,7 +92,7 @@ body { z-index: 28; }
 #shout { position: absolute; left: 0; right: 0; top: 26%; text-align: center; font-size: 64px; color: #ff9d8a; font-effect: outline( 4px #2a0f08 ); }
 #shout.good { color: #ffe27a; }
 #wait  { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 84%; max-width: 640px; padding: 22px 28px 24px 28px; box-sizing: border-box; border: 3px #2b1c10; border-radius: 10px; text-align: center; color: #33241a; decorator: image( photo/work/paper.webp cover ); }
-#how   { font-size: 22dp; line-height: 1.45; }
+#how   { font-size: 22dp; line-height: 1.45; white-space: pre-line; }
 #begin { margin-top: 14px; font-size: 32px; color: #8a3410; }
 
 /* ---- what it brought ---- */
@@ -91,6 +103,7 @@ body { z-index: 28; }
 #r-lines { margin-top: 10px; font-size: 20dp; line-height: 1.5; white-space: pre-line; }
 #r-buttons { margin-top: 18px; }
 #r-buttons .wbtn { display: inline-block; width: 210px; height: 52px; line-height: 50px; margin: 0 10px; }
+#r-buttons .wbtn.next { display: block; width: 440px; margin: 0 auto 12px auto; background-color: #2f6b34f2; border-color: #a6d977; }
 
 /* ---- a phone: words and buttons for a thumb ---- */
 body.phone #b-gold { font-size: 26px; right: 216px; }
@@ -101,6 +114,7 @@ body.phone #rows { top: 150px; }
 body.phone .section { font-size: 26px; }
 body.phone .name { font-size: 30px; }
 body.phone .desc, body.phone .goal, body.phone .reward { font-size: 24px; }
+body.phone .lv { height: 56px; line-height: 55px; min-width: 104px; font-size: 24px; }
 body.phone .side { width: 170px; }
 body.phone .words { margin-right: 184px; }
 body.phone .wstate { font-size: 24px; }
@@ -122,6 +136,7 @@ body.phone #r-buttons .wbtn { height: 72px; line-height: 70px; font-size: 27px; 
     body.phone #tabs { height: 134px; }
     body.phone #rows { top: 218px; }
     body.phone .side { width: 150px; }
+    body.phone .lv { min-width: 88px; margin-right: 5px; padding: 0 2px; font-size: 23px; }
     #j-count { top: 66px; }
     #shout { top: 50%; margin-top: -330px; }
 }

@@ -4,6 +4,7 @@
 
 #include <cmath>
 #include <cstdio>
+#include <set>
 #include <string>
 
 static int g_iFail = 0;
@@ -39,6 +40,17 @@ int main() {
     CHECK(l_iBeats == 4, "at once, then every 0.9 s: " + std::to_string(l_iBeats));
     CHECK(!l_oM.f_Update(16, false, 0.2f, false).m_bDull && !l_oM.f_Update(16, false, 0.25f, true).m_bDull, "not after the fight, not at a quarter");
     CHECK(l_oM.f_Result(true) == "yes" && l_oM.f_Result(false).empty(), "the end's piece");
+    l_oM.f_SetRules(nlohmann::json::parse(R"({"result": {"win": ["a", "b", "c", "d"], "lose": ["sad"]}})"));
+    std::set<std::string> l_setHeard;
+    std::string l_strLast;
+    bool l_bTwice = false;
+    for (int l_iI = 0; l_iI < 200; l_iI++) {
+        const std::string l_strNow = l_oM.f_Result(true);
+        l_bTwice = l_bTwice || l_strNow == l_strLast;
+        l_setHeard.insert(l_strLast = l_strNow);
+    }
+    CHECK(!l_bTwice && l_setHeard == std::set<std::string>({"a", "b", "c", "d"}), "a list: every one is heard, never the same twice in a row");
+    CHECK(l_oM.f_Result(false) == "sad" && l_oM.f_Result(false) == "sad", "a list of one: always that one");
     if (g_iFail == 0) std::printf("battle_music_test: ok\n");
     return g_iFail ? 1 : 0;
 }

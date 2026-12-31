@@ -9,6 +9,7 @@
 #pragma once
 
 #include "game_node.h"
+#include "climb_start.h" // toms::sClimbChoice
 #include "tower_run.h"   // toms::sTowerRunRules, sTowerStory, sTowerChapter
 #include "ui_state.h"    // toms::sUiMain, sUiTowerRow
 
@@ -21,7 +22,7 @@ namespace toms {
 enum class eMainPanel { None = 0, Stories = 1, Chapters = 2, Village = 3, Smith = 4 };   // sUiMain::m_iPanel
 
 enum class eMainAction {
-    StartClimb,   // m_strId: the chapter (the player said yes)
+    StartClimb,   // m_strId: the chapter (the player said yes); m_iIndex 1: from the highest floor reached
     OpenBag,      // the player menu's Items tab
     OpenQuests,   // ...its Events tab
     OpenShop,
@@ -47,6 +48,7 @@ struct sMainFrame {
     std::function<bool(const std::string&)> m_fnCleared;                            // a chapter cleared (by its id)
     std::function<bool(const sTowerChapter&)> m_fnOpen;                             // a chapter open (its floors there, the one before cleared)
     std::function<std::string(const sTowerChapter&)> m_fnChapterName;
+    std::function<sClimbChoice(const sTowerChapter&)> m_fnStart;                    // where a climb of it may start (climb_start.h)
     bool m_bSmithOn = false;   // the blacksmith rescued: his panel
     bool m_bShopOn = false;    // the store unlocked
     int m_iDungeonBest = 0;    // the deepest floor reached in the dungeon tower (0: none)

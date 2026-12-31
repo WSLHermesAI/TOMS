@@ -1,0 +1,20 @@
+{
+  "_comment": "A chapter climbed before, and the map maker's cottage built (docs/gameplay/27 §3.6): the box offers its highest floor beside the first; the first button starts there, at the stairs he came by.",
+  "scene": "main",
+  "test": {
+    "frames": 90,
+    "acts": "main_chapter:0@20,main_confirm_yes:1@50"
+  },
+  "expect": {
+    "scene": "climb",
+    "stage": "F05",
+    "tower": {
+      "climb": true,
+      "startHigh": true
+    }
+  },
+  "flags": [
+    "town.quest_done.rebuild_east_house",
+    "tower.cleared.ch_01"
+  ]
+}

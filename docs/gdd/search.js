@@ -218,8 +218,8 @@ const GDD_INDEX = [
 },
 {
 "href": "town.html#grow",
-"en": "It grows",
-"zh": "城鎮會成長",
+"en": "Built again",
+"zh": "重建",
 "page": "The town"
 },
 {
@@ -2146,6 +2146,36 @@ const GDD_INDEX = [
 "href": "items.html#i_mat_star_shard",
 "en": "Star Shard",
 "zh": "星之碎片",
+"page": "Items"
+},
+{
+"href": "items.html#i_food_honey_bread",
+"en": "Honey Bread",
+"zh": "蜂蜜麵包",
+"page": "Items"
+},
+{
+"href": "items.html#i_food_herb_tea",
+"en": "Herb Tea",
+"zh": "藥草茶",
+"page": "Items"
+},
+{
+"href": "items.html#i_food_stew",
+"en": "Inn Stew",
+"zh": "旅店燉肉",
+"page": "Items"
+},
+{
+"href": "items.html#i_food_fruit_pie",
+"en": "Mother's Fruit Pie",
+"zh": "媽媽的水果派",
+"page": "Items"
+},
+{
+"href": "items.html#i_food_cheese",
+"en": "West House Cheese",
+"zh": "西屋乳酪",
 "page": "Items"
 },
 {

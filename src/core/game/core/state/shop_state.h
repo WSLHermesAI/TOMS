@@ -16,6 +16,8 @@ struct sStoreItemDef {
     int m_iGrowth = 2;
     int m_iPurchases = 0;         // how many times already bought (drives the price growth)
     toms::sStoreBuild m_oBuild;   // a weapon built from a material: locked until the bag has it (store.json "build")
+    std::string m_strTown;          // the quest of the town's board that has to be done first (store.json "town"; docs/gameplay/53)
+    nlohmann::json m_jTownTitle;    // ... its title, {language: text}
     int f_LiveCost() const { int l_iC = m_iPrice; for (int l_iI = 0; l_iI < m_iPurchases; l_iI++) l_iC *= m_iGrowth; return l_iC; }
 };
 

@@ -227,7 +227,8 @@ void toms::cScreensUi::f_Store(toms::sUiStore& l_oS) const {
                          : l_oL.f_Tr(toms::STORE_TEXT::g_pszPurchasedLabel) + " x" + std::to_string(l_oD.m_iPurchases);
         l_oIt.m_strPrice = l_bOwned ? "-" : std::to_string(l_oD.f_LiveCost());
         l_oIt.m_bLocked = m_oUi.f_StoreLocked(l_oD);   // built from a material not got yet (store_build.h): what it needs
-        if (l_oIt.m_bLocked) {   // the first item short, and how many more kinds (Q221)
+        if (l_oIt.m_bLocked && m_oUi.f_StoreWaitsForTown(l_oD)) l_oIt.m_strStatus = toms::f_FillText(l_oL.f_Tr(toms::STORE_TEXT::g_pszTownNeedStatus), {{toms::field::g_pszName, l_oL.f_Field(l_oD.m_jTownTitle)}});
+        else if (l_oIt.m_bLocked) {   // the first item short, and how many more kinds (Q221)
             const std::vector<toms::sStoreBuildMissing> l_vMiss = toms::f_StoreBuildMissing(l_oD.m_oBuild, m_oPl.m_vInv);
             const std::string l_strFirst = l_vMiss.empty() ? std::string() : m_oItems.f_Name(l_vMiss.front().m_oNeed.m_strItem, m_oLocale);
             l_oIt.m_strStatus = l_vMiss.size() > 1

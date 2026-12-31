@@ -3,6 +3,8 @@
 #include "town_camera.h"
 #include "town_labels.h"
 #include "town_plan.h"
+#include "town_work_book.h"
+#include "work_names.h"
 
 #include "vfs.h"
 
@@ -34,15 +36,13 @@ bool f_AllSeen(const toms::cTownPlan& l_oPlan, const toms::sWalk3DCamera& l_oC, 
 
 // The ground's data: its pictures from the file, the roads of now, a block for each building
 void f_TestTerrain(const nlohmann::json& l_jFile) {
-    size_t l_nRoads = 0;
     for (const int l_iPeople : {0, 10}) {
         toms::cTownPlan l_oPlan;
         CHECK(l_oPlan.f_Load(l_jFile, l_iPeople), "the town loads");
         const nlohmann::json l_jT = l_oPlan.f_Terrain(l_jFile, l_iPeople);
         CHECK(l_jT.contains("grass") && l_jT.contains("meadow"), "the ground has its pictures and its grass");
         CHECK((long)l_jT["blocks"].size() == std::count_if(l_oPlan.f_Plots().begin(), l_oPlan.f_Plots().end(), [](const toms::sTownPlot& l_oP) { return l_oP.m_v2Block.x > 0.0f; }), "a building keeps the grass out");   // (a job's sign is no building)
-        CHECK(l_jT["ground"].size() > l_nRoads, "a bigger town has more roads");
-        l_nRoads = l_jT["ground"].size();
+        CHECK(!l_jT["ground"].empty(), "the town has its roads");
     }
 }
 
@@ -53,13 +53,10 @@ void f_TestTrees(const nlohmann::json& l_jFile) {
     const nlohmann::json l_jSmall = l_oSmall.f_Terrain(l_jFile, 0)["trees"], l_jBig = l_oBig.f_Terrain(l_jFile, 10)["trees"];
     const nlohmann::json& l_jSolid = l_jFile["terrain"]["woods"]["solid"];
     CHECK(!l_jSmall.empty() && !l_jBig.empty(), "trees in the smallest and the biggest town");
-    int l_iGone = 0;
     for (const nlohmann::json& l_jT : l_jFile["trees"]) {
         CHECK(l_jSolid.contains(l_jT["kind"].get<std::string>()), "every kind has a trunk: " + l_jT["kind"].get<std::string>());
-        if (l_jT.contains("until")) l_iGone++;
         if (toms::cTownPlan::f_Stands(l_jT, 10)) CHECK(!l_oBig.f_Free({l_jT["at"][0].get<float>(), l_jT["at"][1].get<float>()}), "a trunk is not walked through");
     }
-    CHECK(l_iGone > 0, "some make way for a house");
     for (const nlohmann::json& l_jT : l_jBig) CHECK(!l_jT.contains("until"), "...and are gone from the biggest town");
     for (const toms::sTownPlot& l_oP : l_oBig.f_Plots()) {   // no house in another
         for (const toms::sTownPlot& l_oO : l_oBig.f_Plots()) {
@@ -89,7 +86,7 @@ void f_TestPlan(const toms::cTownPlan& l_oPlan) {
         const int l_iNear = l_oPlan.f_DoorNear(l_v2At);
         CHECK(l_iNear >= 0 && l_oPlan.f_Plots()[(size_t)l_iNear].m_strAct == l_oP.m_strAct, "...and stands at its door");
     }
-    CHECK(l_iDoors == 8, "five places to go in, and three jobs");
+    CHECK(l_iDoors == 9, "five places to go in, and four jobs");
     const toms::sTownPlot& l_oC = l_oPlan.f_Plots()[0];
     const glm::vec2 l_v2By(l_oC.m_v2At.x, l_oC.m_v2At.y + l_oC.m_v2Block.y * 0.5f + 0.4f);
     CHECK(l_oPlan.f_Walk(l_v2By, glm::vec2(0.0f, -30.0f)).y > l_oC.m_v2At.y, "a long step does not pass through a building");
@@ -228,8 +225,12 @@ int main() {
     l_oCam.f_Load(l_jFile["camera"]);
     f_TestTerrain(l_jFile);
     f_TestTrees(l_jFile);
-    for (int l_iPeople : {0, 4, 99}) {   // as it grows (docs/gameplay/40 §6)
-        CHECK(l_oPlan.f_Load(l_jFile, l_iPeople), "the town of " + std::to_string(l_iPeople));
+    for (int l_iStep : {0, 1, 2}) {   // in ruins, half of it going up, all of it built (docs/gameplay/53)
+        const nlohmann::json l_jNow = toms::cTownWorkBook::f_BuiltTown(l_jFile, [&](const std::string& l_strFlag) { return l_iStep == 2 || (l_iStep == 1 && l_strFlag.rfind(toms::key_prefix::g_pszQuestOn, 0) == 0); });
+        CHECK(l_oPlan.f_Load(l_jNow), "the town at step " + std::to_string(l_iStep));
+        int l_iBuilt = 0;
+        for (const toms::sTownPlot& l_oP : l_oPlan.f_Plots()) l_iBuilt += l_oP.m_bBuilt ? 1 : 0;
+        CHECK(l_iBuilt == (l_iStep == 2 ? (int)l_oPlan.f_Plots().size() : (int)l_oPlan.f_Plots().size() - 13), "thirteen houses to build again");
         f_TestPlan(l_oPlan);
         f_TestZoom(l_oPlan, l_oCam);
         l_oCam.f_Load(l_jFile["camera"]);

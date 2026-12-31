@@ -1,0 +1,244 @@
+{
+ "id": "c7_star",
+ "title": {"zh_TW": "安穩之星", "en": "The Star of Peace"},
+ "place": "sky",
+ "cast": {
+  "leo": {"actor": "@hero", "at": "near", "face": "god", "height": 1.7, "name": {"zh_TW": "里歐", "en": "Leo"}, "color": "#9fd4ff"},
+  "god": {"actor": "boss_gravewarden", "at": "god_at", "face": "leo", "height": 3.0, "color": "#c9a8ff", "name": {"zh_TW": "空洞之神", "en": "The Hollow God"}},
+  "liora": {"actor": "folk_liora", "at": "far", "face": "leo", "height": 1.6, "name": {"zh_TW": "莉歐拉", "en": "Liora"}, "color": "#ffd6f5", "hidden": true},
+  "star": {"actor": "prop_star", "at": "star_at", "height": 1.9, "face": "front"},
+  "lit": {"actor": "prop_star_lit", "at": "star_at", "height": 1.9, "face": "side", "hidden": true}
+ },
+ "marks": {"near": [-0.9, 0, 0.9], "god_at": [0.8, 0, -1.6], "star_at": [0.4, 1.75, -2.6], "front": [0.4, 0, 5], "side": [9, 1.75, -2.6], "far": [0.6, 0, -1.6], "liora_at": [0.55, 0, -0.55], "close": [-0.15, 0, -0.2], "at_star": [0.05, 0, -1.35], "at_star_l": [0.85, 0, -1.35], "back": [1.5, 0, -0.2]},
+ "steps": [
+  {
+   "id": "fall",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "low", "of": ["god"], "cut": true},
+    {"at": 1200, "shake": 0.12, "ms": 900},
+    {"at": 2600, "shot": "wide", "of": ["leo", "god", "star"], "cut": true, "dist": 1.1}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 200, "who": "god", "do": "clip", "clip": "hurt"},
+    {"at": 1200, "who": "god", "do": "clip", "clip": "die"},
+    {"at": 3000, "who": "god", "do": "hide", "ms": 900}
+   ],
+   "words": [
+    {"at": 400, "who": "god", "text": {"zh_TW": "不……我還沒……有名字……", "en": "No... I still have... no name..."}},
+    {"at": 3300, "text": {"zh_TW": "（黑霧鑽回了星星的裂縫裡。然後，好安靜。）", "en": "(The black mist seeps back into the crack in the Star. Then, silence.)"}}
+   ],
+   "sounds": [
+    {"at": 0, "stop": true, "ms": 600},
+    {"at": 300, "sound": "sfx.roar_ghost", "volume": 0.6},
+    {"at": 1200, "sound": "sfx.die_ghost", "volume": 0.8}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 700},
+    {"at": 1500, "fx": "magic_dark_hit_3", "on": "god"},
+    {"at": 3000, "fx": "magic_dark_hit_2", "on": "star"}
+   ]
+  },
+  {
+   "id": "star",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "orbit", "of": ["star"], "cut": true, "deg": 26, "ms": 7000, "dist": 1.25},
+    {"at": 3200, "shot": "wide", "of": ["leo", "liora", "star"], "cut": true, "dist": 1.1}
+   ],
+   "actors": [
+    {"at": 0, "who": "god", "do": "hide", "ms": 0},
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 3000, "who": "liora", "do": "show"},
+    {"at": 3100, "who": "liora", "do": "walk", "to": "liora_at", "speed": 1.2}
+   ],
+   "words": [
+    {"at": 400, "text": {"zh_TW": "（巨大的星星懸在那裡，暗暗的，裂成了兩半。）", "en": "(The great Star hangs there, dark and split in two.)"}},
+    {"at": 3500, "text": {"zh_TW": "（星星下面站著一個人。不是鏡子裡的。是真的。）", "en": "(Someone stands beneath it. Not a face in a mirror. Real.)"}}
+   ],
+   "sounds": [{"at": 800, "music": "music.theme_song", "volume": 0.3, "ms": 3000}]
+  },
+  {
+   "id": "meet",
+   "end": "press",
+   "requires": {"not": {"type": "runFlagSet", "flag": "c7.took_power"}},
+   "camera": [{"at": 0, "shot": "two", "of": ["leo", "liora"], "cut": true, "dist": 1.05}],
+   "actors": [
+    {"at": 0, "who": "liora", "do": "put", "to": "liora_at"},
+    {"at": 0, "who": "liora", "do": "face", "to": "leo"},
+    {"at": 200, "who": "leo", "do": "run", "to": "close", "speed": 2.4},
+    {"at": 600, "who": "liora", "do": "clip", "clip": "wave"},
+    {"at": 900, "who": "leo", "do": "face", "to": "liora"}
+   ],
+   "words": [
+    {"at": 200, "who": "leo", "text": {"zh_TW": "莉歐拉！", "en": "Liora!"}},
+    {"at": 2000, "who": "liora", "text": {"zh_TW": "你比鏡子裡矮一點。……謝謝你來。", "en": "You're shorter than in the mirror. ...Thank you for coming."}}
+   ],
+   "sounds": [
+    {"at": 250, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 500, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 750, "sound": "sfx.walk", "volume": 1.0}
+   ]
+  },
+  {
+   "id": "ask",
+   "end": "press",
+   "requires": {"not": {"type": "runFlagSet", "flag": "c7.took_power"}},
+   "camera": [
+    {"at": 0, "shot": "close", "of": ["liora"], "cut": true, "side": 1, "dist": 1.15},
+    {"at": 3400, "shot": "close", "of": ["leo"], "cut": true, "side": -1, "dist": 1.15}
+   ],
+   "actors": [
+    {"at": 0, "who": "liora", "do": "show"},
+    {"at": 0, "who": "liora", "do": "put", "to": "liora_at"},
+    {"at": 0, "who": "leo", "do": "put", "to": "close"},
+    {"at": 0, "who": "leo", "do": "face", "to": "liora"},
+    {"at": 0, "who": "liora", "do": "face", "to": "leo"},
+    {"at": 0, "who": "liora", "do": "clip", "clip": "talk"}
+   ],
+   "words": [
+    {"at": 200, "who": "liora", "text": {"zh_TW": "把神的力量倒回星星裡，我來點亮它。", "en": "Pour the god's power back into the Star, and I will light it."}},
+    {"at": 3500, "text": {"zh_TW": "（手掌裡的光在跳。它不想走。）", "en": "(The light in his palms is pulsing. It does not want to go.)"}}
+   ],
+   "sounds": [{"at": 3500, "sound": "sfx.heartbeat", "volume": 1.0}, {"at": 4500, "sound": "sfx.heartbeat", "volume": 1.0}],
+   "effects": [{"at": 3500, "fx": "magic_light_cast_2", "on": "leo"}]
+  },
+  {
+   "id": "choice",
+   "end": "choice",
+   "again": true,
+   "requires": {"not": {"type": "runFlagSet", "flag": "c7.took_power"}},
+   "camera": [{"at": 0, "shot": "wide", "of": ["leo", "liora", "star"], "cut": true, "dist": 1.05}],
+   "actors": [
+    {"at": 0, "who": "liora", "do": "show"},
+    {"at": 0, "who": "liora", "do": "put", "to": "liora_at"},
+    {"at": 0, "who": "leo", "do": "put", "to": "close"},
+    {"at": 0, "who": "leo", "do": "face", "to": "star"},
+    {"at": 0, "who": "liora", "do": "face", "to": "leo"},
+    {"at": 0, "who": "liora", "do": "clip", "clip": "idle"}
+   ],
+   "words": [{"at": 100, "who": "liora", "text": {"zh_TW": "或者……你可以留著它。它會讓你變成神。", "en": "Or... you could keep it. It would make you a god."}}],
+   "choices": [
+    {"label": {"zh_TW": "「我們一起把星星點亮。」", "en": "\"We light the Star together.\""}, "next": "light"},
+    {"label": {"zh_TW": "「……我要留著它。」", "en": "\"...I'm keeping it.\""}, "next": "cold"}
+   ]
+  },
+  {
+   "id": "light",
+   "end": "press",
+   "requires": {"not": {"type": "runFlagSet", "flag": "c7.took_power"}},
+   "camera": [
+    {"at": 0, "shot": "follow", "of": ["leo"], "cut": true, "dist": 1.7},
+    {"at": 2300, "shot": "wide", "of": ["leo", "liora", "star"], "cut": true, "dist": 1.15},
+    {"at": 4300, "shake": 0.05, "ms": 1200}
+   ],
+   "actors": [
+    {"at": 100, "who": "leo", "do": "walk", "to": "at_star", "speed": 1.3},
+    {"at": 300, "who": "liora", "do": "walk", "to": "at_star_l", "speed": 1.3},
+    {"at": 1700, "who": "leo", "do": "face", "to": "star"},
+    {"at": 1800, "who": "liora", "do": "face", "to": "star"},
+    {"at": 2200, "who": "leo", "do": "clip", "clip": "charge"},
+    {"at": 2400, "who": "liora", "do": "clip", "clip": "sway"},
+    {"at": 4300, "who": "star", "do": "hide", "ms": 300},
+    {"at": 4300, "who": "lit", "do": "show"}
+   ],
+   "words": [
+    {"at": 300, "text": {"zh_TW": "（所有怪物的力量，一起流了出去。一點都不可惜。）", "en": "(The power of every monster flows out of him. He does not miss it at all.)"}},
+    {"at": 4500, "who": "liora", "text": {"zh_TW": "♪……帶你回家……", "en": "♪ ...I will take you home..."}}
+   ],
+   "sounds": [
+    {"at": 300, "music": "music.theme_song", "volume": 0.5, "ms": 2000},
+    {"at": 2400, "sound": "sfx.magic_light_cast", "volume": 1.0},
+    {"at": 4300, "sound": "sfx.magic_light_hit", "volume": 1.0}
+   ],
+   "effects": [
+    {"at": 2400, "fx": "magic_light_cast_4", "on": "leo"},
+    {"at": 3300, "fx": "magic_light_cast_5", "on": "star"},
+    {"at": 4300, "fx": "magic_light_hit_5", "on": "star"}
+   ],
+   "story": [{"at": 100, "type": "setFlag", "flag": "c7.star_lit"}]
+  },
+  {
+   "id": "bright",
+   "end": "time",
+   "ms": 4400,
+   "next": "end",
+   "requires": {"not": {"type": "runFlagSet", "flag": "c7.took_power"}},
+   "camera": [{"at": 0, "shot": "orbit", "of": ["lit", "leo"], "cut": true, "deg": 30, "ms": 4000, "dist": 1.3}],
+   "actors": [
+    {"at": 0, "who": "star", "do": "hide", "ms": 0},
+    {"at": 0, "who": "lit", "do": "show"},
+    {"at": 0, "who": "leo", "do": "put", "to": "at_star"},
+    {"at": 0, "who": "liora", "do": "put", "to": "at_star_l"},
+    {"at": 0, "who": "leo", "do": "face", "to": "liora"},
+    {"at": 0, "who": "liora", "do": "face", "to": "leo"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 0, "who": "liora", "do": "clip", "clip": "idle"}
+   ],
+   "words": [{"at": 100, "who": "liora", "text": {"zh_TW": "看，整個王國都亮了。", "en": "Look. The whole kingdom is alight."}}],
+   "effects": [{"at": 300, "fx": "star_burst_big", "on": "lit"}, {"at": 3300, "do": "fade", "to": 1, "ms": 900}],
+   "story": [{"at": 3900, "type": "ending", "among": ["e_god", "e_secret", "e_avenger", "e_home"]}]
+  },
+  {
+   "id": "cold",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "close", "of": ["liora"], "cut": true, "side": 1, "dist": 1.2},
+    {"at": 2700, "shot": "low", "of": ["leo"], "cut": true},
+    {"at": 2900, "shake": 0.1, "ms": 1500}
+   ],
+   "actors": [
+    {"at": 0, "who": "liora", "do": "show"},
+    {"at": 0, "who": "liora", "do": "put", "to": "liora_at"},
+    {"at": 0, "who": "leo", "do": "put", "to": "close"},
+    {"at": 0, "who": "liora", "do": "face", "to": "leo"},
+    {"at": 0, "who": "leo", "do": "face", "to": "liora"},
+    {"at": 300, "who": "liora", "do": "clip", "clip": "scared"},
+    {"at": 1000, "who": "liora", "do": "walk", "to": "back", "speed": 1.1},
+    {"at": 2300, "who": "liora", "do": "face", "to": "leo"},
+    {"at": 2800, "who": "leo", "do": "clip", "clip": "charge"}
+   ],
+   "words": [
+    {"at": 300, "who": "liora", "text": {"zh_TW": "里歐？……你的影子……", "en": "Leo? ...Your shadow..."}},
+    {"at": 3000, "who": "leo", "text": {"zh_TW": "……終於。", "en": "...At last."}}
+   ],
+   "sounds": [
+    {"at": 200, "music": "music.boss_hollow_low", "volume": 0.5, "ms": 1500},
+    {"at": 1200, "sound": "sfx.heartbeat", "volume": 1.0},
+    {"at": 2900, "sound": "sfx.roar_ghost", "volume": 0.8}
+   ],
+   "effects": [{"at": 1200, "fx": "magic_dark_cast_3", "on": "leo"}, {"at": 2900, "fx": "magic_dark_cast_5", "on": "leo"}],
+   "story": [{"at": 100, "type": "setFlag", "flag": "c7.took_power"}]
+  },
+  {
+   "id": "dark",
+   "end": "time",
+   "ms": 2800,
+   "camera": [{"at": 0, "shot": "orbit", "of": ["leo"], "cut": true, "deg": -20, "ms": 2600, "dist": 1.2}],
+   "words": [{"at": 100, "text": {"zh_TW": "（星星熄了。）", "en": "(The Star goes out.)"}}],
+   "sounds": [{"at": 100, "sound": "sfx.die_ghost", "volume": 0.7}],
+   "effects": [{"at": 1700, "do": "fade", "to": 1, "ms": 900}],
+   "story": [{"at": 2300, "type": "ending", "among": ["e_god", "e_secret", "e_avenger", "e_home"]}]
+  }
+ ],
+ "uses": {
+  "actors": ["boss_gravewarden", "folk_liora", "prop_star", "prop_star_lit"],
+  "places": ["sky"],
+  "effects": [
+   "magic_dark_cast_3",
+   "magic_dark_cast_5",
+   "magic_dark_hit_2",
+   "magic_dark_hit_3",
+   "magic_light_cast_2",
+   "magic_light_cast_4",
+   "magic_light_cast_5",
+   "magic_light_hit_5",
+   "star_burst_big"
+  ],
+  "sounds": ["sfx.die_ghost", "sfx.heartbeat", "sfx.magic_light_cast", "sfx.magic_light_hit", "sfx.roar_ghost", "sfx.walk"],
+  "music": ["music.boss_hollow_low", "music.theme_song"],
+  "monsters": []
+ }
+}

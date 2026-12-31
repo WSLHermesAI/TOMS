@@ -37,7 +37,7 @@ void main()
     vec3 R = reflect(-V, N);
     R.y = abs(R.y);
     R = normalize(R);
-    vec3 reflected = oceanSky(R, int(u_oceanDetail.y));
+    vec3 reflected = oceanSky(R, int(u_oceanDetail.y), vec3_splat(0.0));
 
     // Light from inside the water: deep colour, lit by the sky and the sun, and a glow through the waves' thin tops,
     // strongest looking toward the sun.
@@ -66,11 +66,21 @@ void main()
     spec *= 1.0 - 0.95 * clamp((u_oceanClouds.x - 0.6) / 0.3, 0.0, 1.0);   // no glitter under a closed sky
     color += u_oceanSunColor.xyz * spec * NdotL * (0.02 + 0.98 * pow(1.0 - clamp(dot(V, H), 0.0, 1.0), 5.0)) * 1.2;
 
+    // The moon on the waves: the same two lobes, silver.
+    if (u_oceanMoon.w > 0.0) {
+        vec3 Hm = normalize(V + u_oceanMoon.xyz);
+        float NdotHm = clamp(dot(N, Hm), 0.0, 1.0);
+        float dm = NdotHm * NdotHm * (a2 - 1.0) + 1.0;
+        float dmg = NdotHm * NdotHm * (ag2 - 1.0) + 1.0;
+        float specM = a2 / max(3.14159 * dm * dm, 0.0001) + 2.0 * ag2 / max(3.14159 * dmg * dmg, 0.0001);
+        color += vec3(0.62, 0.74, 0.95) * u_oceanMoon.w * specM * clamp(dot(N, u_oceanMoon.xyz), 0.0, 1.0) * (0.02 + 0.98 * pow(1.0 - clamp(dot(V, Hm), 0.0, 1.0), 5.0));
+    }
+
     // Foam: the simulation says where, noise breaks it into patches and streaks.
     if (foamAmount > 0.0) {
         float detail = oceanFbm(base * 0.45 + vec2(u_oceanSun.w * 0.05, 0.0), int(u_oceanDetail.z));
         float foam = clamp((foamAmount * 1.25 - (1.0 - detail) * 0.75) * 2.2, 0.0, 1.0);
-        vec3 foamLight = skyLight * 0.75 + u_oceanSunColor.xyz * (0.25 + NdotL * 0.55);
+        vec3 foamLight = vec3(0.05, 0.065, 0.09) * u_oceanMoon.w + skyLight * 0.75 + u_oceanSunColor.xyz * (0.25 + NdotL * 0.55);
         color = mix(color, foamLight * u_oceanFoam.x, foam * (1.0 - far * 0.6));
     }
 

@@ -1,5 +1,6 @@
 // story_missions.cpp -- the quests, their rewards, and the endings, part of cStorySystem (story_system.h).
 #include "story_system.h"
+#include "story_signals.h"
 
 #include "battle_signals.h"
 #include "entity_status.h"
@@ -158,12 +159,17 @@ void toms::cStorySystem::f_RollDailyMissions() {
 // call site today) already re-checked checkNamedEndings() itself, and there is no player-facing
 // "activate an ending" action to guard against a stale/duplicate click the way those three do.
 void toms::cStorySystem::f_TriggerEnding(const std::string& l_strEndingId) {
-    m_strActiveEndingId = l_strEndingId;
     if (std::find(m_oMeta.m_vEndingsSeen.begin(), m_oMeta.m_vEndingsSeen.end(), l_strEndingId) == m_oMeta.m_vEndingsSeen.end())
         m_oMeta.m_vEndingsSeen.push_back(l_strEndingId);
     f_MarkEndedChapters();
     m_oBus.f_Publish(sSaveAsked{});   // a run ending is significant enough to flush immediately, not just markProgressDirty()
+    std::string l_strScene;
+    for (const toms::sEndingDefinition& l_oE : m_oData.m_oEndingsTable.m_vEndings) if (l_oE.m_strId == l_strEndingId) l_strScene = l_oE.m_strScene;
+    if (l_strScene.empty()) f_ShowEnding(l_strEndingId);
+    else m_oBus.f_Publish(sEndingSceneAsked{l_strEndingId, l_strScene});   // (the game shows it, then the page: f_ShowEnding)
 }
+
+void toms::cStorySystem::f_ShowEnding(const std::string& l_strEndingId) { m_strActiveEndingId = l_strEndingId; }
 
 // An ending finishes its chapter: the hero never walks up its last stairs, so without this what opens after it would stay shut.
 // Also after a save is loaded: one from before this rule knows the ending it saw, not the chapter.

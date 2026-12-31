@@ -6,7 +6,7 @@
 The full models TRELLIS.2 made have a metal and a roughness picture; lighten.py leaves them out of the light copy. This bakes them
 onto the light copy's layout (Blender, on the processor, about 6 s each), corrects them with the model's line in LOOKS (the AI calls
 some fur and feathers metal), and puts them into the game's file in assets/media/actors3d as "metal" and "glow" pictures. Run again
-after changing a line; the bakes are kept in Build/art_out/models/metal, unless --again. make_actors_3d.py runs it for what it made.
+after changing a line; the bakes are kept in Build/art_out/models/metal, unless --again or the light copy is newer. make_actors_3d.py runs it for what it made.
 
 A line: metal  'baked': as baked; 'gold' / 'steel' / 'gold steel': only where the painting has that colour; 0: none
         rough  (least, most): the roughness is kept between these; a wet slime 0.12-0.3, fur 0.8-1
@@ -64,10 +64,16 @@ def points(path):
     return {tuple(p) for p in np.round(Glb(path).uvs(), 4)}
 
 
+def usable(name, out):
+    """Is this kept bake there, and not older than the light copy? A model made again has another layout: an old bake puts metal on its face."""
+    return out.is_file() and out.stat().st_mtime >= sources(name)[1].stat().st_mtime
+
+
 def bake(name, again):
     out = BAKES / (name + '.png')
-    if again or not out.is_file():
+    if again or not usable(name, out):
         BAKES.mkdir(parents=True, exist_ok=True)
+        out.unlink(missing_ok=True)
         full, light = sources(name)
         done = subprocess.run([blender(), '-b', '--factory-startup', '-P', str(Path(__file__).with_name('metal_blender.py')), '--', str(full),
                                str(light), str(out), '512' if name.startswith('mon_') else '1024'], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=600)
@@ -79,7 +85,8 @@ def bake(name, again):
 def shade(name, again):
     """How open each point of the light copy is, as a picture (kept like the bakes)."""
     out = BAKES / (name + '_shade.png')
-    if again or not out.is_file():
+    if again or not usable(name, out):
+        out.unlink(missing_ok=True)
         done = subprocess.run([blender(), '-b', '--factory-startup', '-P', str(Path(__file__).with_name('shade_blender.py')), '--', str(sources(name)[1]),
                                str(out), '1024'], capture_output=True, text=True, encoding='utf-8', errors='replace', timeout=600)
         if not out.is_file():

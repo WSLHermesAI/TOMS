@@ -61,6 +61,7 @@ tools/web/file_plan.py（web_parts.json）     toms_game.data = 核心，內含 
 | `look/<名稱>` | `stage3d/looks/<名稱>/` 和它在 `stage3d.json` 的那一列 | 用到這個外觀的樓層 |
 | `foe/<怪物>` | 它在 `enemies.json` 的項目、它在 `looks.json` 的外觀（沿著 `base`）、它在 `actors3d.json` 的 3D 角色（[29](29_3D_HERO.md) §8） | 有這隻怪物的樓層、它的戰鬥 |
 | `gear/<物品>` | 它在 `items.json` 的項目、拿著它的 3D 英雄（`actors3d.json`：戰鬥和行走） | 英雄裝備的武器；換上另一把時立刻在背景要求 |
+| `song` | 標題的主題曲（`title_song.json`，[gameplay 52](../../gameplay/zh_TW/52_TITLE_SONG.md)），2.6 MB | 玩家在標題選「是」；不必等畫質問題（`f_RequestNow`） |
 | `scene/<id>` | 一段劇情動畫（`cinematics/<id>.json`，[gameplay 48](../../gameplay/zh_TW/48_CINEMATIC_STORY.md)）：3D 人物和他們拿的東西、音樂、要打的怪物 | 有這段動畫的樓層 |
 | `story/<id>` | 有自己主角外觀的故事（`actors3d.json` 的 `"heroOfStory"`）或有人同行的故事（`tower_run.json` 的 `"friends"`）：他們的 3D 角色 | 那個故事的樓層 |
 | `town` | `town.json`（模型、天空、地面外觀）、3D 居民（`town_people.json`、`actors3d.json`） | 打開 3D 城鎮時（§4.7） |

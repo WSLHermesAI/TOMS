@@ -412,6 +412,7 @@ struct sUiMain {
     std::string m_strSmithLabel;
     bool m_bConfirm = false;              // "challenge this chapter?" (yes / no)
     std::string m_strConfirmText, m_strYesLabel, m_strNoLabel;
+    std::string m_strConfirmHigh, m_strConfirmHint;   // "start at F04, the highest" ("": no choice); how to get that choice
     bool m_bTallyGaveUp = false;          // the tally of a climb given up
     std::string m_strTitle, m_strSubtitle, m_strPanelTitle;
     std::string m_strHeroLevel, m_strHeroHp, m_strHeroAtk, m_strHeroDef, m_strAtkLabel, m_strDefLabel, m_strHpLabel;
@@ -475,18 +476,21 @@ struct sUiControls {
 struct sUiWorkRow {                    // the town's board (town_work.h): a job, a quest, or a tower's entry
     std::string m_strSection, m_strPic, m_strLook, m_strTitle, m_strDesc, m_strGoal, m_strReward, m_strState, m_strButton;   // look: work_state
     std::string m_strBar;                  // a villager's affinity ("40%"); "": no bar
+    std::vector<sUiRow> m_vLevels;         // a job's levels: selected, enabled (open)
     bool m_bSelected = false;
 };
 struct sUiWork {
     bool m_bVisible = false;
     int m_iPage = 0;                    // eWorkPage
     std::string m_strTitle, m_strNoteLine, m_strCloseText, m_strBackText;
+    std::string m_strDebugText;         // a developer's run: the button that opens everything; "": no button
+    bool m_bDebugOn = false;
     std::vector<sUiRow> m_vTabs;
     std::vector<sUiWorkRow> m_vRows;
     std::string m_strPlace, m_strHowText, m_strInfo, m_strCount, m_strShout;   // a job: info: "tap to begin" while it waits
     bool m_bShoutGood = false;
     float m_fShoutSize = 1.0f;          // it comes up big
-    std::string m_strResultTitle, m_strResultScore, m_strResultLines, m_strAgainText;
+    std::string m_strResultTitle, m_strResultScore, m_strResultLines, m_strAgainText, m_strNextText;   // next: "" = no higher level open
 };
 
 struct sUiSceneSign { std::string m_strText; float m_fX = 0.0f, m_fY = 0.0f; };   // over a head

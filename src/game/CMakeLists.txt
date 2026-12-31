@@ -40,7 +40,7 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/battle/battle_system/battle_system_shots.cpp
     ${L_GAME}/systems/battle/hero_approach.cpp   # a close weapon jumps to its monster (docs/gameplay/41 §4)
     ${L_GAME}/systems/battle/blow_queue.cpp      # a hit shows as it touches (docs/gameplay/42 §6.1)
-    ${L_GAME}/systems/battle/battle_places.cpp ${L_GAME}/systems/battle/battle_music.cpp ${L_GAME}/systems/battle/battle_materials.cpp ${L_GAME}/systems/battle/boss_show.cpp   # where a fight is, what it sounds like (docs/gameplay/42 §4, §9)
+    ${L_GAME}/systems/battle/battle_places.cpp ${L_GAME}/systems/battle/battle_music.cpp ${L_GAME}/systems/battle/hero_voice.cpp ${L_GAME}/systems/tower/climb_start.cpp ${L_GAME}/systems/battle/battle_materials.cpp ${L_GAME}/systems/battle/boss_show.cpp   # where a fight is, what it sounds like (docs/gameplay/42 §4, §9)
     ${L_GAME}/systems/battle/battle_system/battle_system_scene.cpp ${L_GAME}/systems/battle/battle_system/battle_system_boss.cpp
     ${L_GAME}/systems/battle/battle_system/battle_system_approach.cpp
     ${L_GAME}/systems/battle/battle_system/battle_system_blow.cpp
@@ -55,12 +55,13 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/floor/walk_view3d.cpp ${L_GAME}/systems/floor/walk_hero3d.cpp
     ${L_GAME}/systems/floor/walk_friend.cpp   # who climbs along (docs/gameplay/49 §6.4)
     ${L_GAME}/systems/battle/battle_friend.cpp
-    ${L_GAME}/systems/town/town_plan.cpp ${L_GAME}/systems/town/town_camera.cpp ${L_GAME}/systems/town/town_view.cpp ${L_GAME}/systems/town/town_people.cpp ${L_GAME}/systems/town/town_walk_map.cpp ${L_GAME}/systems/town/town_folk.cpp ${L_GAME}/systems/town/town_crowd.cpp ${L_GAME}/systems/town/town_favors.cpp ${L_GAME}/systems/town/town_cast.cpp ${L_GAME}/systems/town/town_labels.cpp ${L_GAME}/systems/town/job_play.cpp ${L_GAME}/systems/town/job_view.cpp ${L_GAME}/systems/town/town_work_book.cpp ${L_GAME}/systems/town/town_work.cpp ${L_GAME}/systems/town/town_bonds.cpp ${L_GAME}/core/game_work.cpp ${L_GAME}/core/game_bonds.cpp ${L_GAME}/systems/ui/game_ui_system/tower_quests.cpp   # the 3D town (docs/gameplay/39)
+    ${L_GAME}/systems/town/town_plan.cpp ${L_GAME}/systems/town/town_camera.cpp ${L_GAME}/systems/town/town_view.cpp ${L_GAME}/systems/town/town_people.cpp ${L_GAME}/systems/town/town_walk_map.cpp ${L_GAME}/systems/town/town_folk.cpp ${L_GAME}/systems/town/town_crowd.cpp ${L_GAME}/systems/town/town_favors.cpp ${L_GAME}/systems/town/town_cast.cpp ${L_GAME}/systems/town/town_labels.cpp ${L_GAME}/systems/town/job_play.cpp ${L_GAME}/systems/town/job_moment.cpp ${L_GAME}/systems/ui/tilt_sense.cpp ${L_GAME}/systems/town/job_view.cpp ${L_GAME}/systems/town/town_work_book.cpp ${L_GAME}/systems/town/town_work.cpp ${L_GAME}/systems/town/town_trial.cpp ${L_GAME}/systems/town/town_bonds.cpp ${L_GAME}/core/game_work.cpp ${L_GAME}/core/game_bonds.cpp ${L_GAME}/systems/ui/game_ui_system/tower_quests.cpp   # the 3D town (docs/gameplay/39)
     ${L_GAME}/systems/cinema/scene_book.cpp ${L_GAME}/systems/cinema/scene_player.cpp ${L_GAME}/systems/cinema/scene_camera.cpp ${L_GAME}/systems/cinema/scene_cast.cpp ${L_GAME}/systems/cinema/cinema_system.cpp   # the story's cinematics (docs/gameplay/48)
     ${L_GAME}/core/game_cinema.cpp   # the game feeds them and answers
     ${L_GAME}/systems/story/story_system.cpp
     ${L_GAME}/systems/ui/file_gate.cpp
     ${L_GAME}/systems/ui/graphics_level.cpp
+    ${L_GAME}/systems/ui/title_song.cpp ${L_GAME}/core/game_song.cpp   # the title's song (docs/gameplay/52)
     ${L_GAME}/systems/ui/game_ui_system.cpp   # the screens: game_ui_system/*_ui.cpp
     ${L_GAME}/systems/ui/game_ui_system/battle_ui.cpp ${L_GAME}/systems/ui/game_ui_system/battle_ui_controls.cpp
     ${L_GAME}/systems/ui/game_ui_system/event_log.cpp ${L_GAME}/systems/ui/game_ui_system/item_detail_ui.cpp
@@ -181,7 +182,7 @@ set_target_properties(toms_game_host PROPERTIES FOLDER "toms")
 
 set(_toms_game_sources src/main_sdl.cpp
     src/main_sdl/launch_args.h src/main_sdl/launch_args.cpp src/main_sdl/app.h src/main_sdl/app_start.cpp
-    src/main_sdl/app_frame.cpp src/main_sdl/app_input.cpp src/main_sdl/app_gamepad.cpp src/main_sdl/app_run_options.cpp
+    src/main_sdl/app_frame.cpp src/main_sdl/app_input.cpp src/main_sdl/app_gamepad.cpp src/main_sdl/app_tilt.cpp src/main_sdl/app_run_options.cpp
     src/main_sdl/developer_run.h src/main_sdl/developer_run.cpp   # a run from Visual Studio or a local web page (docs/gameplay/49 Q313)
     src/leak_check.h src/leak_check.cpp       # Windows Debug: memory still allocated at exit (docs/engine/15_LEAK_CHECK.md)
     src/crash_report.h src/crash_report.cpp)  # Windows: a crash's call stack into the log (elsewhere both are empty)

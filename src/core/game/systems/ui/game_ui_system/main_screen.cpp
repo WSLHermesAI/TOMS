@@ -55,6 +55,7 @@ toms::sMainFrame toms::cGameUi::f_MainFrame() const {
     l_oF.m_fnCleared = [this](const std::string& l_strId) { return m_oStory.f_ChapterCleared(l_strId); };
     l_oF.m_fnOpen = [this](const toms::sTowerChapter& l_oC) { return m_oStory.f_ChapterOpen(l_oC); };
     l_oF.m_fnChapterName = [this](const toms::sTowerChapter& l_oC) { return m_oStory.f_ChapterName(l_oC); };
+    l_oF.m_fnStart = [this](const toms::sTowerChapter& l_oC) { return m_oStory.f_ClimbChoice(l_oC); };
     l_oF.m_bSmithOn = m_oStory.f_SmithOpen();
     l_oF.m_bShopOn = m_oShop.m_bStoreUnlocked;
     l_oF.m_iDungeonBest = m_oDungeon.f_Best();
@@ -76,7 +77,7 @@ toms::sMainFrame toms::cGameUi::f_MainFrame() const {
 
 void toms::cGameUi::f_OnMainAction(const toms::sMainAction& l_oA) {
     switch (l_oA.m_eKind) {
-        case toms::eMainAction::StartClimb: m_oStory.f_StartClimb(l_oA.m_strId); break;
+        case toms::eMainAction::StartClimb: m_oStory.f_StartClimb(l_oA.m_strId, 0, l_oA.m_iIndex == 1); break;
         case toms::eMainAction::OpenBag:    f_OpenPlayerMenu((int)eMenuTab::Items); break;
         case toms::eMainAction::OpenQuests: m_oWork.f_Open(m_oTown.f_IsOpen() ? 0 : 1); break;   // the board: the town's tab in the town, else the first tower's
         case toms::eMainAction::OpenShop:   f_OpenStore(); break;
@@ -105,7 +106,7 @@ void toms::cGameUi::f_FillMainUi(toms::sUiMain& l_oM) const {
     if (!l_oM.m_bVisible) return;
     const long long l_llNow = f_WallSeconds();
     const int l_iNext = m_oTower.m_oStamina.f_SecondsToNext(l_llNow);
-    l_oM.m_strHomeLabel = l_oL.f_Tr(toms::TOWER_TEXT::g_pszHome);
+    l_oM.m_strHomeLabel = l_oL.f_Tr(m_oTower.m_oTally.m_bGaveUp && m_oTown.f_Has() && !m_oTown.f_Locked() ? toms::MENU_TEXT::g_pszGiveUp : toms::TOWER_TEXT::g_pszHome);
     if (l_oM.m_bNoStamina) {
         l_oM.m_strNoStaminaText = f_TrParam(l_oL.f_Tr(toms::TOWER_TEXT::g_pszNoStamina), toms::field::g_pszTime, toms::f_MinSec(l_iNext));
         l_oM.m_strWaitLabel = l_oL.f_Tr(toms::TOWER_TEXT::g_pszWait);

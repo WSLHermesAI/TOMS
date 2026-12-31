@@ -27,6 +27,8 @@ glm::vec3 f_Three(const nlohmann::json& l_jA) {
     return l_jA.is_array() && l_jA.size() >= 3 ? glm::vec3(l_jA[0].get<float>(), l_jA[1].get<float>(), l_jA[2].get<float>()) : glm::vec3(0.0f);
 }
 
+glm::vec2 f_Two(const nlohmann::json& l_jA) { return l_jA.is_array() && l_jA.size() >= 2 ? glm::vec2(l_jA[0].get<float>(), l_jA[1].get<float>()) : glm::vec2(0.0f); }
+
 }  // namespace
 
 struct cSceneCast::sPlaying { fx::cEffectInstance m_oFx; sFxPlace m_oPlace; std::string m_strWho; };
@@ -52,6 +54,7 @@ void cSceneCast::f_Start(const sScene& l_oScene, const std::string& l_strWeapon,
         l_oP.m_bShown = !l_jC.value(field::g_pszHidden, false);
         l_oP.m_fAlpha = l_oP.m_bShown ? 1.0f : 0.0f;
         l_oP.m_strLookAt = l_jC.value(field::g_pszFace, std::string());
+        l_oP.m_v2Tilt = l_oP.m_v2TiltTo = f_Two(l_jC.value(field::g_pszTilt, nlohmann::json()));
         m_vPeople.push_back(std::move(l_oP));
     }
     for (sScenePerson& l_oP : m_vPeople) {   // (one may stand at another's place: after all are there)
@@ -80,7 +83,13 @@ bool cSceneCast::f_Ready(cActorCast& l_oCast) {
         if (!l_pDef) continue;
         if (l_oCast.f_Ready(l_pDef)) l_oP.m_upActor = l_oCast.f_Make(*l_pDef);
         else if (l_oCast.f_Coming(l_pDef)) l_bAll = false;
-        if (l_oP.m_upActor) { l_oP.m_upActor->f_LimitStep(0.0f); l_oP.m_upActor->f_Play(l_oP.m_strRest, false); f_Pose(l_oP, 0.0f); l_oP.m_oBody.m_fHeight = std::max(0.2f, l_oP.m_upActor->f_Tall()); for (const std::string& l_strA : l_oP.m_setAway) l_oP.m_upActor->f_ShowPart(l_strA, false); }
+        if (!l_oP.m_upActor) continue;
+        l_oP.m_upActor->f_LimitStep(0.0f);
+        l_oP.m_upActor->f_Play(state::g_pszIdle, false);   // (its height standing: one who kneels as it begins stands up later)
+        f_Pose(l_oP, 0.0f);
+        l_oP.m_oBody.m_fHeight = std::max(0.2f, l_oP.m_upActor->f_Tall());
+        l_oP.m_upActor->f_Play(l_oP.m_strRest, false);
+        for (const std::string& l_strA : l_oP.m_setAway) l_oP.m_upActor->f_ShowPart(l_strA, false);
     }
     return l_bAll;
 }
@@ -152,6 +161,10 @@ void cSceneCast::f_Do(const nlohmann::json& l_jCue, bool l_bQuick) {
     } else if (l_strDo == cinema_do::g_pszSign && !l_bQuick) {
         l_oP.m_strSign = l_jCue.value(field::g_pszSign, std::string("!"));
         l_oP.m_fSignMs = l_jCue.value(field::g_pszMs, 1200.0f);
+    } else if (l_strDo == cinema_do::g_pszTilt) {
+        l_oP.m_v2TiltTo = f_Two(l_jCue.value(field::g_pszTilt, nlohmann::json()));
+        l_oP.m_fTiltMs = l_jCue.value(field::g_pszMs, 0.0f);
+        if (l_oP.m_fTiltMs <= 0.0f) l_oP.m_v2Tilt = l_oP.m_v2TiltTo;
     }
 }
 
@@ -173,6 +186,7 @@ void cSceneCast::f_Pose(sScenePerson& l_oP, float l_fMs) {
         if (l_pA->f_Finished() && !l_oP.m_bHold) l_oP.m_strClip.clear();
     } else l_oP.m_strClip.clear();
     if (!l_oP.m_bWalking && l_oP.m_strClip.empty()) l_pA->f_Play(l_pA->f_Has(l_oP.m_strRest) ? l_oP.m_strRest : std::string(state::g_pszIdle), false);
+    l_pA->f_SetTilt(glm::radians(l_oP.m_v2Tilt));
     l_pA->f_Stand(l_oP.m_oBody.m_v3Feet + glm::vec3(0.0f, g_fFeet + l_fHop, 0.0f), l_oP.m_oBody.m_fYaw, l_oP.m_fSize);
     if (l_fMs > 0.0f) l_pA->f_Update(l_fMs);
 }
@@ -190,6 +204,10 @@ void cSceneCast::f_Update(float l_fMs) {
         l_oB.m_fYaw += std::remainder(l_oP.m_fFaceTo - l_oB.m_fYaw, 6.2831853f) * (l_oP.m_bTurnNow ? 1.0f : 1.0f - std::exp(-l_fMs * g_fTurnPerMs));
         l_oP.m_bTurnNow = l_oP.m_bTurnNow && l_fMs <= 0.0f;
         l_oP.m_fAlpha = std::clamp(l_oP.m_fAlpha + (l_oP.m_bShown ? l_fMs : -l_fMs) / g_fFadeMs, 0.0f, 1.0f);
+        if (l_oP.m_fTiltMs > 0.0f) {
+            l_oP.m_v2Tilt += (l_oP.m_v2TiltTo - l_oP.m_v2Tilt) * std::min(1.0f, l_fMs / l_oP.m_fTiltMs);
+            l_oP.m_fTiltMs -= l_fMs;
+        }
         if ((l_oP.m_fSignMs -= l_fMs) <= 0.0f) l_oP.m_strSign.clear();
         f_Pose(l_oP, l_fMs);
     }

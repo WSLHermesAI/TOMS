@@ -385,6 +385,12 @@ void cActor3D::f_Stand(const glm::vec3& l_v3Feet, float l_fYaw, float l_fHeight)
         if (glm::length(l_v3Over) > 1e-5f) m_mat4Place = glm::rotate(m_mat4Place, m_fKnockLean * l_fK, glm::normalize(l_v3Over));
     }
     m_mat4Place = glm::rotate(m_mat4Place, l_fYaw + glm::radians(m_oDef.m_fTurn), glm::vec3(0.0f, 1.0f, 0.0f));
+    if (m_v2Tilt != glm::vec2(0.0f)) {
+        m_mat4Place = glm::translate(m_mat4Place, glm::vec3(0.0f, 0.5f * l_fHeight, 0.0f));
+        m_mat4Place = glm::rotate(m_mat4Place, m_v2Tilt.x, glm::vec3(1.0f, 0.0f, 0.0f));
+        m_mat4Place = glm::rotate(m_mat4Place, m_v2Tilt.y, glm::vec3(0.0f, 0.0f, 1.0f));
+        m_mat4Place = glm::translate(m_mat4Place, glm::vec3(0.0f, -0.5f * l_fHeight, 0.0f));
+    }
     m_mat4Place = glm::scale(m_mat4Place, glm::vec3(m_fHeight));
 }
 

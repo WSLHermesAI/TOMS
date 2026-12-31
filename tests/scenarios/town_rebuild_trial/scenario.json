@@ -1,0 +1,18 @@
+{
+  "_comment": "A developer's run (docs/gameplay/53 §6): the board's last tab brings everybody home and builds every house at once; the town shows it. Nothing of it is a flag of the run.",
+  "scene": "main",
+  "actors3d": true,
+  "developer": true,
+  "test": {
+    "frames": 260,
+    "acts": "main_town@5,work_open:99@30,work_level:1@50,work_level:3@60,work_close@80"
+  },
+  "expect": {
+    "tower": {
+      "town": "town",
+      "workPage": 0,
+      "townPeople": 21,
+      "townBuilt": 13
+    }
+  }
+}

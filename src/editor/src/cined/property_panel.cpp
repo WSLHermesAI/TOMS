@@ -45,13 +45,14 @@ bool f_FromText(eField l_eKind, const QString& l_oText, ojson& l_jOut) {   // fa
     bool l_bOk = true;
     if (l_eKind == eField::Whole) l_jOut = l_oT.toInt(&l_bOk);
     else if (l_eKind == eField::Number) l_jOut = f_Tidy(l_oT.toDouble(&l_bOk));
-    else if (l_eKind == eField::Names || l_eKind == eField::Point) {
+    else if (l_eKind == eField::Names || l_eKind == eField::Point || l_eKind == eField::Pair) {
         l_jOut = ojson::array();
         for (const QString& l_oPart : l_oT.split(QLatin1Char(','), Qt::SkipEmptyParts)) {
             if (l_eKind == eField::Names) l_jOut.push_back(l_oPart.trimmed().toStdString());
             else { bool l_bNumber = false; l_jOut.push_back(f_Tidy(l_oPart.trimmed().toDouble(&l_bNumber))); l_bOk = l_bOk && l_bNumber; }
         }
         if (l_eKind == eField::Point) l_bOk = l_bOk && l_jOut.size() == 3;
+        if (l_eKind == eField::Pair) l_bOk = l_bOk && l_jOut.size() == 2;
     } else l_jOut = l_oText.toStdString();
     return l_bOk;
 }

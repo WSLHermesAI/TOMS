@@ -62,5 +62,116 @@
     { "wave": "saw", "ms": 420, "at": 390, "curve": 1.6, "gain": 0.55, "pitch": [587, 580], "low": [3600, 1400] },
     { "wave": "sine", "ms": 900, "at": 560, "curve": 1.8, "gain": 0.9, "pitch": [110, 40] },
     { "wave": "noise", "ms": 600, "at": 560, "curve": 2.2, "gain": 0.55, "low": [2400, 300] }
+  ],
+  "ult_star_seal": [
+    {"wave": "sine", "ms": 900, "at": 0, "curve": 2.6, "gain": 0.35, "pitch": [1047, 1047]},
+    {"wave": "sine", "ms": 450, "at": 0, "curve": 3, "gain": 0.14, "pitch": [2889.72, 2889.72]},
+    {"wave": "sine", "ms": 900, "at": 110, "curve": 2.6, "gain": 0.35, "pitch": [1319, 1319]},
+    {"wave": "sine", "ms": 450, "at": 110, "curve": 3, "gain": 0.14, "pitch": [3640.4399999999996, 3640.4399999999996]},
+    {"wave": "sine", "ms": 900, "at": 220, "curve": 2.6, "gain": 0.35, "pitch": [1568, 1568]},
+    {"wave": "sine", "ms": 450, "at": 220, "curve": 3, "gain": 0.14, "pitch": [4327.679999999999, 4327.679999999999]},
+    {"wave": "sine", "ms": 900, "at": 330, "curve": 2.6, "gain": 0.35, "pitch": [2093, 2093]},
+    {"wave": "sine", "ms": 450, "at": 330, "curve": 3, "gain": 0.14, "pitch": [5776.679999999999, 5776.679999999999]},
+    {"wave": "sine", "ms": 900, "at": 440, "curve": 2.6, "gain": 0.35, "pitch": [2637, 2637]},
+    {"wave": "sine", "ms": 450, "at": 440, "curve": 3, "gain": 0.14, "pitch": [7278.12, 7278.12]},
+    {"wave": "noise", "ms": 700, "at": 500, "attack": 350, "curve": 1.8, "gain": 0.25, "low": [2500, 9000], "high": 1000}
+  ],
+  "ult_sigil_chain": [
+    {"wave": "square", "ms": 130, "at": 0, "curve": 3.5, "gain": 0.22, "pitch": [1500, 1300], "low": [7000, 3000]},
+    {"wave": "noise", "ms": 70, "at": 0, "curve": 4, "gain": 0.4, "low": [9000, 4000], "high": 1800},
+    {"wave": "square", "ms": 130, "at": 105, "curve": 3.5, "gain": 0.22, "pitch": [1670, 1470], "low": [7000, 3000]},
+    {"wave": "noise", "ms": 70, "at": 105, "curve": 4, "gain": 0.4, "low": [9000, 4000], "high": 1800},
+    {"wave": "square", "ms": 130, "at": 210, "curve": 3.5, "gain": 0.22, "pitch": [1840, 1640], "low": [7000, 3000]},
+    {"wave": "noise", "ms": 70, "at": 210, "curve": 4, "gain": 0.4, "low": [9000, 4000], "high": 1800},
+    {"wave": "square", "ms": 130, "at": 315, "curve": 3.5, "gain": 0.22, "pitch": [2010, 1810], "low": [7000, 3000]},
+    {"wave": "noise", "ms": 70, "at": 315, "curve": 4, "gain": 0.4, "low": [9000, 4000], "high": 1800},
+    {"wave": "square", "ms": 130, "at": 420, "curve": 3.5, "gain": 0.22, "pitch": [2180, 1980], "low": [7000, 3000]},
+    {"wave": "noise", "ms": 70, "at": 420, "curve": 4, "gain": 0.4, "low": [9000, 4000], "high": 1800},
+    {"wave": "square", "ms": 130, "at": 525, "curve": 3.5, "gain": 0.22, "pitch": [2350, 2150], "low": [7000, 3000]},
+    {"wave": "noise", "ms": 70, "at": 525, "curve": 4, "gain": 0.4, "low": [9000, 4000], "high": 1800},
+    {"wave": "square", "ms": 130, "at": 630, "curve": 3.5, "gain": 0.22, "pitch": [2520, 2320], "low": [7000, 3000]},
+    {"wave": "noise", "ms": 70, "at": 630, "curve": 4, "gain": 0.4, "low": [9000, 4000], "high": 1800},
+    {"wave": "square", "ms": 130, "at": 735, "curve": 3.5, "gain": 0.22, "pitch": [2690, 2490], "low": [7000, 3000]},
+    {"wave": "noise", "ms": 70, "at": 735, "curve": 4, "gain": 0.4, "low": [9000, 4000], "high": 1800},
+    {"wave": "sine", "ms": 700, "at": 860, "curve": 2.6, "gain": 0.4, "pitch": [2350, 2350]},
+    {"wave": "sine", "ms": 350, "at": 860, "curve": 3, "gain": 0.16, "pitch": [6485.999999999999, 6485.999999999999]}
+  ],
+  "ult_taichi_spin": [
+    {"wave": "noise", "ms": 480, "at": 0, "attack": 240, "curve": 1.8, "gain": 0.7, "low": [300, 2600], "high": 120},
+    {"wave": "noise", "ms": 480, "at": 330, "attack": 240, "curve": 1.8, "gain": 0.7, "low": [2600, 350], "high": 140},
+    {"wave": "noise", "ms": 700, "at": 660, "attack": 350, "curve": 1.8, "gain": 0.9, "low": [300, 4200], "high": 120},
+    {"wave": "sine", "ms": 1350, "attack": 300, "curve": 1.2, "gain": 0.5, "pitch": [82, 164]}
+  ],
+  "ult_cyclone_volley": [
+    {"wave": "noise", "ms": 1300, "at": 0, "attack": 909, "curve": 1.8, "gain": 1.0, "low": [250, 3600], "high": 100},
+    {"wave": "sine", "ms": 1200, "attack": 500, "curve": 1.4, "gain": 0.18, "pitch": [420, 980]},
+    {"wave": "sine", "ms": 150, "at": 700, "curve": 3, "gain": 0.5, "pitch": [360, 170]},
+    {"wave": "noise", "ms": 120, "at": 700, "curve": 3, "gain": 0.35, "low": [6000, 1800], "high": 700},
+    {"wave": "sine", "ms": 150, "at": 830, "curve": 3, "gain": 0.5, "pitch": [390, 170]},
+    {"wave": "noise", "ms": 120, "at": 830, "curve": 3, "gain": 0.35, "low": [6000, 1800], "high": 700},
+    {"wave": "sine", "ms": 150, "at": 960, "curve": 3, "gain": 0.5, "pitch": [420, 170]},
+    {"wave": "noise", "ms": 120, "at": 960, "curve": 3, "gain": 0.35, "low": [6000, 1800], "high": 700},
+    {"wave": "sine", "ms": 150, "at": 1090, "curve": 3, "gain": 0.5, "pitch": [450, 170]},
+    {"wave": "noise", "ms": 120, "at": 1090, "curve": 3, "gain": 0.35, "low": [6000, 1800], "high": 700}
+  ],
+  "ult_tiger_wind": [
+    {"wave": "saw", "ms": 850, "attack": 140, "curve": 1.5, "gain": 0.7, "pitch": [72, 118], "low": [500, 1100]},
+    {"wave": "saw", "ms": 800, "attack": 160, "at": 15, "curve": 1.6, "gain": 0.5, "pitch": [77, 109], "low": [700, 900]},
+    {"wave": "noise", "ms": 800, "attack": 180, "curve": 1.7, "gain": 0.55, "low": [700, 1500], "high": 160},
+    {"wave": "noise", "ms": 520, "at": 700, "attack": 260, "curve": 1.8, "gain": 0.9, "low": [900, 7500], "high": 360}
+  ],
+  "ult_falcon_rain": [
+    {"wave": "saw", "ms": 420, "attack": 40, "curve": 1.4, "gain": 0.35, "pitch": [3300, 2300], "low": [6500, 4200], "high": 1500},
+    {"wave": "saw", "ms": 520, "at": 470, "attack": 40, "curve": 1.5, "gain": 0.35, "pitch": [3500, 2050], "low": [6500, 3800], "high": 1500},
+    {"wave": "noise", "ms": 650, "at": 800, "attack": 195, "curve": 1.8, "gain": 0.8, "low": [7000, 700], "high": 280}
+  ],
+  "ult_moon_ring": [
+    {"wave": "sine", "ms": 1400, "attack": 60, "curve": 1.5, "gain": 0.4, "pitch": [880, 880]},
+    {"wave": "sine", "ms": 1400, "attack": 60, "curve": 1.5, "gain": 0.3, "pitch": [886, 886]},
+    {"wave": "sine", "ms": 1100, "at": 120, "curve": 2, "gain": 0.25, "pitch": [1320, 1320]},
+    {"wave": "sine", "ms": 900, "at": 240, "curve": 2.4, "gain": 0.18, "pitch": [2217, 2217]},
+    {"wave": "noise", "ms": 420, "at": 550, "attack": 210, "curve": 1.8, "gain": 0.6, "low": [1500, 9000], "high": 600}
+  ],
+  "ult_earth_splitter": [
+    {"wave": "sine", "ms": 1500, "at": 0, "curve": 2.2, "gain": 1.0, "pitch": [110, 28]},
+    {"wave": "noise", "ms": 1200, "at": 0, "curve": 2.4, "gain": 0.6, "low": [900, 120]},
+    {"wave": "noise", "ms": 60, "at": 0, "curve": 3.5, "gain": 0.7, "low": [5200, 900], "high": 300},
+    {"wave": "noise", "ms": 60, "at": 190, "curve": 3.5, "gain": 0.7, "low": [5200, 900], "high": 300},
+    {"wave": "noise", "ms": 60, "at": 310, "curve": 3.5, "gain": 0.7, "low": [5200, 900], "high": 300},
+    {"wave": "noise", "ms": 60, "at": 520, "curve": 3.5, "gain": 0.7, "low": [5200, 900], "high": 300},
+    {"wave": "noise", "ms": 60, "at": 790, "curve": 3.5, "gain": 0.7, "low": [5200, 900], "high": 300},
+    {"wave": "noise", "ms": 1300, "at": 120, "attack": 200, "curve": 1.6, "gain": 0.7, "low": [420, 140]}
+  ],
+  "ult_star_piercer": [
+    {"wave": "sine", "ms": 850, "attack": 600, "curve": 1, "gain": 0.4, "pitch": [220, 2600]},
+    {"wave": "saw", "ms": 850, "attack": 650, "curve": 1, "gain": 0.15, "pitch": [110, 1300], "low": [900, 6000]},
+    {"wave": "sine", "ms": 800, "at": 850, "curve": 2.6, "gain": 0.5, "pitch": [3136, 3136]},
+    {"wave": "sine", "ms": 400, "at": 850, "curve": 3, "gain": 0.2, "pitch": [8655.359999999999, 8655.359999999999]},
+    {"wave": "noise", "ms": 420, "at": 840, "attack": 21, "curve": 1.8, "gain": 0.7, "low": [9000, 1500], "high": 600}
+  ],
+  "ult_thunder_call": [
+    {"wave": "noise", "ms": 40, "at": 0, "curve": 4, "gain": 0.6, "low": [11000, 3500], "high": 1200},
+    {"wave": "noise", "ms": 30, "at": 70, "curve": 4, "gain": 0.5, "low": [11000, 3500], "high": 1200},
+    {"wave": "noise", "ms": 55, "at": 125, "curve": 4, "gain": 0.8, "low": [11000, 3500], "high": 1200},
+    {"wave": "noise", "ms": 35, "at": 210, "curve": 4, "gain": 0.5, "low": [11000, 3500], "high": 1200},
+    {"wave": "noise", "ms": 110, "at": 300, "curve": 4, "gain": 1.0, "low": [11000, 3500], "high": 1200},
+    {"wave": "sine", "ms": 1300, "at": 330, "curve": 2.2, "gain": 1.0, "pitch": [80, 32]},
+    {"wave": "noise", "ms": 1040, "at": 330, "curve": 2.4, "gain": 0.6, "low": [900, 120]}
+  ],
+  "ult_azure_hexagram": [
+    {"wave": "sine", "ms": 1000, "at": 0, "curve": 2.6, "gain": 0.32, "pitch": [784, 784]},
+    {"wave": "sine", "ms": 500, "at": 0, "curve": 3, "gain": 0.128, "pitch": [2163.8399999999997, 2163.8399999999997]},
+    {"wave": "sine", "ms": 1000, "at": 130, "curve": 2.6, "gain": 0.32, "pitch": [880, 880]},
+    {"wave": "sine", "ms": 500, "at": 130, "curve": 3, "gain": 0.128, "pitch": [2428.7999999999997, 2428.7999999999997]},
+    {"wave": "sine", "ms": 1000, "at": 260, "curve": 2.6, "gain": 0.32, "pitch": [1047, 1047]},
+    {"wave": "sine", "ms": 500, "at": 260, "curve": 3, "gain": 0.128, "pitch": [2889.72, 2889.72]},
+    {"wave": "sine", "ms": 1000, "at": 390, "curve": 2.6, "gain": 0.32, "pitch": [1175, 1175]},
+    {"wave": "sine", "ms": 500, "at": 390, "curve": 3, "gain": 0.128, "pitch": [3242.9999999999995, 3242.9999999999995]},
+    {"wave": "sine", "ms": 1000, "at": 520, "curve": 2.6, "gain": 0.32, "pitch": [1319, 1319]},
+    {"wave": "sine", "ms": 500, "at": 520, "curve": 3, "gain": 0.128, "pitch": [3640.4399999999996, 3640.4399999999996]},
+    {"wave": "sine", "ms": 1000, "at": 650, "curve": 2.6, "gain": 0.32, "pitch": [1568, 1568]},
+    {"wave": "sine", "ms": 500, "at": 650, "curve": 3, "gain": 0.128, "pitch": [4327.679999999999, 4327.679999999999]},
+    {"wave": "sine", "ms": 1500, "attack": 600, "curve": 1.3, "gain": 0.22, "pitch": [392, 392]},
+    {"wave": "noise", "ms": 650, "at": 700, "attack": 325, "curve": 1.8, "gain": 0.4, "low": [1500, 8500], "high": 600}
   ]
 }

@@ -365,7 +365,7 @@ bool toms::cWalkView3D::f_DrawWalk3DHero() {
     l_oWf.m_strFloor = m_oSt.m_strId;
     l_oWf.m_v3At = l_v3At;
     l_oWf.m_bEased = m_oWalk.m_bFirstPerson;
-    l_oWf.m_fFaceYaw = std::atan2(std::sin(l_fYaw), -std::cos(l_fYaw));
+    l_oWf.m_fFaceYaw = std::atan2((float)m_oWalk.m_v2HeroFace.x, (float)m_oWalk.m_v2HeroFace.y);   // the way he went last, whatever the camera looks at
     l_oWf.m_fHeight = l_fTall;
     l_oWf.m_fAlpha = l_fAlpha;
     l_oWf.m_dClockMs = m_oWalk.m_dIdleClockMs;

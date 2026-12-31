@@ -5,6 +5,7 @@
 
 #include <json.hpp>   // a cue keeps its own fields
 
+#include <functional>
 #include <set>
 #include <string>
 #include <vector>
@@ -44,6 +45,8 @@ struct sSceneCatalog { std::set<std::string> m_setActors, m_setPlaces, m_setEffe
 class cSceneBook {
 public:
     static sScene f_Read(const nlohmann::json& l_jFile);
+    // The scene as it is played now: a step or an answer whose "requires" (condition.h) does not hold is left out
+    static nlohmann::json f_ForNow(nlohmann::json l_jFile, const std::function<bool(const nlohmann::json&)>& l_fnHolds);
     static nlohmann::json f_ActionIn(const nlohmann::json& l_jActions);       // an event's "cinematic" action; null: it has none
     // {"actors", "places", "effects", "sounds", "music", "monsters"}: sorted, each once
     static nlohmann::json f_Uses(const nlohmann::json& l_jFile);

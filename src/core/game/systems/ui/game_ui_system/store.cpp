@@ -39,6 +39,7 @@
 #include "ui_state.h"
 #include "vfs.h"
 #include "walk_view3d.h"
+#include "work_names.h"
 
 #include <json.hpp>
 
@@ -70,6 +71,7 @@ void toms::cGameUi::f_LoadStore() {
         l_oD.m_iGrowth = std::max(1, l_jIt.value(toms::field::g_pszGrowth, 2));
         l_oD.m_iPurchases = 0;
         l_oD.m_oBuild = toms::f_StoreBuildFromJson(l_jIt);   // built from a material (store_build.h)
+        l_oD.m_strTown = l_jIt.value(toms::field::g_pszTown, std::string());
         m_oShop.m_vStoreItems.push_back(l_oD);
     }
 }
@@ -424,7 +426,7 @@ void toms::cGameUi::f_AnswerDebugBuy(bool l_bYes) {
 
 void toms::cGameUi::f_FillDebugBuy(toms::sUiStairs& l_oS) const {
     const sStoreItemDef& l_oD = m_oShop.m_vStoreItems[(size_t)m_oShop.m_iDebugBuy];
-    std::string l_strWhy = f_StoreLocked(l_oD) ? f_BuildNeedLines(l_oD) : std::string();
+    std::string l_strWhy = f_StoreWaitsForTown(l_oD) ? toms::f_FillText(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszTownNeedStatus), {{toms::field::g_pszName, m_oLocale.f_Field(l_oD.m_jTownTitle)}}) : f_StoreLocked(l_oD) ? f_BuildNeedLines(l_oD) : std::string();
     if (m_oPl.m_iGold < l_oD.f_LiveCost()) l_strWhy += (l_strWhy.empty() ? "" : "\n") + f_TrParam(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszToastInsufficientGold), toms::field::g_pszCost, std::to_string(l_oD.f_LiveCost()));
     l_oS.m_bVisible = true;
     l_oS.m_strQuestion = m_oLocale.f_Tr(toms::STORE_TEXT::g_pszDebugBuyTitle);
@@ -465,11 +467,16 @@ void toms::cGameUi::f_BuyStoreItem(int l_iIdx) {
     }
     if (f_StoreLocked(l_oD)) {   // built from items not all got yet: a dialog says each one short, and which monster has it
         if (f_AskDebugBuy(l_iIdx)) return;
+        m_oAudio.f_Play(toms::key::g_pszSfxDeny);
+        if (f_StoreWaitsForTown(l_oD)) {   // or sold only once a house of the town stands again (docs/gameplay/53 §4)
+            m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::STORE_TEXT::g_pszTownNeedTitle), toms::f_FillText(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszTownNeedBody),
+                                             {{toms::field::g_pszName, m_oItems.f_Name(l_oD.m_strId, m_oLocale)}, {toms::field::g_pszQuest, m_oLocale.f_Field(l_oD.m_jTownTitle)}})});
+            return;
+        }
         m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildNeedTitle),
                                          toms::f_FillText(m_oLocale.f_Tr(toms::STORE_TEXT::g_pszBuildNeedBody),
                                                           {{toms::field::g_pszWeapon, m_oItems.f_Name(l_oD.m_strId, m_oLocale)},
                                                            {toms::field::g_pszLines, f_BuildNeedLines(l_oD)}})});
-        m_oAudio.f_Play(toms::key::g_pszSfxDeny);
         return;
     }
     int l_iCost = l_oD.f_LiveCost();
@@ -494,6 +501,7 @@ void toms::cGameUi::f_GetStoreItem(const sStoreItemDef& l_oD) {
     // later); a consumable is used right away, as the store always did.
     const bool l_bGear = m_oProgress.f_IsGearType(m_oItems.f_Type(l_oD.m_strId));
     if (l_bGear) m_oProgress.f_OwnGear(l_oD.m_strId, true);
+    else if (m_oItems.f_Stats(l_oD.m_strId).empty()) m_oPl.m_vInv.push_back(l_oD.m_strId);   // a material: into the bag
     else m_oStory.f_ApplyStats(l_oD.m_strId, m_oItems.f_Stats(l_oD.m_strId));
     // gear is worn at once: say so, and where to change it (docs/gameplay/17 I7)
     m_oShop.m_strToastMsg = f_TrParam(m_oLocale.f_Tr(l_bGear ? toms::STORE_TEXT::g_pszToastGearWorn : toms::STORE_TEXT::g_pszToastPurchaseSuccess), toms::field::g_pszName, m_oItems.f_Name(l_oD.m_strId, m_oLocale));
@@ -504,8 +512,10 @@ void toms::cGameUi::f_GetStoreItem(const sStoreItemDef& l_oD) {
 
 bool toms::cGameUi::f_StoreLocked(const sStoreItemDef& l_oD) const {
     const bool l_bOwned = std::find(m_oGear.f_Owned().begin(), m_oGear.f_Owned().end(), l_oD.m_strId) != m_oGear.f_Owned().end();
-    return toms::f_StoreBuildLocked(l_oD.m_oBuild, l_bOwned, m_oPl.m_vInv);
+    return (!l_bOwned && f_StoreWaitsForTown(l_oD)) || toms::f_StoreBuildLocked(l_oD.m_oBuild, l_bOwned, m_oPl.m_vInv);
 }
+
+bool toms::cGameUi::f_StoreWaitsForTown(const sStoreItemDef& l_oD) const { return !l_oD.m_strTown.empty() && !m_oRun.f_Flag(toms::key_prefix::g_pszQuestDone + l_oD.m_strTown); }
 
 // A monster's event ("unlockWeapon", events/weapons/): its material into the bag, and a dialog says the
 // store can build the weapon now. The weapon owned already (the trial's): its "ownedGives" instead, with their own dialog

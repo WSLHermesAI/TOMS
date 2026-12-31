@@ -8,6 +8,7 @@ enum class eWorkPage { None = 0, Board = 1, Play = 2, Result = 3 };   // sUiWork
 
 struct sTownWorkState {
     eWorkPage m_ePage = eWorkPage::None;
+    int m_iNewsMs = 0;   // to the next look for news (cGame::f_StepTownNews)
     bool f_On() const { return m_ePage != eWorkPage::None; }
 };
 

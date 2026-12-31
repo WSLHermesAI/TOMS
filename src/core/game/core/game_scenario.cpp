@@ -262,6 +262,7 @@ void cGame::f_StepScenarioActs() {
             if (l_oA.m_strName == toms::scenario_act::g_pszWinFight) f_DebugForceWin();   // the fight now is won / lost at once
             else if (l_oA.m_strName == toms::scenario_act::g_pszLoseFight) f_DebugForceLose();
             else if (l_oA.m_strName == toms::scenario_act::g_pszReloadRun) m_oUi.f_ApplyLoadedRun(m_oMeta, toms::f_RunFromJson(toms::f_ToJson(m_oUi.f_RunSaveFromState())), 0, m_oSave.m_iPlayTimeSec);
+            else if (l_oA.m_strName == toms::scenario_act::g_pszJobLevel) m_oWork.f_DebugLevel(l_oA.m_iArg);
             else if (l_oA.m_strName == toms::scenario_act::g_pszFinishJob) m_oWork.f_DebugFinish(l_oA.m_iArg);   // the town's job: over with this score
             else if (l_oA.m_strName == toms::scenario_act::g_pszTakeStairs) {
                 const std::string l_strTo = l_oA.m_iArg ? m_oSt.m_strUp : m_oSt.m_strDown;

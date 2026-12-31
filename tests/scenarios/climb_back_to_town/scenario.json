@@ -1,0 +1,22 @@
+{
+  "_comment": "The tally of a climb ended from the menu: its button opens the 3D town, not the main screen's picture (the owner, 2026-12-31; docs/gameplay/30 §5).",
+  "scene": "climb",
+  "actors3d": true,
+  "climb": {
+    "chapter": "ch_01",
+    "end": "gaveUp"
+  },
+  "test": {
+    "frames": 90,
+    "acts": "tally_home@20"
+  },
+  "expect": {
+    "scene": "main",
+    "tower": {
+      "climb": false,
+      "end": "",
+      "main": true,
+      "town": "town"
+    }
+  }
+}

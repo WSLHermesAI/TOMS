@@ -1,5 +1,6 @@
 // story_talk.cpp -- dialogue and the NPCs' topics (docs/gameplay/event_editor/08_NPC_DIALOGUE.md), part of cStorySystem (story_system.h).
 #include "story_system.h"
+#include "story_signals.h"
 
 #include "Audio.h"
 #include "anim_clip.h"
@@ -225,6 +226,7 @@ void toms::cStorySystem::f_PlayChatLine(const std::string& l_strNpcId, int l_iLi
     const toms::talk::sNpcDef& l_oNpc = f_NpcDef(l_strNpcId);
     if (l_iLine < 0 || l_iLine >= (int)l_oNpc.m_vLines.size()) { f_EndDialogue(); return; }
     const toms::talk::sChatLine& l_oL = l_oNpc.m_vLines[l_iLine];
+    if (!l_oL.m_strScene.empty()) { f_EndDialogue(); m_oBus.f_Publish(sCinematicAsked{l_oL.m_strScene, l_oL.m_strDialogue}); return; }
     m_oDlg.m_strDlgNpc = l_oL.m_strDialogue;
     m_oDlg.m_strDlgSpeaker = l_oNpc.m_strNameKey.empty() ? std::string() : m_oLocale.f_Tr(l_oNpc.m_strNameKey);
     if (!l_oL.m_jActions.is_null()) f_RunStoryActions(l_oL.m_jActions);

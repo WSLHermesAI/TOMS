@@ -37,7 +37,6 @@ public:
     // data/town.json, data/town_people.json; a model missing and nowhere to download it from: no town
     void f_Load(const nlohmann::json& l_jFile, const nlohmann::json& l_jPeople, std::function<bool(const std::string&)> l_fnHasFile);
     void f_SetOnEnter(std::function<void(const std::string&)> l_fnFn) { m_fnOnEnter = std::move(l_fnFn); }
-    void f_SetPlaceOpen(std::function<bool(const std::string&)> l_fnFn) { m_fnPlaceOpen = std::move(l_fnFn); }   // by its event; closed: its ruin stands there
     // who is home (docs/gameplay/40): a village place -> its flag, a flag of the run; and a talk begun: the place, the person's id
     void f_SetRecord(std::function<std::string(const std::string&)> l_fnPlaceFlag, cRescueBook::tFlag l_fnFlag) { m_fnFlag = l_fnFlag; m_oCrowd.f_SetRecord(std::move(l_fnPlaceFlag), std::move(l_fnFlag)); }
     void f_SetOnTalk(std::function<void(const std::string&, const std::string&)> l_fnFn) { m_fnOnTalk = std::move(l_fnFn); }
@@ -77,6 +76,8 @@ public:
     void f_Draw();
 
     const glm::vec2& f_HeroAt() const { return m_v2Hero; }
+    void f_LookAgain() { if (m_bOpen) f_Grow(false); }   // a house finished just now stands at once
+    const cTownPlan& f_Plan() const { return m_oPlan; }
     const cTownCrowd& f_Crowd() const { return m_oCrowd; }
     int f_GrownAt() const { return m_iGrownAt; }   // the number of rescued people it last grew at
 
@@ -98,7 +99,6 @@ private:
     cTownCrowd m_oCrowd;
     cWalkHero3D m_oHero3D;
     std::function<void(const std::string&)> m_fnOnEnter;
-    std::function<bool(const std::string&)> m_fnPlaceOpen;
     std::function<void(const std::string&, const std::string&)> m_fnOnTalk;
     std::function<bool()> m_fnHere;                // the web's: null where every file is on the disk
     std::function<void()> m_fnAsk;

@@ -19,8 +19,9 @@ struct sWalkHeroFrame {
     std::string m_strWeapon, m_strFloor;      // the weapon worn; the floor (another one: he is simply there)
     glm::vec3 m_v3At{0.0f};                   // where he should stand
     bool m_bNear = false;                     // the camera comes close (the town): the battle's model, not the light one
-    bool m_bEased = false;                    // it moves smoothly already (the first-person camera's)
-    float m_fFaceYaw = 0.0f;                  // ...and the way he looks then (radians, 0 = +Z)
+    bool m_bEased = false;                    // the place moves smoothly already (the first-person camera's, the town's)
+    bool m_bTurned = false;                   // ...and so does the way he looks (the town's)
+    float m_fFaceYaw = 0.0f;                  // the way he looks (radians, 0 = +Z); he turns there as it changes. Not eased: also the way he goes
     float m_fHeight = 1.0f, m_fAlpha = 1.0f;
     double m_dClockMs = 0.0;                  // the map's clock
 };
@@ -40,7 +41,7 @@ private:
     std::string m_strMade, m_strFloor;   // the actor made; the floor
     bool m_bOn = false;
     glm::vec3 m_v3Feet{0.0f}, m_v3Before{0.0f};
-    float m_fYaw = 0.0f, m_fStillMs = 0.0f, m_fSpeed = 0.0f;
+    float m_fYaw = 0.0f, m_fYawTo = 0.0f, m_fFaceWas = 0.0f, m_fStillMs = 0.0f, m_fSpeed = 0.0f;
     double m_dClockMs = -1.0;
 };
 

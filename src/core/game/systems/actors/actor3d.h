@@ -62,6 +62,7 @@ public:
     // ---- its place
     // The feet, the way it looks (radians about +Y, 0 = +Z), its height in metres
     void f_Stand(const glm::vec3& l_v3Feet, float l_fYaw, float l_fHeight);
+    void f_SetTilt(const glm::vec2& l_v2Tilt) { m_v2Tilt = l_v2Tilt; }   // turned round its middle: forward and sideways, radians (lying, upside down); from the next f_Stand
     void f_LimitStep(float l_fM) { m_fStepMost = l_fM; }               // its clips step at most this far to the target
     void f_SetTarget(const glm::vec3& l_v3Target);
     // The blow: from a clip's start until it touches the target (an arrow: until it is there); -1: the clip has none
@@ -130,6 +131,7 @@ private:
     struct sLocal { glm::vec3 m_v3T, m_v3S; glm::quat m_qR; };
     std::vector<sLocal> m_vFrom;                                      // the pose the clip before left: blended out of
     glm::mat4 m_mat4Place{1.0f};
+    glm::vec2 m_v2Tilt{0.0f};
     float m_fHeight = 1.0f;
     glm::vec3 m_v3Target{0.0f};
     glm::vec3 m_v3Feet{0.0f};

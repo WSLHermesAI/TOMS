@@ -92,6 +92,7 @@ void toms::cFloorRules::f_ApplyOpenedDoors() {
 
 void toms::cFloorRules::f_MovePlayer(int l_iDx, int l_iDy) {
     if (m_oOverlays.f_ModalActive()) return;   // any modal overlay (combat/dialogue/inventory) blocks world input
+    if (l_iDx != 0 || l_iDy != 0) m_oBus.f_Publish(sHeroFaces{l_iDx, l_iDy});
     int l_iNx = m_oPl.m_iX + l_iDx, l_iNy = m_oPl.m_iY + l_iDy;
     char l_cC = m_oSt.f_At(l_iNx, l_iNy);
     if (l_cC == '#') { m_oBus.f_Publish(sWallBumped{l_iNx, l_iNy}); return; }

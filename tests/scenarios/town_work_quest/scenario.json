@@ -7,7 +7,7 @@
   },
   "test": {
     "frames": 260,
-    "acts": "main_town@5,main_quests@40,work_row:3@60,work_job_chop@80,finishJob:90@100,work_again@120,finishJob:90@140,work_quit@160,work_row:3@180"
+    "acts": "main_town@5,main_quests@40,work_row:17@60,work_job_chop@80,finishJob:90@100,work_again@120,finishJob:90@140,work_quit@160,work_row:17@180"
   },
   "expect": {
     "scene": "notice",
@@ -18,7 +18,7 @@
     "tower": {
       "town": "town",
       "workPage": 1,
-      "workRows": 18
+      "workRows": 32
     }
   }
 }

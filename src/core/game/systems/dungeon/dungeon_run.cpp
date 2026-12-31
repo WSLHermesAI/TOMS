@@ -1,6 +1,7 @@
 // dungeon_run.cpp -- see dungeon_run.h.
 #include "dungeon_run.h"
 
+#include "climb_names.h"
 #include "tower_names.h"
 #include "field_keys.h"
 #include "game_names.h"
@@ -174,7 +175,7 @@ nlohmann::json f_ClimbToJson(const sClimb& l_oC, long long l_llNow) {
             {field::g_pszDefX, l_oC.m_fDefX}, {field::g_pszExpX, l_oC.m_fExpX}, {field::g_pszMonsterLevel, l_oC.m_iMonsterLv},
             {field::g_pszGold, l_oC.m_iGold0}, {field::g_pszCrystals, l_oC.m_iCrystals0}, {field::g_pszMonster, l_oC.m_iMonsters},
             {field::g_pszCombo, l_oC.m_iBestCombo}, {field::g_pszPerfect, l_oC.m_iPerfects}, {field::g_pszDamage, l_oC.m_iDamage},
-            {field::g_pszSecond, std::max(0LL, l_llNow - l_oC.m_llStart)}, {field::g_pszSeen, l_oC.m_setFloors}};
+            {field::g_pszSecond, std::max(0LL, l_llNow - l_oC.m_llStart)}, {field::g_pszSeen, l_oC.m_setFloors}, {field::g_pszStartHigh, l_oC.m_bHigh}};
 }
 
 sClimb f_ClimbFromJson(const nlohmann::json& l_jC, long long l_llNow) {
@@ -197,6 +198,7 @@ sClimb f_ClimbFromJson(const nlohmann::json& l_jC, long long l_llNow) {
     l_oC.m_iPerfects = l_jC.value(field::g_pszPerfect, 0);
     l_oC.m_iDamage = l_jC.value(field::g_pszDamage, 0);
     l_oC.m_llStart = l_llNow - std::max(0LL, l_jC.value(field::g_pszSecond, 0LL));
+    l_oC.m_bHigh = l_jC.value(field::g_pszStartHigh, false);
     l_oC.m_setFloors = l_jC.value(field::g_pszSeen, std::set<std::string>{});
     return l_oC;
 }

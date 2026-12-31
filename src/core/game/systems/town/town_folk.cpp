@@ -2,6 +2,7 @@
 #include "town_folk.h"
 
 #include "game_names.h"
+#include "town_names.h"
 #include "town_plan.h"
 #include "town_walk_map.h"
 
@@ -29,7 +30,8 @@ void cTownFolk::f_Enter(const sTownPeople& l_oPeople, const cRescueBook& l_oBook
         const sRescued& l_oR = l_oBook.f_Rows()[l_nI];
         const sTownPlot* l_pHome = nullptr;
         for (const std::string& l_strHome : f_Person(l_nI).m_vHomes)
-            for (const sTownPlot& l_oP : l_oPlan.f_Plots()) if (!l_pHome && l_oP.m_strId == l_strHome) l_pHome = &l_oP;
+            for (const sTownPlot& l_oP : l_oPlan.f_Plots()) if (!l_pHome && l_oP.m_bBuilt && l_oP.m_strId == l_strHome) l_pHome = &l_oP;
+        for (const sTownPlot& l_oP : l_oPlan.f_Plots()) if (!l_pHome && l_oP.m_strId == town_plot::g_pszCastle) l_pHome = &l_oP;   // none of theirs stands: the castle takes them in
         if (!l_oR.m_bHome || !l_pHome) { l_oW = sTownWalker(); continue; }
         l_oW.m_v2Door = l_pHome->m_v2Door;
         l_oW.m_bNew = l_oR.m_bRescued && !l_oR.m_bMet;

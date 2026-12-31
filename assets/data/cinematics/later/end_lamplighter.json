@@ -1,0 +1,109 @@
+{
+ "id": "end_lamplighter",
+ "title": {"zh_TW": "點燈的人", "en": "The Lamplighter"},
+ "place": "town",
+ "spots": [{"at": [22.0, 32.2]}],
+ "cast": {
+  "boy": {"actor": "boy_unarmed", "at": "chair", "face": "front", "height": 1.45, "name": {"zh_TW": "男孩", "en": "The boy"}, "color": "#b8e8ff"},
+  "nia": {"actor": "folk_nia", "at": "n_at", "face": "boy", "height": 1.35, "name": "npc.nia.name", "color": "#ffe08a"},
+  "mom": {"actor": "folk_farmer_wife", "at": "mom_at", "face": "boy", "height": 1.6, "name": {"zh_TW": "媽媽", "en": "Mom"}, "color": "#ffc27a"},
+  "kai": {"actor": "folk_kai", "at": "k_at", "face": "boy", "height": 1.72, "name": {"zh_TW": "凱", "en": "Kai"}, "color": "#ffb27a"},
+  "baker": {"actor": "folk_baker", "at": "b_at", "face": "boy", "height": 1.65, "name": "npc.baker.name", "color": "#ffd98a"},
+  "lit": {"actor": "prop_star_lit", "at": "star_at", "height": 1.0, "face": "side"}
+ },
+ "marks": {"chair": [0.2, 0, 0.0], "front": [0.2, 0, 5], "side": [9, 3.6, -2.6], "star_at": [0.6, 3.6, -2.6], "n_at": [-0.9, 0, 0.35], "mom_at": [1.4, 0, -0.4], "k_at": [2.2, 0, 0.1], "b_at": [-1.7, 0, -0.5], "up": [0.6, 0, -2.4]},
+ "steps": [
+  {
+   "id": "tell",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["boy", "nia", "mom", "kai"], "cut": true, "dist": 1.05},
+    {"at": 3200, "shot": "close", "of": ["boy"], "cut": true, "side": -1, "dist": 1.15}
+   ],
+   "words": [
+    {"at": 400, "text": {"zh_TW": "（星光祭。廣場上，男孩又在說那個故事。）", "en": "(The Star Festival. In the square, the boy is telling the story again.)"}},
+    {"at": 3400, "who": "boy", "text": {"zh_TW": "……然後他對我說：「你先回家，燈我來顧。」", "en": "\"...And then he told me: 'You go home. I'll mind the lamp.'\""}}
+   ],
+   "sounds": [{"at": 0, "music": "music.theme_song", "volume": 0.3, "ms": 2500}],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 60, "do": "fade", "to": 0, "ms": 700}]
+  },
+  {
+   "id": "ask",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "close", "of": ["nia"], "cut": true, "side": 1, "dist": 1.2},
+    {"at": 2700, "shot": "close", "of": ["mom"], "cut": true, "side": -1, "dist": 1.15}
+   ],
+   "actors": [{"at": 0, "who": "nia", "do": "clip", "clip": "talk"}, {"at": 2700, "who": "mom", "do": "clip", "clip": "look"}],
+   "words": [
+    {"at": 200, "who": "nia", "text": {"zh_TW": "他一個人在上面，不會怕嗎？", "en": "Isn't he scared, all alone up there?"}},
+    {"at": 2900, "who": "mom", "text": {"zh_TW": "所以我們才要揮手呀。", "en": "That is why we wave."}}
+   ]
+  },
+  {
+   "id": "bell",
+   "end": "choice",
+   "again": true,
+   "camera": [{"at": 0, "shot": "wide", "of": ["boy", "nia", "mom", "kai", "baker"], "cut": true, "dist": 1.1}],
+   "actors": [
+    {"at": 0, "who": "boy", "do": "face", "to": "up"},
+    {"at": 0, "who": "nia", "do": "face", "to": "up"},
+    {"at": 0, "who": "mom", "do": "face", "to": "up"},
+    {"at": 0, "who": "kai", "do": "face", "to": "up"},
+    {"at": 0, "who": "baker", "do": "face", "to": "up"}
+   ],
+   "words": [{"at": 100, "who": "boy", "text": {"zh_TW": "時間到了。準備好了嗎？", "en": "It's time. Ready?"}}],
+   "choices": [{"label": {"zh_TW": "（敲鐘）", "en": "(Ring the bell)"}, "next": "wave"}]
+  },
+  {
+   "id": "wave",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["boy", "nia", "mom", "kai"], "cut": true, "dist": 1.0},
+    {"at": 2600, "shot": "low", "of": ["lit"], "cut": true, "dist": 1.6}
+   ],
+   "actors": [
+    {"at": 700, "who": "nia", "do": "clip", "clip": "wave"},
+    {"at": 700, "who": "mom", "do": "clip", "clip": "wave"},
+    {"at": 700, "who": "kai", "do": "clip", "clip": "wave"},
+    {"at": 700, "who": "baker", "do": "clip", "clip": "wave"},
+    {"at": 700, "who": "boy", "do": "clip", "clip": "win"}
+   ],
+   "words": [
+    {"at": 300, "text": {"zh_TW": "（鐘聲。全村的人一起抬起頭，用力揮手。）", "en": "(The bell rings. The whole village looks up and waves.)"}},
+    {"at": 2900, "who": "nia", "text": {"zh_TW": "里歐——！！晚安——！！", "en": "LEOOO!! GOOD NIIIGHT!!"}}
+   ],
+   "sounds": [{"at": 150, "sound": "sfx.hit_metal_3", "volume": 1.0}, {"at": 1200, "sound": "sfx.hit_metal_3", "volume": 0.7}]
+  },
+  {
+   "id": "blink",
+   "end": "time",
+   "ms": 3800,
+   "camera": [{"at": 0, "shot": "low", "of": ["lit"], "cut": true, "dist": 1.5}],
+   "actors": [{"at": 1200, "who": "lit", "do": "hide", "ms": 150}, {"at": 1700, "who": "lit", "do": "show"}],
+   "words": [{"at": 1900, "text": {"zh_TW": "（星星眨了一下眼睛。）", "en": "(The Star blinks.)"}}],
+   "sounds": [{"at": 1700, "sound": "sfx.magic_light_cast", "volume": 0.6}],
+   "effects": [{"at": 1750, "fx": "star_burst_big", "on": "lit"}]
+  },
+  {
+   "id": "last",
+   "end": "time",
+   "ms": 4900,
+   "camera": [
+    {"at": 0, "shot": "close", "of": ["boy"], "cut": true, "side": 1, "dist": 1.15},
+    {"at": 1700, "shot": "wide", "of": ["boy", "nia", "mom", "kai", "baker"], "ms": 2500, "dist": 1.4}
+   ],
+   "actors": [{"at": 0, "who": "boy", "do": "clip", "clip": "idle"}],
+   "words": [{"at": 200, "who": "boy", "text": {"zh_TW": "看，他聽見了。", "en": "See? He heard us."}}],
+   "effects": [{"at": 3800, "do": "fade", "to": 1, "ms": 1000}]
+  }
+ ],
+ "uses": {
+  "actors": ["boy_unarmed", "folk_baker", "folk_farmer_wife", "folk_kai", "folk_nia", "prop_star_lit"],
+  "places": ["town"],
+  "effects": ["star_burst_big"],
+  "sounds": ["sfx.hit_metal_3", "sfx.magic_light_cast"],
+  "music": ["music.theme_song"],
+  "monsters": []
+ }
+}

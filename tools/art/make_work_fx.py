@@ -16,6 +16,7 @@ OUT = ROOT / 'assets' / 'media' / 'fx' / 'town_work.particle'
 GOLD = [[1, 0.93, 0.6, 1], [1, 0.72, 0.25, 1]]
 WARM = [1, 0.9, 0.66, 1]
 EARTH = [[0.62, 0.5, 0.36, 0.6], [0.78, 0.68, 0.52, 0.6]]
+GREY = [[0.5, 0.48, 0.45, 0.65], [0.72, 0.7, 0.66, 0.65]]
 WATER = [[0.75, 0.9, 1, 0.95], [0.95, 1, 1, 0.95]]
 WHITE = [[1, 1, 1, 1], [0.86, 0.86, 0.8, 1]]
 
@@ -72,6 +73,14 @@ def chips(count, speed, size=(9, 24), spread=70, order=4):
               alpha=fade((0, 1), (0.8, 1), (1, 0)))
 
 
+def shards(count, speed, size=(9, 24), spread=70, order=4):
+    return dict(chips(count, speed, size, spread, order), name='shards', sprite='work:shard')
+
+
+def sparks(count, speed, size=(26, 60), spread=80):   # iron on stone
+    return em('sparks', 'streak', count, [0.18, 0.42], list(speed), list(size), [[1, 0.86, 0.45, 1], [1, 0.62, 0.2, 1]], direction=-90, spread=spread, gravity=700, drag=1.2, add=True, align=True, order=6)
+
+
 def leaves(count, speed, size=(12, 24), life=(1.2, 2.0), direction=90, spread=70, gravity=60, order=1, wind=0, shape=None, rate=0, spin=220):
     return em('leaves', 'leaf', count, list(life), list(speed), list(size), WHITE, direction=direction, spread=spread, gravity=gravity, wind=wind, drag=0.8, spin=spin, order=order,
               alpha=fade((0, 0), (0.08, 1), (0.75, 1), (1, 0)), shape=shape, rate=rate)
@@ -110,6 +119,13 @@ EFFECTS = {   # name: (seconds, [emitters], loops)
     'chop_miss': (0.4, [dust([7, 9], (40, 84), color=[0.6, 0.56, 0.5, 0.7]), chips([3, 5], (140, 320), (7, 13))]),
     'log_in': (0.4, [dust([5, 7], (26, 52), (0.35, 0.6), (50, 130), direction=-90, spread=90, shape={'type': 'line', 'length': 90})]),
     'land': (0.5, [dust([7, 9], (40, 80), (0.45, 0.85), (40, 140), spread=85, shape={'type': 'line', 'length': 110}), chips([3, 5], (120, 260), (7, 14), 50)]),
+    # the mine's own: "<play>_<effect>" is played there instead of the shared one (job_view.cpp)
+    'mine_chop_good': (0.5, [flash(150, [1, 0.86, 0.6, 0.9]), ring(150, [1, 0.9, 0.7, 0.7], 0.3), shards([10, 14], (240, 560)), sparks([10, 14], (260, 620)), dust([6, 8], (46, 90), color=GREY)]),
+    'mine_chop_perfect': (0.6, [flash(320, [1, 0.8, 0.4, 1], 0.3), ring(290, GOLD[0], 0.42), ring(190, [1, 1, 1, 0.9], 0.34, at=0.05), shards([20, 26], (320, 780), (9, 30), 80), sparks([22, 28], (360, 860)),
+                                stars([14, 18], (180, 460), (20, 44)), dust([8, 10], (56, 110), color=GREY)]),
+    'mine_chop_miss': (0.4, [dust([7, 9], (40, 84), color=GREY), sparks([3, 5], (160, 340), (18, 34)), shards([2, 4], (140, 300), (7, 13))]),
+    'mine_log_in': (0.4, [dust([7, 9], (34, 70), (0.35, 0.7), (50, 150), color=GREY, direction=-90, spread=90, shape={'type': 'line', 'length': 130})]),
+    'mine_land': (0.5, [dust([7, 9], (40, 80), (0.45, 0.85), (40, 140), color=GREY, spread=85, shape={'type': 'line', 'length': 110}), shards([3, 5], (120, 260), (7, 14), 50)]),
     'step': (0.4, [dust([3, 4], (24, 48), (0.4, 0.7), (20, 70), spread=70)]),
     'push_l': (0.25, [em('streaks', 'streak', [4, 6], [0.18, 0.32], [260, 420], [40, 80], [1, 0.95, 0.75, 0.8], direction=180, spread=6, shape={'type': 'box', 'size': [30, 90]}, add=True, align=True)]),
     'push_r': (0.25, [em('streaks', 'streak', [4, 6], [0.18, 0.32], [260, 420], [40, 80], [1, 0.95, 0.75, 0.8], direction=0, spread=6, shape={'type': 'box', 'size': [30, 90]}, add=True, align=True)]),
@@ -131,6 +147,8 @@ EFFECTS = {   # name: (seconds, [emitters], loops)
                      leaves([7, 9], (40, 150), (13, 26), (1.8, 2.8), 90, 60, 90, order=5, shape=field(20)),
                      em('light', 'star', [10, 14], [0.5, 1.0], [10, 60], [20, 52], GOLD, gravity=0, shape=field(20), add=True, repeat=4, every=0.22, offset=[0, 120], order=6, grow=[(0, 0.2), (0.3, 1), (1, 0.1)])]),
     'air_chop': (0, [em('motes', 'glow', 0, [3, 6], [6, 22], [4, 11], [[1, 0.88, 0.6, 0.6], [1, 0.95, 0.8, 0.5]], rate=9, shape=field(), add=True, wind=5, gravity=-3, alpha=fade((0, 0), (0.3, 1), (0.7, 0.8), (1, 0)))]),
+    'air_mine': (0, [em('motes', 'glow', 0, [3, 6], [6, 22], [4, 10], [[1, 0.9, 0.7, 0.55], [1, 0.96, 0.85, 0.45]], rate=8, shape=field(), add=True, wind=7, gravity=-2, alpha=fade((0, 0), (0.3, 1), (0.7, 0.8), (1, 0))),
+                     em('haze', 'dust', 0, [4, 7], [8, 24], [70, 150], [[0.7, 0.62, 0.5, 0.16], [0.8, 0.72, 0.6, 0.16]], rate=1.2, shape=field(160), wind=10, spin=8, offset=[0, 120], alpha=fade((0, 0), (0.4, 1), (1, 0)))]),
     'air_water': (0, [em('motes', 'glow', 0, [3, 5], [6, 20], [4, 10], [1, 0.93, 0.75, 0.55], rate=7, shape=field(), add=True, wind=-6, alpha=fade((0, 0), (0.3, 1), (0.7, 0.8), (1, 0))),
                       leaves(0, (30, 70), (10, 17), (4, 6), 150, 30, 12, wind=-14, shape=field(120), rate=0.5, spin=90)]),
     'air_fruit': (0, [em('motes', 'glow', 0, [3, 5], [6, 20], [4, 10], [1, 0.95, 0.7, 0.55], rate=8, shape=field(), add=True, alpha=fade((0, 0), (0.3, 1), (0.7, 0.8), (1, 0))),

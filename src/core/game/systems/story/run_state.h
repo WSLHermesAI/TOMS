@@ -75,6 +75,11 @@ public:
     // ---- run flags (declared in data/story/flags.json; `setFlags` from choice options) ---------
     void f_SetFlag(const std::string& l_strFlag, bool l_bOn = true);
     bool f_Flag(const std::string& l_strFlag) const;
+    // A developer's trial (town_trial.h): flags laid over the real ones while it is in use, never saved. A flag set for real ends its trial.
+    void f_SetTrial(const std::string& l_strFlag, bool l_bOn) { m_mapTrial[l_strFlag] = l_bOn; }
+    void f_ClearTrial() { m_mapTrial.clear(); }
+    bool f_HasTrial() const { return !m_mapTrial.empty(); }
+    void f_UseTrial(bool l_bOn) { m_bTrial = l_bOn; }
 
     // ---- memory shards: the one part of the run that REBIRTH KEEPS (section 8) ----------------
     void f_AddShard(const std::string& l_strShardId);
@@ -166,6 +171,8 @@ private:
     std::map<std::string, int>         m_mapCounters;
     std::map<std::string, std::string> m_mapSideStories;
     std::map<std::string, bool>        m_mapFlags;
+    std::map<std::string, bool>        m_mapTrial;
+    bool                               m_bTrial = false;
     std::vector<std::string>           m_vShards;
     int                                 m_iSkillPoints = 0;
     std::vector<std::string>           m_vSkillsOwned;

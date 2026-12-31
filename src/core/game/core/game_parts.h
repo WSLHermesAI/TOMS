@@ -105,6 +105,7 @@ struct sGameParts {
     std::unique_ptr<toms::cCinemaSystem> f_MakeCinema();
     std::unique_ptr<toms::cFileGate> f_MakeFileGate();
     std::unique_ptr<toms::cGraphicsLevel> f_MakeGraphicsLevel();
+    std::unique_ptr<toms::cTitleSong> f_MakeSong();
     std::unique_ptr<toms::cGameUi> f_MakeUi();
     std::unique_ptr<toms::cPreviews> f_MakePreviewSys();
 
@@ -366,6 +367,7 @@ struct sGameParts {
     // ---- cCinemaSystem (cinema_system.h): the story's cinematics (docs/gameplay/48); game_cinema.cpp answers it
     std::unique_ptr<toms::cCinemaSystem> m_upCinema = f_MakeCinema();
     toms::cCinemaSystem& m_oCinema = *m_upCinema;
+    toms::sEndingScene m_oEndingScene;   // an ending waiting for its cut scene and its page
     toms::sCinemaRun m_oCinemaRun;       // the fight of the one playing, and the event it was started for
     // ---- cStorySystem (story_system.h): made with the game, handed its data (docs/project/14 §9)
     std::unique_ptr<toms::cStorySystem> m_upStory = f_MakeStory();
@@ -376,6 +378,9 @@ struct sGameParts {
     // ---- cGraphicsLevel (graphics_level.h): Settings > Graphics quality (docs/engine/27 §1.2)
     std::unique_ptr<toms::cGraphicsLevel> m_upGraphicsLevel = f_MakeGraphicsLevel();
     toms::cGraphicsLevel& m_oGraphicsLevel = *m_upGraphicsLevel;
+    // ---- cTitleSong (title_song.h): the title's song (docs/gameplay/52); game_song.cpp answers it
+    std::unique_ptr<toms::cTitleSong> m_upSong = f_MakeSong();
+    toms::cTitleSong& m_oSong = *m_upSong;
     // ---- cGameUi (game_ui_system.h): made with the game, handed its data (docs/project/14 §9)
     std::unique_ptr<toms::cGameUi> m_upUi = f_MakeUi();
     toms::cGameUi& m_oUi = *m_upUi;

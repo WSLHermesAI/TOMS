@@ -1,0 +1,12 @@
+{
+  "_comment": "The title's song (docs/gameplay/52): Up from New Game is its row, Enter plays it (its file is here on the desktop: nothing is asked).",
+  "scene": "title",
+  "test": {
+    "frames": 60,
+    "keys": "up@6,enter@12"
+  },
+  "expect": {
+    "scene": "title",
+    "titleSong": "playing"
+  }
+}

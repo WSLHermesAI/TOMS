@@ -183,6 +183,10 @@ A sound that comes out too quiet (soft backgrounds often do) gets its level rais
 A sound a monster makes goes through `f_PlayFoeSound(foe, key)`, so it stops or fades when the monster dies (the
 project rule "Battle effects belong to their monster").
 
+**The hero's shouts** have their own script: `python tools/audio/make_hero_voice.py` reads `tools/audio/hero_voice.json`
+(text, style and seed of each shout), makes the takes, cuts off the silence and the breath after them, and writes
+`assets/media/sfx/shout_*.ogg`. `--game` only converts the takes already made.
+
 ## 6. Check what was made
 
 Listen to every file before it goes into the game. For speech, a quick check that the right words are spoken: Whisper

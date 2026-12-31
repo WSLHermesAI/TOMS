@@ -19,8 +19,9 @@
   },
   "actions": [
     {
-      "type": "startDialogue",
-      "dialogue": "c5_mira"
+      "type": "cinematic",
+      "scene": "ch05/c5_rescue_mira",
+      "talk": "c5_mira"
     }
   ]
 }

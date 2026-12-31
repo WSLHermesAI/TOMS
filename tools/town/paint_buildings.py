@@ -56,6 +56,18 @@ BUILDINGS = {
     'ruin': ('smith_1', 'The burnt ruin of a small stone and timber workshop, abandoned for ten years: only the broken fitted stone walls stand, half as high as before and open to the sky, two charred '
              'thick posts with one fallen roof beam between them, a piece of the dark slate roof lying over one corner, a tall stone chimney broken off half way with a cold black hearth, an old rusty '
              'anvil in front, thick green moss on the stones, on a flat cracked stone foundation. Everything is dark, cold and grey: no fire, no light, no glow.', THING),
+    # the town before it is built again (docs/gameplay/53): two more burnt houses, a heap, a house going up
+    'ruin_tall': ('tall_1', 'The burnt ruin of a tall timbered town house, destroyed by raiders: the ground floor stands as broken fitted stone walls with an empty round-topped doorway, above it only '
+                  'one corner of the upper floor is left with charred black thick beams sticking up, the roof is gone and open to the sky, a tall cracked brick chimney still stands, broken roof tiles and '
+                  'fallen beams lie inside. Everything is dark, sooty, cold and grey: no fire, no light, no glow, no cyan lines.', THING),
+    'ruin_low': ('cottage_1', 'The burnt ruin of a small low village cottage, destroyed by raiders: low broken plaster and stone walls with a gap where the door was, half of a collapsed shingle roof '
+                 'hanging down on one side over charred thick rafters, the other half open to the sky, a fat stone chimney, a broken window frame, heaps of rubble against the walls. Everything is dark, sooty, '
+                 'cold and grey: no fire, no light, no glow, no cyan lines.', THING),
+    'rubble': ('smith_1', 'One low wide heap of rubble: broken grey stone blocks, cracked roof tiles, charred black thick wooden beams lying across each other and a broken wooden wheel. Only stone, tiles '
+               'and burnt wood, dark and cold: no fire, no glow, no walls standing, no building.', THING),
+    'site': ('cottage_1', 'A village house being built: a new clean stone foundation with half-high fitted stone walls, a fresh light yellow wooden frame of thick posts and beams for the walls and the open '
+             'roof, no roof tiles yet, a sturdy wooden scaffold with a thick ladder at the front, a stack of fresh planks and a pile of cut stone blocks beside it. Fresh light wood and warm stone: no '
+             'fire, no glow, no cyan lines, no windows.', THING),
     # things for the square
     'fountain': ('smith_1', 'A round village fountain: a low wide round basin of fitted warm grey stone filled with clear light blue water, in its middle a thick carved stone '
                  'column with a smaller round bowl, and on top one glowing cyan crystal held by a brass ring. Only grey stone, water, brass and the crystal.', THING),

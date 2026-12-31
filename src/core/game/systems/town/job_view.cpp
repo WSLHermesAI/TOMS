@@ -42,6 +42,11 @@ const sCueLook g_arrLooks[] = {
     {eJobCue::Trail, work_fx::g_pszTrail, work_fx::g_pszTrail, 0.0f, 0.0f, true},
     {eJobCue::Ground, work_fx::g_pszGround, work_fx::g_pszGround, 1.0f},
     {eJobCue::Run, work_fx::g_pszStep, work_fx::g_pszStep, 0.0f, 0.0f, true},
+    {eJobCue::Hop, work_fx::g_pszStep, work_fx::g_pszCatch, 1.0f, 0.006f},   // (perfect: light too)
+    {eJobCue::Trip, work_fx::g_pszLand, work_fx::g_pszLand, 9.0f},
+    {eJobCue::Shake, work_fx::g_pszFall, work_fx::g_pszFall, 6.0f, 0.012f},
+    {eJobCue::Slip, work_fx::g_pszFall, work_fx::g_pszFall, 1.5f},
+    {eJobCue::Charge, work_fx::g_pszTap, work_fx::g_pszTap},
     {eJobCue::Tap, work_fx::g_pszTap, work_fx::g_pszTap},
     {eJobCue::Finish, work_fx::g_pszFinish, work_fx::g_pszFinish},
 };
@@ -100,7 +105,8 @@ void cJobView::f_Close() {
 // ---- what happened ----
 
 void cJobView::f_Play(const char* l_pszEffect, const sJobCue& l_oC, bool l_bBehind) {
-    const toms::fx::sEffect* l_pE = m_spFx ? m_spFx->f_Find(l_pszEffect) : nullptr;
+    const toms::fx::sEffect* l_pE = m_spFx ? m_spFx->f_Find(m_oScene.m_strPlay + "_" + l_pszEffect) : nullptr;   // the play's own (the mine's stone and sparks)...
+    if (!l_pE && m_spFx) l_pE = m_spFx->f_Find(l_pszEffect);                                                     // ...or the one all share
     if (!l_pE) return;
     if (m_vLive.size() >= g_nMostEffects) m_vLive.erase(m_vLive.begin());
     m_vLive.emplace_back();

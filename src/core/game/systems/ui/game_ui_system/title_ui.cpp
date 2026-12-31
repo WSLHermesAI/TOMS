@@ -10,10 +10,12 @@
 #include "text_keys.h"
 #include "time_text.h"
 #include "title_screen.h"
+#include "title_song.h"
 #include "ui_state.h"
 #include "walk_view3d.h"
 
 #include <algorithm>
+#include <cstdio>
 #include <string>
 #include <vector>
 
@@ -34,6 +36,7 @@ void toms::cTitleUi::f_Build(toms::sUiTitle& l_oT) const {
             static const char* l_arrKeys[3] = {toms::MENU_TEXT::g_pszNewGame, toms::MENU_TEXT::g_pszContinue, toms::MENU_TEXT::g_pszSettings};
             for (int l_iI = 0; l_iI < 3; l_iI++)
                 l_oT.m_vRows.push_back({l_oL.f_Tr(l_arrKeys[l_iI]), l_oL.f_Tr(std::string(l_arrKeys[l_iI]) + ".desc"), m_oTitle.f_MenuSelection() == l_iI, true});
+            if (m_oTitle.f_SongRow()) f_Song(l_oT);
             l_oT.m_strHint = l_oL.f_Tr(toms::MENU_TEXT::g_pszHint);
             break;
         }
@@ -51,6 +54,26 @@ void toms::cTitleUi::f_Build(toms::sUiTitle& l_oT) const {
         l_oT.m_bConfirmYes = m_oTitle.f_FirstQualityRow() == toms::gfx::g_iLevelHigh;
         l_oT.m_bConfirmThird = m_oTitle.f_FirstQualityRow() == toms::gfx::g_iLevelLow;
     }
+}
+
+void toms::cTitleUi::f_Song(toms::sUiTitle& l_oT) const {
+    const toms::cLocale& l_oL = m_oLocale;
+    const std::string l_strName = l_oL.f_Tr(toms::SONG_TEXT::g_pszName);
+    std::string l_strLabel = l_oL.f_Tr(toms::SONG_TEXT::g_pszPlay), l_strSub = l_strName;
+    switch (m_oSong.f_State()) {
+        case toms::eSongState::Idle:    break;
+        case toms::eSongState::Loading: l_strLabel = f_TrParam(l_oL.f_Tr(toms::SONG_TEXT::g_pszLoading), toms::field::g_pszN, std::to_string(m_oSong.f_Percent())); break;
+        case toms::eSongState::Failed:  l_strLabel = l_oL.f_Tr(toms::SONG_TEXT::g_pszFailed); l_strSub = l_oL.f_Tr(toms::SONG_TEXT::g_pszAgain); break;
+        case toms::eSongState::Playing: l_strLabel = l_oL.f_Tr(toms::SONG_TEXT::g_pszStop); break;
+    }
+    l_oT.m_vRows.push_back({l_strLabel, l_strSub, m_oTitle.f_MenuSelection() == 3, true});
+    if (!m_oTitle.f_SongConfirmOpen()) return;
+    char l_pszMb[32];
+    std::snprintf(l_pszMb, sizeof l_pszMb, "%.1f MB", (double)m_oSong.f_Bytes() / (1024.0 * 1024.0));
+    l_oT.m_bConfirmOpen = true;
+    l_oT.m_strConfirmQuestion = f_TrParam(l_oL.f_Tr(toms::SONG_TEXT::g_pszAsk), toms::field::g_pszName, l_strName);
+    l_oT.m_strConfirmBody = f_TrParam(l_oL.f_Tr(toms::SONG_TEXT::g_pszAskBody), toms::field::g_pszSize, l_pszMb);
+    l_oT.m_bConfirmYes = m_oTitle.f_SongConfirmYesSelected();
 }
 
 void toms::cTitleUi::f_Continue(toms::sUiTitle& l_oT) const {

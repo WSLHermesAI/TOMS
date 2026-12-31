@@ -23,6 +23,9 @@ looking is new.
   only let player rotate the camera"), with **Q / E** or the two turn buttons. Every step (forward, back, aside, a
   click-to-move walk) keeps it facing the same way. Left / right were turns at first; the owner, the same day: "add 2
   more buttons to do rotation angle, and left and right button should be to move left and right not rotation".
+- **The hero himself turns the way he steps** (the owner, 2026-12-31), also toward a wall or a monster that stops him: stepping back he faces the
+  camera, stepping aside he is seen from the side. The camera stays as it is. Turning the camera turns him with it (`sHeroFaces`,
+  `sWalkState::m_v2HeroFace`). The view from above does the same.
 - The camera eases after a step and a turn (it does not jump).
 - **Six buttons** stand at the screen's bottom right in first person only: the four steps in a cross (↑ forward, ↓ back,
   ← → aside) and the two turns in its top corners, beside ↑ (their plates a little bluer, their arrows curling). A press

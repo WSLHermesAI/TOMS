@@ -88,6 +88,8 @@ void toms::cStorySystem::f_SaveStamina() {
     if (l_oOut) l_oOut << toms::f_StaminaToJson(m_oTower.m_oStamina).dump(2) << "\n";
 }
 
+toms::cStorySystem::cStorySystem(const sData& l_oD) : sStorySystemData(l_oD), m_oClimbStart(l_oD.m_oData.m_oTowerRules, l_oD.m_oRun) {}
+
 // Every frame (a look once a second): the timer's point when its time comes, then the next timer; none when full.
 void toms::cStorySystem::f_StepStamina(int l_iDtMs) {
     m_oTower.m_iStaminaLookMs += l_iDtMs;
@@ -127,13 +129,15 @@ std::string toms::cStorySystem::f_ChapterName(const toms::sTowerChapter& l_oC) c
     return l_it == m_oData.m_mapChapterTitle.end() || l_it->second.empty() ? l_oC.m_strId : m_oLocale.f_Tr(l_it->second);
 }
 
-void toms::cStorySystem::f_StartClimb(const std::string& l_strChapter, unsigned l_uSeed) {
+void toms::cStorySystem::f_StartClimb(const std::string& l_strChapter, unsigned l_uSeed, bool l_bHigh) {
     const toms::sTowerStory* l_pSt = nullptr;
     const toms::sTowerChapter* l_pC = toms::f_FindChapter(m_oData.m_oTowerRules, l_strChapter, &l_pSt);
     if (!l_pC || !f_ChapterOpen(*l_pC)) { m_oAudio.f_Play(toms::key::g_pszSfxDeny); return; }
     const std::vector<std::string> l_vFloors = f_ChapterFloors(l_pC->m_strFloorsOf);
     if (l_pC->m_iFromFloor > 0) f_BeginDungeon(l_pC->m_iFromFloor, l_uSeed);
     m_oTower.m_oClimb = sClimb{};
+    const std::string l_strHigh = l_bHigh ? f_ClimbChoice(*l_pC).m_strHigh : std::string(), l_strFrom = l_strHigh.empty() ? l_vFloors.front() : l_strHigh;
+    m_oTower.m_oClimb.m_bHigh = !l_strHigh.empty();
     m_oRun.f_SetFlag(toms::run_flag::g_pszTownRest, false);   // home again, somebody in the town may ask for something (docs/gameplay/40 §6)
     m_oRun.f_SetVar(toms::run_flag::g_pszWorkPaid, 0);   // ... and the jobs are paid again (docs/gameplay/50 §3)
     m_oTower.m_oClimb.m_bOn = true;
@@ -156,8 +160,8 @@ void toms::cStorySystem::f_StartClimb(const std::string& l_strChapter, unsigned 
     m_oTower.m_bNoStamina = false;
     m_oBus.f_Publish(sMainScreenAsked{false});
     m_oPl.m_iHp = m_oProgress.f_EffectiveMaxHp();   // a climb starts with full HP
-    m_oBus.f_Publish(sFloorAsked{l_vFloors.front()});
-    m_oTower.m_oClimb.m_setFloors.insert(l_vFloors.front());
+    m_oBus.f_Publish(sFloorAsked{l_strFrom, !l_strHigh.empty()});   // (higher up: at the stairs he came by)
+    f_FloorReached(l_strFrom);
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
     // the tutorial is chapter 1 (the owner, 2026-11-28): the start story (the morning, the weapon master's trial) on the story's
     // first chapter's first climb of a real game (a scenario has no slot)
@@ -168,6 +172,21 @@ void toms::cStorySystem::f_StartClimb(const std::string& l_strChapter, unsigned 
     }
     m_oBus.f_Publish(toms::sProgressChanged{});
     m_oBus.f_Publish(sSaveAsked{});
+}
+
+// Where a climb of this chapter may start (climb_start.h); the dungeon tower has its own starts, above each boss beaten
+toms::sClimbChoice toms::cStorySystem::f_ClimbChoice(const toms::sTowerChapter& l_oC) const {
+    if (l_oC.m_iFromFloor > 0) return {};
+    const bool l_bOwnFloors = l_oC.m_strFloorsOf == l_oC.m_strId;   // (a challenge climbs a story chapter's floors: walked on is not climbed)
+    return m_oClimbStart.f_Choice(l_oC.m_strId, f_ChapterFloors(l_oC.m_strFloorsOf), f_ChapterCleared(l_oC.m_strId),
+                                    [&](const std::string& l_strF) { return l_bOwnFloors && m_mapFogSeen.count(l_strF) > 0; });
+}
+
+void toms::cStorySystem::f_FloorReached(const std::string& l_strFloor) {
+    sClimb& l_oC = m_oTower.m_oClimb;
+    if (!l_oC.m_bOn) return;
+    l_oC.m_setFloors.insert(l_strFloor);
+    if (!m_oDungeon.f_Has(l_strFloor)) m_oClimbStart.f_Reached(l_oC.m_strChapter, l_oC.m_vFloors, l_strFloor);
 }
 
 // The dungeon tower climbed again: every maze is new, so what was beaten, taken, opened or seen in the last ones is gone.
@@ -235,8 +254,8 @@ void toms::cStorySystem::f_ClimbCleared() {
     m_oBus.f_Publish(sSaveAsked{});
 }
 
-// The menu's "give up" (docs/gameplay/30 §5): the climb ends where it is, everything found kept, full HP; the tally
-// (marked given up), then the main screen.
+// The menu's "back to town" (docs/gameplay/30 §5; "give up" until 2026-12-31): the climb ends where it is, everything found kept,
+// full HP; the tally (marked so), then the town.
 void toms::cStorySystem::f_ClimbGiveUp() {
     if (!m_oTower.m_oClimb.m_bOn) return;
     if (m_oMenuState.m_bInGameMenuOpen) m_oBus.f_Publish(sPlayerMenuCloseAsked{});
@@ -252,15 +271,17 @@ void toms::cStorySystem::f_ClimbGiveUp() {
 
 void toms::cStorySystem::f_TallyContinue() {   // a death: the chapter's first floor again
     const std::string l_strCh = m_oTower.m_oClimb.m_strChapter;
+    const bool l_bHigh = m_oTower.m_oClimb.m_bHigh;   // (it began higher up: there again)
     m_oTower.m_oTally = sTally{};
-    f_StartClimb(l_strCh);
+    f_StartClimb(l_strCh, 0, l_bHigh);
 }
 
 void toms::cStorySystem::f_TallyHome() {
+    const bool l_bTown = m_oTower.m_oTally.m_bGaveUp;
     m_oTower.m_oTally = sTally{};
     m_oTower.m_oClimb = sClimb{};
     m_oTower.m_bNoStamina = false;
-    m_oBus.f_Publish(sMainScreenAsked{true});
+    m_oBus.f_Publish(sMainScreenAsked{true, l_bTown});
     m_oBus.f_Publish(sSaveAsked{});
 }
 

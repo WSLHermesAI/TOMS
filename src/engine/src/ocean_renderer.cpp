@@ -147,7 +147,7 @@ struct cOceanRenderer::sImpl {
                         m_oUInvSize = BGFX_INVALID_HANDLE, m_oUTexels = BGFX_INVALID_HANDLE, m_oUSun = BGFX_INVALID_HANDLE, m_oUSunColor = BGFX_INVALID_HANDLE,
                         m_oUPerezY = BGFX_INVALID_HANDLE, m_oUPerezX = BGFX_INVALID_HANDLE, m_oUPerezZ = BGFX_INVALID_HANDLE, m_oUPerezE = BGFX_INVALID_HANDLE,
                         m_oUZenith = BGFX_INVALID_HANDLE, m_oUClouds = BGFX_INVALID_HANDLE, m_oUDeep = BGFX_INVALID_HANDLE, m_oUScatter = BGFX_INVALID_HANDLE,
-                        m_oUFoam = BGFX_INVALID_HANDLE, m_oUDetail = BGFX_INVALID_HANDLE;
+                        m_oUFoam = BGFX_INVALID_HANDLE, m_oUDetail = BGFX_INVALID_HANDLE, m_oUNight = BGFX_INVALID_HANDLE, m_oUMoon = BGFX_INVALID_HANDLE;
     float m_fSimMs = 0.0f, m_fUploadMs = 0.0f;
 };
 
@@ -188,6 +188,8 @@ bool cOceanRenderer::sImpl::f_Init(std::string& l_strError) {
     m_oUScatter = l_fnVec("u_oceanScatter");
     m_oUFoam = l_fnVec("u_oceanFoam");
     m_oUDetail = l_fnVec("u_oceanDetail");
+    m_oUNight = l_fnVec("u_oceanNight");
+    m_oUMoon = l_fnVec("u_oceanMoon");
 
     bgfx::VertexLayout l_oLayout;
     l_oLayout.begin().add(bgfx::Attrib::Position, 3, bgfx::AttribType::Float).end();
@@ -221,7 +223,7 @@ void cOceanRenderer::sImpl::f_Shutdown() {
     if (bgfx::isValid(m_oSkyVb)) bgfx::destroy(m_oSkyVb);
     if (bgfx::isValid(m_oFlat)) bgfx::destroy(m_oFlat);
     for (bgfx::UniformHandle l_oU : {m_arrSDisp[0], m_arrSDisp[1], m_arrSDisp[2], m_arrSSlope[0], m_arrSSlope[1], m_arrSSlope[2], m_oUInvVP, m_oUEye, m_oUGrid, m_oUGridB, m_oUInvSize,
-                                     m_oUTexels, m_oUSun, m_oUSunColor, m_oUPerezY, m_oUPerezX, m_oUPerezZ, m_oUPerezE, m_oUZenith, m_oUClouds, m_oUDeep, m_oUScatter, m_oUFoam, m_oUDetail})
+                                     m_oUTexels, m_oUSun, m_oUSunColor, m_oUPerezY, m_oUPerezX, m_oUPerezZ, m_oUPerezE, m_oUZenith, m_oUClouds, m_oUDeep, m_oUScatter, m_oUFoam, m_oUDetail, m_oUNight, m_oUMoon})
         if (bgfx::isValid(l_oU)) bgfx::destroy(l_oU);
 }
 
@@ -299,6 +301,7 @@ void cOceanRenderer::sImpl::f_Step(double l_dTime, float l_fDt) {
 }
 
 void cOceanRenderer::sImpl::f_Draw(uint16_t l_u16View, const sLook& l_oL, double l_dTime, uint32_t l_uWidth, uint32_t l_uHeight) {
+    bgfx::setViewFrameBuffer(l_u16View, BGFX_INVALID_HANDLE);   // the screen (over a model, the view had a target of its own)
     bgfx::setViewRect(l_u16View, 0, 0, (uint16_t)l_uWidth, (uint16_t)l_uHeight);
     bgfx::setViewClear(l_u16View, BGFX_CLEAR_COLOR | BGFX_CLEAR_DEPTH, 0x000000ff, 1.0f, 0);
     bgfx::setViewTransform(l_u16View, glm::value_ptr(l_oL.m_mat4View), glm::value_ptr(l_oL.m_mat4Proj));
@@ -322,7 +325,9 @@ void cOceanRenderer::sImpl::f_Draw(uint16_t l_u16View, const sLook& l_oL, double
     const sPerez l_oP = f_MakePerez(l_oL.m_fTurbidity, g_fPi * 0.5f - std::max(l_fSunEl, 0.0f));
     // A closed sky hides the sun.
     const float l_fSunThrough = 1.0f - 0.88f * std::clamp((l_oL.m_fCloudCover - 0.6f) / 0.3f, 0.0f, 1.0f);
-    const glm::vec3 l_v3SunColor = f_SunColor(l_oL.m_fSunElevationDeg, l_oL.m_fTurbidity) * l_fSunThrough;
+    const float l_fHigh = std::clamp(l_oL.m_fSunElevationDeg / 10.0f, 0.0f, 1.0f);   // a setting sun: orange, its disc no longer dazzling
+    const glm::vec3 l_v3SunColor = f_SunColor(l_oL.m_fSunElevationDeg, l_oL.m_fTurbidity) * l_fSunThrough * l_oL.m_fSunStrength *
+                                   glm::mix(glm::vec3(0.92f, 0.66f, 0.9f), glm::vec3(1.0f), l_fHigh);
 
     glm::vec4 l_v4InvSize(0.0f), l_v4Texels(0.0f);
     for (int l_iI = 0; l_iI < m_iCascades; l_iI++) {
@@ -338,11 +343,14 @@ void cOceanRenderer::sImpl::f_Draw(uint16_t l_u16View, const sLook& l_oL, double
     const glm::vec4 l_v4Eye(l_oL.m_v3Eye, l_oL.m_fExposure), l_v4Grid(l_fHalfWidth, -1.5f, l_fTop, l_fFarthest);
     const glm::vec4 l_v4GridB(l_fRowAngle / std::max(l_oL.m_v3Eye.y, 0.5f), l_oL.m_fWaveScale, l_oL.m_bGammaOut ? 1.0f : 0.0f, 0.0f);
     const glm::vec4 l_v4Detail((float)l_oL.m_iSkyOctaves, (float)l_oL.m_iReflectOctaves, (float)l_oL.m_iFoamOctaves, 0.0f);
-    const glm::vec4 l_v4Sun(l_v3Sun, (float)std::fmod(l_dTime, 100000.0)), l_v4SunColor(l_v3SunColor, 40.0f);
+    const glm::vec4 l_v4Sun(l_v3Sun, (float)std::fmod(l_dTime, 100000.0)), l_v4SunColor(l_v3SunColor, 2.5f + 37.5f * l_fHigh * l_fHigh);
     const glm::vec4 l_v4E(l_oP.m_v3E, l_oL.m_fSkyStrength), l_v4Zenith(l_oP.m_v3Zenith, 0.0f);
     const glm::vec4 l_v4Clouds(l_oL.m_fCloudCover, l_oL.m_fCloudScale, l_oL.m_fCloudSpeed, l_oL.m_fCloudDark);
     const glm::vec4 l_v4Deep(l_oL.m_v3Deep, std::max(l_oL.m_fRoughness, 0.01f)), l_v4Scatter(l_oL.m_v3Scatter, l_oL.m_fScatterStrength);
     const glm::vec4 l_v4Foam(l_oL.m_fFoam, std::max(l_oL.m_fFogMetres, 1.0f), l_oL.m_fReflection, std::max(l_oL.m_fSunGlint, 0.0f));
+    const float l_fMoonEl = glm::radians(l_oL.m_fMoonElevationDeg), l_fMoonAz = glm::radians(l_oL.m_fMoonAzimuthDeg);
+    const glm::vec4 l_v4Moon(std::sin(l_fMoonAz) * std::cos(l_fMoonEl), std::sin(l_fMoonEl), -std::cos(l_fMoonAz) * std::cos(l_fMoonEl), l_oL.m_fMoon);
+    const glm::vec4 l_v4Night(l_oL.m_fNight, l_oL.m_fStars, 0.0f, 0.0f);
     auto l_fnUniforms = [&]() {
         bgfx::setUniform(m_oUInvVP, glm::value_ptr(l_mat4Inv));
         bgfx::setUniform(m_oUEye, &l_v4Eye);
@@ -362,6 +370,8 @@ void cOceanRenderer::sImpl::f_Draw(uint16_t l_u16View, const sLook& l_oL, double
         bgfx::setUniform(m_oUScatter, &l_v4Scatter);
         bgfx::setUniform(m_oUFoam, &l_v4Foam);
         bgfx::setUniform(m_oUDetail, &l_v4Detail);
+        bgfx::setUniform(m_oUNight, &l_v4Night);
+        bgfx::setUniform(m_oUMoon, &l_v4Moon);
     };
 
     // The water.

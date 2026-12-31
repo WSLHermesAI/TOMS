@@ -290,13 +290,12 @@ const nlohmann::json& cTownView::f_StageAhead() const { return f_Has() && !f_Loc
 
 glm::vec3 cTownView::f_SceneSpot(const nlohmann::json& l_jSpots) const {
     for (const nlohmann::json& l_jS : l_jSpots)
-        if (cTownPlan::f_Stands(l_jS, std::max(0, m_iGrownAt))) return {l_jS[field::g_pszAt][0].get<float>(), 0.03f, l_jS[field::g_pszAt][1].get<float>()};
+        if (cTownPlan::f_Stands(l_jS, m_oCrowd.f_Rescued())) return {l_jS[field::g_pszAt][0].get<float>(), 0.03f, l_jS[field::g_pszAt][1].get<float>()};
     return {m_oPlan.f_Start().x, 0.03f, m_oPlan.f_Start().y};
 }
 
 const nlohmann::json& cTownView::f_StageNow() const {
-    std::string l_strFor = std::to_string(m_iGrownAt) + ":";   // how big it is, and which places stand: another picture only when one opens
-    for (const sTownPlot& l_oP : m_oPlan.f_Plots()) l_strFor += l_oP.m_strAct.empty() || !m_fnPlaceOpen || m_fnPlaceOpen(l_oP.m_strAct) ? '1' : '0';
+    const std::string l_strFor = std::to_string(m_iGrownAt) + ":" + m_strBuilt;   // how big it is, and which houses stand: another picture only when one is built
     if (l_strFor == m_strStageFor) return m_jStage;
     const int l_iPeople = std::max(0, m_iGrownAt);
     m_strStageFor = l_strFor;
@@ -329,12 +328,10 @@ const nlohmann::json& cTownView::f_StageNow() const {
         }
     };
     l_jProps.push_back({{field::g_pszTerrain, m_oPlan.f_Terrain(m_jFile, l_iPeople)}, {field::g_pszCastShadows, false}});   // the ground, its roads and its grass
-    size_t l_nI = l_strFor.find(':') + 1;
     const nlohmann::json l_jPlots = m_jFile.value(field::g_pszPlots, nlohmann::json::array()), l_jThings = m_jFile.value(field::g_pszProps, nlohmann::json::array());
     for (const nlohmann::json& l_jP : l_jPlots) {
         if (!cTownPlan::f_Stands(l_jP, l_iPeople)) continue;
-        const bool l_bStands = l_strFor[l_nI++] == '1' || !l_jP.contains(field::g_pszRuin);
-        l_fnAdd(l_jP.value(l_bStands ? field::g_pszModel : field::g_pszRuin, std::string()), l_jP.value(field::g_pszAt, nlohmann::json()), l_jP.value(field::g_pszTurn, 0.0f), l_jP.value(field::g_pszScale, 1.0f), l_jP.value(field::g_pszY, 0.0f));
+        l_fnAdd(l_jP.value(field::g_pszModel, std::string()), l_jP.value(field::g_pszAt, nlohmann::json()), l_jP.value(field::g_pszTurn, 0.0f), l_jP.value(field::g_pszScale, 1.0f), l_jP.value(field::g_pszY, 0.0f));
     }
     for (const nlohmann::json& l_jP : l_jThings)
         if (cTownPlan::f_Stands(l_jP, l_iPeople)) l_fnAdd(l_jP.value(field::g_pszModel, std::string()), l_jP.value(field::g_pszAt, nlohmann::json()), l_jP.value(field::g_pszTurn, 0.0f), l_jP.value(field::g_pszScale, 1.0f), l_jP.value(field::g_pszY, 0.0f));
@@ -396,7 +393,7 @@ void cTownView::f_Draw() {
     l_oF.m_strFloor = field::g_pszTown;
     l_oF.m_v3At = glm::vec3(m_v2Hero.x, 0.05f, m_v2Hero.y);
     l_oF.m_bNear = true;
-    l_oF.m_bEased = true;
+    l_oF.m_bEased = l_oF.m_bTurned = true;
     l_oF.m_fFaceYaw = std::atan2(std::sin(m_fFace), -std::cos(m_fFace));
     l_oF.m_fHeight = m_fHeroHeight;
     l_oF.m_dClockMs = m_dClockMs;

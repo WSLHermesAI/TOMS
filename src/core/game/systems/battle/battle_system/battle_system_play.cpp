@@ -443,6 +443,7 @@ void toms::cBattleSystem::f_PlayHit(const toms::cTouchPlay::sHit& l_oH) {
         l_oB.m_strFx = l_pHitTier && !l_pHitTier->m_strFx.empty() ? l_pHitTier->m_strFx : l_pFx->m_strHit;
     }
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
+    f_AttackCry();   // with the first cut or spell that lands
     m_oCs.m_iComboCount++;
     {   // the feel grows with the combo too; a perfect answer is at least "great"
         const toms::sComboTier* l_pTier = f_ComboTier();

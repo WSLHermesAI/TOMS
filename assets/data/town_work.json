@@ -2,26 +2,57 @@
   "_doc": [
     "The town's jobs and quests (docs/gameplay/50_TOWN_WORK.md), on the town's notice board.",
     "paidTimes: jobs paid between two climbs (more can be played, and still count for quests); passScore: from this score (0..100) a job is paid, counts for a quest and brings a find; perChapter: the pay grows by this share with each of the first story's chapters cleared.",
-    "jobs: play (chop, water, fruit: job_play.h), gold [at the pass score, at 100], rules of its play (work_names.h says each), finds: one of them by weight, from minScore on.",
-    "quests: kind build (what it builds stands in town.json with \"quest\": its id), help (a villager's), weapon (its material, for the store to build the weapon: store.json \"build\"). goals: a job done well so many times since it was taken, or items handed in. gold, items: the reward. after: open once this chapter was cleared; afterQuest: once that quest was done. friend, affinity: whose affinity it raises, by how much (town_bonds.json)."
+    "jobs: play (chop, water, fruit, mine: job_play.h) and its levels, each harder than the one before: how (the words before it starts), gold [at the pass score, at 100], findCount (how many things are found) out of finds (by weight, from minScore on), rules of its play (work_names.h says each).",
+    "levelScore, levelGood, levelPlays: a job's next level opens after levelGood goes over levelScore points at the level before it, or after levelPlays goes at it, good or bad.",
+    "quests: kind rebuild (the house in town.json with \"build\": its id; docs/gameplay/53_TOWN_REBUILD.md), build (what it builds stands in town.json with \"quest\": its id), help (a villager's), weapon (its material, for the store to build the weapon: store.json \"build\"). goals: a job done well so many times since it was taken, or items handed in; the job \"defeat\": so many monsters beaten. gold, items: the reward. rescued: open once this villager is home (town_people.json); after: open once this chapter was cleared; afterQuest: once that quest was done. friend, affinity: whose affinity it raises, by how much (town_bonds.json)."
   ],
   "paidTimes": 5,
   "passScore": 50,
   "perChapter": 0.25,
+  "levelScore": 80,
+  "levelGood": 3,
+  "levelPlays": 30,
   "jobs": [
     {
       "id": "chop",
       "play": "chop",
       "title": {"zh_TW": "砍柴", "en": "Chop wood"},
       "desc": {"zh_TW": "村子過冬要用的木柴，愈多愈好。", "en": "Firewood for the village's winter: the more the better."},
-      "how": {"zh_TW": "白線走到綠色範圍時點一下（或按 Enter／空白鍵）。正中間最好！", "en": "Tap (or press Enter / Space) while the white mark is over the green part. The middle is best!"},
-      "gold": [6, 16],
-      "rules": {"logs": 8, "good": [0.26, 0.14], "perfect": 0.34, "swingMs": [1900, 1200], "limitMs": 5000},
-      "finds": [
-        {"item": "junk_bat_wing", "weight": 4},
-        {"item": "junk_bone", "weight": 4},
-        {"item": "mat_bowstring", "weight": 3},
-        {"item": "mat_eagle_feather", "weight": 1, "minScore": 90}
+      "levels": [
+        {
+          "how": {"zh_TW": "白線走到綠色範圍時點一下（或按 Enter／空白鍵）。正中間最好！", "en": "Tap (or press Enter / Space) while the white mark is over the green part. The middle is best!"},
+          "gold": [6, 16], "findCount": 1,
+          "rules": {"logs": 8, "good": [0.26, 0.14], "perfect": 0.34, "swingMs": [1900, 1200], "limitMs": 5000},
+          "finds": [
+            {"item": "junk_bat_wing", "weight": 4},
+            {"item": "junk_bone", "weight": 4},
+            {"item": "mat_bowstring", "weight": 3},
+            {"item": "mat_eagle_feather", "weight": 1, "minScore": 90}
+          ]
+        },
+        {
+          "how": {"zh_TW": "硬木頭！每根要砍兩、三下，每一下都要在綠色範圍時點（或按 Enter／空白鍵）。", "en": "Hard wood! Each log takes several blows: tap (or press Enter / Space) over the green part for each."},
+          "gold": [14, 32], "findCount": 2,
+          "rules": {"logs": 7, "blows": 3, "good": [0.24, 0.13], "perfect": 0.34, "swingMs": [1500, 950], "limitMs": 4000},
+          "finds": [
+            {"item": "junk_bat_wing", "weight": 2, "count": 2},
+            {"item": "junk_bone", "weight": 2, "count": 2},
+            {"item": "mat_bowstring", "weight": 4},
+            {"item": "mat_iron_ore", "weight": 2},
+            {"item": "mat_eagle_feather", "weight": 1, "minScore": 85}
+          ]
+        },
+        {
+          "how": {"zh_TW": "按住不放把斧頭舉高，白線走到綠色範圍時放開！按太久就砍歪了。每根要砍兩下。", "en": "Hold to raise the axe, and let go while the mark is in the green part. Held too long, it goes wide. Two blows a log."},
+          "gold": [26, 55], "findCount": 3,
+          "rules": {"logs": 7, "blows": 2, "hold": true, "good": [0.2, 0.11], "perfect": 0.36, "swingMs": [1350, 850], "limitMs": 4500},
+          "finds": [
+            {"item": "mat_bowstring", "weight": 4, "count": 2},
+            {"item": "mat_iron_ore", "weight": 3},
+            {"item": "mat_eagle_feather", "weight": 2},
+            {"item": "mat_steel_ingot", "weight": 2, "minScore": 85}
+          ]
+        }
       ]
     },
     {
@@ -29,14 +60,40 @@
       "play": "water",
       "title": {"zh_TW": "挑水", "en": "Carry water"},
       "desc": {"zh_TW": "從井邊把水挑回村裡，別灑出來。", "en": "From the well back to the village, without spilling it."},
-      "how": {"zh_TW": "按住畫面左邊或右邊（或 ← →），讓扁擔保持水平。", "en": "Hold the left or right side of the picture (or ← →) to keep the pole level."},
-      "gold": [6, 16],
-      "rules": {"seconds": 15, "lean": 2.4, "push": 1.5, "steer": 4.2, "safe": 0.34, "spill": 0.3},
-      "finds": [
-        {"item": "junk_slime_gel", "weight": 4},
-        {"item": "mat_iron_ore", "weight": 3},
-        {"item": "mat_mana_shard", "weight": 3},
-        {"item": "mat_star_dust", "weight": 1, "minScore": 90}
+      "levels": [
+        {
+          "how": {"zh_TW": "按住畫面左邊或右邊（或 ← →），讓扁擔保持水平。", "en": "Hold the left or right side of the picture (or ← →) to keep the pole level."},
+          "gold": [6, 16], "findCount": 1,
+          "rules": {"seconds": 15, "lean": 2.4, "push": 1.5, "steer": 4.2, "safe": 0.34, "spill": 0.3},
+          "finds": [
+            {"item": "junk_slime_gel", "weight": 4},
+            {"item": "mat_iron_ore", "weight": 3},
+            {"item": "mat_mana_shard", "weight": 3},
+            {"item": "mat_star_dust", "weight": 1, "minScore": 90}
+          ]
+        },
+        {
+          "how": {"zh_TW": "路上有石頭！石頭到腳邊、白線走到綠色時點一下跨過去。同時按住左右兩邊（或 ← →）保持平衡，點中間不會影響平衡。", "en": "Stones on the path! Tap as the mark is in the green to step over one, and keep the pole level by holding a side (or ← →). A tap in the middle does not tip it."},
+          "gold": [14, 32], "findCount": 2,
+          "rules": {"seconds": 20, "lean": 2.5, "push": 1.7, "steer": 4.4, "safe": 0.34, "spill": 0.32, "jolt": 1.3, "trip": 0.08, "moment": {"firstMs": 1800, "everyMs": 2600, "runMs": [1500, 1200], "good": 0.2, "perfect": 0.4}},
+          "finds": [
+            {"item": "junk_slime_gel", "weight": 3, "count": 2},
+            {"item": "mat_iron_ore", "weight": 3},
+            {"item": "mat_mana_shard", "weight": 4},
+            {"item": "mat_star_dust", "weight": 1, "minScore": 85}
+          ]
+        },
+        {
+          "how": {"zh_TW": "大石頭要用跳的！先按住（或按住空白鍵），白線走到綠色時放開就跳過去。風也更大，繼續用左右兩邊（或 ← →）保持平衡。", "en": "Big stones: hold (or hold Space), and let go as the mark is in the green to jump. The wind is stronger too: keep the pole level with the sides (or ← →)."},
+          "gold": [26, 55], "findCount": 3,
+          "rules": {"seconds": 24, "lean": 2.7, "push": 2.0, "steer": 4.8, "safe": 0.32, "spill": 0.34, "jolt": 1.6, "trip": 0.1, "moment": {"hold": true, "firstMs": 1800, "everyMs": 2300, "runMs": [1400, 950], "good": 0.17, "perfect": 0.4}},
+          "finds": [
+            {"item": "mat_mana_shard", "weight": 4, "count": 2},
+            {"item": "mat_iron_ore", "weight": 3, "count": 2},
+            {"item": "mat_star_dust", "weight": 2},
+            {"item": "mat_steel_ingot", "weight": 1, "minScore": 85}
+          ]
+        }
       ]
     },
     {
@@ -44,22 +101,257 @@
       "play": "fruit",
       "title": {"zh_TW": "撿水果", "en": "Pick fruit"},
       "desc": {"zh_TW": "果園的蘋果熟了，快用籃子接住。", "en": "The orchard's apples are ripe: catch them in the basket."},
-      "how": {
-        "zh_TW": "拖曳籃子（或 ← →）接住蘋果。金蘋果算三顆，爛蘋果會扣一顆。",
-        "en": "Drag the basket (or ← →) under the apples. A golden one counts three, a rotten one takes one away."
-      },
-      "gold": [6, 16],
-      "rules": {"seconds": 16, "everyMs": 780, "fallMs": 1700, "golden": 0.12, "rotten": 0.2},
-      "finds": [
-        {"item": "potion_red", "weight": 4},
-        {"item": "potion_mp", "weight": 3},
-        {"item": "junk_rusty_coin", "weight": 3},
-        {"item": "potion_blue", "weight": 2},
-        {"item": "potion_str", "weight": 1, "minScore": 90}
+      "levels": [
+        {
+          "how": {"zh_TW": "拖曳籃子（或 ← →）接住蘋果。金蘋果算三顆，爛蘋果會扣一顆。", "en": "Drag the basket (or ← →) under the apples. A golden one counts three, a rotten one takes one away."},
+          "gold": [6, 16], "findCount": 1,
+          "rules": {"seconds": 16, "everyMs": 780, "fallMs": 1700, "golden": 0.12, "rotten": 0.2},
+          "finds": [
+            {"item": "potion_red", "weight": 4},
+            {"item": "potion_mp", "weight": 3},
+            {"item": "junk_rusty_coin", "weight": 3},
+            {"item": "potion_blue", "weight": 2},
+            {"item": "potion_str", "weight": 1, "minScore": 90}
+          ]
+        },
+        {
+          "how": {"zh_TW": "除了接蘋果，上面的白線走到綠色時點一下（或空白鍵）搖樹枝，會多掉幾顆！", "en": "Besides catching: tap (or press Space) as the mark above is in the green to shake the branch, and more apples fall!"},
+          "gold": [14, 32], "findCount": 2,
+          "rules": {"seconds": 20, "everyMs": 1000, "fallMs": 1500, "golden": 0.12, "rotten": 0.24, "shower": 3, "moment": {"firstMs": 1500, "everyMs": 3400, "runMs": [1300, 1050], "good": 0.2, "perfect": 0.4}},
+          "finds": [
+            {"item": "potion_red", "weight": 3, "count": 2},
+            {"item": "potion_mp", "weight": 3},
+            {"item": "junk_rusty_coin", "weight": 2, "count": 2},
+            {"item": "potion_blue", "weight": 3},
+            {"item": "potion_str", "weight": 1, "minScore": 85},
+            {"item": "potion_def", "weight": 1, "minScore": 85}
+          ]
+        },
+        {
+          "how": {"zh_TW": "按住（或按住空白鍵）拉彎樹枝，白線走到綠色時放開，會掉下一大串！按住時籃子一樣會跟著手指走。", "en": "Hold (or hold Space) to bend the branch and let go in the green: a whole shower falls! The basket follows your finger while you hold."},
+          "gold": [26, 55], "findCount": 3,
+          "rules": {"seconds": 24, "everyMs": 950, "fallMs": 1300, "golden": 0.14, "rotten": 0.28, "shower": 4, "moment": {"hold": true, "firstMs": 1500, "everyMs": 3200, "runMs": [1200, 850], "good": 0.17, "perfect": 0.4}},
+          "finds": [
+            {"item": "potion_blue", "weight": 4, "count": 2},
+            {"item": "potion_mp", "weight": 4, "count": 2},
+            {"item": "potion_str", "weight": 2},
+            {"item": "potion_def", "weight": 2},
+            {"item": "scroll", "weight": 1, "minScore": 85}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mine",
+      "play": "mine",
+      "title": {"zh_TW": "挖礦", "en": "Dig ore"},
+      "desc": {"zh_TW": "蓋房子要石頭，打鐵要礦石。敲開大石頭，看看裡面有什麼！", "en": "Houses need stone and the smith needs ore. Crack the big rocks open and see what is inside!"},
+      "levels": [
+        {
+          "how": {"zh_TW": "白線走到綠色範圍時點一下（或按 Enter／空白鍵），鎬子就會敲中。每塊石頭要敲兩下。", "en": "Tap (or press Enter / Space) while the white mark is over the green part: the pickaxe strikes true. Two blows a rock."},
+          "gold": [7, 17],
+          "findCount": 1,
+          "rules": {
+            "logs": 5,
+            "blows": 2,
+            "good": [0.27, 0.16],
+            "perfect": 0.34,
+            "swingMs": [1900, 1300],
+            "limitMs": 5000
+          },
+          "finds": [
+            {"item": "mat_iron_ore", "weight": 5},
+            {"item": "junk_rusty_coin", "weight": 3},
+            {"item": "junk_bone", "weight": 2},
+            {"item": "mat_mana_shard", "weight": 1, "minScore": 90}
+          ]
+        },
+        {
+          "how": {"zh_TW": "硬石頭！每塊要敲三下，綠色範圍更小、白線更快。", "en": "Hard rock! Three blows each, a smaller green part and a faster mark."},
+          "gold": [15, 34],
+          "findCount": 2,
+          "rules": {
+            "logs": 7,
+            "blows": 3,
+            "good": [0.22, 0.13],
+            "perfect": 0.34,
+            "swingMs": [1450, 920],
+            "limitMs": 4000
+          },
+          "finds": [
+            {"item": "mat_iron_ore", "weight": 5, "count": 2},
+            {"item": "junk_rusty_coin", "weight": 2, "count": 2},
+            {"item": "mat_mana_shard", "weight": 3},
+            {"item": "mat_steel_ingot", "weight": 1, "minScore": 85}
+          ]
+        },
+        {
+          "how": {"zh_TW": "按住不放把鎬子舉高，白線走到綠色範圍時放開！按太久就敲歪了。每塊要敲三下。", "en": "Hold to raise the pickaxe, and let go while the mark is in the green part. Held too long, it goes wide. Three blows a rock."},
+          "gold": [27, 58],
+          "findCount": 3,
+          "rules": {
+            "logs": 5,
+            "blows": 3,
+            "hold": true,
+            "good": [0.2, 0.11],
+            "perfect": 0.36,
+            "swingMs": [1300, 830],
+            "limitMs": 4500
+          },
+          "finds": [
+            {"item": "mat_iron_ore", "weight": 4, "count": 3},
+            {"item": "mat_mana_shard", "weight": 3, "count": 2},
+            {"item": "mat_steel_ingot", "weight": 3},
+            {"item": "mat_star_dust", "weight": 1, "minScore": 88}
+          ]
+        }
       ]
     }
   ],
   "quests": [
+    {
+      "id": "rebuild_elder_house",
+      "kind": "rebuild",
+      "friend": "villager", "affinity": 10,
+      "title": {"zh_TW": "重建村長的家", "en": "Build the elder's house again"},
+      "desc": {"zh_TW": "村子被燒光了，長老只能睡在城堡裡。先劈木頭、挖石頭，把他的家蓋回來。", "en": "The village was burnt down and the elder sleeps in the castle. Wood and stone first: his house comes back."},
+      "goals": [{"job": "chop", "count": 1}, {"job": "mine", "count": 1}],
+      "gold": 20,
+      "items": [{"item": "potion_red", "count": 2}]
+    },
+    {
+      "id": "rebuild_shop",
+      "kind": "rebuild",
+      "friend": "chest_peddler", "affinity": 10,
+      "rescued": "chest_peddler",
+      "title": {"zh_TW": "重建商店", "en": "Build the shop again"},
+      "desc": {"zh_TW": "皮普只能在廢墟上擺攤。清掉附近的怪物，商隊才敢運貨來。", "en": "Pip sells from a ruin. Clear the monsters away and the traders dare to come again."},
+      "goals": [{"job": "chop", "count": 2}, {"job": "defeat", "count": 5}],
+      "gold": 30,
+      "items": [{"item": "potion_mp", "count": 2}]
+    },
+    {
+      "id": "rebuild_bakery",
+      "kind": "rebuild",
+      "friend": "baker", "affinity": 10,
+      "rescued": "baker",
+      "title": {"zh_TW": "重建麵包店", "en": "Build the bakery again"},
+      "desc": {"zh_TW": "烤爐要用石頭砌，屋頂要用木頭搭。蓋好就有熱麵包了！", "en": "Stone for the oven, wood for the roof: then there is hot bread!"},
+      "goals": [{"job": "chop", "count": 2}, {"job": "mine", "count": 2}],
+      "gold": 30,
+      "items": [{"item": "food_honey_bread", "count": 2}]
+    },
+    {
+      "id": "rebuild_clinic",
+      "kind": "rebuild",
+      "friend": "healer", "affinity": 10,
+      "rescued": "healer",
+      "title": {"zh_TW": "重建診所", "en": "Build the healer's house again"},
+      "desc": {"zh_TW": "藥草園被踩爛了。清出安全的路，再把藥草澆活。", "en": "The herb garden is trampled. Make the road safe and water the herbs back to life."},
+      "goals": [{"job": "water", "count": 2}, {"job": "chop", "count": 1}, {"job": "defeat", "count": 8}],
+      "gold": 35,
+      "items": [{"item": "potion_blue", "count": 2}]
+    },
+    {
+      "id": "rebuild_smith",
+      "kind": "rebuild",
+      "friend": "blacksmith", "affinity": 10,
+      "rescued": "blacksmith",
+      "title": {"zh_TW": "重建鐵匠鋪", "en": "Build the smithy again"},
+      "desc": {"zh_TW": "冷掉的爐子要重砌，還需要兩塊鐵礦打新的鐵砧。", "en": "The cold hearth must be laid again, and a new anvil takes two pieces of ore."},
+      "goals": [{"job": "mine", "count": 2}, {"item": "mat_iron_ore", "count": 2}],
+      "gold": 40,
+      "items": [{"item": "potion_str", "count": 2}]
+    },
+    {
+      "id": "rebuild_east_house",
+      "opens": "tower.start_high_open",
+      "kind": "rebuild",
+      "friend": "cartographer", "affinity": 10,
+      "rescued": "cartographer",
+      "title": {"zh_TW": "重建東邊的小屋", "en": "Build the east cottage again"},
+      "desc": {"zh_TW": "地圖師想要一間看得到日出的小屋。", "en": "The map maker wants a cottage that sees the sunrise."},
+      "goals": [{"job": "chop", "count": 2}, {"job": "mine", "count": 1}, {"job": "defeat", "count": 8}],
+      "gold": 35,
+      "items": [{"item": "potion_def", "count": 2}]
+    },
+    {
+      "id": "rebuild_inn",
+      "kind": "rebuild",
+      "friend": "innkeeper", "affinity": 10,
+      "rescued": "innkeeper",
+      "title": {"zh_TW": "重建旅店", "en": "Build the inn again"},
+      "desc": {"zh_TW": "三層樓的大旅店，要很多木頭和石頭，路上也要安全。", "en": "Three storeys take much wood and stone, and guests need a safe road."},
+      "goals": [{"job": "chop", "count": 3}, {"job": "mine", "count": 2}, {"job": "defeat", "count": 10}],
+      "gold": 50,
+      "items": [{"item": "food_stew", "count": 2}]
+    },
+    {
+      "id": "rebuild_library",
+      "kind": "rebuild",
+      "friend": "scholar", "affinity": 10,
+      "rescued": "scholar",
+      "title": {"zh_TW": "重建圖書館", "en": "Build the library again"},
+      "desc": {"zh_TW": "學者搶救了幾箱書，現在需要書架和會發光的水晶燈。", "en": "The scholar saved some boxes of books. Now they need shelves, and lamps of crystal."},
+      "goals": [{"job": "chop", "count": 3}, {"job": "mine", "count": 2}, {"item": "mat_mana_shard", "count": 2}],
+      "gold": 50,
+      "items": [{"item": "potion_mp", "count": 3}]
+    },
+    {
+      "id": "rebuild_tall_house",
+      "kind": "rebuild",
+      "friend": "archer_scout", "affinity": 10,
+      "rescued": "archer_scout",
+      "title": {"zh_TW": "重建瞭望高樓", "en": "Build the lookout house again"},
+      "desc": {"zh_TW": "斥候要在高樓上看守村子，先把附近的怪物打退。", "en": "The scout will watch over the village from up there. Drive the monsters back first."},
+      "goals": [{"job": "chop", "count": 3}, {"job": "defeat", "count": 15}],
+      "gold": 50,
+      "items": [{"item": "mat_eagle_feather", "count": 1}]
+    },
+    {
+      "id": "rebuild_mill",
+      "kind": "rebuild",
+      "friend": "miller", "affinity": 10,
+      "rescued": "miller",
+      "title": {"zh_TW": "重建風車磨坊", "en": "Build the windmill again"},
+      "desc": {"zh_TW": "磨石要從礦場搬，風車葉片要用最直的木頭。", "en": "The millstones come from the quarry, the sails from the straightest wood."},
+      "goals": [{"job": "mine", "count": 3}, {"job": "chop", "count": 3}],
+      "gold": 60,
+      "items": [{"item": "food_stew", "count": 2}]
+    },
+    {
+      "id": "rebuild_weavers",
+      "kind": "rebuild",
+      "friend": "weaver", "affinity": 10,
+      "rescued": "weaver",
+      "title": {"zh_TW": "重建織坊", "en": "Build the weavers' house again"},
+      "desc": {"zh_TW": "染布要很多清水，織布機要新的弓弦來穿線。", "en": "Dye takes much clean water, and the loom needs new strings."},
+      "goals": [{"job": "water", "count": 2}, {"job": "chop", "count": 2}, {"item": "mat_bowstring", "count": 2}],
+      "gold": 60,
+      "items": [{"item": "potion_def", "count": 2}]
+    },
+    {
+      "id": "rebuild_west_house",
+      "kind": "rebuild",
+      "friend": "bran", "affinity": 10,
+      "rescued": "bran",
+      "title": {"zh_TW": "重建西邊的藍屋", "en": "Build the blue house again"},
+      "desc": {"zh_TW": "布蘭想在西邊安頓下來，替大家守住那條路。", "en": "Bran wants to settle in the west and guard that road for everybody."},
+      "goals": [{"job": "mine", "count": 2}, {"job": "chop", "count": 2}, {"job": "defeat", "count": 15}],
+      "gold": 60,
+      "items": [{"item": "potion_str", "count": 2}]
+    },
+    {
+      "id": "rebuild_family",
+      "kind": "rebuild",
+      "friend": "farmer", "affinity": 10,
+      "rescued": "farmer",
+      "title": {"zh_TW": "重建我們家的農舍", "en": "Build the family farm again"},
+      "desc": {"zh_TW": "爸媽回來了！把家蓋回來，再種下新的果樹。", "en": "Your parents are back! Build the home again, and plant new fruit trees."},
+      "goals": [{"job": "chop", "count": 3}, {"job": "mine", "count": 2}, {"job": "fruit", "count": 2}],
+      "gold": 80,
+      "items": [{"item": "food_fruit_pie", "count": 3}]
+    },
     {
       "id": "benches",
       "kind": "build",
@@ -74,6 +366,7 @@
       "id": "flowers",
       "kind": "build",
       "friend": "healer", "affinity": 10,
+      "rescued": "healer",
       "title": {"zh_TW": "路邊的花木", "en": "Green by the road"},
       "desc": {"zh_TW": "新種的花木每天都要澆水。", "en": "The young trees by the road need water every day."},
       "goals": [{"job": "water", "count": 2}],
@@ -84,6 +377,7 @@
       "id": "stall",
       "kind": "build",
       "friend": "chest_peddler", "affinity": 10,
+      "rescued": "chest_peddler",
       "title": {"zh_TW": "新的市集攤位", "en": "A new market stall"},
       "desc": {"zh_TW": "搭一個攤位，再擺上新鮮水果，市集就開張了。", "en": "Build a stall and fill it with fresh fruit: the market is open."},
       "goals": [{"job": "chop", "count": 2}, {"job": "fruit", "count": 2}],
@@ -95,6 +389,7 @@
       "id": "orchard",
       "kind": "build",
       "friend": "farmer", "affinity": 10,
+      "rescued": "farmer",
       "title": {"zh_TW": "東邊的小果園", "en": "The little east orchard"},
       "desc": {"zh_TW": "在東邊的空地種幾棵果樹：先翻土澆水，再留下好種子。", "en": "Fruit trees on the empty ground in the east: water it, and keep the good seeds."},
       "goals": [{"job": "water", "count": 2}, {"job": "fruit", "count": 2}],
@@ -106,6 +401,7 @@
       "id": "lamps",
       "kind": "build",
       "friend": "cartographer", "affinity": 10,
+      "rescued": "cartographer",
       "title": {"zh_TW": "南邊夜路的燈", "en": "Lamps for the south road"},
       "desc": {"zh_TW": "晚上回家的路太暗了。燈柱要木頭，燈芯要魔力碎片。", "en": "The way home is too dark. The posts need wood, the lights a mana shard each."},
       "goals": [{"job": "chop", "count": 2}, {"item": "mat_mana_shard", "count": 2}],
@@ -127,6 +423,7 @@
       "id": "baker_water",
       "kind": "help",
       "friend": "baker", "affinity": 20,
+      "rescued": "baker",
       "title": {"zh_TW": "麵包店要用的水", "en": "Water for the baker"},
       "desc": {"zh_TW": "揉麵團要很多水，天亮前就要送到。", "en": "Dough takes a lot of water, before sunrise."},
       "goals": [{"job": "water", "count": 3}],
@@ -137,6 +434,7 @@
       "id": "inn_fruit",
       "kind": "help",
       "friend": "innkeeper", "affinity": 20,
+      "rescued": "innkeeper",
       "title": {"zh_TW": "旅店的水果籃", "en": "The inn's fruit basket"},
       "desc": {"zh_TW": "今晚客人很多，廚房缺水果。", "en": "A full house tonight, and no fruit in the kitchen."},
       "goals": [{"job": "fruit", "count": 3}],
@@ -147,6 +445,7 @@
       "id": "smith_ore",
       "kind": "help",
       "friend": "blacksmith", "affinity": 20,
+      "rescued": "blacksmith",
       "title": {"zh_TW": "鐵匠缺的鐵礦", "en": "Ore for the smith"},
       "desc": {"zh_TW": "鐵匠願意用好價錢換兩塊鐵礦。", "en": "The smith pays well for two pieces of iron ore."},
       "goals": [{"item": "mat_iron_ore", "count": 2}],

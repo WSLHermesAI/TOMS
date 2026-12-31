@@ -298,6 +298,9 @@ class Plan:
             worn = (cast.get('hero') or {}).get((town.get('hero') or {}).get('weapon')) or {}   # his 3D figure when his own weapon has none
             got |= self.actor_files(actors, [worn.get('battle')] + [r.get('actor') for r in people.get('people') or [] if isinstance(r, dict)])
             p['town'] = got
+        song = self.refs(self.data_json('title_song.json'))   # the title's song (docs/gameplay/52)
+        if song:
+            p['song'] = song
         return {k: self.closure(v) for k, v in p.items()}, keys
 
     def actor_files(self, actors, names):

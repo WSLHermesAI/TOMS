@@ -169,6 +169,9 @@ python tools/make_res_keys.py
 
 怪物發出的聲音要經過 `f_PlayFoeSound(foe, key)`，這樣怪物死時聲音會停止或淡出（專案規則「戰鬥效果屬於它的怪物」）。
 
+**主角的喊聲**有專用腳本：`python tools/audio/make_hero_voice.py` 讀取 `tools/audio/hero_voice.json`（每一聲的台詞、語氣和種子），
+產生錄音，剪掉前後的靜音和喘氣，寫成 `assets/media/sfx/shout_*.ogg`。加上 `--game` 只轉換已做好的錄音。
+
 ## 6. 檢查做出來的東西
 
 每個檔案放進遊戲前都要聽過。語音可以先快速檢查說的字對不對：用語音 venv 裡的 Whisper（語音轉文字）。它不判斷品質：

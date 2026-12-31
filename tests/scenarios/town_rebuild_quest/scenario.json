@@ -1,0 +1,22 @@
+{
+  "_comment": "The village in ruins (docs/gameplay/53): the elder's house is taken from the board's first row under the jobs, wood is chopped and ore dug, and it is handed in: 20 gold, its dialog, and one house stands in the town.",
+  "scene": "main",
+  "actors3d": true,
+  "player": {
+    "gold": 100
+  },
+  "test": {
+    "frames": 330,
+    "acts": "main_town@5,main_quests@40,work_row:0@60,work_job_chop@80,finishJob:90@100,work_job_mine@120,finishJob:90@140,work_quit@160,work_row:0@180,notice_ok:0@210,work_close@230"
+  },
+  "expect": {
+    "flags": [
+      "town.quest_done.rebuild_elder_house"
+    ],
+    "tower": {
+      "town": "town",
+      "workPage": 0,
+      "townBuilt": 1
+    }
+  }
+}

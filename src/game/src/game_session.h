@@ -55,6 +55,8 @@ struct sInputState {
     float m_fWheel = 0;                               // wheel steps since last frame
     bool  m_bHasMouse = false;
     float m_fStickLX = 0, m_fStickLY = 0, m_fStickRX = 0, m_fStickRY = 0;   // a gamepad's sticks, -1..1 (y down)
+    bool  m_bHasTilt = false;
+    float m_fTilt = 0;                                // a phone tilted to its right, radians (app_tilt.cpp)
     bool  f_IsDown(eKey l_eK) const { return m_arrDown[(size_t)l_eK]; }
 };
 
@@ -232,6 +234,9 @@ private:
     std::unique_ptr<cRmlUi> m_upRml;                 // RmlUi on bgfx (rml_ui.h)
     std::unique_ptr<cGameUi> m_upUi;                 // the game's documents + data model (game_ui.h)
     std::unique_ptr<cTitleScene> m_upTitleScene;     // the 3D scene behind the title (title_scene.h)
+    int m_iSeaQuality = 0;                // the sea's (ocean::g_arrQualities)
+    bool m_bSeaTried = false;             // the title's song asked for the sea over a model: once
+    void f_SeaForSong();                  // while the song plays the title shows the sea, going into the night (docs/gameplay/52)
     std::unique_ptr<cBattleStage> m_upBattleStage;   // the battle's 3D stage (battle_stage.h), kept between battles
     std::unique_ptr<cBattleStage> m_upTownStage;     // the 3D town (docs/gameplay/39 §4.0): loaded while the main screen shows, freed when it closes
     std::unique_ptr<cBattleStage> m_upWalkStage;     // the floor in 3D (docs/gameplay/24): its walls and ground, the same renderer

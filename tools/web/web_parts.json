@@ -17,7 +17,8 @@
                "town/shop.glb": "tools/town/web/shop.glb", "town/inn.glb": "tools/town/web/inn.glb", "town/bakery.glb": "tools/town/web/bakery.glb",
                "town/clinic.glb": "tools/town/web/clinic.glb", "town/library.glb": "tools/town/web/library.glb", "town/mill.glb": "tools/town/web/mill.glb",
                "town/weavers.glb": "tools/town/web/weavers.glb", "town/farmhouse.glb": "tools/town/web/farmhouse.glb", "town/house_blue.glb": "tools/town/web/house_blue.glb",
-               "town/ruin.glb": "tools/town/web/ruin.glb", "town/fountain.glb": "tools/town/web/fountain.glb", "town/stall.glb": "tools/town/web/stall.glb",
+               "town/ruin.glb": "tools/town/web/ruin.glb", "town/ruin_low.glb": "tools/town/web/ruin_low.glb", "town/ruin_tall.glb": "tools/town/web/ruin_tall.glb", "town/site.glb": "tools/town/web/site.glb",
+               "town/fountain.glb": "tools/town/web/fountain.glb", "town/stall.glb": "tools/town/web/stall.glb",
                "town/cart.glb": "tools/town/web/cart.glb" },
   "models": ["actors3d/*.glb", "town/*.glb", "battle3d/*.glb"],
   "quality": {

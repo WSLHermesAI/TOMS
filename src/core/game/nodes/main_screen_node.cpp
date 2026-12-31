@@ -60,7 +60,7 @@ bool cMainScreenNode::f_Event(const std::string& l_strName, int l_iArg, const sM
         if (l_strName == ui::g_pszMainConfirmYes) {
             const std::string l_strCh = m_strConfirm;
             m_strConfirm.clear();
-            f_Act(eMainAction::StartClimb, nullptr, -1, l_strCh);
+            f_Act(eMainAction::StartClimb, nullptr, l_iArg == 1 ? 1 : 0, l_strCh);
         } else if (l_strName == ui::g_pszMainConfirmNo || l_strName == ui::g_pszMainBack) {
             m_strConfirm.clear();
             f_Act(eMainAction::Sound, key::g_pszSfxCloseUi);
@@ -180,6 +180,12 @@ void cMainScreenNode::f_BuildUi(const sMainFrame& l_oF, sUiMain& l_oM) const {
         const sTowerChapter* l_pC = f_FindChapter(*l_oF.m_pRules, m_strConfirm);
         l_oM.m_bConfirm = true;
         l_oM.m_strConfirmText = f_Param(l_fnTr(TOWER_TEXT::g_pszConfirmChapter), field::g_pszName, l_pC ? l_oF.m_fnChapterName(*l_pC) : m_strConfirm);
+        const sClimbChoice l_oC = l_pC && l_oF.m_fnStart ? l_oF.m_fnStart(*l_pC) : sClimbChoice{};
+        if (!l_oC.m_strHigh.empty()) {   // the first floor, or the highest reached
+            l_oM.m_strConfirmHigh = f_Param(l_fnTr(TOWER_TEXT::g_pszStartHigh), field::g_pszFloor, l_oC.m_strHigh);
+            l_oM.m_strYesLabel = f_Param(l_fnTr(TOWER_TEXT::g_pszStartFirst), field::g_pszFloor, l_oC.m_strFirst);
+            l_oM.m_strNoLabel = l_fnTr(TOWER_TEXT::g_pszBack);
+        } else if (!l_oC.m_strHint.empty()) l_oM.m_strConfirmHint = l_fnTr(l_oC.m_strHint.c_str());
     }
     const sTowerStory* l_pSt = f_Story(*l_oF.m_pRules);
     if (l_pSt)   // the tower: the story's chapters, the last on top

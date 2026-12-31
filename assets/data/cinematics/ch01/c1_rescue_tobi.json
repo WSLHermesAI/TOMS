@@ -1,0 +1,262 @@
+{
+ "id": "c1_rescue_tobi",
+ "title": {"zh_TW": "會走路的木桶", "en": "The Barrel That Walked"},
+ "place": "village",
+ "cast": {
+  "leo": {"actor": "@hero", "at": "door", "face": "barrel_at", "height": 1.7, "name": {"zh_TW": "里歐", "en": "Leo"}, "color": "#9fd4ff", "hidden": true},
+  "tobi": {"actor": "folk_village_boy", "at": "barrel_at", "face": "front", "height": 1.15, "name": "npc.village_boy.name", "color": "#ffe08a", "hidden": true},
+  "barrel": {"actor": "prop_barrel", "at": "barrel_at", "height": 1.0, "face": "front"},
+  "slime": {"actor": "mon_slime", "at": "bush", "face": "barrel_at", "height": 0.75, "color": "#ff9c86", "hidden": true}
+ },
+ "marks": {"barrel_at": [1.0, 0, -1.0], "front": [0.4, 0, 3], "door": [-3.2, 0, 3.6], "watch": [-1.5, 0, 0.5], "bush": [3.4, 0, -2.2], "sniff": [1.85, 0, -1.1], "sneak": [0.0, 0, -0.6], "sneak2": [-0.7, 0, -0.35], "slime2": [0.95, 0, -0.75], "guard": [0.15, 0, -0.35], "back": [1.7, 0, -0.9], "by": [-0.7, 0, 0.5], "home": [-3.6, 0, 4.4]},
+ "steps": [
+  {
+   "id": "come",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["barrel", "leo"], "cut": true, "dist": 1.15},
+    {"at": 2300, "shot": "close", "of": ["barrel"], "cut": true, "side": 1, "dist": 1.5}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "show"},
+    {"at": 50, "who": "leo", "do": "run", "to": "watch"},
+    {"at": 1800, "who": "leo", "do": "face", "to": "barrel"},
+    {"at": 2600, "who": "barrel", "do": "sign", "sign": "……", "ms": 1600}
+   ],
+   "words": [
+    {"at": 500, "text": {"zh_TW": "（路中間有一個木桶。剛才有嗎？）", "en": "(A barrel stands in the middle of the road. Was it there before?)"}},
+    {"at": 2700, "who": "leo", "text": {"zh_TW": "……木桶在發抖？", "en": "...Is that barrel shaking?"}}
+   ],
+   "sounds": [
+    {"at": 0, "music": "music.stage_walk", "volume": 0.4, "ms": 1500},
+    {"at": 200, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 600, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1000, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1400, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 60, "do": "fade", "to": 0, "ms": 700}]
+  },
+  {
+   "id": "sniff",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "follow", "of": ["slime"], "cut": true, "dist": 1.4}, {"at": 2600, "shot": "two", "of": ["slime", "barrel"], "ms": 700}],
+   "actors": [
+    {"at": 0, "who": "slime", "do": "show"},
+    {"at": 50, "who": "slime", "do": "walk", "to": "sniff", "speed": 1.1},
+    {"at": 2400, "who": "slime", "do": "face", "to": "barrel"},
+    {"at": 2700, "who": "slime", "do": "clip", "clip": "raise"},
+    {"at": 2800, "who": "barrel", "do": "sign", "sign": "!", "ms": 1200}
+   ],
+   "words": [
+    {"at": 300, "text": {"zh_TW": "（噗啾、噗啾……一隻史萊姆聞到了味道。）", "en": "(Squish, squish... A slime has caught a scent.)"}},
+    {"at": 2800, "who": "tobi", "text": {"zh_TW": "（桶子裡）這裡沒有人！只有……醃黃瓜！", "en": "(from the barrel) Nobody in here! Only... pickles!"}}
+   ],
+   "sounds": [{"at": 200, "sound": "sfx.cry_jelly_1", "volume": 0.6}, {"at": 1300, "sound": "sfx.hit_jelly_1", "volume": 0.35}]
+  },
+  {
+   "id": "sneak",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "wide", "of": ["barrel", "slime", "leo"], "cut": true, "dist": 1.0, "turn": 10}],
+   "actors": [
+    {"at": 0, "who": "slime", "do": "clip", "clip": "idle"},
+    {"at": 200, "who": "barrel", "do": "walk", "to": "sneak", "speed": 0.9},
+    {"at": 1500, "who": "slime", "do": "face", "to": "barrel"},
+    {"at": 1500, "who": "leo", "do": "sign", "sign": "？！", "ms": 1600},
+    {"at": 1700, "who": "slime", "do": "walk", "to": "slime2", "speed": 0.8},
+    {"at": 2500, "who": "barrel", "do": "walk", "to": "sneak2", "speed": 0.9}
+   ],
+   "words": [
+    {"at": 300, "text": {"zh_TW": "（木桶站起來，悄悄走了兩步。）", "en": "(The barrel gets up and tiptoes away.)"}},
+    {"at": 2600, "who": "tobi", "text": {"zh_TW": "（桶子裡）我是木桶。木桶。", "en": "(from the barrel) I am a barrel. A barrel."}}
+   ],
+   "sounds": [
+    {"at": 300, "sound": "sfx.walk", "volume": 0.7},
+    {"at": 700, "sound": "sfx.walk", "volume": 0.7},
+    {"at": 2600, "sound": "sfx.walk", "volume": 0.7}
+   ]
+  },
+  {
+   "id": "answer",
+   "end": "choice",
+   "again": true,
+   "camera": [{"at": 0, "shot": "wide", "of": ["leo", "barrel", "slime"], "ms": 800, "turn": -8}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "show"},
+    {"at": 0, "who": "slime", "do": "show"},
+    {"at": 0, "who": "leo", "do": "face", "to": "barrel"},
+    {"at": 0, "who": "slime", "do": "face", "to": "barrel"},
+    {"at": 100, "who": "slime", "do": "sign", "sign": "？", "ms": 1500}
+   ],
+   "words": [{"at": 200, "who": "leo", "text": {"zh_TW": "（那個聲音……是小托！）", "en": "(That voice... It's Tobi!)"}}],
+   "sounds": [{"at": 0, "music": "music.battle_village", "volume": 0.4, "ms": 1500}],
+   "choices": [
+    {"label": {"zh_TW": "「喂，史萊姆！醃黃瓜在這裡！」", "en": "\"Hey, slime! The pickles are over here!\""}, "next": "call"},
+    {"label": {"zh_TW": "「小托，木桶不會說話啦！」", "en": "\"Tobi, barrels don't talk!\""}, "next": "tease"}
+   ]
+  },
+  {
+   "id": "call",
+   "end": "press",
+   "next": "blow",
+   "camera": [{"at": 0, "shot": "low", "of": ["slime"], "cut": true}],
+   "actors": [{"at": 0, "who": "slime", "do": "face", "to": "leo"}, {"at": 600, "who": "slime", "do": "clip", "clip": "threaten"}],
+   "words": [{"at": 200, "who": "slime", "text": {"zh_TW": "噗啾！！", "en": "Squish!!"}}],
+   "sounds": [{"at": 300, "sound": "sfx.cry_jelly_2", "volume": 0.8}]
+  },
+  {
+   "id": "tease",
+   "end": "press",
+   "next": "blow",
+   "camera": [{"at": 0, "shot": "close", "of": ["barrel"], "cut": true, "side": -1, "dist": 1.4}],
+   "actors": [{"at": 300, "who": "barrel", "do": "sign", "sign": "!", "ms": 1300}],
+   "words": [{"at": 200, "who": "tobi", "text": {"zh_TW": "（桶子裡）……你怎麼知道是我！啊，牠過來了！", "en": "(from the barrel) ...How did you know? Eek, it's coming!"}}],
+   "sounds": [{"at": 900, "sound": "sfx.cry_jelly_2", "volume": 0.8}]
+  },
+  {
+   "id": "blow",
+   "end": "play",
+   "camera": [{"at": 0, "shot": "two", "of": ["slime", "barrel"], "cut": true, "dist": 1.2}],
+   "actors": [
+    {"at": 0, "who": "slime", "do": "put", "to": "sniff"},
+    {"at": 0, "who": "barrel", "do": "put", "to": "sneak2"},
+    {"at": 0, "who": "slime", "do": "run", "to": "slime2", "speed": 1.8},
+    {"at": 0, "who": "leo", "do": "put", "to": "watch"},
+    {"at": 500, "who": "slime", "do": "clip", "clip": "raise"},
+    {"at": 700, "who": "leo", "do": "run", "to": "guard", "speed": 1.6}
+   ],
+   "words": [{"at": 0, "text": {"zh_TW": "牠撲向木桶！", "en": "It leaps at the barrel!"}}],
+   "sounds": [{"at": 200, "sound": "sfx.heartbeat", "volume": 1.0}],
+   "play": {"ms": 1700, "from": 0.45, "to": 0.82},
+   "good": {"next": "caught"},
+   "late": {"next": "bump"}
+  },
+  {
+   "id": "caught",
+   "end": "time",
+   "ms": 1700,
+   "next": "fight",
+   "camera": [{"at": 0, "shot": "wide", "of": ["slime", "leo", "barrel"], "cut": true, "dist": 0.95}, {"at": 320, "shake": 0.07, "ms": 420}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "guard"},
+    {"at": 0, "who": "slime", "do": "put", "to": "slime2"},
+    {"at": 0, "who": "leo", "do": "face", "to": "slime"},
+    {"at": 0, "who": "slime", "do": "face", "to": "leo"},
+    {"at": 10, "who": "leo", "do": "clip", "clip": "attack"},
+    {"at": 350, "who": "slime", "do": "clip", "clip": "hurt"},
+    {"at": 700, "who": "slime", "do": "walk", "to": "back", "speed": 2.5}
+   ],
+   "words": [{"at": 500, "who": "leo", "text": {"zh_TW": "不准聞我的朋友！", "en": "No sniffing my friends!"}}],
+   "sounds": [{"at": 300, "sound": "sfx.hit_jelly_2", "volume": 1.0}],
+   "effects": [{"at": 330, "fx": "sword_hit_1", "on": "slime"}]
+  },
+  {
+   "id": "bump",
+   "end": "time",
+   "ms": 1700,
+   "next": "fight",
+   "camera": [{"at": 0, "shot": "wide", "of": ["slime", "leo", "barrel"], "cut": true, "dist": 0.95}, {"at": 320, "shake": 0.05, "ms": 420}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "guard"},
+    {"at": 0, "who": "slime", "do": "put", "to": "slime2"},
+    {"at": 0, "who": "leo", "do": "face", "to": "slime"},
+    {"at": 0, "who": "slime", "do": "face", "to": "leo"},
+    {"at": 10, "who": "slime", "do": "clip", "clip": "attack"},
+    {"at": 340, "who": "leo", "do": "clip", "clip": "hurt"}
+   ],
+   "words": [{"at": 500, "who": "leo", "text": {"zh_TW": "噁，黏黏的！", "en": "Ugh, it's sticky!"}}],
+   "sounds": [{"at": 320, "sound": "sfx.hit_jelly_3", "volume": 1.0}],
+   "effects": [{"at": 340, "fx": "miss_puff", "on": "leo"}],
+   "story": [{"at": 340, "type": "addStat", "stat": "hp", "delta": -1}]
+  },
+  {
+   "id": "fight",
+   "end": "fight",
+   "actors": [{"at": 0, "who": "barrel", "do": "put", "to": "back"}],
+   "watch": ["barrel"],
+   "monsters": [{"enemy": "slime", "hp": 12, "atk": 14, "def": 20, "exp": 10, "gold": 2}]
+  },
+  {
+   "id": "out",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "two", "of": ["leo", "barrel"], "cut": true, "dist": 1.05},
+    {"at": 2350, "shake": 0.05, "ms": 300},
+    {"at": 2400, "shot": "close", "of": ["tobi"], "cut": true, "side": 1, "dist": 1.3}
+   ],
+   "actors": [
+    {"at": 0, "who": "slime", "do": "hide", "ms": 0},
+    {"at": 0, "who": "barrel", "do": "put", "to": "barrel_at"},
+    {"at": 0, "who": "leo", "do": "put", "to": "by"},
+    {"at": 0, "who": "leo", "do": "face", "to": "barrel"},
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 2300, "who": "barrel", "do": "tilt", "tilt": [0, 88], "ms": 250},
+    {"at": 2350, "who": "tobi", "do": "show"},
+    {"at": 2350, "who": "tobi", "do": "face", "to": "leo"},
+    {"at": 2400, "who": "tobi", "do": "clip", "clip": "cheer"},
+    {"at": 2500, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 400, "who": "leo", "text": {"zh_TW": "出來吧，牠走了。", "en": "You can come out. It's gone."}},
+    {"at": 2500, "who": "tobi", "text": {"zh_TW": "里歐！！他們把大家都抓走了！我就、我就變成木桶了！", "en": "Leo!! They took everyone! So I... I turned into a barrel!"}}
+   ],
+   "sounds": [{"at": 0, "music": "music.stage_walk", "volume": 0.4, "ms": 2500}, {"at": 2400, "sound": "sfx.hit_wood_2", "volume": 0.8}],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 60, "do": "fade", "to": 0, "ms": 700}]
+  },
+  {
+   "id": "eyes",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "shoulder", "of": ["tobi", "leo"], "cut": true},
+    {"at": 2600, "shot": "close", "of": ["tobi"], "cut": true, "side": -1, "dist": 1.2}
+   ],
+   "actors": [
+    {"at": 0, "who": "tobi", "do": "face", "to": "leo"},
+    {"at": 0, "who": "tobi", "do": "clip", "clip": "idle"},
+    {"at": 2600, "who": "tobi", "do": "sign", "sign": "！", "ms": 1500},
+    {"at": 2700, "who": "tobi", "do": "clip", "clip": "hop"}
+   ],
+   "words": [
+    {"at": 200, "who": "leo", "text": {"zh_TW": "沿著原路跑回村裡，去找長老！", "en": "Run back the way I came and find the elder!"}},
+    {"at": 2700, "who": "tobi", "text": {"zh_TW": "你……你的眼睛在發光耶。好帥！", "en": "Your... your eyes are glowing. So cool!"}}
+   ],
+   "effects": [{"at": 2500, "fx": "forest_motes", "on": "leo"}],
+   "story": [{"at": 300, "type": "rescue", "npc": "village_boy"}]
+  },
+  {
+   "id": "home",
+   "end": "time",
+   "ms": 3500,
+   "camera": [{"at": 0, "shot": "wide", "of": ["tobi", "leo"], "ms": 900, "dist": 1.25}],
+   "actors": [
+    {"at": 0, "who": "tobi", "do": "clip", "clip": "wave"},
+    {"at": 1100, "who": "tobi", "do": "run", "to": "home", "speed": 3.0},
+    {"at": 1200, "who": "leo", "do": "face", "to": "tobi"}
+   ],
+   "words": [{"at": 100, "who": "tobi", "text": {"zh_TW": "木桶送你！很好用喔！", "en": "You can keep the barrel! It works great!"}}],
+   "sounds": [
+    {"at": 1200, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1550, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1900, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2250, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 3000, "do": "fade", "to": 1, "ms": 600}]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_village_boy", "mon_slime", "prop_barrel"],
+  "places": ["village"],
+  "effects": ["forest_motes", "miss_puff", "sword_hit_1"],
+  "sounds": [
+   "sfx.cry_jelly_1",
+   "sfx.cry_jelly_2",
+   "sfx.heartbeat",
+   "sfx.hit_jelly_1",
+   "sfx.hit_jelly_2",
+   "sfx.hit_jelly_3",
+   "sfx.hit_wood_2",
+   "sfx.walk"
+  ],
+  "music": ["music.battle_village", "music.stage_walk"],
+  "monsters": ["slime"]
+ }
+}

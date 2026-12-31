@@ -125,7 +125,7 @@ Built in D3; the event and the boss in D4.
 1. On the main screen the player picks **the new tower** and a starting floor (1, or any floor whose boss below is beaten: §8f).
    It has **10 floors** for now; the number is in data, and no end later when there are more monsters (Q227).
 2. Each floor is made when he enters it. Inside one climb a floor stays the same, also after saving and loading.
-3. A boss keeps the way up locked until it is beaten. After it he can go home with everything (menu > give up the climb), or
+3. A boss keeps the way up locked until it is beaten. After it he can go home with everything (menu > back to town), or
    go on.
 4. Dying ends the climb by today's rules (half of the climb's gold and crystals lost). Giving up keeps all of it.
 5. The next climb has new mazes. The deepest floor reached is kept as a record.

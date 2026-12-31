@@ -18,4 +18,6 @@ struct sCinemaRun {           // what the game keeps of the one playing (game_ci
     std::string m_strShownFor;                    // the event it was just shown for: its action plays nothing again
 };
 
+struct sEndingScene { std::string m_strEnding, m_strScene; };   // an ending waiting: its cut scene ("": shown already), then its page
+
 }  // namespace toms

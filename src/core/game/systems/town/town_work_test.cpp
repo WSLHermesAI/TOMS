@@ -1,6 +1,7 @@
 // town_work_test.cpp -- unit tests of the town's jobs and quests (job_play.h, town_work_book.h; docs/gameplay/50): the three plays
 // played well and badly, the pay, the finds, a quest from open to done, and the shipped data/town_work.json + data/town.json.
 #include "job_play.h"
+#include "tilt_sense.h"
 #include "town_plan.h"
 #include "town_work_book.h"
 #include "work_names.h"
@@ -31,24 +32,38 @@ const sJobSprite* f_Find(const std::vector<sJobSprite>& l_vS, const char* l_pszA
 }
 
 // Played to its end by what it draws, as a player would: well, or not touched at all
-int f_Play(const sTownJob& l_oJ, unsigned l_uSeed, bool l_bWell, int& l_iMs, std::map<eJobCue, int>& l_mapCues, std::set<std::string>& l_setArt) {
-    const auto l_upP = cJobPlay::f_Make(l_oJ.m_strPlay, l_oJ.m_jRules, l_uSeed);
+int f_Play(const sTownJob& l_oJ, int l_iLevel, bool l_bLean, unsigned l_uSeed, bool l_bWell, int& l_iMs, std::map<eJobCue, int>& l_mapCues, std::set<std::string>& l_setArt) {
+    const auto l_upP = cJobPlay::f_Make(l_oJ.m_strPlay, l_oJ.f_Level(l_iLevel).m_jRules, l_uSeed);
     CHECK(l_upP != nullptr, "a play called " + l_oJ.m_strPlay);
     if (!l_upP) return 0;
+    const nlohmann::json& l_jRules = l_oJ.f_Level(l_iLevel).m_jRules;
+    const bool l_bHoldsBlow = l_jRules.value("hold", false), l_bHoldsMoment = l_jRules.contains("moment") && l_jRules["moment"].value("hold", false);
+    bool l_bHeld = false;
     for (l_iMs = 0; !l_upP->f_Over() && l_iMs < 120000; l_iMs += 16) {
         std::vector<sJobSprite> l_vS;
         l_upP->f_Draw(l_vS);
-        if (l_bWell && l_oJ.m_strPlay == town_job::g_pszChop) {
+        if (l_bWell && (l_oJ.m_strPlay == town_job::g_pszChop || l_oJ.m_strPlay == town_job::g_pszMine)) {
             const sJobSprite* l_pMark = f_Find(l_vS, work_art::g_pszMark), * l_pBest = f_Find(l_vS, work_art::g_pszPerfect);
-            if (l_pMark && l_pBest && std::fabs(l_pMark->m_fX - l_pBest->m_fX) < l_pBest->m_fW * 0.5f) l_upP->f_Press();
+            if (l_bHoldsBlow && !l_bHeld) { l_upP->f_Press(); l_bHeld = true; }
+            else if (l_pMark && l_pBest && std::fabs(l_pMark->m_fX - l_pBest->m_fX) < l_pBest->m_fW * 0.5f) { if (l_bHeld) l_upP->f_Release(); else l_upP->f_Press(); l_bHeld = false; }
+            else if (l_bHeld && l_pMark && l_pMark->m_fX < 72.0f && l_iMs % 400 == 0) { l_upP->f_Release(); l_bHeld = false; }   // (pressed while a log fell: once more)
         } else if (l_bWell && l_oJ.m_strPlay == town_job::g_pszWater) {
             const sJobSprite* l_pMark = f_Find(l_vS, work_art::g_pszMark);
-            l_upP->f_Steer(l_pMark && l_pMark->m_fX > 356.0f ? -1 : l_pMark && l_pMark->m_fX < 344.0f ? 1 : 0);
+            if (l_bLean) l_upP->f_Lean(l_pMark ? std::clamp((350.0f - l_pMark->m_fX) / 30.0f, -1.0f, 1.0f) : 0.0f);
+            else l_upP->f_Steer(l_pMark && l_pMark->m_fX > 356.0f ? -1 : l_pMark && l_pMark->m_fX < 344.0f ? 1 : 0);
         } else if (l_bWell) {   // the lowest good fruit still over the basket (those in it are drawn smaller)
             const sJobSprite* l_pNext = nullptr;
             for (const sJobSprite& l_oS : l_vS)
                 if ((std::string(l_oS.m_pszArt) == work_art::g_pszApple || std::string(l_oS.m_pszArt) == work_art::g_pszGoldenApple) && l_oS.m_fW > 42.0f && l_oS.m_fY < 330.0f && (!l_pNext || l_oS.m_fY > l_pNext->m_fY)) l_pNext = &l_oS;
             l_upP->f_Finger(l_pNext != nullptr, l_pNext ? l_pNext->m_fX : 0.0f);
+        }
+        if (l_bWell && l_jRules.contains("moment")) {   // the second bar: tapped, or let go, as its mark is in the middle
+            const float l_fY = l_oJ.m_strPlay == town_job::g_pszWater ? 116.0f : 82.0f;
+            const sJobSprite* l_pMark = nullptr, * l_pBest = nullptr;
+            for (const sJobSprite& l_oS : l_vS) if (l_oS.m_fY == l_fY) { if (std::string(l_oS.m_pszArt) == work_art::g_pszMark) l_pMark = &l_oS; else if (std::string(l_oS.m_pszArt) == work_art::g_pszPerfect) l_pBest = &l_oS; }
+            const bool l_bNow = l_pMark && l_pBest && std::fabs(l_pMark->m_fX - l_pBest->m_fX) < l_pBest->m_fW * 0.5f;
+            if (l_bHoldsMoment && l_pMark && !l_bHeld && !l_bNow) { l_upP->f_Press(); l_bHeld = true; }
+            else if (l_bNow) { if (l_bHoldsMoment) l_upP->f_Release(); else l_upP->f_Press(); l_bHeld = false; }
         }
         l_upP->f_Update(16);
         for (const sJobSprite& l_oS : l_vS) { l_setArt.insert(l_oS.m_pszArt); CHECK(std::isfinite(l_oS.m_fX) && std::isfinite(l_oS.m_fY) && std::isfinite(l_oS.m_fTurn) && l_oS.m_fW > 0.0f && l_oS.m_fAlpha >= 0.0f && l_oS.m_fAlpha <= 1.01f, "a picture with a place"); }
@@ -66,36 +81,42 @@ int main() {   // (run in assets/)
 
     std::map<std::string, bool> l_mapFlags;
     std::map<std::string, int> l_mapVars, l_mapBag;
-    std::set<std::string> l_setCleared;
+    std::set<std::string> l_setCleared, l_setHome = {"villager", "chest_peddler"};
     cTownWorkBook l_oB;
     l_oB.f_Load(l_jWork);
     l_oB.f_SetRecord({[&](const std::string& l_s) { return l_mapFlags[l_s]; }, [&](const std::string& l_s, bool l_b) { l_mapFlags[l_s] = l_b; }, [&](const std::string& l_s) { return l_mapVars[l_s]; },
-                      [&](const std::string& l_s, int l_i) { l_mapVars[l_s] = l_i; }, [&](const std::string& l_s) { return l_mapBag[l_s]; }, [&](const std::string& l_s) { return l_setCleared.count(l_s) > 0; }});
+                      [&](const std::string& l_s, int l_i) { l_mapVars[l_s] = l_i; }, [&](const std::string& l_s) { return l_mapBag[l_s]; }, [&](const std::string& l_s) { return l_setCleared.count(l_s) > 0; }, [&](const std::string& l_s) { return l_setHome.count(l_s) > 0; }});
 
     // ---- the plays: a careful player passes every time, nobody at them fails
-    CHECK(l_oB.f_Jobs().size() == 3, "three jobs");
+    CHECK(l_oB.f_Jobs().size() == 4, "four jobs");
     std::map<eJobCue, int> l_mapCues;   // what the effects and sounds follow (job_view.cpp, town_work.cpp)
     std::set<std::string> l_setArt;
-    for (const sTownJob& l_oJ : l_oB.f_Jobs()) {
-        int l_iWorst = 100, l_iBestIdle = 0, l_iMs = 0;
+    for (const sTownJob& l_oJ : l_oB.f_Jobs()) CHECK(l_oJ.m_vLevels.size() == 3, l_oJ.m_strId + ": three levels");
+    for (const sTownJob& l_oJ : l_oB.f_Jobs()) for (int l_iLevel = 1; l_iLevel <= 3; l_iLevel++) {
+        const sJobLevel& l_oL = l_oJ.f_Level(l_iLevel);
+        const std::string l_strName = l_oJ.m_strId + " " + std::to_string(l_iLevel);
+        int l_iWorst = 100, l_iBestIdle = 0, l_iWorstLean = 100, l_iMs = 0;
         for (unsigned l_uSeed = 1; l_uSeed <= 20; l_uSeed++) {
-            l_iWorst = std::min(l_iWorst, f_Play(l_oJ, l_uSeed, true, l_iMs, l_mapCues, l_setArt));
+            l_iWorst = std::min(l_iWorst, f_Play(l_oJ, l_iLevel, false, l_uSeed, true, l_iMs, l_mapCues, l_setArt));
             CHECK(l_iMs < 60000, l_oJ.m_strId + " is over in a minute");
-            l_iBestIdle = std::max(l_iBestIdle, f_Play(l_oJ, l_uSeed, false, l_iMs, l_mapCues, l_setArt));
-            CHECK(l_iMs < 60000, l_oJ.m_strId + " is over in a minute, not touched");
+            l_iBestIdle = std::max(l_iBestIdle, f_Play(l_oJ, l_iLevel, false, l_uSeed, false, l_iMs, l_mapCues, l_setArt));
+            CHECK(l_iMs < 100000, l_strName + " is over soon, not touched");
+            if (l_oJ.m_strPlay == town_job::g_pszWater) l_iWorstLean = std::min(l_iWorstLean, f_Play(l_oJ, l_iLevel, true, l_uSeed, true, l_iMs, l_mapCues, l_setArt));
         }
-        std::printf("%s: played well at least %d, not touched at most %d\n", l_oJ.m_strId.c_str(), l_iWorst, l_iBestIdle);
-        CHECK(l_iWorst >= 75, l_oJ.m_strId + ": played well passes");
+        std::printf("%s: played well at least %d, by tilting %d, not touched at most %d\n", l_strName.c_str(), l_iWorst, l_iWorstLean, l_iBestIdle);
+        CHECK(l_iWorst > l_oB.f_LevelScore() && l_iWorstLean > l_oB.f_LevelScore(), l_strName + ": played well it is over the score that opens the next level");
         CHECK(l_iBestIdle < l_oB.f_PassScore(), l_oJ.m_strId + ": not touched fails");
-        CHECK(l_oB.f_Pay(l_oJ, l_oB.f_PassScore() - 1, 0) == 0 && l_oB.f_Pay(l_oJ, l_oB.f_PassScore(), 0) == l_oJ.m_iGoldLow && l_oB.f_Pay(l_oJ, 100, 0) == l_oJ.m_iGoldHigh, "the pay by the score");
-        CHECK(l_oB.f_Pay(l_oJ, 100, 4) > l_oJ.m_iGoldHigh, "the pay grows with the chapters");
+        CHECK(l_oB.f_Pay(l_oL, l_oB.f_PassScore() - 1, 0) == 0 && l_oB.f_Pay(l_oL, l_oB.f_PassScore(), 0) == l_oL.m_iGoldLow && l_oB.f_Pay(l_oL, 100, 0) == l_oL.m_iGoldHigh, "the pay by the score");
+        CHECK(l_oB.f_Pay(l_oL, 100, 4) > l_oL.m_iGoldHigh, "the pay grows with the chapters");
+        CHECK(l_iLevel == 1 || (l_oL.m_iGoldLow > l_oJ.f_Level(l_iLevel - 1).m_iGoldLow && l_oL.m_iGoldHigh > l_oJ.f_Level(l_iLevel - 1).m_iGoldHigh && l_oL.m_iFindCount > l_oJ.f_Level(l_iLevel - 1).m_iFindCount), l_strName + ": more gold and more things than the level before");
+        CHECK(l_oL.m_jHow.contains("zh_TW") && l_oL.m_jHow.contains("en"), l_strName + ": how it is played");
         std::mt19937 l_oRng(7);
         std::set<std::string> l_setLow, l_setHigh;
-        for (int l_i = 0; l_i < 400; l_i++) { l_setLow.insert(l_oB.f_Find(l_oJ, 60, l_oRng)->m_strItem); l_setHigh.insert(l_oB.f_Find(l_oJ, 100, l_oRng)->m_strItem); }
-        CHECK(l_oB.f_Find(l_oJ, 10, l_oRng) == nullptr && l_setLow.size() >= 3 && l_setHigh.size() > l_setLow.size(), "the best finds only for a fine score");
-        for (const sWorkFind& l_oF : l_oJ.m_vFinds) CHECK(l_jItems.contains(l_oF.m_strItem), "an item found: " + l_oF.m_strItem);
+        for (int l_i = 0; l_i < 400; l_i++) { l_setLow.insert(l_oB.f_Find(l_oL, 60, l_oRng)->m_strItem); l_setHigh.insert(l_oB.f_Find(l_oL, 100, l_oRng)->m_strItem); }
+        CHECK(l_oB.f_Find(l_oL, 10, l_oRng) == nullptr && l_setLow.size() >= 3 && l_setHigh.size() > l_setLow.size(), "the best finds only for a fine score");
+        for (const sWorkFind& l_oF : l_oL.m_vFinds) CHECK(l_jItems.contains(l_oF.m_strItem), "an item found: " + l_oF.m_strItem);
     }
-    for (const auto l_upP = cJobPlay::f_Make(town_job::g_pszChop, l_oB.f_Job(town_job::g_pszChop)->m_jRules, 3); !l_upP->f_Over(); l_upP->f_Update(16)) {   // tapped at the green part's edge: good, not perfect
+    for (const auto l_upP = cJobPlay::f_Make(town_job::g_pszChop, l_oB.f_Job(town_job::g_pszChop)->f_Level(1).m_jRules, 3); !l_upP->f_Over(); l_upP->f_Update(16)) {   // tapped at the green part's edge: good, not perfect
         std::vector<sJobSprite> l_vS;
         l_upP->f_Draw(l_vS);
         const float l_fOff = std::fabs(f_Find(l_vS, work_art::g_pszMark)->m_fX - f_Find(l_vS, work_art::g_pszGood)->m_fX);
@@ -103,7 +124,7 @@ int main() {   // (run in assets/)
         for (const sJobCue& l_oC : l_upP->f_TakeCues()) l_mapCues[l_oC.m_eKind]++;
     }
     for (const eJobCue l_eC : {eJobCue::Good, eJobCue::Perfect, eJobCue::Miss, eJobCue::Get, eJobCue::Golden, eJobCue::Bad, eJobCue::Drop, eJobCue::Swing, eJobCue::LogIn, eJobCue::Land, eJobCue::Step, eJobCue::Push,
-                               eJobCue::Gust, eJobCue::Spill, eJobCue::Splash, eJobCue::Fall, eJobCue::Trail, eJobCue::Ground, eJobCue::Run})
+                               eJobCue::Gust, eJobCue::Spill, eJobCue::Splash, eJobCue::Fall, eJobCue::Trail, eJobCue::Ground, eJobCue::Run, eJobCue::Hop, eJobCue::Trip, eJobCue::Shake, eJobCue::Slip, eJobCue::Charge})
         CHECK(l_mapCues[l_eC] > 0, "a cue that comes: " + std::to_string((int)l_eC));
     // what is drawn is on the page, every effect in its file (tools/art/make_work_art.py, make_work_fx.py)
     std::ifstream l_oPage("media/atlas/work.atlas", std::ios::binary);
@@ -123,10 +144,42 @@ int main() {   // (run in assets/)
     // ---- paid so often, then not; badly done it uses up none
     const sTownJob& l_oChop = *l_oB.f_Job(town_job::g_pszChop);
     const int l_iPaid = l_oB.f_PaidLeft();
-    l_oB.f_NoteJob(l_oChop, 10);
+    l_oB.f_NoteJob(l_oChop, 1, 10);
     CHECK(l_oB.f_PaidLeft() == l_iPaid, "badly done: not counted");
-    for (int l_i = 0; l_i < l_iPaid + 2; l_i++) l_oB.f_NoteJob(l_oChop, 80);
+    for (int l_i = 0; l_i < l_iPaid + 2; l_i++) l_oB.f_NoteJob(l_oChop, 1, 80);
     CHECK(l_oB.f_PaidLeft() == 0 && l_mapVars[std::string(key_prefix::g_pszWorkPass) + "chop"] == l_iPaid + 2, "paid no more, but still counted");
+
+    // ---- the levels: three goes over 80 open the next one, or thirty goes, good or bad
+    const sTownJob& l_oWater = *l_oB.f_Job(town_job::g_pszWater), & l_oFruit = *l_oB.f_Job(town_job::g_pszFruit);
+    CHECK(l_oB.f_LevelsOpen(l_oWater) == 1 && l_oB.f_LevelNow(l_oWater) == 1 && !l_oB.f_ChooseLevel(l_oWater, 2), "one level at first");
+    CHECK(!l_oB.f_NoteJob(l_oWater, 1, 81) && !l_oB.f_NoteJob(l_oWater, 1, 80) && !l_oB.f_NoteJob(l_oWater, 1, 95) && l_oB.f_HighsLeft(l_oWater, 1) == 1, "80 is not over 80");
+    CHECK(l_oB.f_NoteJob(l_oWater, 1, 100) && l_oB.f_LevelsOpen(l_oWater) == 2 && l_oB.f_LevelNow(l_oWater) == 1, "the third one opens level 2; the player chooses it");
+    CHECK(!l_oB.f_NoteJob(l_oWater, 1, 100) && l_oB.f_LevelsOpen(l_oWater) == 2, "more at level 1 open no level 3");
+    CHECK(l_oB.f_ChooseLevel(l_oWater, 2) && l_oB.f_LevelNow(l_oWater) == 2, "chosen");
+    for (int l_i = 0; l_i < 3; l_i++) l_oB.f_NoteJob(l_oWater, 2, 90);
+    CHECK(l_oB.f_LevelsOpen(l_oWater) == 3 && l_oB.f_LevelsOpen(l_oFruit) == 1, "level 3, and the other jobs keep theirs");
+    for (int l_i = 0; l_i < 29; l_i++) CHECK(!l_oB.f_NoteJob(l_oFruit, 1, 5), "not yet");
+    CHECK(l_oB.f_NoteJob(l_oFruit, 1, 5) && l_oB.f_LevelsOpen(l_oFruit) == 2, "the thirtieth go opens it too");
+
+    // ---- a phone tilted (tilt_sense.h): upright or flat, its screen turned or not; the gyroscope alone for a moment
+    {
+        const float l_fA = 0.3f, l_fG = 9.81f;
+        cTiltSense l_oUp, l_oFlat, l_oSide;
+        l_oUp.f_Accel({-l_fG * std::sin(l_fA), l_fG * std::cos(l_fA), 0.0f}, 0.016f);
+        l_oFlat.f_Accel({-l_fG * std::sin(l_fA), 0.0f, l_fG * std::cos(l_fA)}, 0.016f);
+        l_oSide.f_Accel({l_fG * std::cos(l_fA), l_fG * std::sin(l_fA), 0.0f}, 0.016f);   // its natural right side up, the screen's right side down
+        CHECK(std::fabs(l_oUp.f_Angle(0) - l_fA) < 0.01f && std::fabs(l_oFlat.f_Angle(0) - l_fA) < 0.01f && std::fabs(l_oSide.f_Angle(1) - l_fA) < 0.01f, "right side down: +, however it is held");
+        cTiltSense l_oTurn;
+        CHECK(!l_oTurn.f_Known(), "nothing known yet");
+        l_oTurn.f_Accel({0.0f, l_fG, 0.0f}, 0.016f);
+        for (int l_i = 0; l_i < 60; l_i++) l_oTurn.f_Gyro({0.0f, 0.0f, -l_fA}, 1.0f / 60.0f);   // clockwise, as the player sees it
+        CHECK(std::fabs(l_oTurn.f_Angle(0) - l_fA) < 0.02f, "the gyroscope turns it the same way");
+        for (int l_i = 0; l_i < 180; l_i++) l_oTurn.f_Accel({0.0f, l_fG, 0.0f}, 1.0f / 60.0f);
+        CHECK(std::fabs(l_oTurn.f_Angle(0)) < 0.01f, "the accelerometer brings it back");
+        l_oTurn.f_Accel({NAN, NAN, NAN}, 0.016f);
+        CHECK(std::isfinite(l_oTurn.f_Angle(0)), "not a number: left out");
+        CHECK(cTiltSense::f_Way(0.5f, 0.5f) == 0.0f && cTiltSense::f_Way(0.9f, 0.5f) == 1.0f && cTiltSense::f_Way(0.1f, 0.5f) == -1.0f && cTiltSense::f_Way(0.6f, 0.5f) > 0.1f, "from how it was held");
+    }
 
     // ---- a quest: only jobs after it was taken count; an afterQuest one waits
     auto l_fnQuest = [&](const std::string& l_strId) -> const sTownQuest& { return *std::find_if(l_oB.f_Quests().begin(), l_oB.f_Quests().end(), [&](const sTownQuest& l_oQ) { return l_oQ.m_strId == l_strId; }); };
@@ -134,8 +187,8 @@ int main() {   // (run in assets/)
     CHECK(l_oB.f_State(l_oBench) == eQuestState::Open && l_oB.f_State(l_oStall) == eQuestState::Locked, "open, and one that waits for it");
     l_oB.f_Take(l_oBench);
     CHECK(l_oB.f_State(l_oBench) == eQuestState::Taken && l_oB.f_Have(l_oBench, l_oBench.m_vGoals[0]) == 0, "taken: the work before it does not count");
-    l_oB.f_NoteJob(l_oChop, 80);
-    l_oB.f_NoteJob(l_oChop, 80);
+    l_oB.f_NoteJob(l_oChop, 1, 80);
+    l_oB.f_NoteJob(l_oChop, 1, 80);
     CHECK(l_oB.f_State(l_oBench) == eQuestState::Ready, "ready");
     CHECK(cTownWorkBook::f_BuiltKey(l_jTown, [&](const std::string& l_s) { return l_mapFlags[l_s]; }).empty(), "nothing built yet");
     l_oB.f_Finish(l_oBench);
@@ -143,17 +196,44 @@ int main() {   // (run in assets/)
     CHECK(l_oB.f_State(l_oSword) == eQuestState::Locked, "a weapon's waits for its chapter");
     l_setCleared.insert(l_oSword.m_strAfter);
     l_oB.f_Take(l_oSword);
-    for (const sQuestGoal& l_oG : l_oSword.m_vGoals) { if (l_oG.m_strItem.empty()) for (int l_i = 0; l_i < l_oG.m_iCount; l_i++) l_oB.f_NoteJob(*l_oB.f_Job(l_oG.m_strJob), 90); else l_mapBag[l_oG.m_strItem] = l_oG.m_iCount; }
+    for (const sQuestGoal& l_oG : l_oSword.m_vGoals) { if (l_oG.m_strItem.empty()) for (int l_i = 0; l_i < l_oG.m_iCount; l_i++) l_oB.f_NoteJob(*l_oB.f_Job(l_oG.m_strJob), 1, 90); else l_mapBag[l_oG.m_strItem] = l_oG.m_iCount; }
     CHECK(l_oB.f_State(l_oSword) == eQuestState::Ready, "the weapon's quest is ready");
     l_mapBag[l_oSword.m_strMaterial] = 1;
     CHECK(l_oB.f_State(l_oSword) == eQuestState::Taken, "its material in the bag already: it waits");
+
+    // ---- a house built again: its villager home first, then monsters beaten and jobs since it was taken (docs/gameplay/53)
+    const sTownQuest& l_oClinic = l_fnQuest("rebuild_clinic");
+    CHECK(l_oB.f_State(l_fnQuest("rebuild_elder_house")) == eQuestState::Open && l_oB.f_State(l_oClinic) == eQuestState::Locked, "the elder's from the start, the healer's once they are home");
+    l_setHome.insert("healer");
+    CHECK(l_oB.f_State(l_oClinic) == eQuestState::Open, "home: open");
+    l_oB.f_NoteDefeat();
+    l_oB.f_Take(l_oClinic);
+    CHECK(l_oB.f_Beaten(l_oClinic) == 0, "a monster before it does not count");
+    for (const sQuestGoal& l_oG : l_oClinic.m_vGoals) for (int l_i = 0; l_i < l_oG.m_iCount; l_i++) { CHECK(l_oB.f_State(l_oClinic) == eQuestState::Taken, "not yet"); if (l_oG.m_strJob == town_job::g_pszDefeat) l_oB.f_NoteDefeat(); else l_oB.f_NoteJob(*l_oB.f_Job(l_oG.m_strJob), 1, 90); }
+    CHECK(l_oB.f_State(l_oClinic) == eQuestState::Ready, "all of it done");
+    const auto l_fnClinic = [&](const std::string& l_strFlag) -> nlohmann::json {
+        const nlohmann::json l_jNow = cTownWorkBook::f_BuiltTown(l_jTown, [&](const std::string& l_s) { return l_s == l_strFlag + "rebuild_clinic"; });
+        for (const nlohmann::json& l_jP : l_jNow["plots"]) if (l_jP["id"] == "clinic") return l_jP;
+        return nlohmann::json();
+    };
+    CHECK(l_fnClinic("none")["model"] == "ruin_low" && l_fnClinic(key_prefix::g_pszQuestOn)["model"] == "site" && l_fnClinic(key_prefix::g_pszQuestDone)["model"] == "clinic", "a ruin, a building site, the house");
+
+    // ---- a developer's button: all open and paid, nothing written down as reached
+    const auto l_fnLocked = [&] { return std::count_if(l_oB.f_Quests().begin(), l_oB.f_Quests().end(), [&](const sTownQuest& l_oQ) { return l_oB.f_State(l_oQ) == eQuestState::Locked; }); };
+    const int l_iWasOpen = l_oB.f_LevelsOpen(l_oFruit), l_iWasPaid = l_oB.f_PaidLeft(), l_iWasLocked = (int)l_fnLocked();
+    CHECK(l_iWasLocked > 0, "some quests are still closed");
+    l_oB.f_OpenAll(true);
+    CHECK(l_oB.f_LevelsOpen(l_oFruit) == 3 && l_oB.f_PaidLeft() > 0 && l_fnLocked() == 0, "all of it open");
+    CHECK(!l_oB.f_NoteJob(l_oFruit, 3, 90) && l_oB.f_PaidLeft() > 0, "a go at level 3 opens nothing and uses no paid go");
+    l_oB.f_OpenAll(false);
+    CHECK(l_oB.f_LevelsOpen(l_oFruit) == l_iWasOpen && l_oB.f_PaidLeft() == l_iWasPaid && (int)l_fnLocked() == l_iWasLocked, "switched off: as it was");
 
     // ---- the shipped data: each quest's names, items, weapon; and the town with nothing, one, all of them built
     std::set<std::string> l_setQuests, l_setBuilt;
     for (const sTownQuest& l_oQ : l_oB.f_Quests()) {
         CHECK(l_setQuests.insert(l_oQ.m_strId).second, "one quest an id: " + l_oQ.m_strId);
         CHECK(!l_oQ.m_vGoals.empty() && l_oQ.m_jTitle.contains("zh_TW") && l_oQ.m_jTitle.contains("en") && l_oQ.m_jDesc.contains("zh_TW") && l_oQ.m_jDesc.contains("en"), l_oQ.m_strId + ": its goals and words");
-        for (const sQuestGoal& l_oG : l_oQ.m_vGoals) CHECK(l_oG.m_strItem.empty() ? l_oB.f_Job(l_oG.m_strJob) != nullptr : l_jItems.contains(l_oG.m_strItem), l_oQ.m_strId + ": a goal");
+        for (const sQuestGoal& l_oG : l_oQ.m_vGoals) CHECK(l_oG.m_strItem.empty() ? l_oG.m_strJob == town_job::g_pszDefeat || l_oB.f_Job(l_oG.m_strJob) != nullptr : l_jItems.contains(l_oG.m_strItem), l_oQ.m_strId + ": a goal");
         for (const sWorkFind& l_oF : l_oQ.m_vItems) CHECK(l_jItems.contains(l_oF.m_strItem), l_oQ.m_strId + ": its reward " + l_oF.m_strItem);
         if (!l_oQ.m_strAfterQuest.empty()) CHECK(l_setQuests.count(l_oQ.m_strAfterQuest) > 0, l_oQ.m_strId + ": the quest before it stands before it");
         if (l_oQ.m_strKind == quest_kind::g_pszWeapon) {
@@ -162,10 +242,14 @@ int main() {   // (run in assets/)
             CHECK(l_bSame, l_oQ.m_strId + ": the store builds it from that material");
         }
     }
-    for (const char* l_pszList : {"props", "trees"}) for (const nlohmann::json& l_jP : l_jTown[l_pszList]) if (l_jP.contains("quest")) l_setBuilt.insert(l_jP["quest"].get<std::string>());
+    std::set<std::string> l_setHouses, l_setSold;
+    for (const char* l_pszList : {"props", "trees"}) for (const nlohmann::json& l_jP : l_jTown[l_pszList]) for (const char* l_pszKey : {"quest", "untilQuest"}) if (l_jP.contains(l_pszKey)) { const std::string l_strQ = l_jP[l_pszKey].get<std::string>(); CHECK(l_setQuests.count(l_strQ) > 0, "town.json names a quest there is: " + l_strQ); if (l_strQ.rfind("rebuild_", 0) != 0) l_setBuilt.insert(l_strQ); }
+    for (const nlohmann::json& l_jP : l_jTown["plots"]) if (l_jP.contains("build")) { l_setHouses.insert(l_jP["build"].get<std::string>()); CHECK(l_jTown["models"].contains(l_jP["ruin"]["model"].get<std::string>()), "its ruin"); }
+    for (const nlohmann::json& l_jI : l_jStore["items"]) { CHECK(l_jItems.contains(l_jI["item"].get<std::string>()), "sold: " + l_jI["item"].dump()); if (l_jI.contains("town")) l_setSold.insert(l_jI["town"].get<std::string>()); }
+    for (const sTownQuest& l_oQ : l_oB.f_Quests()) CHECK((l_oQ.m_strKind == quest_kind::g_pszRebuild) == (l_setHouses.count(l_oQ.m_strId) > 0) && (l_oQ.m_strKind == quest_kind::g_pszRebuild) == (l_setSold.count(l_oQ.m_strId) > 0), l_oQ.m_strId + ": a house in town.json, and something new in the shop");
     for (const sTownQuest& l_oQ : l_oB.f_Quests()) CHECK((l_oQ.m_strKind == quest_kind::g_pszBuild) == (l_setBuilt.count(l_oQ.m_strId) > 0), l_oQ.m_strId + ": what helps the town grow stands in town.json");
     const nlohmann::json l_jNone = cTownWorkBook::f_BuiltTown(l_jTown, [](const std::string&) { return false; }), l_jAll = cTownWorkBook::f_BuiltTown(l_jTown, [](const std::string&) { return true; });
-    CHECK(l_jNone["props"].size() < l_jAll["props"].size() && l_jAll["props"].size() == l_jTown["props"].size() && l_jAll["trees"].size() == l_jTown["trees"].size(), "nothing, and all of it");
+    CHECK(l_jNone["props"].size() < l_jAll["props"].size() && l_jAll["props"].size() + 15 == l_jTown["props"].size() && l_jAll["trees"].size() == l_jTown["trees"].size(), "nothing, and all of it (its fifteen heaps of rubble gone)");
     CHECK(cTownWorkBook::f_BuiltKey(l_jTown, [](const std::string& l_s) { return l_s == std::string(key_prefix::g_pszQuestDone) + "stall"; }) == ",stall,", "the key of what stands");
     for (const int l_iPeople : {0, 4, 10}) {   // every door still to be walked to, the jobs' signs too
         cTownPlan l_oPlan;

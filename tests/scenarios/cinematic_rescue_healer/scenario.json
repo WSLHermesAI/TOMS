@@ -1,0 +1,31 @@
+{
+  "_comment": "A rescue as a scene (docs/gameplay/48 §9.1): the hero steps on the event of F05, the scene plays to its end, they are home and the event is finished.",
+  "scene": "cinematic",
+  "stage": "F05",
+  "battle3d": true,
+  "actors3d": true,
+  "player": {
+    "equip": [
+      "sword"
+    ]
+  },
+  "cinematic": {
+    "event": "ev_c1_rescue_healer"
+  },
+  "test": {
+    "frames": 420,
+    "keys": "enter@39,enter@63,enter@87,enter@111,enter@135,enter@159,enter@183,enter@207,enter@231,enter@255,enter@279,enter@303,enter@327,enter@351,enter@375,enter@399",
+    "acts": "cin_skip_now@25,cin_choose:0@29,cin_press@33,winFight@37,cin_skip_now@49,cin_choose:0@53,cin_press@57,winFight@61,cin_skip_now@73,cin_choose:0@77,cin_press@81,winFight@85,cin_skip_now@97,cin_choose:0@101,cin_press@105,winFight@109,cin_skip_now@121,cin_choose:0@125,cin_press@129,winFight@133,cin_skip_now@145,cin_choose:0@149,cin_press@153,winFight@157,cin_skip_now@169,cin_choose:0@173,cin_press@177,winFight@181,cin_skip_now@193,cin_choose:0@197,cin_press@201,winFight@205,cin_skip_now@217,cin_choose:0@221,cin_press@225,winFight@229,cin_skip_now@241,cin_choose:0@245,cin_press@249,winFight@253,cin_skip_now@265,cin_choose:0@269,cin_press@273,winFight@277,cin_skip_now@289,cin_choose:0@293,cin_press@297,winFight@301,cin_skip_now@313,cin_choose:0@317,cin_press@321,winFight@325,cin_skip_now@337,cin_choose:0@341,cin_press@345,winFight@349,cin_skip_now@361,cin_choose:0@365,cin_press@369,winFight@373,cin_skip_now@385,cin_choose:0@389,cin_press@393,winFight@397"
+  },
+  "expect": {
+    "scene": "stage",
+    "cinematic": "",
+    "flags": [
+      "home.healer",
+      "c1.sheep_home"
+    ],
+    "eventsFinished": [
+      "ev_c1_rescue_healer"
+    ]
+  }
+}

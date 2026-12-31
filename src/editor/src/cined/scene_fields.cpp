@@ -64,6 +64,7 @@ std::vector<sField> f_CueFields(eSceneTrack l_eTrack, const ojson& l_jCue, const
         if (l_strDo == cinema_do::g_pszFace) l_fnAdd(field::g_pszTurn, tr("Turned (degrees)"), eField::Number);
         if (l_strDo == cinema_do::g_pszClip) { l_fnAdd(field::g_pszClip, tr("Animation"), eField::Pick, l_oN.m_vClips); l_fnAdd(field::g_pszHoldPose, tr("Keeps its last pose"), eField::Flag); }
         if (l_strDo == cinema_do::g_pszShow || l_strDo == cinema_do::g_pszHide) { l_fnAdd(field::g_pszPart, tr("Only this part (weapon, rope)"), eField::Text); l_fnAdd(field::g_pszMs, tr("Fade (0: at once)"), eField::Whole); }
+        if (l_strDo == cinema_do::g_pszTilt) { l_fnAdd(field::g_pszTilt, tr("Tilted: forward, sideways (degrees)"), eField::Pair); l_fnAdd(field::g_pszMs, tr("Takes (ms)"), eField::Whole); }
         if (l_strDo == cinema_do::g_pszSign) { l_fnAdd(field::g_pszSign, tr("Sign"), eField::Pick, f_All(g_arrSigns)); l_fnAdd(field::g_pszMs, tr("Shown (ms)"), eField::Whole); }
     } else if (l_eTrack == eSceneTrack::Words) {
         l_fnAdd(field::g_pszWho, tr("Who"), eField::Pick, l_oN.m_vPeople, tr("empty: told by nobody"));

@@ -1,0 +1,125 @@
+{
+ "id": "end_best",
+ "title": {"zh_TW": "兩副碗筷", "en": "Two Bowls More"},
+ "place": "town",
+ "spots": [{"at": [21.5, 37.4]}],
+ "cast": {
+  "leo": {"actor": "@hero", "at": "road", "face": "table", "height": 1.7, "name": {"zh_TW": "里歐", "en": "Leo"}, "color": "#9fd4ff"},
+  "boy": {"actor": "boy_unarmed", "at": "road_b", "face": "table", "height": 1.45, "name": {"zh_TW": "男孩", "en": "The boy"}, "color": "#b8e8ff"},
+  "table": {"actor": "prop_table", "at": "table_at", "height": 0.8},
+  "mom": {"actor": "folk_farmer_wife", "at": "mom_at", "face": "boy", "height": 1.6, "name": {"zh_TW": "媽媽", "en": "Mom"}, "color": "#ffc27a"},
+  "dad": {"actor": "folk_farmer", "at": "dad_at", "face": "boy", "height": 1.7, "name": {"zh_TW": "爸爸", "en": "Dad"}, "color": "#a9e3e0"},
+  "baker": {"actor": "folk_baker", "at": "b_at", "face": "boy", "height": 1.65, "name": "npc.baker.name", "color": "#ffd98a"},
+  "nia": {"actor": "folk_nia", "at": "n_at", "face": "boy", "height": 1.35, "name": "npc.nia.name", "color": "#ffe08a"},
+  "kai": {"actor": "folk_kai", "at": "k_at", "face": "boy", "height": 1.72, "name": {"zh_TW": "凱", "en": "Kai"}, "color": "#ffb27a"}
+ },
+ "marks": {"road": [-3.9, 0, 2.6], "road_b": [-3.3, 0, 3.0], "stop": [-1.3, 0, 1.0], "stop_b": [-0.6, 0, 0.9], "table_at": [1.2, 0, -0.9], "mom_at": [0.5, 0, -0.2], "dad_at": [2.2, 0, -0.3], "b_at": [-2.3, 0, -1.3], "n_at": [-0.7, 0, -1.6], "k_at": [2.9, 0, -1.2], "hug": [0.12, 0, 0.25], "front": [0, 0, 5]},
+ "steps": [
+  {
+   "id": "come",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "follow", "of": ["boy"], "cut": true, "dist": 1.7},
+    {"at": 3000, "shot": "wide", "of": ["mom", "dad", "baker", "nia", "boy"], "cut": true, "dist": 1.1}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 100, "who": "leo", "do": "walk", "to": "stop", "speed": 1.2},
+    {"at": 200, "who": "boy", "do": "walk", "to": "stop_b", "speed": 1.2},
+    {"at": 3000, "who": "leo", "do": "face", "to": "boy"}
+   ],
+   "words": [
+    {"at": 400, "who": "boy", "text": {"zh_TW": "……他們都在看我。", "en": "...They're all looking at me."}},
+    {"at": 3200, "text": {"zh_TW": "（沒有人敢先說話。）", "en": "(Nobody dares to speak first.)"}}
+   ],
+   "sounds": [
+    {"at": 0, "music": "music.theme_song", "volume": 0.3, "ms": 2500},
+    {"at": 300, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 750, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1200, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1650, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2100, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2550, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 60, "do": "fade", "to": 0, "ms": 700}]
+  },
+  {
+   "id": "cry",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "close", "of": ["baker"], "cut": true, "side": 1, "dist": 1.2}],
+   "actors": [{"at": 500, "who": "baker", "do": "clip", "clip": "struggle"}, {"at": 500, "who": "baker", "do": "sign", "sign": "！", "ms": 1500}],
+   "words": [{"at": 400, "who": "baker", "text": {"zh_TW": "嗚……嗚哇啊啊啊啊！", "en": "Wuh... WAAAAAAH!"}}],
+   "sounds": [{"at": 500, "sound": "sfx.cry_human_1", "volume": 0.5}]
+  },
+  {
+   "id": "mom",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "follow", "of": ["mom"], "cut": true, "dist": 1.5},
+    {"at": 1500, "shot": "two", "of": ["mom", "boy"], "cut": true, "dist": 0.95}
+   ],
+   "actors": [
+    {"at": 100, "who": "mom", "do": "walk", "to": "hug", "speed": 1.1},
+    {"at": 1000, "who": "boy", "do": "face", "to": "mom"},
+    {"at": 1300, "who": "mom", "do": "face", "to": "boy"},
+    {"at": 1500, "who": "mom", "do": "clip", "clip": "kneel"}
+   ],
+   "words": [
+    {"at": 1700, "who": "mom", "text": {"zh_TW": "你瘦了。", "en": "You've got thin."}},
+    {"at": 4000, "who": "boy", "text": {"zh_TW": "……我十年沒吃飯了。", "en": "...I haven't eaten in ten years."}}
+   ]
+  },
+  {
+   "id": "bowls",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "close", "of": ["table"], "cut": true, "side": 1, "dist": 1.4},
+    {"at": 3000, "shot": "close", "of": ["nia"], "cut": true, "side": -1, "dist": 1.2}
+   ],
+   "actors": [{"at": 0, "who": "mom", "do": "clip", "clip": "idle"}, {"at": 3000, "who": "nia", "do": "clip", "clip": "talk"}],
+   "words": [
+    {"at": 300, "text": {"zh_TW": "（桌上多擺了兩副碗筷。一副給他，一副給阿燈。）", "en": "(Two more bowls stand on the table: one for him, one for Lamp.)"}},
+    {"at": 3200, "who": "nia", "text": {"zh_TW": "噓。他在星星裡睡著了。他會打呼喔。", "en": "Shh. He's asleep in the Star. He snores, you know."}}
+   ],
+   "effects": [{"at": 500, "fx": "star_burst", "on": "table"}]
+  },
+  {
+   "id": "beard",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "two", "of": ["boy", "leo"], "cut": true, "dist": 1.0}],
+   "actors": [
+    {"at": 0, "who": "boy", "do": "face", "to": "leo"},
+    {"at": 0, "who": "leo", "do": "face", "to": "boy"},
+    {"at": 200, "who": "boy", "do": "clip", "clip": "charge"}
+   ],
+   "words": [
+    {"at": 300, "who": "boy", "text": {"zh_TW": "你的鬍子好醜。", "en": "Your beard looks awful."}},
+    {"at": 2500, "who": "leo", "text": {"zh_TW": "……歡迎回家。", "en": "...Welcome home."}}
+   ]
+  },
+  {
+   "id": "last",
+   "end": "time",
+   "ms": 4700,
+   "camera": [{"at": 0, "shot": "wide", "of": ["leo", "boy", "mom", "table", "nia"], "ms": 1500, "dist": 1.2}],
+   "actors": [
+    {"at": 0, "who": "mom", "do": "clip", "clip": "cheer"},
+    {"at": 100, "who": "boy", "do": "clip", "clip": "win"},
+    {"at": 200, "who": "nia", "do": "clip", "clip": "hop"},
+    {"at": 300, "who": "dad", "do": "clip", "clip": "cheer"},
+    {"at": 400, "who": "kai", "do": "clip", "clip": "cheer"},
+    {"at": 500, "who": "baker", "do": "clip", "clip": "cheer"}
+   ],
+   "words": [{"at": 200, "who": "mom", "text": {"zh_TW": "吃飯了！全部的人！", "en": "Dinner! Everyone!"}}],
+   "effects": [{"at": 700, "fx": "star_burst_big", "on": "table"}, {"at": 3600, "do": "fade", "to": 1, "ms": 1000}]
+  }
+ ],
+ "uses": {
+  "actors": ["boy_unarmed", "folk_baker", "folk_farmer", "folk_farmer_wife", "folk_kai", "folk_nia", "prop_table"],
+  "places": ["town"],
+  "effects": ["star_burst", "star_burst_big"],
+  "sounds": ["sfx.cry_human_1", "sfx.walk"],
+  "music": ["music.theme_song"],
+  "monsters": []
+ }
+}

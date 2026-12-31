@@ -16,7 +16,7 @@ class QPushButton;
 
 namespace cined {
 
-enum class eField { Text, LongText, Number, Whole, Flag, Pick, Names, Point, Color };
+enum class eField { Text, LongText, Number, Whole, Flag, Pick, Names, Point, Pair, Color };
 
 struct sField {
     const char* m_pszKey;            // "text.en": inside an object

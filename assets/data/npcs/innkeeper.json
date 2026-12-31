@@ -5,6 +5,7 @@
   "chat": {
     "lines": [
       {
+        "scene": "ch03/c3_rescue_innkeeper",
         "dialogue": "c3_innkeeper",
         "requires": {
           "not": {

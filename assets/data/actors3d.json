@@ -335,6 +335,8 @@
   "folk_baker": {"base": "folk", "model": "actors3d/folk_baker.glb", "scale": 0.876},
   "folk_baker_tied": {"base": "folk_baker", "attach": [{"name": "rope", "model": "actors3d/prop_rope_baker.glb", "bone": "bone_2", "at": [0.0466, -0.618, -0.1442], "turn": [11.33, -12.21, 3.35]}]},
   "prop_post": {"model": "actors3d/prop_post.glb"},
+  "prop_cage": {"model": "actors3d/prop_cage.glb"},
+  "prop_cage_bent": {"model": "actors3d/prop_cage_bent.glb"},
   "folk_village_boy": {"base": "folk"},
   "folk_blacksmith": {"base": "folk", "model": "actors3d/folk_blacksmith.glb", "scale": 0.978},
   "folk_mira": {"base": "folk", "model": "actors3d/folk_mira.glb", "scale": 1.092},
@@ -355,6 +357,23 @@
   "folk_farmer": {"base": "folk", "model": "actors3d/folk_farmer.glb", "scale": 1.094},
   "folk_farmer_wife": {"base": "folk", "model": "actors3d/folk_farmer_wife.glb", "scale": 0.929},
   "folk_nia": {"base": "folk", "model": "actors3d/folk_nia.glb", "scale": 1.055},
-  "folk_children": {"base": "folk", "model": "actors3d/folk_children.glb", "scale": 1.006}
+  "folk_children": {"base": "folk", "model": "actors3d/folk_children.glb", "scale": 1.006},
+  "folk_liora": {"base": "folk", "model": "actors3d/folk_liora.glb", "scale": 1.128},
+  "folk_kai": {"base": "folk", "model": "actors3d/folk_kai.glb", "scale": 1.154},
+  "folk_innkeeper_tied": {"base": "folk_innkeeper", "attach": [{"name": "rope", "model": "actors3d/prop_rope_innkeeper.glb", "bone": "bone_2", "at": [0.0477, -0.6302, -0.1551], "turn": [11.33, -12.21, 3.35]}]},
+  "folk_dwarf_tied": {"base": "folk_dwarf", "attach": [{"name": "rope", "model": "actors3d/prop_rope_dwarf.glb", "bone": "bone_2", "at": [0.0484, -0.6842, -0.1503], "turn": [11.33, -12.21, 3.35]}]},
+  "slime_knight": {"base": "mon_slime", "attach": [{"name": "bucket", "model": "actors3d/prop_bucket.glb", "bone": "head_top", "at": [0, 0.3, 0], "scale": 1.15}]},
+  "prop_barrel": {"model": "actors3d/prop_barrel.glb"},
+  "prop_books": {"model": "actors3d/prop_books.glb"},
+  "prop_stew": {"model": "actors3d/prop_stew.glb"},
+  "prop_star": {"model": "actors3d/prop_star.glb"},
+  "prop_star_lit": {"model": "actors3d/prop_star_lit.glb"},
+  "prop_sheep": {"model": "actors3d/prop_sheep.glb"},
+  "prop_cradle": {"model": "actors3d/prop_cradle.glb"},
+  "prop_feast": {"model": "actors3d/prop_feast.glb"},
+  "prop_table": {"model": "actors3d/prop_table.glb"},
+  "prop_throne": {"model": "actors3d/prop_throne.glb"},
+  "prop_oak": {"model": "actors3d/prop_oak.glb"},
+  "prop_rope_hang": {"model": "actors3d/prop_rope_hang.glb"}
  }
 }

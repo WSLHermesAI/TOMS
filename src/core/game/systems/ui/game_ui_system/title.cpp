@@ -31,6 +31,7 @@
 #include "story_system.h"
 #include "text_keys.h"   // toms::<GROUP>_TEXT: every line of text by its key
 #include "title_screen.h"
+#include "title_song.h"
 #include "tower_state.h"
 #include "travel_state.h"
 #include "ui_signals.h"
@@ -258,6 +259,8 @@ void toms::cGameUi::f_HandleTitleAction(toms::eTitleAction l_eA) {
             f_HandleTitleAction(m_oTitle.f_AfterQuality());
             break;
         case toms::eTitleAction::CycleGraphics:       m_oWalkView.f_CycleGfx(m_oTitle.f_GraphicsRow()); m_oGraphicsLevel.f_RefreshTitle(); break;   // docs/engine/27
+        case toms::eTitleAction::PressSong:           if (m_oSong.f_Press()) m_oTitle.f_AskSong(); break;   // docs/gameplay/52
+        case toms::eTitleAction::DownloadSong:        m_oSong.f_Download(); break;
         case toms::eTitleAction::OpenControls:        m_oControlsScreen.f_Open(); break;
         // The confirm dialogs are drawn and answered by the title itself; these are informational.
         case toms::eTitleAction::AskNewGameInSlot:
@@ -270,6 +273,7 @@ void toms::cGameUi::f_HandleTitleAction(toms::eTitleAction l_eA) {
         case toms::eTitleAction::DismissFirstQuality:
         case toms::eTitleAction::AskQualityChange:
         case toms::eTitleAction::DismissQualityConfirm:
+        case toms::eTitleAction::DismissSong:
         case toms::eTitleAction::OpenSettings:
         case toms::eTitleAction::Back:
         case toms::eTitleAction::None:                break;

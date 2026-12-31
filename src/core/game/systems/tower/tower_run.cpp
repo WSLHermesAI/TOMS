@@ -3,6 +3,7 @@
 #include "field_keys.h"
 #include "work_names.h"
 #include "tower_names.h"
+#include "climb_names.h"
 #include <json.hpp>
 #include <algorithm>
 #include <cmath>
@@ -78,6 +79,9 @@ sTowerRunRules f_TowerRunFromJson(const nlohmann::json& l_jJ) {
         l_oR.m_vRanks.push_back(l_oRk);
     }
     std::sort(l_oR.m_vRanks.begin(), l_oR.m_vRanks.end(), [](const sRankRule& l_oA, const sRankRule& l_oB) { return l_oA.m_iMinScore > l_oB.m_iMinScore; });
+    const nlohmann::json l_jHigh = l_jJ.value(field::g_pszStartHigh, nlohmann::json::object());
+    l_oR.m_strHighQuest = l_jHigh.value(field::g_pszQuest, std::string());
+    l_oR.m_strHighHint = l_jHigh.value(field::g_pszHint, std::string());
     const nlohmann::json l_jFriends = l_jJ.value(field::g_pszFriends, nlohmann::json::object());
     for (const auto& [l_strId, l_jF] : l_jFriends.items()) {
         sTowerFriend l_oF;

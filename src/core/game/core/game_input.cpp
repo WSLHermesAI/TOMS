@@ -85,7 +85,7 @@ std::vector<toms::cSubscription> cGame::f_AnswerBattle() {
     l_vS.push_back(m_oBus.f_Listen<toms::sClimbFightOver>([this](const toms::sClimbFightOver& l_oE) { m_oStory.f_ClimbFightOver(l_oE.m_bWon); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sClimbDied>([this](const toms::sClimbDied&) { m_oStory.f_ClimbDied(); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sEndingAsked>([this](const toms::sEndingAsked& l_oE) { m_oStory.f_TriggerEnding(l_oE.m_strEnding); }));
-    l_vS.push_back(m_oBus.f_Listen<toms::sFloorAsked>([this](const toms::sFloorAsked& l_oE) { f_LoadStage(l_oE.m_strFloor); }));
+    l_vS.push_back(m_oBus.f_Listen<toms::sFloorAsked>([this](const toms::sFloorAsked& l_oE) { f_LoadStage(l_oE.m_strFloor, l_oE.m_bFromBelow ? eStageArrival::FromBelow : eStageArrival::Fresh); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sPlayerMenuCloseAsked>([this](const toms::sPlayerMenuCloseAsked&) { m_oUi.f_ClosePlayerMenu(); }));
     return l_vS;
 }
@@ -109,12 +109,13 @@ std::vector<toms::cSubscription> cGame::f_AnswerStory() {
     l_vS.push_back(m_oBus.f_Listen<toms::sStoreAsked>([this](const toms::sStoreAsked&) { m_oUi.f_OpenStore(); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sWeaponBuildAsked>([this](const toms::sWeaponBuildAsked& l_oE) { m_oUi.f_UnlockStoreWeapon(l_oE.m_strWeapon); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sInGameMenuCloseAsked>([this](const toms::sInGameMenuCloseAsked&) { m_oUi.f_CloseInGameMenu(); }));
-    l_vS.push_back(m_oBus.f_Listen<toms::sMainScreenAsked>([this](const toms::sMainScreenAsked& l_oE) { if (l_oE.m_bOpen) f_OpenMainScreen(); else f_CloseMainScreen(); }));
+    l_vS.push_back(m_oBus.f_Listen<toms::sMainScreenAsked>([this](const toms::sMainScreenAsked& l_oE) { if (l_oE.m_bOpen) f_OpenMainScreen(); else f_CloseMainScreen(); if (l_oE.m_bOpen && l_oE.m_bTown) m_oTown.f_SetOpen(true); }));
     return l_vS;
 }
 
 void cGame::f_SetUpMover() {
     m_oMover.f_Connect(m_oBus);
+    m_oOnHeroFaces = m_oBus.f_Listen<toms::sHeroFaces>([this](const toms::sHeroFaces& l_oE) { m_oWalk.m_v2HeroFace = {l_oE.m_iDx, l_oE.m_iDy}; });
     m_oOnHeroStep = m_oBus.f_Listen<toms::sHeroStepAsked>([this](const toms::sHeroStepAsked& l_oE) {
         if (l_oE.m_bArrow) m_oWalkView.f_MoveByArrow(l_oE.m_iDx, l_oE.m_iDy);   // an arrow: first person turns it
         else m_oFloorRules.f_MovePlayer(l_oE.m_iDx, l_oE.m_iDy);                  // a route's step: on the map

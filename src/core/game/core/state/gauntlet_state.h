@@ -19,6 +19,8 @@ struct sGauntlet {
     std::vector<std::string> m_vBeaten;   // the ones beaten (their save keys): back again when the sequence is lost
     std::vector<std::string> m_vDrops;    // what they dropped: given with the pay
     int m_iExp = 0;                    // (a lost sequence pays nothing)
+
+    bool f_MoreToCome() const { return m_bOn && m_iStep + 1 < (int)m_vSteps.size(); }   // this fight is not its last
 };
 
 }  // namespace toms

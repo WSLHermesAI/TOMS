@@ -7,6 +7,7 @@
 #include "equipment_system.h"
 #include "download_names.h"
 #include "tower_names.h"
+#include "climb_names.h"
 #include "field_keys.h"
 #include "game.h"
 #include "file_gate.h"
@@ -35,6 +36,8 @@
 #include "cinema_system.h"
 #include "stair_links.h"
 #include "title_screen.h"
+#include "title_song.h"
+#include "song_names.h"
 #include "ui_state.h"
 #include "downloads.h"
 
@@ -125,6 +128,8 @@ void cGame::f_CheckProgress(toms::sScenarioReport& l_oRep) const {
             if (toms::f_LoadGameSettings(toms::f_SettingsPath()).m_jControls != m_oControls.f_PlayerJson()) l_oRep.f_Fail("the changed keys are not saved");
         }
     if (m_pDownloads) l_fnNum(toms::field::g_pszDownloadOther, m_pDownloads->f_OtherQualityFiles());   // files of a quality not chosen
+    if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszTitleSong) && m_oScenario.m_jScenarioExpect[toms::field::g_pszTitleSong].get<std::string>() != m_oSong.f_StateName())   // docs/gameplay/52
+        l_oRep.f_Fail(std::string("the title's song: ") + m_oSong.f_StateName());
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszDownloadQuality)) {   // the saved Settings > Download quality
         const toms::sGameSettings l_oSaved = toms::f_LoadGameSettings(toms::f_SettingsPath());
         const std::string l_strWant = m_oScenario.m_jScenarioExpect[toms::field::g_pszDownloadQuality].get<std::string>();
@@ -370,6 +375,8 @@ void cGame::f_CheckView(toms::sScenarioReport& l_oRep) const {
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszFacing) && m_oScenario.m_jScenarioExpect[toms::field::g_pszFacing].is_number_integer() &&
         m_oWalk.m_iFpFacing != m_oScenario.m_jScenarioExpect[toms::field::g_pszFacing].get<int>())   // first person: the way he faces (0 north .. 3 west)
         l_oRep.f_Fail("he faces " + std::to_string(m_oWalk.m_iFpFacing) + ", expected " + std::to_string(m_oScenario.m_jScenarioExpect[toms::field::g_pszFacing].get<int>()));
+    if (const nlohmann::json l_jFace = m_oScenario.m_jScenarioExpect.value(toms::field::g_pszHeroFace, nlohmann::json()); l_jFace.is_array() && l_jFace != nlohmann::json::array({m_oWalk.m_v2HeroFace.x, m_oWalk.m_v2HeroFace.y}))
+        l_oRep.f_Fail("he looks to " + std::to_string(m_oWalk.m_v2HeroFace.x) + ", " + std::to_string(m_oWalk.m_v2HeroFace.y) + ", expected " + l_jFace.dump());
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszAt) && m_oScenario.m_jScenarioExpect[toms::field::g_pszAt].is_array() && m_oScenario.m_jScenarioExpect[toms::field::g_pszAt].size() >= 2 &&
         (m_oPl.m_iX != m_oScenario.m_jScenarioExpect[toms::field::g_pszAt][0].get<int>() || m_oPl.m_iY != m_oScenario.m_jScenarioExpect[toms::field::g_pszAt][1].get<int>()))   // the hero's tile
         l_oRep.f_Fail("the hero is on " + std::to_string(m_oPl.m_iX) + ", " + std::to_string(m_oPl.m_iY) + ", expected " + m_oScenario.m_jScenarioExpect[toms::field::g_pszAt].dump());
@@ -426,6 +433,9 @@ void cGame::f_CheckBattle(toms::sScenarioReport& l_oRep) const {
         int l_iLive = 0;
         for (const toms::sTownWalker& l_oW : l_oCrowd.f_Folk().f_Walkers()) l_iLive += l_oW.m_eDoing != toms::eTownDoing::Away ? 1 : 0;
         if (l_iLive != l_jT.value(toms::field::g_pszTownPeople, l_iLive)) l_oRep.f_Fail(std::to_string(l_iLive) + " people live in the town, expected " + l_jT[toms::field::g_pszTownPeople].dump());
+        const auto& l_vPlots = m_oTown.f_Plan().f_Plots();
+        const int l_iBuilt = (int)std::count_if(l_vPlots.begin(), l_vPlots.end(), [](const toms::sTownPlot& l_oP) { return l_oP.m_bBuilt && !l_oP.m_strId.empty() && l_oP.m_v2Block.x > 0.0f; }) - 2;   // (the castle and the tower always stand)
+        if (l_iBuilt != l_jT.value(toms::field::g_pszTownBuilt, l_iBuilt)) l_oRep.f_Fail(std::to_string(l_iBuilt) + " houses stand in the town, expected " + l_jT[toms::field::g_pszTownBuilt].dump());
         if (l_oCrowd.f_Folk().f_Out() < l_jT.value(toms::field::g_pszTownOut, 0)) l_oRep.f_Fail(std::to_string(l_oCrowd.f_Folk().f_Out()) + " people in the streets, expected " + l_jT[toms::field::g_pszTownOut].dump() + " or more");
         if (l_oCrowd.f_On3D() < l_jT.value(toms::field::g_pszTown3D, 0)) l_oRep.f_Fail(std::to_string(l_oCrowd.f_On3D()) + " people drawn in 3D, expected " + l_jT[toms::field::g_pszTown3D].dump() + " or more");
         if (l_jT.contains(toms::field::g_pszTownMet) && !m_oRun.f_Flag(toms::cRescueBook::f_MetFlag(l_jT[toms::field::g_pszTownMet].get<std::string>()))) l_oRep.f_Fail("not talked to in the town: " + l_jT[toms::field::g_pszTownMet].dump());
@@ -441,6 +451,7 @@ void cGame::f_CheckBattle(toms::sScenarioReport& l_oRep) const {
             if (l_jId.is_string() && !m_oStory.f_ChapterCleared(l_jId.get<std::string>())) l_oRep.f_Fail("chapter " + l_jId.get<std::string>() + " is not cleared");
         if (l_jT.contains(toms::field::g_pszMainConfirm) && l_jT[toms::field::g_pszMainConfirm].get<bool>() != !m_oMain.f_Confirm().empty())   // "challenge it?" (30 §4)
             l_oRep.f_Fail(std::string("the chapter's confirm is ") + (m_oMain.f_Confirm().empty() ? "closed" : "open"));
+        if (l_jT.value(toms::field::g_pszStartHigh, m_oTower.m_oClimb.m_bHigh) != m_oTower.m_oClimb.m_bHigh) l_oRep.f_Fail("the climb did not start where it was expected to");
         if (l_jT.contains(toms::field::g_pszMainPanel) && l_jT[toms::field::g_pszMainPanel].get<int>() != (int)m_oMain.f_Panel())
             l_oRep.f_Fail("the main screen's panel is " + std::to_string((int)m_oMain.f_Panel()) + ", expected " + std::to_string(l_jT[toms::field::g_pszMainPanel].get<int>()));
         if (l_jT.contains(toms::field::g_pszStamina) && l_jT[toms::field::g_pszStamina].get<int>() != m_oTower.m_oStamina.m_iNow)

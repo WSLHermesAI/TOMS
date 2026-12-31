@@ -1,0 +1,8 @@
+{
+  "_comment": "The title's song (docs/gameplay/52_TITLE_SONG.md): music = its key; seconds = its length (used only without a sound device); nightSeconds = how long the sea behind the title takes from day to night once it plays (the first chorus is at about a minute), dawnSeconds = back to day when it is over or stopped.",
+  "music": "music.theme_song",
+  "volume": 0.7,
+  "seconds": 181,
+  "nightSeconds": 62,
+  "dawnSeconds": 10
+}

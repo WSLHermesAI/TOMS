@@ -162,6 +162,7 @@ PARTS.update({
     ],
     'boss_thornveil': [
         part(rough=(0.48, 0.70)),
+        part({'hue': (8, 44), 'sat': (0.12, 0.90), 'val': (0.52, 1.0), 'metal': (0.0, 0.3)}, rough=(0.50, 0.62), even=0.80, bright=0.93, tint=((1.0, 0.76, 0.58), 0.45)),   # the face: the helmet's painted shadow out of it
         steel(sat=0.30),
         part({'hue': (90, 170), 'sat': (0.28, 1.0), 'metal': (0.6, 1.0)}, 1.0, (0.20, 0.38), even=0.4, bright=0.62),  # green steel
         glass(0.9, hue=(95, 170), sat=(0.3, 1.0), rough=(0.0, 0.32), metal=(0.5, 1.0)),                          # eyes, not steel

@@ -1,5 +1,5 @@
 {
-  "_comment": "A boss's sequence goes on (docs/gameplay/25_BOSS_GAUNTLET.md; rounds of 1, 2, 4 since 2026-11-28, docs/gameplay/27 §3.3): its first round (a bat alone) beaten, there is no result screen: the 3D stage travels on and the second round starts by itself, two together (a slime leading, a bat beside it); then four; the boss is last. The guard beaten pays nothing yet (gold 0): the whole sequence pays once, when the boss falls (the owner, 2026-12-19).",
+  "_comment": "A boss's sequence goes on (docs/gameplay/25_BOSS_GAUNTLET.md; rounds of 1, 2, 4 since 2026-11-28, docs/gameplay/27 §3.3): its first round (a bat alone) beaten, there is no result screen: the 3D stage travels on and the second round starts by itself, two together (a slime leading, a bat beside it); then four; the boss is last. The guard beaten pays nothing yet (gold 0): the whole sequence pays once, when the boss falls (the owner, 2026-12-19). The boss's music plays from the first fight on, and no victory piece between them (the owner, 2026-12-31).",
   "scene": "battleWon",
   "battle3d": true,
   "battle": {
@@ -20,6 +20,7 @@
       "moved": true
     },
     "scene": "battle",
-    "gold": 0
+    "gold": 0,
+    "music": "music.boss_stage"
   }
 }

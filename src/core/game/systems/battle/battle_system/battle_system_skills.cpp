@@ -9,6 +9,7 @@
 #include "battle_tuning.h"
 #include "battle_view_state.h"
 #include "event_bus.h"
+#include "climb_names.h"
 #include "field_keys.h"
 #include "floor_rules.h"
 #include "game_content.h"
@@ -321,8 +322,19 @@ void toms::cBattleSystem::f_HeroShout(const std::string& l_strOutcome) {
     if (!l_jPool.is_array() || l_jPool.empty()) return;
     const size_t l_nPick = (size_t)std::uniform_int_distribution<int>(0, (int)l_jPool.size() - 1)(m_oPlayRng);
     if (!l_jPool[l_nPick].is_string()) return;
-    m_oAudio.f_Play(l_jPool[l_nPick].get<std::string>(), 1.0f, std::clamp(l_jV.value(toms::field::g_pszVolume, 1.0f), 0.0f, 2.0f));
+    // an ultimate that landed: he calls its own name (special_moves.json "shout")
+    const toms::sSpecialMove* const l_pMove = m_oCs.m_oSkill.m_pDef;
+    const std::string l_strOwn = l_pMove && m_oCs.m_oSkill.m_fShare > 0.0f ? l_pMove->m_strShout : std::string();
+    m_oAudio.f_Play(l_strOwn.empty() ? l_jPool[l_nPick].get<std::string>() : l_strOwn, 1.0f, std::clamp(l_jV.value(toms::field::g_pszVolume, 1.0f), 0.0f, 2.0f));
     f_BattleEvent(toms::battle_event::g_pszShout, -1, -1, 0, l_strOutcome);   // (a scenario counts it; the runs are silent)
+}
+
+// The hero's shout with an attack that lands: one of his weapon's few (hero_voice.h)
+void toms::cBattleSystem::f_AttackCry() {
+    const std::string l_strKey = m_oVoice.f_Attack(m_oGear.f_WeaponKey());
+    if (l_strKey.empty()) return;
+    m_oAudio.f_Play(l_strKey, 1.0f, m_oVoice.f_Volume());
+    f_BattleEvent(toms::battle_event::g_pszAttackCry, -1, -1, 0, m_oGear.f_WeaponKey());
 }
 
 // One falling projectile at the monster, from high up and to its left (the hero's side), its impact where it lands; and

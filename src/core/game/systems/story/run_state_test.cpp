@@ -260,7 +260,7 @@ static void f_TestSaveV3() {
           && l_oMigrated.m_vShards.empty() && l_oMigrated.m_vClearedFloors.empty()
           && l_oMigrated.m_strFloor == "F01" && l_oMigrated.m_iDeathsTotal == 0
           && l_oMigrated.m_iSkillPoints == 0 && l_oMigrated.m_vSkillsOwned.empty()
-          && l_oMigrated.m_iSuperMax == 5,
+          && l_oMigrated.m_iSuperMax == 0,   // (0: battle.json "superPoints")
           "pre-v3 story state loads as the documented defaults, never a refusal");
 
     // meta: cycleIndex survives, defaults to 1 for old files

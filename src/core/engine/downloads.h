@@ -144,6 +144,10 @@ public:
     bool f_Has(const std::string& l_strRel) const;
     // Starts downloading these (each once; ones already here or on their way are skipped).
     void f_Request(const std::vector<std::string>& l_vRels);
+    // The same at once, even while the downloads are held (the player asked for this file himself: the title's song).
+    void f_RequestNow(const std::vector<std::string>& l_vRels);
+    // Of these files only: how many are here, their bytes, whether one failed.
+    sProgress f_ProgressOf(const std::vector<std::string>& l_vRels) const;
     bool f_Busy() const;                                 // something asked for is still on its way (or waiting for ready)
     sProgress f_Progress() const;
     void f_Retry();                                      // the failed files again
@@ -183,6 +187,7 @@ private:
     std::map<std::string, sPending> m_mapPending;
     std::vector<std::string> m_vQueue;                   // asked for, not started
     std::vector<std::string> m_vUnlisted;
+    std::set<std::string> m_setNow;                      // asked for at once: started while the rest is held
     std::set<std::string> m_setFailed;                   // failed 3 times
     std::string m_strFailedError;
     int m_iArrived = 0;

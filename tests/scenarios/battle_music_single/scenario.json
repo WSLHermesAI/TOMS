@@ -1,0 +1,38 @@
+{
+  "_comment": "One fight alone: won, the victory piece plays, once.",
+  "scene": "battle",
+  "battle3d": true,
+  "player": {
+    "attrs": {
+      "dex": 10
+    },
+    "equip": [
+      "sword"
+    ]
+  },
+  "battle": {
+    "command": "attack",
+    "enemy": "bat",
+    "hp": 1,
+    "atk_interval_ms": 60000,
+    "play": "weapon",
+    "rules": {
+      "plays": {
+        "dexWayDeg": 100,
+        "dexWayMaxDeg": 180
+      }
+    }
+  },
+  "test": {
+    "frames": 135,
+    "drags": "300:500:380:420:4@40,300:500:380:420:4@76,300:500:380:420:4@112"
+  },
+  "expect": {
+    "music": "",
+    "battleEvents": {
+      "attackCry": 1,
+      "resultMusic": 1
+    }
+  },
+  "actors3d": true
+}

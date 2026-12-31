@@ -20,8 +20,9 @@
   },
   "actions": [
     {
-      "type": "startDialogue",
-      "dialogue": "c5_cells"
+      "type": "cinematic",
+      "scene": "ch05/c5_rescue_cells",
+      "talk": "c5_cells"
     }
   ]
 }

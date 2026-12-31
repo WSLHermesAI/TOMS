@@ -1,0 +1,255 @@
+{
+ "id": "c3_rescue_innkeeper",
+ "title": {"zh_TW": "誰吃了我的燉肉", "en": "Who Ate My Stew"},
+ "place": "ruins",
+ "cast": {
+  "leo": {"actor": "@hero", "at": "door", "face": "inn", "height": 1.7, "name": {"zh_TW": "里歐", "en": "Leo"}, "color": "#9fd4ff", "hidden": true},
+  "inn": {"actor": "folk_innkeeper_tied", "at": "post", "face": "lookat", "height": 1.6, "name": "npc.innkeeper.name", "color": "#d9b3ff", "clip": "tied"},
+  "post": {"actor": "prop_post", "at": "post_at", "height": 1.9},
+  "pot": {"actor": "prop_stew", "at": "pot_at", "height": 0.62},
+  "kobold": {"actor": "mon_kobold", "at": "eat", "face": "pot", "height": 1.15, "color": "#ff9c86"}
+ },
+ "marks": {"post": [1.5, 0, -1.1], "post_at": [1.62, 0, -1.4], "lookat": [-0.6, 0, 1.6], "pot_at": [-0.15, 0, -1.7], "eat": [-0.95, 0, -1.25], "front": [0, 0, 4], "door": [-3.3, 0, 3.0], "near": [-1.5, 0, 0.75], "beside": [-0.75, 0, -0.35], "guard": [-0.9, 0, -0.1], "untie": [2.15, 0, -0.55], "home": [-3.7, 0, 4.2], "flee": [4.4, 0, 2.4], "corner": [-1.8, 0, 0.4]},
+ "steps": [
+  {
+   "id": "shout",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "close", "of": ["inn"], "cut": true, "side": -1, "dist": 1.2},
+    {"at": 2600, "shot": "wide", "of": ["inn", "pot", "kobold", "leo"], "cut": true, "dist": 1.05}
+   ],
+   "actors": [
+    {"at": 0, "who": "inn", "do": "clip", "clip": "struggle"},
+    {"at": 0, "who": "kobold", "do": "clip", "clip": "idle"},
+    {"at": 2400, "who": "leo", "do": "show"},
+    {"at": 2500, "who": "leo", "do": "walk", "to": "near", "speed": 1.8}
+   ],
+   "words": [
+    {"at": 300, "who": "inn", "text": {"zh_TW": "放開我！我的燉肉還在爐子上！", "en": "Let me go! My stew is still on the fire!"}},
+    {"at": 2700, "who": "inn", "text": {"zh_TW": "你！那是給客人的！至少用碗！", "en": "You there! That's for guests! Use a bowl at least!"}}
+   ],
+   "sounds": [
+    {"at": 0, "music": "music.stage_walk", "volume": 0.4, "ms": 1500},
+    {"at": 500, "sound": "sfx.hit_wood_1", "volume": 0.5},
+    {"at": 2600, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 3050, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 3500, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 60, "do": "fade", "to": 0, "ms": 700}]
+  },
+  {
+   "id": "slurp",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "close", "of": ["kobold"], "cut": true, "side": 1, "dist": 1.4},
+    {"at": 2700, "shot": "two", "of": ["leo", "kobold"], "cut": true}
+   ],
+   "actors": [
+    {"at": 0, "who": "kobold", "do": "face", "to": "pot"},
+    {"at": 400, "who": "kobold", "do": "clip", "clip": "attack"},
+    {"at": 1500, "who": "kobold", "do": "sign", "sign": "♪", "ms": 1300},
+    {"at": 2600, "who": "kobold", "do": "face", "to": "leo"},
+    {"at": 2700, "who": "kobold", "do": "sign", "sign": "!", "ms": 1200}
+   ],
+   "words": [
+    {"at": 300, "who": "kobold", "text": {"zh_TW": "（咕嚕咕嚕咕嚕）", "en": "(Slurp, slurp, slurp.)"}},
+    {"at": 2700, "who": "kobold", "text": {"zh_TW": "……你也要吃？沒了。沒了喔。", "en": "...You want some? None left. None."}}
+   ],
+   "sounds": [{"at": 500, "sound": "sfx.hit_jelly_1", "volume": 0.4}, {"at": 1200, "sound": "sfx.hit_jelly_2", "volume": 0.4}]
+  },
+  {
+   "id": "answer",
+   "end": "choice",
+   "again": true,
+   "camera": [{"at": 0, "shot": "wide", "of": ["leo", "kobold", "inn"], "cut": true, "dist": 1.0, "turn": -8}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "show"},
+    {"at": 0, "who": "leo", "do": "face", "to": "kobold"},
+    {"at": 0, "who": "kobold", "do": "face", "to": "leo"},
+    {"at": 0, "who": "inn", "do": "clip", "clip": "struggle"}
+   ],
+   "words": [{"at": 100, "who": "inn", "text": {"zh_TW": "里歐！叫牠離我的鍋子遠一點！", "en": "Leo! Get it away from my pot!"}}],
+   "choices": [
+    {"label": {"zh_TW": "「她是全國最會煮的人。放了她，明天還有一鍋。」", "en": "\"She's the best cook in the kingdom. Free her and there's another pot tomorrow.\""}, "next": "deal"},
+    {"label": {"zh_TW": "「把湯匙放下。」", "en": "\"Put down the spoon.\""}, "next": "spoon"}
+   ]
+  },
+  {
+   "id": "deal",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "close", "of": ["kobold"], "cut": true, "side": 1, "dist": 1.4},
+    {"at": 3000, "shot": "close", "of": ["inn"], "cut": true, "side": -1, "dist": 1.2}
+   ],
+   "actors": [
+    {"at": 300, "who": "kobold", "do": "sign", "sign": "……", "ms": 1800},
+    {"at": 3000, "who": "kobold", "do": "clip", "clip": "raise"},
+    {"at": 3000, "who": "inn", "do": "clip", "clip": "tied"}
+   ],
+   "words": [
+    {"at": 300, "who": "kobold", "text": {"zh_TW": "明天……也有？……還有胡蘿蔔？", "en": "Tomorrow... too? ...With carrots?"}},
+    {"at": 3000, "who": "inn", "text": {"zh_TW": "兩倍胡蘿蔔。排隊，還要洗手。", "en": "Twice the carrots. You queue up, and you wash your hands."}}
+   ]
+  },
+  {
+   "id": "peace",
+   "end": "time",
+   "ms": 3000,
+   "next": "untie",
+   "camera": [{"at": 0, "shot": "wide", "of": ["kobold", "leo", "inn"], "cut": true, "dist": 1.1}],
+   "actors": [
+    {"at": 0, "who": "kobold", "do": "clip", "clip": "laugh"},
+    {"at": 1200, "who": "kobold", "do": "run", "to": "flee", "speed": 2.8},
+    {"at": 1200, "who": "leo", "do": "face", "to": "kobold"}
+   ],
+   "words": [{"at": 200, "who": "kobold", "text": {"zh_TW": "成交！我去洗手！！", "en": "Deal! I go wash hands!!"}}],
+   "sounds": [
+    {"at": 300, "sound": "sfx.cry_small_2", "volume": 0.7},
+    {"at": 1300, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1650, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2000, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2350, "sound": "sfx.walk", "volume": 1.0}
+   ]
+  },
+  {
+   "id": "spoon",
+   "end": "press",
+   "next": "blow",
+   "camera": [{"at": 0, "shot": "low", "of": ["kobold"], "cut": true}],
+   "actors": [{"at": 300, "who": "kobold", "do": "clip", "clip": "threaten"}],
+   "words": [{"at": 200, "who": "kobold", "text": {"zh_TW": "湯匙是我的！鍋子也是我的！", "en": "My spoon! My pot, too!"}}],
+   "sounds": [{"at": 0, "music": "music.battle_cave", "volume": 0.45, "ms": 1500}, {"at": 200, "sound": "sfx.roar_small", "volume": 0.8}]
+  },
+  {
+   "id": "blow",
+   "end": "play",
+   "camera": [{"at": 0, "shot": "two", "of": ["kobold", "leo"], "cut": true, "dist": 1.15}],
+   "actors": [
+    {"at": 0, "who": "kobold", "do": "put", "to": "eat"},
+    {"at": 0, "who": "leo", "do": "put", "to": "near"},
+    {"at": 200, "who": "kobold", "do": "run", "to": "guard", "speed": 1.4, "stop": 0.4},
+    {"at": 300, "who": "leo", "do": "walk", "to": "corner", "speed": 0.6},
+    {"at": 1200, "who": "leo", "do": "face", "to": "kobold"},
+    {"at": 1300, "who": "kobold", "do": "clip", "clip": "raise"}
+   ],
+   "words": [{"at": 0, "text": {"zh_TW": "牠揮著湯匙衝過來！", "en": "It charges, spoon swinging!"}}],
+   "sounds": [{"at": 200, "sound": "sfx.heartbeat", "volume": 1.0}],
+   "play": {"ms": 1600, "from": 0.5, "to": 0.8},
+   "good": {"next": "caught"},
+   "late": {"next": "bonk"}
+  },
+  {
+   "id": "caught",
+   "end": "time",
+   "ms": 1700,
+   "next": "fight",
+   "camera": [{"at": 0, "shot": "wide", "of": ["kobold", "leo"], "cut": true, "dist": 0.95}, {"at": 320, "shake": 0.07, "ms": 420}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "near"},
+    {"at": 0, "who": "kobold", "do": "put", "to": "beside"},
+    {"at": 0, "who": "leo", "do": "face", "to": "kobold"},
+    {"at": 0, "who": "kobold", "do": "face", "to": "leo"},
+    {"at": 10, "who": "kobold", "do": "clip", "clip": "attack"},
+    {"at": 80, "who": "leo", "do": "clip", "clip": "attack"},
+    {"at": 700, "who": "kobold", "do": "clip", "clip": "hurt"}
+   ],
+   "words": [{"at": 500, "who": "inn", "text": {"zh_TW": "打得好！小心我的鍋子！", "en": "Good one! Mind my pot!"}}],
+   "sounds": [{"at": 300, "sound": "sfx.battle_parry", "volume": 1.0}],
+   "effects": [{"at": 320, "fx": "monster_parried", "on": "kobold"}]
+  },
+  {
+   "id": "bonk",
+   "end": "time",
+   "ms": 1700,
+   "next": "fight",
+   "camera": [{"at": 0, "shot": "wide", "of": ["kobold", "leo"], "cut": true, "dist": 0.95}, {"at": 320, "shake": 0.08, "ms": 420}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "near"},
+    {"at": 0, "who": "kobold", "do": "put", "to": "beside"},
+    {"at": 0, "who": "leo", "do": "face", "to": "kobold"},
+    {"at": 0, "who": "kobold", "do": "face", "to": "leo"},
+    {"at": 10, "who": "kobold", "do": "clip", "clip": "attack"},
+    {"at": 340, "who": "leo", "do": "clip", "clip": "hurt"}
+   ],
+   "words": [{"at": 500, "who": "leo", "text": {"zh_TW": "（咚！）是鐵湯匙！", "en": "(Bonk!) That's an iron spoon!"}}],
+   "sounds": [{"at": 330, "sound": "sfx.hit_metal_1", "volume": 1.0}],
+   "effects": [{"at": 340, "fx": "sword_hit_1", "on": "leo"}],
+   "story": [{"at": 340, "type": "addStat", "stat": "hp", "delta": -6}]
+  },
+  {
+   "id": "fight",
+   "end": "fight",
+   "next": "untie",
+   "watch": ["inn", "post", "pot"],
+   "monsters": ["kobold"]
+  },
+  {
+   "id": "untie",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "two", "of": ["leo", "inn"], "cut": true, "dist": 1.05},
+    {"at": 3000, "shot": "close", "of": ["inn"], "cut": true, "side": 1, "dist": 1.25}
+   ],
+   "actors": [
+    {"at": 0, "who": "kobold", "do": "hide", "ms": 0},
+    {"at": 0, "who": "leo", "do": "put", "to": "near"},
+    {"at": 0, "who": "inn", "do": "clip", "clip": "tied"},
+    {"at": 50, "who": "leo", "do": "run", "to": "untie"},
+    {"at": 900, "who": "leo", "do": "face", "to": "inn"},
+    {"at": 1800, "who": "inn", "do": "hide", "part": "rope"},
+    {"at": 1800, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 1900, "who": "inn", "do": "clip", "clip": "idle"},
+    {"at": 3000, "who": "inn", "do": "clip", "clip": "talk"}
+   ],
+   "words": [
+    {"at": 300, "who": "leo", "text": {"zh_TW": "燉肉……燒焦了吧。", "en": "The stew... is probably burnt."}},
+    {"at": 3000, "who": "inn", "text": {"zh_TW": "燒焦就重煮！里歐，回村後來旅店，我煮一大鍋給你——你最愛的。", "en": "Then I'll cook another! Come to the inn when you're back, Leo. A whole pot, just for you. Your favourite."}}
+   ],
+   "sounds": [{"at": 0, "music": "music.stage_walk", "volume": 0.4, "ms": 2500}, {"at": 1800, "sound": "sfx.sword_slash", "volume": 0.5}],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 60, "do": "fade", "to": 0, "ms": 700}],
+   "story": [{"at": 1900, "type": "rescue", "npc": "innkeeper"}]
+  },
+  {
+   "id": "home",
+   "end": "time",
+   "ms": 4700,
+   "camera": [{"at": 0, "shot": "wide", "of": ["inn", "pot", "leo"], "ms": 900, "dist": 1.2}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 200, "who": "leo", "do": "sign", "sign": "♪", "ms": 1500},
+    {"at": 1600, "who": "inn", "do": "walk", "to": "home", "speed": 1.9},
+    {"at": 1600, "who": "pot", "do": "walk", "to": "home", "speed": 1.9, "stop": 0.9},
+    {"at": 1700, "who": "leo", "do": "face", "to": "inn"}
+   ],
+   "words": [{"at": 100, "who": "inn", "text": {"zh_TW": "鍋子我也帶走。誰都別想偷吃！", "en": "The pot comes with me. No more tasting!"}}],
+   "sounds": [
+    {"at": 1700, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2100, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2500, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2900, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 3300, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 3700, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 4200, "do": "fade", "to": 1, "ms": 600}]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_innkeeper_tied", "mon_kobold", "prop_post", "prop_stew"],
+  "places": ["ruins"],
+  "effects": ["monster_parried", "sword_hit_1"],
+  "sounds": [
+   "sfx.battle_parry",
+   "sfx.cry_small_2",
+   "sfx.heartbeat",
+   "sfx.hit_jelly_1",
+   "sfx.hit_jelly_2",
+   "sfx.hit_metal_1",
+   "sfx.hit_wood_1",
+   "sfx.roar_small",
+   "sfx.sword_slash",
+   "sfx.walk"
+  ],
+  "music": ["music.battle_cave", "music.stage_walk"],
+  "monsters": ["kobold"]
+ }
+}

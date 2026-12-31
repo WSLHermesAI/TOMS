@@ -27,6 +27,7 @@ enum class eChatOrder { Loop, Stay, Random };
 
 struct sChatLine {
     std::string m_strDialogue;        // a dialogue file id (data/dialogue/<id>.json)
+    std::string m_strScene;           // a cut scene in its place (docs/gameplay/48); the dialogue where it cannot be shown
     nlohmann::json m_jRequires;     // null = always available
     nlohmann::json m_jActions;      // null = none; run each time the line plays
 };

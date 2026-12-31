@@ -9,210 +9,255 @@
 namespace toms {
 
 namespace key {
-inline constexpr const char g_pszAnimDoorOpen[]         = "anim.door_open";          // anim anim/door_open.anim
-inline constexpr const char g_pszAnimMapHint[]          = "anim.map_hint";           // anim anim/map_hint.anim
-inline constexpr const char g_pszAnimMonsterIdle[]      = "anim.monster_idle";       // anim anim/monster_idle.anim
-inline constexpr const char g_pszAnimNpcIdle[]          = "anim.npc_idle";           // anim anim/npc_idle.anim
-inline constexpr const char g_pszAtlasFx[]              = "atlas.fx";                // atlas atlas/fx.atlas
-inline constexpr const char g_pszAtlasGame[]            = "atlas.game";              // atlas atlas/game.atlas
-inline constexpr const char g_pszAtlasWork[]            = "atlas.work";              // atlas atlas/work.atlas
-inline constexpr const char g_pszBalanceAdjustable[]    = "balance.adjustable";      // file ../../docs/gameplay/balance/adjustableParameters.json
-inline constexpr const char g_pszDataActives[]          = "data.actives";            // json ../data/actives.json
-inline constexpr const char g_pszDataActors3d[]         = "data.actors3d";           // json ../data/actors3d.json
-inline constexpr const char g_pszDataAutoplay[]         = "data.autoplay";           // json ../data/autoplay.json
-inline constexpr const char g_pszDataBattle[]           = "data.battle";             // json ../data/battle.json
-inline constexpr const char g_pszDataChests[]           = "data.chests";             // json ../data/chests.json
-inline constexpr const char g_pszDataCircleSymbols[]    = "data.circle_symbols";     // json ../data/circle_symbols.json
-inline constexpr const char g_pszDataDebug[]            = "data.debug";              // json ../data/debug.json
-inline constexpr const char g_pszDataDungeon[]          = "data.dungeon";            // json ../data/dungeon.json
-inline constexpr const char g_pszDataEnemies[]          = "data.enemies";            // json ../data/enemies.json
-inline constexpr const char g_pszDataEventCategories[]  = "data.event_categories";   // json ../data/events/categories.json
-inline constexpr const char g_pszDataEventKinds[]       = "data.event_kinds";        // json ../data/events/kinds.json
-inline constexpr const char g_pszDataFootprints[]       = "data.footprints";         // json ../data/footprints.json
-inline constexpr const char g_pszDataForge[]            = "data.forge";              // json ../data/forge.json
-inline constexpr const char g_pszDataHub[]              = "data.hub";                // json ../data/hub.json
-inline constexpr const char g_pszDataItems[]            = "data.items";              // json ../data/items.json
-inline constexpr const char g_pszDataKeymap[]           = "data.keymap";             // json ../data/keymap.json
-inline constexpr const char g_pszDataLooks[]            = "data.looks";              // json ../data/looks.json
-inline constexpr const char g_pszDataMagic[]            = "data.magic";              // json ../data/magic.json
-inline constexpr const char g_pszDataMinigames[]        = "data.minigames";          // json ../data/minigames.json
-inline constexpr const char g_pszDataMissions[]         = "data.missions";           // json ../data/missions.json
-inline constexpr const char g_pszDataMonsterBehaviors[] = "data.monster_behaviors";  // json ../data/monster_behaviors.json
-inline constexpr const char g_pszDataMoves[]            = "data.moves";              // json ../data/moves.json
-inline constexpr const char g_pszDataSkills[]           = "data.skills";             // json ../data/skills.json
-inline constexpr const char g_pszDataSpecialMoves[]     = "data.special_moves";      // json ../data/special_moves.json
-inline constexpr const char g_pszDataStage3d[]          = "data.stage3d";            // json ../data/stage3d.json
-inline constexpr const char g_pszDataStats[]            = "data.stats";              // json ../data/stats.json
-inline constexpr const char g_pszDataStore[]            = "data.store";              // json ../data/store.json
-inline constexpr const char g_pszDataStoryCounters[]    = "data.story.counters";     // json ../data/story/counters.json
-inline constexpr const char g_pszDataStoryCycles[]      = "data.story.cycles";       // json ../data/story/cycles.json
-inline constexpr const char g_pszDataStoryEndings[]     = "data.story.endings";      // json ../data/story/endings.json
-inline constexpr const char g_pszDataStoryVars[]        = "data.story.vars";         // json ../data/story/vars.json
-inline constexpr const char g_pszDataText[]             = "data.text";               // json ../data/text.json
-inline constexpr const char g_pszDataTowerRun[]         = "data.tower_run";          // json ../data/tower_run.json
-inline constexpr const char g_pszDataTown[]             = "data.town";               // json ../data/town.json
-inline constexpr const char g_pszDataTownBonds[]        = "data.town_bonds";         // json ../data/town_bonds.json
-inline constexpr const char g_pszDataTownPeople[]       = "data.town_people";        // json ../data/town_people.json
-inline constexpr const char g_pszDataTownWork[]         = "data.town_work";          // json ../data/town_work.json
-inline constexpr const char g_pszDataVersion[]          = "data.version";            // json ../data/version.json
-inline constexpr const char g_pszDataWeaponUpgrade[]    = "data.weaponUpgrade";      // json ../data/weapon_upgrade.json
-inline constexpr const char g_pszDataWeaponPlay[]       = "data.weapon_play";        // json ../data/weapon_play.json
-inline constexpr const char g_pszDataWeaponTrial[]      = "data.weapon_trial";       // json ../data/weapon_trial.json
-inline constexpr const char g_pszEnvDefault[]           = "env.default";             // file env/artist_workshop_1k.hdr
-inline constexpr const char g_pszFolderAssets[]         = "folder.assets";           // folder ..
-inline constexpr const char g_pszFolderChapters[]       = "folder.chapters";         // folder ../data/story/chapters
-inline constexpr const char g_pszFolderEvents[]         = "folder.events";           // folder ../data/events
-inline constexpr const char g_pszFolderFloors[]         = "folder.floors";           // folder ../data/story/floors
-inline constexpr const char g_pszFolderNpcs[]           = "folder.npcs";             // folder ../data/npcs
-inline constexpr const char g_pszFolderStages[]         = "folder.stages";           // folder ../data/stages
-inline constexpr const char g_pszFxBattle[]             = "fx.battle";               // particle fx/battle.particle
-inline constexpr const char g_pszFxTownWork[]           = "fx.town_work";            // particle fx/town_work.particle
-inline constexpr const char g_pszMusicBattleCave[]      = "music.battle_cave";       // file music/battle_cave.ogg
-inline constexpr const char g_pszMusicBattleCrypt[]     = "music.battle_crypt";      // file music/battle_crypt.ogg
-inline constexpr const char g_pszMusicBattleCrystal[]   = "music.battle_crystal";    // file music/battle_crystal.ogg
-inline constexpr const char g_pszMusicBattleDesert[]    = "music.battle_desert";     // file music/battle_desert.ogg
-inline constexpr const char g_pszMusicBattleIce[]       = "music.battle_ice";        // file music/battle_ice.ogg
-inline constexpr const char g_pszMusicBattleLose[]      = "music.battle_lose";       // file music/battle_lose.ogg
-inline constexpr const char g_pszMusicBattleNormal[]    = "music.battle_normal";     // file music/battle_normal.ogg
-inline constexpr const char g_pszMusicBattleShadow[]    = "music.battle_shadow";     // file music/battle_shadow.ogg
-inline constexpr const char g_pszMusicBattleVillage[]   = "music.battle_village";    // file music/battle_village.ogg
-inline constexpr const char g_pszMusicBattleWin[]       = "music.battle_win";        // file music/battle_win.ogg
-inline constexpr const char g_pszMusicBossChapter[]     = "music.boss_chapter";      // file music/boss_chapter.ogg
-inline constexpr const char g_pszMusicBossChapterLow[]  = "music.boss_chapter_low";  // file music/boss_chapter_low.ogg
-inline constexpr const char g_pszMusicBossFinal[]       = "music.boss_final";        // file music/boss_final.ogg
-inline constexpr const char g_pszMusicBossFinalLow[]    = "music.boss_final_low";    // file music/boss_final_low.ogg
-inline constexpr const char g_pszMusicBossHollow[]      = "music.boss_hollow";       // file music/boss_hollow.ogg
-inline constexpr const char g_pszMusicBossHollowLow[]   = "music.boss_hollow_low";   // file music/boss_hollow_low.ogg
-inline constexpr const char g_pszMusicBossMini[]        = "music.boss_mini";         // file music/boss_mini.ogg
-inline constexpr const char g_pszMusicBossStage[]       = "music.boss_stage";        // file music/boss_stage.ogg
-inline constexpr const char g_pszMusicForestBattle[]    = "music.forest_battle";     // file music/forest_battle.ogg
-inline constexpr const char g_pszMusicStageWalk[]       = "music.stage_walk";        // file music/stage_walk.ogg
-inline constexpr const char g_pszSfxBattleBlock[]       = "sfx.battle_block";        // file sfx/battle_block.ogg
-inline constexpr const char g_pszSfxBattleBreak[]       = "sfx.battle_break";        // file sfx/battle_break.ogg
-inline constexpr const char g_pszSfxBattleGreat[]       = "sfx.battle_great";        // file sfx/battle_great.ogg
-inline constexpr const char g_pszSfxBattleHit[]         = "sfx.battle_hit";          // file sfx/battle_hit.ogg
-inline constexpr const char g_pszSfxBattleMiss[]        = "sfx.battle_miss";         // file sfx/battle_miss.ogg
-inline constexpr const char g_pszSfxBattleParry[]       = "sfx.battle_parry";        // file sfx/battle_parry.ogg
-inline constexpr const char g_pszSfxBattlePerfect[]     = "sfx.battle_perfect";      // file sfx/battle_perfect.ogg
-inline constexpr const char g_pszSfxBattlePhase[]       = "sfx.battle_phase";        // file sfx/battle_phase.ogg
-inline constexpr const char g_pszSfxBattleUltimate[]    = "sfx.battle_ultimate";     // file sfx/battle_ultimate.ogg
-inline constexpr const char g_pszSfxBattleWin[]         = "sfx.battle_win";          // file sfx/battle_win.ogg
-inline constexpr const char g_pszSfxBossIntro[]         = "sfx.boss_intro";          // file sfx/boss_intro.ogg
-inline constexpr const char g_pszSfxBowCharge[]         = "sfx.bow_charge";          // file sfx/bow_charge.ogg
-inline constexpr const char g_pszSfxCloseUi[]           = "sfx.close_ui";            // file sfx/close_ui.ogg
-inline constexpr const char g_pszSfxComboReady[]        = "sfx.combo_ready";         // file sfx/combo_ready.ogg
-inline constexpr const char g_pszSfxConfirmClick[]      = "sfx.confirm_click";       // file sfx/confirm_click.ogg
-inline constexpr const char g_pszSfxCryBeast1[]         = "sfx.cry_beast_1";         // file sfx/cry_beast_1.ogg
-inline constexpr const char g_pszSfxCryBeast2[]         = "sfx.cry_beast_2";         // file sfx/cry_beast_2.ogg
-inline constexpr const char g_pszSfxCryBug1[]           = "sfx.cry_bug_1";           // file sfx/cry_bug_1.ogg
-inline constexpr const char g_pszSfxCryBug2[]           = "sfx.cry_bug_2";           // file sfx/cry_bug_2.ogg
-inline constexpr const char g_pszSfxCryDemon1[]         = "sfx.cry_demon_1";         // file sfx/cry_demon_1.ogg
-inline constexpr const char g_pszSfxCryDemon2[]         = "sfx.cry_demon_2";         // file sfx/cry_demon_2.ogg
-inline constexpr const char g_pszSfxCryGhost1[]         = "sfx.cry_ghost_1";         // file sfx/cry_ghost_1.ogg
-inline constexpr const char g_pszSfxCryGhost2[]         = "sfx.cry_ghost_2";         // file sfx/cry_ghost_2.ogg
-inline constexpr const char g_pszSfxCryHuman1[]         = "sfx.cry_human_1";         // file sfx/cry_human_1.ogg
-inline constexpr const char g_pszSfxCryHuman2[]         = "sfx.cry_human_2";         // file sfx/cry_human_2.ogg
-inline constexpr const char g_pszSfxCryJelly1[]         = "sfx.cry_jelly_1";         // file sfx/cry_jelly_1.ogg
-inline constexpr const char g_pszSfxCryJelly2[]         = "sfx.cry_jelly_2";         // file sfx/cry_jelly_2.ogg
-inline constexpr const char g_pszSfxCryMachine1[]       = "sfx.cry_machine_1";       // file sfx/cry_machine_1.ogg
-inline constexpr const char g_pszSfxCryMachine2[]       = "sfx.cry_machine_2";       // file sfx/cry_machine_2.ogg
-inline constexpr const char g_pszSfxCrySmall1[]         = "sfx.cry_small_1";         // file sfx/cry_small_1.ogg
-inline constexpr const char g_pszSfxCrySmall2[]         = "sfx.cry_small_2";         // file sfx/cry_small_2.ogg
-inline constexpr const char g_pszSfxCryStone1[]         = "sfx.cry_stone_1";         // file sfx/cry_stone_1.ogg
-inline constexpr const char g_pszSfxCryStone2[]         = "sfx.cry_stone_2";         // file sfx/cry_stone_2.ogg
-inline constexpr const char g_pszSfxDeny[]              = "sfx.deny";                // file sfx/deny.ogg
-inline constexpr const char g_pszSfxDialoguePopup[]     = "sfx.dialogue_popup";      // file sfx/dialogue_popup.ogg
-inline constexpr const char g_pszSfxDieBeast[]          = "sfx.die_beast";           // file sfx/die_beast.ogg
-inline constexpr const char g_pszSfxDieBug[]            = "sfx.die_bug";             // file sfx/die_bug.ogg
-inline constexpr const char g_pszSfxDieDemon[]          = "sfx.die_demon";           // file sfx/die_demon.ogg
-inline constexpr const char g_pszSfxDieGhost[]          = "sfx.die_ghost";           // file sfx/die_ghost.ogg
-inline constexpr const char g_pszSfxDieHuman[]          = "sfx.die_human";           // file sfx/die_human.ogg
-inline constexpr const char g_pszSfxDieJelly[]          = "sfx.die_jelly";           // file sfx/die_jelly.ogg
-inline constexpr const char g_pszSfxDieMachine[]        = "sfx.die_machine";         // file sfx/die_machine.ogg
-inline constexpr const char g_pszSfxDieSmall[]          = "sfx.die_small";           // file sfx/die_small.ogg
-inline constexpr const char g_pszSfxDieStone[]          = "sfx.die_stone";           // file sfx/die_stone.ogg
-inline constexpr const char g_pszSfxEnemyAttack[]       = "sfx.enemy_attack";        // file sfx/enemy_attack.ogg
-inline constexpr const char g_pszSfxExplosion[]         = "sfx.explosion";           // file sfx/explosion.ogg
-inline constexpr const char g_pszSfxGetItem[]           = "sfx.get_item";            // file sfx/get_item.ogg
-inline constexpr const char g_pszSfxHeartbeat[]         = "sfx.heartbeat";           // file sfx/heartbeat.ogg
-inline constexpr const char g_pszSfxHitBone1[]          = "sfx.hit_bone_1";          // file sfx/hit_bone_1.ogg
-inline constexpr const char g_pszSfxHitBone2[]          = "sfx.hit_bone_2";          // file sfx/hit_bone_2.ogg
-inline constexpr const char g_pszSfxHitBone3[]          = "sfx.hit_bone_3";          // file sfx/hit_bone_3.ogg
-inline constexpr const char g_pszSfxHitCrystal1[]       = "sfx.hit_crystal_1";       // file sfx/hit_crystal_1.ogg
-inline constexpr const char g_pszSfxHitCrystal2[]       = "sfx.hit_crystal_2";       // file sfx/hit_crystal_2.ogg
-inline constexpr const char g_pszSfxHitCrystal3[]       = "sfx.hit_crystal_3";       // file sfx/hit_crystal_3.ogg
-inline constexpr const char g_pszSfxHitFlesh1[]         = "sfx.hit_flesh_1";         // file sfx/hit_flesh_1.ogg
-inline constexpr const char g_pszSfxHitFlesh2[]         = "sfx.hit_flesh_2";         // file sfx/hit_flesh_2.ogg
-inline constexpr const char g_pszSfxHitFlesh3[]         = "sfx.hit_flesh_3";         // file sfx/hit_flesh_3.ogg
-inline constexpr const char g_pszSfxHitGhost1[]         = "sfx.hit_ghost_1";         // file sfx/hit_ghost_1.ogg
-inline constexpr const char g_pszSfxHitGhost2[]         = "sfx.hit_ghost_2";         // file sfx/hit_ghost_2.ogg
-inline constexpr const char g_pszSfxHitGhost3[]         = "sfx.hit_ghost_3";         // file sfx/hit_ghost_3.ogg
-inline constexpr const char g_pszSfxHitJelly1[]         = "sfx.hit_jelly_1";         // file sfx/hit_jelly_1.ogg
-inline constexpr const char g_pszSfxHitJelly2[]         = "sfx.hit_jelly_2";         // file sfx/hit_jelly_2.ogg
-inline constexpr const char g_pszSfxHitJelly3[]         = "sfx.hit_jelly_3";         // file sfx/hit_jelly_3.ogg
-inline constexpr const char g_pszSfxHitMetal1[]         = "sfx.hit_metal_1";         // file sfx/hit_metal_1.ogg
-inline constexpr const char g_pszSfxHitMetal2[]         = "sfx.hit_metal_2";         // file sfx/hit_metal_2.ogg
-inline constexpr const char g_pszSfxHitMetal3[]         = "sfx.hit_metal_3";         // file sfx/hit_metal_3.ogg
-inline constexpr const char g_pszSfxHitStone1[]         = "sfx.hit_stone_1";         // file sfx/hit_stone_1.ogg
-inline constexpr const char g_pszSfxHitStone2[]         = "sfx.hit_stone_2";         // file sfx/hit_stone_2.ogg
-inline constexpr const char g_pszSfxHitStone3[]         = "sfx.hit_stone_3";         // file sfx/hit_stone_3.ogg
-inline constexpr const char g_pszSfxHitWood1[]          = "sfx.hit_wood_1";          // file sfx/hit_wood_1.ogg
-inline constexpr const char g_pszSfxHitWood2[]          = "sfx.hit_wood_2";          // file sfx/hit_wood_2.ogg
-inline constexpr const char g_pszSfxHitWood3[]          = "sfx.hit_wood_3";          // file sfx/hit_wood_3.ogg
-inline constexpr const char g_pszSfxMagicCast[]         = "sfx.magic_cast";          // file sfx/magic_cast.ogg
-inline constexpr const char g_pszSfxMagicDarkCast[]     = "sfx.magic_dark_cast";     // file sfx/magic_dark_cast.ogg
-inline constexpr const char g_pszSfxMagicDarkHit[]      = "sfx.magic_dark_hit";      // file sfx/magic_dark_hit.ogg
-inline constexpr const char g_pszSfxMagicLightCast[]    = "sfx.magic_light_cast";    // file sfx/magic_light_cast.ogg
-inline constexpr const char g_pszSfxMagicLightHit[]     = "sfx.magic_light_hit";     // file sfx/magic_light_hit.ogg
-inline constexpr const char g_pszSfxMagicPoisonCast[]   = "sfx.magic_poison_cast";   // file sfx/magic_poison_cast.ogg
-inline constexpr const char g_pszSfxMagicPoisonHit[]    = "sfx.magic_poison_hit";    // file sfx/magic_poison_hit.ogg
-inline constexpr const char g_pszSfxMagicThunderCast[]  = "sfx.magic_thunder_cast";  // file sfx/magic_thunder_cast.ogg
-inline constexpr const char g_pszSfxMagicThunderHit[]   = "sfx.magic_thunder_hit";   // file sfx/magic_thunder_hit.ogg
-inline constexpr const char g_pszSfxMonsterImpact[]     = "sfx.monster_impact";      // file sfx/monster_impact.ogg
-inline constexpr const char g_pszSfxMonsterLaunch[]     = "sfx.monster_launch";      // file sfx/monster_launch.ogg
-inline constexpr const char g_pszSfxMonsterPower[]      = "sfx.monster_power";       // file sfx/monster_power.ogg
-inline constexpr const char g_pszSfxMonsterRoar[]       = "sfx.monster_roar";        // file sfx/monster_roar.ogg
-inline constexpr const char g_pszSfxPlayerAttack[]      = "sfx.player_attack";       // file sfx/player_attack.ogg
-inline constexpr const char g_pszSfxRoarBeast[]         = "sfx.roar_beast";          // file sfx/roar_beast.ogg
-inline constexpr const char g_pszSfxRoarBug[]           = "sfx.roar_bug";            // file sfx/roar_bug.ogg
-inline constexpr const char g_pszSfxRoarDemon[]         = "sfx.roar_demon";          // file sfx/roar_demon.ogg
-inline constexpr const char g_pszSfxRoarGhost[]         = "sfx.roar_ghost";          // file sfx/roar_ghost.ogg
-inline constexpr const char g_pszSfxRoarHuman[]         = "sfx.roar_human";          // file sfx/roar_human.ogg
-inline constexpr const char g_pszSfxRoarJelly[]         = "sfx.roar_jelly";          // file sfx/roar_jelly.ogg
-inline constexpr const char g_pszSfxRoarMachine[]       = "sfx.roar_machine";        // file sfx/roar_machine.ogg
-inline constexpr const char g_pszSfxRoarSmall[]         = "sfx.roar_small";          // file sfx/roar_small.ogg
-inline constexpr const char g_pszSfxRoarStone[]         = "sfx.roar_stone";          // file sfx/roar_stone.ogg
-inline constexpr const char g_pszSfxSwordSlash[]        = "sfx.sword_slash";         // file sfx/sword_slash.ogg
-inline constexpr const char g_pszSfxVoiceArgh[]         = "sfx.voice_argh";          // file sfx/voice_argh.ogg
-inline constexpr const char g_pszSfxVoiceAwMan[]        = "sfx.voice_aw_man";        // file sfx/voice_aw_man.ogg
-inline constexpr const char g_pszSfxVoiceEatThis[]      = "sfx.voice_eat_this";      // file sfx/voice_eat_this.ogg
-inline constexpr const char g_pszSfxVoiceOhShit[]       = "sfx.voice_oh_shit";       // file sfx/voice_oh_shit.ogg
-inline constexpr const char g_pszSfxVoiceSeeMyPower[]   = "sfx.voice_see_my_power";  // file sfx/voice_see_my_power.ogg
-inline constexpr const char g_pszSfxVoiceTakeThat[]     = "sfx.voice_take_that";     // file sfx/voice_take_that.ogg
-inline constexpr const char g_pszSfxVoiceThisEndsNow[]  = "sfx.voice_this_ends_now"; // file sfx/voice_this_ends_now.ogg
-inline constexpr const char g_pszSfxVoiceWhoops[]       = "sfx.voice_whoops";        // file sfx/voice_whoops.ogg
-inline constexpr const char g_pszSfxWalk[]              = "sfx.walk";                // file sfx/walk.ogg
-inline constexpr const char g_pszSfxWandCast[]          = "sfx.wand_cast";           // file sfx/wand_cast.ogg
-inline constexpr const char g_pszSfxWandHint[]          = "sfx.wand_hint";           // file sfx/wand_hint.ogg
-inline constexpr const char g_pszSfxWandVanish[]        = "sfx.wand_vanish";         // file sfx/wand_vanish.ogg
-inline constexpr const char g_pszStylesIndex[]          = "styles.index";            // json styles/styles.json
-inline constexpr const char g_pszUiBattle[]             = "ui.battle";               // file ui/battle.rml
-inline constexpr const char g_pszUiCinema[]             = "ui.cinema";               // file ui/cinema.rml
-inline constexpr const char g_pszUiControls[]           = "ui.controls";             // file ui/controls.rml
-inline constexpr const char g_pszUiDialogs[]            = "ui.dialogs";              // file ui/dialogs.rml
-inline constexpr const char g_pszUiDialogue[]           = "ui.dialogue";             // file ui/dialogue.rml
-inline constexpr const char g_pszUiEnding[]             = "ui.ending";               // file ui/ending.rml
-inline constexpr const char g_pszUiHud[]                = "ui.hud";                  // file ui/hud.rml
-inline constexpr const char g_pszUiMain[]               = "ui.main";                 // file ui/main.rml
-inline constexpr const char g_pszUiMinigame[]           = "ui.minigame";             // file ui/minigame.rml
-inline constexpr const char g_pszUiOverlay[]            = "ui.overlay";              // file ui/overlay.rml
-inline constexpr const char g_pszUiPlayer[]             = "ui.player";               // file ui/player.rml
-inline constexpr const char g_pszUiSaveload[]           = "ui.saveload";             // file ui/saveload.rml
-inline constexpr const char g_pszUiStageSelect[]        = "ui.stage_select";         // file ui/stage_select.rml
-inline constexpr const char g_pszUiStore[]              = "ui.store";                // file ui/store.rml
-inline constexpr const char g_pszUiTitle[]              = "ui.title";                // file ui/title.rml
-inline constexpr const char g_pszUiWork[]               = "ui.work";                 // file ui/work.rml
-inline constexpr const char g_pszWebFiles[]             = "web.files";               // file web_files.json
+inline constexpr const char g_pszAnimDoorOpen[]          = "anim.door_open";          // anim anim/door_open.anim
+inline constexpr const char g_pszAnimMapHint[]           = "anim.map_hint";           // anim anim/map_hint.anim
+inline constexpr const char g_pszAnimMonsterIdle[]       = "anim.monster_idle";       // anim anim/monster_idle.anim
+inline constexpr const char g_pszAnimNpcIdle[]           = "anim.npc_idle";           // anim anim/npc_idle.anim
+inline constexpr const char g_pszAtlasFx[]               = "atlas.fx";                // atlas atlas/fx.atlas
+inline constexpr const char g_pszAtlasGame[]             = "atlas.game";              // atlas atlas/game.atlas
+inline constexpr const char g_pszAtlasWork[]             = "atlas.work";              // atlas atlas/work.atlas
+inline constexpr const char g_pszBalanceAdjustable[]     = "balance.adjustable";      // file ../../docs/gameplay/balance/adjustableParameters.json
+inline constexpr const char g_pszDataActives[]           = "data.actives";            // json ../data/actives.json
+inline constexpr const char g_pszDataActors3d[]          = "data.actors3d";           // json ../data/actors3d.json
+inline constexpr const char g_pszDataAutoplay[]          = "data.autoplay";           // json ../data/autoplay.json
+inline constexpr const char g_pszDataBattle[]            = "data.battle";             // json ../data/battle.json
+inline constexpr const char g_pszDataChests[]            = "data.chests";             // json ../data/chests.json
+inline constexpr const char g_pszDataCircleSymbols[]     = "data.circle_symbols";     // json ../data/circle_symbols.json
+inline constexpr const char g_pszDataDebug[]             = "data.debug";              // json ../data/debug.json
+inline constexpr const char g_pszDataDungeon[]           = "data.dungeon";            // json ../data/dungeon.json
+inline constexpr const char g_pszDataEnemies[]           = "data.enemies";            // json ../data/enemies.json
+inline constexpr const char g_pszDataEventCategories[]   = "data.event_categories";   // json ../data/events/categories.json
+inline constexpr const char g_pszDataEventKinds[]        = "data.event_kinds";        // json ../data/events/kinds.json
+inline constexpr const char g_pszDataFootprints[]        = "data.footprints";         // json ../data/footprints.json
+inline constexpr const char g_pszDataForge[]             = "data.forge";              // json ../data/forge.json
+inline constexpr const char g_pszDataHub[]               = "data.hub";                // json ../data/hub.json
+inline constexpr const char g_pszDataItems[]             = "data.items";              // json ../data/items.json
+inline constexpr const char g_pszDataKeymap[]            = "data.keymap";             // json ../data/keymap.json
+inline constexpr const char g_pszDataLooks[]             = "data.looks";              // json ../data/looks.json
+inline constexpr const char g_pszDataMagic[]             = "data.magic";              // json ../data/magic.json
+inline constexpr const char g_pszDataMinigames[]         = "data.minigames";          // json ../data/minigames.json
+inline constexpr const char g_pszDataMissions[]          = "data.missions";           // json ../data/missions.json
+inline constexpr const char g_pszDataMonsterBehaviors[]  = "data.monster_behaviors";  // json ../data/monster_behaviors.json
+inline constexpr const char g_pszDataMoves[]             = "data.moves";              // json ../data/moves.json
+inline constexpr const char g_pszDataSkills[]            = "data.skills";             // json ../data/skills.json
+inline constexpr const char g_pszDataSpecialMoves[]      = "data.special_moves";      // json ../data/special_moves.json
+inline constexpr const char g_pszDataStage3d[]           = "data.stage3d";            // json ../data/stage3d.json
+inline constexpr const char g_pszDataStats[]             = "data.stats";              // json ../data/stats.json
+inline constexpr const char g_pszDataStore[]             = "data.store";              // json ../data/store.json
+inline constexpr const char g_pszDataStoryCounters[]     = "data.story.counters";     // json ../data/story/counters.json
+inline constexpr const char g_pszDataStoryCycles[]       = "data.story.cycles";       // json ../data/story/cycles.json
+inline constexpr const char g_pszDataStoryEndings[]      = "data.story.endings";      // json ../data/story/endings.json
+inline constexpr const char g_pszDataStoryVars[]         = "data.story.vars";         // json ../data/story/vars.json
+inline constexpr const char g_pszDataText[]              = "data.text";               // json ../data/text.json
+inline constexpr const char g_pszDataTitleSong[]         = "data.title_song";         // json ../data/title_song.json
+inline constexpr const char g_pszDataTowerRun[]          = "data.tower_run";          // json ../data/tower_run.json
+inline constexpr const char g_pszDataTown[]              = "data.town";               // json ../data/town.json
+inline constexpr const char g_pszDataTownBonds[]         = "data.town_bonds";         // json ../data/town_bonds.json
+inline constexpr const char g_pszDataTownPeople[]        = "data.town_people";        // json ../data/town_people.json
+inline constexpr const char g_pszDataTownWork[]          = "data.town_work";          // json ../data/town_work.json
+inline constexpr const char g_pszDataVersion[]           = "data.version";            // json ../data/version.json
+inline constexpr const char g_pszDataWeaponUpgrade[]     = "data.weaponUpgrade";      // json ../data/weapon_upgrade.json
+inline constexpr const char g_pszDataWeaponPlay[]        = "data.weapon_play";        // json ../data/weapon_play.json
+inline constexpr const char g_pszDataWeaponTrial[]       = "data.weapon_trial";       // json ../data/weapon_trial.json
+inline constexpr const char g_pszEnvDefault[]            = "env.default";             // file env/artist_workshop_1k.hdr
+inline constexpr const char g_pszFolderAssets[]          = "folder.assets";           // folder ..
+inline constexpr const char g_pszFolderChapters[]        = "folder.chapters";         // folder ../data/story/chapters
+inline constexpr const char g_pszFolderEvents[]          = "folder.events";           // folder ../data/events
+inline constexpr const char g_pszFolderFloors[]          = "folder.floors";           // folder ../data/story/floors
+inline constexpr const char g_pszFolderNpcs[]            = "folder.npcs";             // folder ../data/npcs
+inline constexpr const char g_pszFolderStages[]          = "folder.stages";           // folder ../data/stages
+inline constexpr const char g_pszFxBattle[]              = "fx.battle";               // particle fx/battle.particle
+inline constexpr const char g_pszFxTownWork[]            = "fx.town_work";            // particle fx/town_work.particle
+inline constexpr const char g_pszMusicBattleCave[]       = "music.battle_cave";       // file music/battle_cave.ogg
+inline constexpr const char g_pszMusicBattleCrypt[]      = "music.battle_crypt";      // file music/battle_crypt.ogg
+inline constexpr const char g_pszMusicBattleCrystal[]    = "music.battle_crystal";    // file music/battle_crystal.ogg
+inline constexpr const char g_pszMusicBattleDesert[]     = "music.battle_desert";     // file music/battle_desert.ogg
+inline constexpr const char g_pszMusicBattleIce[]        = "music.battle_ice";        // file music/battle_ice.ogg
+inline constexpr const char g_pszMusicBattleLose[]       = "music.battle_lose";       // file music/battle_lose.ogg
+inline constexpr const char g_pszMusicBattleNormal[]     = "music.battle_normal";     // file music/battle_normal.ogg
+inline constexpr const char g_pszMusicBattleShadow[]     = "music.battle_shadow";     // file music/battle_shadow.ogg
+inline constexpr const char g_pszMusicBattleVillage[]    = "music.battle_village";    // file music/battle_village.ogg
+inline constexpr const char g_pszMusicBattleWin[]        = "music.battle_win";        // file music/battle_win.ogg
+inline constexpr const char g_pszMusicBattleWin2[]       = "music.battle_win_2";      // file music/battle_win_2.ogg
+inline constexpr const char g_pszMusicBattleWin3[]       = "music.battle_win_3";      // file music/battle_win_3.ogg
+inline constexpr const char g_pszMusicBattleWin4[]       = "music.battle_win_4";      // file music/battle_win_4.ogg
+inline constexpr const char g_pszMusicBossChapter[]      = "music.boss_chapter";      // file music/boss_chapter.ogg
+inline constexpr const char g_pszMusicBossChapterLow[]   = "music.boss_chapter_low";  // file music/boss_chapter_low.ogg
+inline constexpr const char g_pszMusicBossFinal[]        = "music.boss_final";        // file music/boss_final.ogg
+inline constexpr const char g_pszMusicBossFinalLow[]     = "music.boss_final_low";    // file music/boss_final_low.ogg
+inline constexpr const char g_pszMusicBossHollow[]       = "music.boss_hollow";       // file music/boss_hollow.ogg
+inline constexpr const char g_pszMusicBossHollowLow[]    = "music.boss_hollow_low";   // file music/boss_hollow_low.ogg
+inline constexpr const char g_pszMusicBossMini[]         = "music.boss_mini";         // file music/boss_mini.ogg
+inline constexpr const char g_pszMusicBossStage[]        = "music.boss_stage";        // file music/boss_stage.ogg
+inline constexpr const char g_pszMusicForestBattle[]     = "music.forest_battle";     // file music/forest_battle.ogg
+inline constexpr const char g_pszMusicStageWalk[]        = "music.stage_walk";        // file music/stage_walk.ogg
+inline constexpr const char g_pszMusicThemeSong[]        = "music.theme_song";        // file music/theme_song.ogg
+inline constexpr const char g_pszSfxBattleBlock[]        = "sfx.battle_block";        // file sfx/battle_block.ogg
+inline constexpr const char g_pszSfxBattleBreak[]        = "sfx.battle_break";        // file sfx/battle_break.ogg
+inline constexpr const char g_pszSfxBattleGreat[]        = "sfx.battle_great";        // file sfx/battle_great.ogg
+inline constexpr const char g_pszSfxBattleHit[]          = "sfx.battle_hit";          // file sfx/battle_hit.ogg
+inline constexpr const char g_pszSfxBattleMiss[]         = "sfx.battle_miss";         // file sfx/battle_miss.ogg
+inline constexpr const char g_pszSfxBattleParry[]        = "sfx.battle_parry";        // file sfx/battle_parry.ogg
+inline constexpr const char g_pszSfxBattlePerfect[]      = "sfx.battle_perfect";      // file sfx/battle_perfect.ogg
+inline constexpr const char g_pszSfxBattlePhase[]        = "sfx.battle_phase";        // file sfx/battle_phase.ogg
+inline constexpr const char g_pszSfxBattleUltimate[]     = "sfx.battle_ultimate";     // file sfx/battle_ultimate.ogg
+inline constexpr const char g_pszSfxBattleWin[]          = "sfx.battle_win";          // file sfx/battle_win.ogg
+inline constexpr const char g_pszSfxBossIntro[]          = "sfx.boss_intro";          // file sfx/boss_intro.ogg
+inline constexpr const char g_pszSfxBowCharge[]          = "sfx.bow_charge";          // file sfx/bow_charge.ogg
+inline constexpr const char g_pszSfxCloseUi[]            = "sfx.close_ui";            // file sfx/close_ui.ogg
+inline constexpr const char g_pszSfxComboReady[]         = "sfx.combo_ready";         // file sfx/combo_ready.ogg
+inline constexpr const char g_pszSfxConfirmClick[]       = "sfx.confirm_click";       // file sfx/confirm_click.ogg
+inline constexpr const char g_pszSfxCryBeast1[]          = "sfx.cry_beast_1";         // file sfx/cry_beast_1.ogg
+inline constexpr const char g_pszSfxCryBeast2[]          = "sfx.cry_beast_2";         // file sfx/cry_beast_2.ogg
+inline constexpr const char g_pszSfxCryBug1[]            = "sfx.cry_bug_1";           // file sfx/cry_bug_1.ogg
+inline constexpr const char g_pszSfxCryBug2[]            = "sfx.cry_bug_2";           // file sfx/cry_bug_2.ogg
+inline constexpr const char g_pszSfxCryDemon1[]          = "sfx.cry_demon_1";         // file sfx/cry_demon_1.ogg
+inline constexpr const char g_pszSfxCryDemon2[]          = "sfx.cry_demon_2";         // file sfx/cry_demon_2.ogg
+inline constexpr const char g_pszSfxCryGhost1[]          = "sfx.cry_ghost_1";         // file sfx/cry_ghost_1.ogg
+inline constexpr const char g_pszSfxCryGhost2[]          = "sfx.cry_ghost_2";         // file sfx/cry_ghost_2.ogg
+inline constexpr const char g_pszSfxCryHuman1[]          = "sfx.cry_human_1";         // file sfx/cry_human_1.ogg
+inline constexpr const char g_pszSfxCryHuman2[]          = "sfx.cry_human_2";         // file sfx/cry_human_2.ogg
+inline constexpr const char g_pszSfxCryJelly1[]          = "sfx.cry_jelly_1";         // file sfx/cry_jelly_1.ogg
+inline constexpr const char g_pszSfxCryJelly2[]          = "sfx.cry_jelly_2";         // file sfx/cry_jelly_2.ogg
+inline constexpr const char g_pszSfxCryMachine1[]        = "sfx.cry_machine_1";       // file sfx/cry_machine_1.ogg
+inline constexpr const char g_pszSfxCryMachine2[]        = "sfx.cry_machine_2";       // file sfx/cry_machine_2.ogg
+inline constexpr const char g_pszSfxCrySmall1[]          = "sfx.cry_small_1";         // file sfx/cry_small_1.ogg
+inline constexpr const char g_pszSfxCrySmall2[]          = "sfx.cry_small_2";         // file sfx/cry_small_2.ogg
+inline constexpr const char g_pszSfxCryStone1[]          = "sfx.cry_stone_1";         // file sfx/cry_stone_1.ogg
+inline constexpr const char g_pszSfxCryStone2[]          = "sfx.cry_stone_2";         // file sfx/cry_stone_2.ogg
+inline constexpr const char g_pszSfxDeny[]               = "sfx.deny";                // file sfx/deny.ogg
+inline constexpr const char g_pszSfxDialoguePopup[]      = "sfx.dialogue_popup";      // file sfx/dialogue_popup.ogg
+inline constexpr const char g_pszSfxDieBeast[]           = "sfx.die_beast";           // file sfx/die_beast.ogg
+inline constexpr const char g_pszSfxDieBug[]             = "sfx.die_bug";             // file sfx/die_bug.ogg
+inline constexpr const char g_pszSfxDieDemon[]           = "sfx.die_demon";           // file sfx/die_demon.ogg
+inline constexpr const char g_pszSfxDieGhost[]           = "sfx.die_ghost";           // file sfx/die_ghost.ogg
+inline constexpr const char g_pszSfxDieHuman[]           = "sfx.die_human";           // file sfx/die_human.ogg
+inline constexpr const char g_pszSfxDieJelly[]           = "sfx.die_jelly";           // file sfx/die_jelly.ogg
+inline constexpr const char g_pszSfxDieMachine[]         = "sfx.die_machine";         // file sfx/die_machine.ogg
+inline constexpr const char g_pszSfxDieSmall[]           = "sfx.die_small";           // file sfx/die_small.ogg
+inline constexpr const char g_pszSfxDieStone[]           = "sfx.die_stone";           // file sfx/die_stone.ogg
+inline constexpr const char g_pszSfxEnemyAttack[]        = "sfx.enemy_attack";        // file sfx/enemy_attack.ogg
+inline constexpr const char g_pszSfxExplosion[]          = "sfx.explosion";           // file sfx/explosion.ogg
+inline constexpr const char g_pszSfxGetItem[]            = "sfx.get_item";            // file sfx/get_item.ogg
+inline constexpr const char g_pszSfxHeartbeat[]          = "sfx.heartbeat";           // file sfx/heartbeat.ogg
+inline constexpr const char g_pszSfxHitBone1[]           = "sfx.hit_bone_1";          // file sfx/hit_bone_1.ogg
+inline constexpr const char g_pszSfxHitBone2[]           = "sfx.hit_bone_2";          // file sfx/hit_bone_2.ogg
+inline constexpr const char g_pszSfxHitBone3[]           = "sfx.hit_bone_3";          // file sfx/hit_bone_3.ogg
+inline constexpr const char g_pszSfxHitCrystal1[]        = "sfx.hit_crystal_1";       // file sfx/hit_crystal_1.ogg
+inline constexpr const char g_pszSfxHitCrystal2[]        = "sfx.hit_crystal_2";       // file sfx/hit_crystal_2.ogg
+inline constexpr const char g_pszSfxHitCrystal3[]        = "sfx.hit_crystal_3";       // file sfx/hit_crystal_3.ogg
+inline constexpr const char g_pszSfxHitFlesh1[]          = "sfx.hit_flesh_1";         // file sfx/hit_flesh_1.ogg
+inline constexpr const char g_pszSfxHitFlesh2[]          = "sfx.hit_flesh_2";         // file sfx/hit_flesh_2.ogg
+inline constexpr const char g_pszSfxHitFlesh3[]          = "sfx.hit_flesh_3";         // file sfx/hit_flesh_3.ogg
+inline constexpr const char g_pszSfxHitGhost1[]          = "sfx.hit_ghost_1";         // file sfx/hit_ghost_1.ogg
+inline constexpr const char g_pszSfxHitGhost2[]          = "sfx.hit_ghost_2";         // file sfx/hit_ghost_2.ogg
+inline constexpr const char g_pszSfxHitGhost3[]          = "sfx.hit_ghost_3";         // file sfx/hit_ghost_3.ogg
+inline constexpr const char g_pszSfxHitJelly1[]          = "sfx.hit_jelly_1";         // file sfx/hit_jelly_1.ogg
+inline constexpr const char g_pszSfxHitJelly2[]          = "sfx.hit_jelly_2";         // file sfx/hit_jelly_2.ogg
+inline constexpr const char g_pszSfxHitJelly3[]          = "sfx.hit_jelly_3";         // file sfx/hit_jelly_3.ogg
+inline constexpr const char g_pszSfxHitMetal1[]          = "sfx.hit_metal_1";         // file sfx/hit_metal_1.ogg
+inline constexpr const char g_pszSfxHitMetal2[]          = "sfx.hit_metal_2";         // file sfx/hit_metal_2.ogg
+inline constexpr const char g_pszSfxHitMetal3[]          = "sfx.hit_metal_3";         // file sfx/hit_metal_3.ogg
+inline constexpr const char g_pszSfxHitStone1[]          = "sfx.hit_stone_1";         // file sfx/hit_stone_1.ogg
+inline constexpr const char g_pszSfxHitStone2[]          = "sfx.hit_stone_2";         // file sfx/hit_stone_2.ogg
+inline constexpr const char g_pszSfxHitStone3[]          = "sfx.hit_stone_3";         // file sfx/hit_stone_3.ogg
+inline constexpr const char g_pszSfxHitWood1[]           = "sfx.hit_wood_1";          // file sfx/hit_wood_1.ogg
+inline constexpr const char g_pszSfxHitWood2[]           = "sfx.hit_wood_2";          // file sfx/hit_wood_2.ogg
+inline constexpr const char g_pszSfxHitWood3[]           = "sfx.hit_wood_3";          // file sfx/hit_wood_3.ogg
+inline constexpr const char g_pszSfxMagicCast[]          = "sfx.magic_cast";          // file sfx/magic_cast.ogg
+inline constexpr const char g_pszSfxMagicDarkCast[]      = "sfx.magic_dark_cast";     // file sfx/magic_dark_cast.ogg
+inline constexpr const char g_pszSfxMagicDarkHit[]       = "sfx.magic_dark_hit";      // file sfx/magic_dark_hit.ogg
+inline constexpr const char g_pszSfxMagicLightCast[]     = "sfx.magic_light_cast";    // file sfx/magic_light_cast.ogg
+inline constexpr const char g_pszSfxMagicLightHit[]      = "sfx.magic_light_hit";     // file sfx/magic_light_hit.ogg
+inline constexpr const char g_pszSfxMagicPoisonCast[]    = "sfx.magic_poison_cast";   // file sfx/magic_poison_cast.ogg
+inline constexpr const char g_pszSfxMagicPoisonHit[]     = "sfx.magic_poison_hit";    // file sfx/magic_poison_hit.ogg
+inline constexpr const char g_pszSfxMagicThunderCast[]   = "sfx.magic_thunder_cast";  // file sfx/magic_thunder_cast.ogg
+inline constexpr const char g_pszSfxMagicThunderHit[]    = "sfx.magic_thunder_hit";   // file sfx/magic_thunder_hit.ogg
+inline constexpr const char g_pszSfxMonsterImpact[]      = "sfx.monster_impact";      // file sfx/monster_impact.ogg
+inline constexpr const char g_pszSfxMonsterLaunch[]      = "sfx.monster_launch";      // file sfx/monster_launch.ogg
+inline constexpr const char g_pszSfxMonsterPower[]       = "sfx.monster_power";       // file sfx/monster_power.ogg
+inline constexpr const char g_pszSfxMonsterRoar[]        = "sfx.monster_roar";        // file sfx/monster_roar.ogg
+inline constexpr const char g_pszSfxPlayerAttack[]       = "sfx.player_attack";       // file sfx/player_attack.ogg
+inline constexpr const char g_pszSfxRoarBeast[]          = "sfx.roar_beast";          // file sfx/roar_beast.ogg
+inline constexpr const char g_pszSfxRoarBug[]            = "sfx.roar_bug";            // file sfx/roar_bug.ogg
+inline constexpr const char g_pszSfxRoarDemon[]          = "sfx.roar_demon";          // file sfx/roar_demon.ogg
+inline constexpr const char g_pszSfxRoarGhost[]          = "sfx.roar_ghost";          // file sfx/roar_ghost.ogg
+inline constexpr const char g_pszSfxRoarHuman[]          = "sfx.roar_human";          // file sfx/roar_human.ogg
+inline constexpr const char g_pszSfxRoarJelly[]          = "sfx.roar_jelly";          // file sfx/roar_jelly.ogg
+inline constexpr const char g_pszSfxRoarMachine[]        = "sfx.roar_machine";        // file sfx/roar_machine.ogg
+inline constexpr const char g_pszSfxRoarSmall[]          = "sfx.roar_small";          // file sfx/roar_small.ogg
+inline constexpr const char g_pszSfxRoarStone[]          = "sfx.roar_stone";          // file sfx/roar_stone.ogg
+inline constexpr const char g_pszSfxShoutAzureHexagram[] = "sfx.shout_azure_hexagram"; // file sfx/shout_azure_hexagram.ogg
+inline constexpr const char g_pszSfxShoutBow1[]          = "sfx.shout_bow_1";         // file sfx/shout_bow_1.ogg
+inline constexpr const char g_pszSfxShoutBow2[]          = "sfx.shout_bow_2";         // file sfx/shout_bow_2.ogg
+inline constexpr const char g_pszSfxShoutBow3[]          = "sfx.shout_bow_3";         // file sfx/shout_bow_3.ogg
+inline constexpr const char g_pszSfxShoutBow4[]          = "sfx.shout_bow_4";         // file sfx/shout_bow_4.ogg
+inline constexpr const char g_pszSfxShoutBow5[]          = "sfx.shout_bow_5";         // file sfx/shout_bow_5.ogg
+inline constexpr const char g_pszSfxShoutCycloneVolley[] = "sfx.shout_cyclone_volley"; // file sfx/shout_cyclone_volley.ogg
+inline constexpr const char g_pszSfxShoutEarthSplitter[] = "sfx.shout_earth_splitter"; // file sfx/shout_earth_splitter.ogg
+inline constexpr const char g_pszSfxShoutFalconRain[]    = "sfx.shout_falcon_rain";   // file sfx/shout_falcon_rain.ogg
+inline constexpr const char g_pszSfxShoutHeavy1[]        = "sfx.shout_heavy_1";       // file sfx/shout_heavy_1.ogg
+inline constexpr const char g_pszSfxShoutHeavy2[]        = "sfx.shout_heavy_2";       // file sfx/shout_heavy_2.ogg
+inline constexpr const char g_pszSfxShoutHeavy3[]        = "sfx.shout_heavy_3";       // file sfx/shout_heavy_3.ogg
+inline constexpr const char g_pszSfxShoutHeavy4[]        = "sfx.shout_heavy_4";       // file sfx/shout_heavy_4.ogg
+inline constexpr const char g_pszSfxShoutMagic1[]        = "sfx.shout_magic_1";       // file sfx/shout_magic_1.ogg
+inline constexpr const char g_pszSfxShoutMagic2[]        = "sfx.shout_magic_2";       // file sfx/shout_magic_2.ogg
+inline constexpr const char g_pszSfxShoutMagic3[]        = "sfx.shout_magic_3";       // file sfx/shout_magic_3.ogg
+inline constexpr const char g_pszSfxShoutMagic4[]        = "sfx.shout_magic_4";       // file sfx/shout_magic_4.ogg
+inline constexpr const char g_pszSfxShoutMoonRing[]      = "sfx.shout_moon_ring";     // file sfx/shout_moon_ring.ogg
+inline constexpr const char g_pszSfxShoutSigilChain[]    = "sfx.shout_sigil_chain";   // file sfx/shout_sigil_chain.ogg
+inline constexpr const char g_pszSfxShoutStarPiercer[]   = "sfx.shout_star_piercer";  // file sfx/shout_star_piercer.ogg
+inline constexpr const char g_pszSfxShoutStarSeal[]      = "sfx.shout_star_seal";     // file sfx/shout_star_seal.ogg
+inline constexpr const char g_pszSfxShoutSword1[]        = "sfx.shout_sword_1";       // file sfx/shout_sword_1.ogg
+inline constexpr const char g_pszSfxShoutSword2[]        = "sfx.shout_sword_2";       // file sfx/shout_sword_2.ogg
+inline constexpr const char g_pszSfxShoutSword3[]        = "sfx.shout_sword_3";       // file sfx/shout_sword_3.ogg
+inline constexpr const char g_pszSfxShoutSword4[]        = "sfx.shout_sword_4";       // file sfx/shout_sword_4.ogg
+inline constexpr const char g_pszSfxShoutSword5[]        = "sfx.shout_sword_5";       // file sfx/shout_sword_5.ogg
+inline constexpr const char g_pszSfxShoutTaichiSpin[]    = "sfx.shout_taichi_spin";   // file sfx/shout_taichi_spin.ogg
+inline constexpr const char g_pszSfxShoutThunderCall[]   = "sfx.shout_thunder_call";  // file sfx/shout_thunder_call.ogg
+inline constexpr const char g_pszSfxShoutTigerWind[]     = "sfx.shout_tiger_wind";    // file sfx/shout_tiger_wind.ogg
+inline constexpr const char g_pszSfxSwordSlash[]         = "sfx.sword_slash";         // file sfx/sword_slash.ogg
+inline constexpr const char g_pszSfxUltAzureHexagram[]   = "sfx.ult_azure_hexagram";  // file sfx/ult_azure_hexagram.ogg
+inline constexpr const char g_pszSfxUltCycloneVolley[]   = "sfx.ult_cyclone_volley";  // file sfx/ult_cyclone_volley.ogg
+inline constexpr const char g_pszSfxUltEarthSplitter[]   = "sfx.ult_earth_splitter";  // file sfx/ult_earth_splitter.ogg
+inline constexpr const char g_pszSfxUltFalconRain[]      = "sfx.ult_falcon_rain";     // file sfx/ult_falcon_rain.ogg
+inline constexpr const char g_pszSfxUltMoonRing[]        = "sfx.ult_moon_ring";       // file sfx/ult_moon_ring.ogg
+inline constexpr const char g_pszSfxUltSigilChain[]      = "sfx.ult_sigil_chain";     // file sfx/ult_sigil_chain.ogg
+inline constexpr const char g_pszSfxUltStarPiercer[]     = "sfx.ult_star_piercer";    // file sfx/ult_star_piercer.ogg
+inline constexpr const char g_pszSfxUltStarSeal[]        = "sfx.ult_star_seal";       // file sfx/ult_star_seal.ogg
+inline constexpr const char g_pszSfxUltTaichiSpin[]      = "sfx.ult_taichi_spin";     // file sfx/ult_taichi_spin.ogg
+inline constexpr const char g_pszSfxUltThunderCall[]     = "sfx.ult_thunder_call";    // file sfx/ult_thunder_call.ogg
+inline constexpr const char g_pszSfxUltTigerWind[]       = "sfx.ult_tiger_wind";      // file sfx/ult_tiger_wind.ogg
+inline constexpr const char g_pszSfxVoiceArgh[]          = "sfx.voice_argh";          // file sfx/voice_argh.ogg
+inline constexpr const char g_pszSfxVoiceAwMan[]         = "sfx.voice_aw_man";        // file sfx/voice_aw_man.ogg
+inline constexpr const char g_pszSfxVoiceEatThis[]       = "sfx.voice_eat_this";      // file sfx/voice_eat_this.ogg
+inline constexpr const char g_pszSfxVoiceOhShit[]        = "sfx.voice_oh_shit";       // file sfx/voice_oh_shit.ogg
+inline constexpr const char g_pszSfxVoiceSeeMyPower[]    = "sfx.voice_see_my_power";  // file sfx/voice_see_my_power.ogg
+inline constexpr const char g_pszSfxVoiceTakeThat[]      = "sfx.voice_take_that";     // file sfx/voice_take_that.ogg
+inline constexpr const char g_pszSfxVoiceThisEndsNow[]   = "sfx.voice_this_ends_now"; // file sfx/voice_this_ends_now.ogg
+inline constexpr const char g_pszSfxVoiceWhoops[]        = "sfx.voice_whoops";        // file sfx/voice_whoops.ogg
+inline constexpr const char g_pszSfxWalk[]               = "sfx.walk";                // file sfx/walk.ogg
+inline constexpr const char g_pszSfxWandCast[]           = "sfx.wand_cast";           // file sfx/wand_cast.ogg
+inline constexpr const char g_pszSfxWandHint[]           = "sfx.wand_hint";           // file sfx/wand_hint.ogg
+inline constexpr const char g_pszSfxWandVanish[]         = "sfx.wand_vanish";         // file sfx/wand_vanish.ogg
+inline constexpr const char g_pszStylesIndex[]           = "styles.index";            // json styles/styles.json
+inline constexpr const char g_pszUiBattle[]              = "ui.battle";               // file ui/battle.rml
+inline constexpr const char g_pszUiCinema[]              = "ui.cinema";               // file ui/cinema.rml
+inline constexpr const char g_pszUiControls[]            = "ui.controls";             // file ui/controls.rml
+inline constexpr const char g_pszUiDialogs[]             = "ui.dialogs";              // file ui/dialogs.rml
+inline constexpr const char g_pszUiDialogue[]            = "ui.dialogue";             // file ui/dialogue.rml
+inline constexpr const char g_pszUiEnding[]              = "ui.ending";               // file ui/ending.rml
+inline constexpr const char g_pszUiHud[]                 = "ui.hud";                  // file ui/hud.rml
+inline constexpr const char g_pszUiMain[]                = "ui.main";                 // file ui/main.rml
+inline constexpr const char g_pszUiMinigame[]            = "ui.minigame";             // file ui/minigame.rml
+inline constexpr const char g_pszUiOverlay[]             = "ui.overlay";              // file ui/overlay.rml
+inline constexpr const char g_pszUiPlayer[]              = "ui.player";               // file ui/player.rml
+inline constexpr const char g_pszUiSaveload[]            = "ui.saveload";             // file ui/saveload.rml
+inline constexpr const char g_pszUiStageSelect[]         = "ui.stage_select";         // file ui/stage_select.rml
+inline constexpr const char g_pszUiStore[]               = "ui.store";                // file ui/store.rml
+inline constexpr const char g_pszUiTitle[]               = "ui.title";                // file ui/title.rml
+inline constexpr const char g_pszUiWork[]                = "ui.work";                 // file ui/work.rml
+inline constexpr const char g_pszWebFiles[]              = "web.files";               // file web_files.json
 // every key, for the test that keeps this file and the manifest the same
 inline constexpr const char* g_arrAll[] = {
     g_pszAnimDoorOpen,
@@ -255,6 +300,7 @@ inline constexpr const char* g_arrAll[] = {
     g_pszDataStoryEndings,
     g_pszDataStoryVars,
     g_pszDataText,
+    g_pszDataTitleSong,
     g_pszDataTowerRun,
     g_pszDataTown,
     g_pszDataTownBonds,
@@ -283,6 +329,9 @@ inline constexpr const char* g_arrAll[] = {
     g_pszMusicBattleShadow,
     g_pszMusicBattleVillage,
     g_pszMusicBattleWin,
+    g_pszMusicBattleWin2,
+    g_pszMusicBattleWin3,
+    g_pszMusicBattleWin4,
     g_pszMusicBossChapter,
     g_pszMusicBossChapterLow,
     g_pszMusicBossFinal,
@@ -293,6 +342,7 @@ inline constexpr const char* g_arrAll[] = {
     g_pszMusicBossStage,
     g_pszMusicForestBattle,
     g_pszMusicStageWalk,
+    g_pszMusicThemeSong,
     g_pszSfxBattleBlock,
     g_pszSfxBattleBreak,
     g_pszSfxBattleGreat,
@@ -388,7 +438,47 @@ inline constexpr const char* g_arrAll[] = {
     g_pszSfxRoarMachine,
     g_pszSfxRoarSmall,
     g_pszSfxRoarStone,
+    g_pszSfxShoutAzureHexagram,
+    g_pszSfxShoutBow1,
+    g_pszSfxShoutBow2,
+    g_pszSfxShoutBow3,
+    g_pszSfxShoutBow4,
+    g_pszSfxShoutBow5,
+    g_pszSfxShoutCycloneVolley,
+    g_pszSfxShoutEarthSplitter,
+    g_pszSfxShoutFalconRain,
+    g_pszSfxShoutHeavy1,
+    g_pszSfxShoutHeavy2,
+    g_pszSfxShoutHeavy3,
+    g_pszSfxShoutHeavy4,
+    g_pszSfxShoutMagic1,
+    g_pszSfxShoutMagic2,
+    g_pszSfxShoutMagic3,
+    g_pszSfxShoutMagic4,
+    g_pszSfxShoutMoonRing,
+    g_pszSfxShoutSigilChain,
+    g_pszSfxShoutStarPiercer,
+    g_pszSfxShoutStarSeal,
+    g_pszSfxShoutSword1,
+    g_pszSfxShoutSword2,
+    g_pszSfxShoutSword3,
+    g_pszSfxShoutSword4,
+    g_pszSfxShoutSword5,
+    g_pszSfxShoutTaichiSpin,
+    g_pszSfxShoutThunderCall,
+    g_pszSfxShoutTigerWind,
     g_pszSfxSwordSlash,
+    g_pszSfxUltAzureHexagram,
+    g_pszSfxUltCycloneVolley,
+    g_pszSfxUltEarthSplitter,
+    g_pszSfxUltFalconRain,
+    g_pszSfxUltMoonRing,
+    g_pszSfxUltSigilChain,
+    g_pszSfxUltStarPiercer,
+    g_pszSfxUltStarSeal,
+    g_pszSfxUltTaichiSpin,
+    g_pszSfxUltThunderCall,
+    g_pszSfxUltTigerWind,
     g_pszSfxVoiceArgh,
     g_pszSfxVoiceAwMan,
     g_pszSfxVoiceEatThis,

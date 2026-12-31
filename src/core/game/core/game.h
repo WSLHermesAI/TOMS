@@ -167,8 +167,11 @@ public:
     bool f_WorkOn() const;                              // the town's board or a job: the keys and the finger are its own (docs/gameplay/50)
     toms::cTownWork& f_Work();
     bool f_WorkPointer(int l_iPhase, float l_fX, float l_fY);
+    void f_SetUpSong();
+    float f_SongNight() const;   // the title's song: how far the sea behind it is from day to night, 0..1 (docs/gameplay/52)
     void f_SetUpWork();
     void f_StepWork(int l_iDtMs);
+    void f_StepTownNews(int l_iDtMs);                   // the houses that can be built now: a dialog in the town (docs/gameplay/53)
     void f_StepBonds(int l_iDtMs);                      // the villagers' affinity: a step's scene, then its reward (docs/gameplay/51)
     void f_GiveBond();
     void f_SetSceneSpot(const nlohmann::json& l_jScene);
@@ -600,6 +603,7 @@ private:
     void f_WireMissionEvents();   // subscribes mission-progress handlers to the global EventBus once
     // This Game's handlers on the global EventBus: destroyed with the Game, which removes them (event_bus.h).
     std::vector<toms::cSubscription> m_vBusSubs;
+    toms::cSubscription m_oOnHeroFaces;  // cFloorRules' sHeroFaces: the way he looks (walk_state.h)
     toms::cSubscription m_oOnHeroStep;   // the mover's sHeroStepAsked on m_oBus (f_SetUpMover)
     // Milestone 9: stairs confirm-before-transition (m_oTravel). requestStageTransition() is what movePlayer() calls
     // instead of loadStage() directly when the player steps onto 'U'/'D'.
@@ -621,6 +625,8 @@ private:
     void f_CinemaAhead();
     void f_SceneFight(const nlohmann::json& l_jMonsters, const std::string& l_strPlace);
     void f_StepCinema(int l_iDtMs);
+    void f_FinishSceneEvent();   // the scene of an event was seen: the event itself
+    void f_StepEndingScene();
     bool f_FightShown() const;
     bool f_SceneFightLeft() const;            // a scene's fight is over, the scene not on again yet
     bool f_ScenarioCinematic(const nlohmann::json& l_jC, std::string& l_strError);

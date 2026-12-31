@@ -16,7 +16,7 @@ void cTitleScreen::f_Open() {
     f_CloseLanguageConfirm();
     f_CloseStyleConfirm();
     f_CloseQualityConfirm();
-    m_bAskFirst = false;
+    m_bAskFirst = m_bConfirmSong = false;
 }
 
 void cTitleScreen::f_SetPage(eTitlePage l_eP) {
@@ -108,9 +108,10 @@ eTitleAction cTitleScreen::f_MoveVertical(int l_iDelta) {
     if (m_bConfirmLanguage) { m_bConfirmLangYes = !m_bConfirmLangYes; return eTitleAction::None; }
     if (m_bConfirmStyle) { m_bConfirmStyleYes = !m_bConfirmStyleYes; return eTitleAction::None; }
     if (m_bConfirmQuality) { m_bConfirmQualityYes = !m_bConfirmQualityYes; return eTitleAction::None; }
+    if (m_bConfirmSong) { m_bConfirmSongYes = !m_bConfirmSongYes; return eTitleAction::None; }
     switch (m_ePage) {
         case eTitlePage::Menu: {
-            int l_iN = m_iMenuItemCount;
+            int l_iN = f_MenuItemCount();
             m_iMenuSel = ((m_iMenuSel + l_iDelta) % l_iN + l_iN) % l_iN;   // menus wrap
             return eTitleAction::None;
         }
@@ -137,6 +138,7 @@ eTitleAction cTitleScreen::f_MoveHorizontal(int l_iDelta) {
     if (m_bConfirmLanguage) { m_bConfirmLangYes = !m_bConfirmLangYes; return eTitleAction::None; }
     if (m_bConfirmStyle) { m_bConfirmStyleYes = !m_bConfirmStyleYes; return eTitleAction::None; }
     if (m_bConfirmQuality) { m_bConfirmQualityYes = !m_bConfirmQualityYes; return eTitleAction::None; }
+    if (m_bConfirmSong) { m_bConfirmSongYes = !m_bConfirmSongYes; return eTitleAction::None; }
     // Only the Settings page uses left/right: it is a 2-4 option picker, not a list.
     if (m_ePage != eTitlePage::Settings) return eTitleAction::None;
     return f_MoveVertical(l_iDelta);
@@ -185,12 +187,17 @@ eTitleAction cTitleScreen::f_Activate() {
         if (l_bYes) { m_iQualityRow = l_iRow; return eTitleAction::SetQuality; }
         return eTitleAction::DismissQualityConfirm;
     }
+    if (m_bConfirmSong) {
+        m_bConfirmSong = false;
+        return m_bConfirmSongYes ? eTitleAction::DownloadSong : eTitleAction::DismissSong;
+    }
     switch (m_ePage) {
         case eTitlePage::Menu:
             switch (m_iMenuSel) {
                 case 0: return f_StartRun(eTitleAction::NewGame);
                 case 1: f_SetPage(eTitlePage::Continue); return eTitleAction::OpenContinue;
                 case 2: f_SetPage(eTitlePage::Settings); return eTitleAction::OpenSettings;
+                case 3: return eTitleAction::PressSong;
                 default: return eTitleAction::None;
             }
         case eTitlePage::Continue: {
@@ -247,6 +254,7 @@ eTitleAction cTitleScreen::f_Cancel() {
     if (m_bConfirmLanguage) { f_CloseLanguageConfirm(); return eTitleAction::DismissLanguageConfirm; }
     if (m_bConfirmStyle) { f_CloseStyleConfirm(); return eTitleAction::DismissStyleConfirm; }
     if (m_bConfirmQuality) { f_CloseQualityConfirm(); return eTitleAction::DismissQualityConfirm; }
+    if (m_bConfirmSong) { m_bConfirmSong = false; return eTitleAction::DismissSong; }
     if (m_ePage == eTitlePage::Continue || m_ePage == eTitlePage::Settings) {
         m_ePage = eTitlePage::Menu;
         return eTitleAction::Back;
@@ -261,7 +269,7 @@ eTitleAction cTitleScreen::f_ClickRow(int l_iRow) {
     if (l_iRow < 0) return m_ePage == eTitlePage::Menu ? eTitleAction::None : f_Cancel();
     switch (m_ePage) {
         case eTitlePage::Menu:
-            if (l_iRow >= m_iMenuItemCount) return eTitleAction::None;
+            if (l_iRow >= f_MenuItemCount()) return eTitleAction::None;
             m_iMenuSel = l_iRow;
             return f_Activate();
         case eTitlePage::Continue:
@@ -279,7 +287,7 @@ eTitleAction cTitleScreen::f_ClickRow(int l_iRow) {
 void cTitleScreen::f_HoverRow(int l_iRow) {
     if (f_AnyConfirmOpen() || l_iRow < 0) return;
     switch (m_ePage) {
-        case eTitlePage::Menu:     if (l_iRow < m_iMenuItemCount) m_iMenuSel = l_iRow; break;
+        case eTitlePage::Menu:     if (l_iRow < f_MenuItemCount()) m_iMenuSel = l_iRow; break;
         case eTitlePage::Continue: if (l_iRow < m_iSlotCount) m_iSlotSel = l_iRow; break;
         case eTitlePage::Settings: if (l_iRow < f_SettingsRowCount()) m_iSetSel = l_iRow; break;
     }
@@ -297,6 +305,7 @@ eTitleAction cTitleScreen::f_AnswerConfirm(bool l_bYes) {
     if (m_bConfirmLanguage) { m_bConfirmLangYes = l_bYes; return f_Activate(); }
     if (m_bConfirmStyle) { m_bConfirmStyleYes = l_bYes; return f_Activate(); }
     if (m_bConfirmQuality) { m_bConfirmQualityYes = l_bYes; return f_Activate(); }
+    if (m_bConfirmSong) { m_bConfirmSongYes = l_bYes; return f_Activate(); }
     return eTitleAction::None;
 }
 

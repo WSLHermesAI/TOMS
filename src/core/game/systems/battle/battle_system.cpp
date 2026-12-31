@@ -374,7 +374,7 @@ void toms::cBattleSystem::f_StartWinMoment() {
     const int l_iMs = m_oSettings.m_bReduceEffects ? 0 : (int)std::lround(m_oTuning.m_oFeel.m_iSlowMoMs * std::min(1.0f, m_oTuning.m_oFeel.m_fStrength));
     if (m_oTuning.m_oFeel.m_iEndMaxMs <= 0 || (m_oArena.m_bOn && !f_TutorialStepNow())) { f_FinishCombatWin(); return; }   // (the arena: the next fight at once, as before)
     m_oCs.m_bWinPending = true;
-    f_PlayResultMusic(true);
+    if (!m_oGauntlet.f_MoreToCome()) f_PlayResultMusic(true);   // (one of a sequence, not its last: the same music goes on, the owner, 2026-12-31)
     m_oCs.m_bEndClipDone = false;
     m_oCs.m_iEndLeftMs = m_oTuning.m_oFeel.m_iEndMaxMs;
     m_oCs.m_iSlowMs = l_iMs;

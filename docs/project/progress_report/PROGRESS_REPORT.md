@@ -15,6 +15,13 @@
 
 ## ▶ Next Step
 
+**Every rescue and ending as a cut scene, the town built again from ruins, shouts, the title song** (2026-12-31, evening; [DAILY_2026-12-31.md](DAILY_2026-12-31.md)):
+- **Cut scenes** (docs/gameplay/48 §9): all rescues, the choice at the Star, eight endings. Not built: the big moments of §9.4, among them the night raid.
+- **The town** (docs/gameplay/53, 50): ruins at first, 13 missions build it again; three levels for each job; digging ore.
+- **Sound and climbs** (docs/gameplay/42 §9.3–9.4, 52, 27 §3.6): shouts, a sound for each special attack, one music through a row of fights, the title song; back to the town after giving up, a start at the highest floor.
+- Windows, changed-only: 103 of 620 passed; about 420 more selected ones are switched off. Not played by a person. **Online**: web version 52, with the new models and music too, not tested on the web.
+- **Next:** the owner plays the town from its ruins, some rescues and an ending. Q305–Q308 are open ([13](../13_OPEN_DECISIONS.md)).
+
 **New models and music, work in the town, the villagers' affinity, human walking, lighter on phones** (2026-12-31; [DAILY_2026-12-31.md](DAILY_2026-12-31.md)):
 - **Models** (docs/engine/28 §10): the hero, Leo at 22 and all 25 bosses made again with Direct3D-V3. **Music** (docs/engine/22 §9): all 17 pieces made again with ACE-Music-V1-Flash.
 - **The town** (docs/gameplay/50, 51): a notice board, three jobs, 15 quests, 21 villagers' affinity with 105 scenes. Not played by a person.

@@ -1,0 +1,122 @@
+{
+ "id": "end_avenger",
+ "title": {"zh_TW": "老橡樹下", "en": "Under the Old Oak"},
+ "place": "town",
+ "spots": [{"at": [21.5, 37.4]}],
+ "cast": {
+  "leo": {"actor": "@hero", "at": "under", "face": "far", "height": 1.7, "name": {"zh_TW": "里歐", "en": "Leo"}, "color": "#9fd4ff"},
+  "oak": {"actor": "prop_oak", "at": "oak_at", "height": 4.2, "face": "far"},
+  "mom": {"actor": "folk_farmer_wife", "at": "path", "face": "leo", "height": 1.6, "name": {"zh_TW": "媽媽", "en": "Mom"}, "color": "#ffc27a", "hidden": true}
+ },
+ "marks": {"under": [-0.35, 0, -0.3], "oak_at": [0.7, 0, -2.0], "far": [-1.0, 0, 5], "path": [-3.6, 0, 2.4], "beside": [-1.15, 0, 0.05], "bran": [1.0, 0, 0.4]},
+ "steps": [
+  {
+   "id": "oak",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["leo", "oak"], "cut": true, "dist": 1.15},
+    {"at": 3200, "shot": "close", "of": ["leo"], "cut": true, "side": -1, "dist": 1.2}
+   ],
+   "actors": [{"at": 0, "who": "leo", "do": "hide", "part": "weapon"}, {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}],
+   "words": [
+    {"at": 500, "text": {"zh_TW": "（村子裡傳來笑聲和鐵鎚聲。這裡聽得見，但是有一點遠。）", "en": "(Laughter and hammering drift over from the village. You can hear it from here, only a little far off.)"}},
+    {"at": 3400, "text": {"zh_TW": "（手掌又燙起來了。）", "en": "(His palms are burning again.)"}}
+   ],
+   "sounds": [
+    {"at": 0, "music": "music.battle_shadow", "volume": 0.15, "ms": 2500},
+    {"at": 3500, "sound": "sfx.heartbeat", "volume": 0.6},
+    {"at": 4600, "sound": "sfx.heartbeat", "volume": 0.6}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 700},
+    {"at": 3500, "fx": "magic_dark_cast_1", "on": "leo"}
+   ]
+  },
+  {
+   "id": "hand",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "close", "of": ["leo"], "cut": true, "side": 1, "dist": 1.1}],
+   "actors": [{"at": 0, "who": "leo", "do": "face", "to": "bran"}],
+   "words": [
+    {"at": 300, "who": "leo", "text": {"zh_TW": "他閉上眼睛的時候……好像鬆了一口氣。", "en": "When he closed his eyes... he looked almost relieved."}},
+    {"at": 3300, "who": "leo", "text": {"zh_TW": "我一直在想，是不是可以不用那樣。", "en": "I keep wondering if it had to be that way."}}
+   ]
+  },
+  {
+   "id": "mom",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "follow", "of": ["mom"], "cut": true, "dist": 1.6},
+    {"at": 2900, "shot": "two", "of": ["leo", "mom"], "cut": true, "dist": 1.0}
+   ],
+   "actors": [
+    {"at": 0, "who": "mom", "do": "show"},
+    {"at": 50, "who": "mom", "do": "walk", "to": "beside", "speed": 1.4},
+    {"at": 2800, "who": "mom", "do": "face", "to": "leo"},
+    {"at": 2900, "who": "leo", "do": "face", "to": "mom"}
+   ],
+   "words": [
+    {"at": 400, "text": {"zh_TW": "（有人踩著落葉走過來，什麼都沒有問。）", "en": "(Someone walks up through the fallen leaves, and asks nothing.)"}},
+    {"at": 3100, "who": "mom", "text": {"zh_TW": "飯菜我熱著。你想坐多久，就坐多久。", "en": "I'm keeping dinner warm. Stay as long as you like."}}
+   ],
+   "sounds": [
+    {"at": 200, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 400, "music": "music.theme_song", "volume": 0.25, "ms": 3000},
+    {"at": 630, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1060, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1490, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1920, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2350, "sound": "sfx.walk", "volume": 1.0}
+   ]
+  },
+  {
+   "id": "stay",
+   "end": "choice",
+   "again": true,
+   "camera": [{"at": 0, "shot": "close", "of": ["leo"], "cut": true, "side": -1, "dist": 1.2}],
+   "actors": [
+    {"at": 0, "who": "mom", "do": "show"},
+    {"at": 0, "who": "mom", "do": "put", "to": "beside"},
+    {"at": 0, "who": "leo", "do": "face", "to": "mom"},
+    {"at": 0, "who": "mom", "do": "face", "to": "leo"}
+   ],
+   "choices": [
+    {"label": {"zh_TW": "「……再坐一下下。」", "en": "\"...Just a little longer.\""}, "next": "longer"},
+    {"label": {"zh_TW": "「陪我坐一下好嗎？」", "en": "\"Would you sit with me?\""}, "next": "with"}
+   ]
+  },
+  {
+   "id": "longer",
+   "end": "press",
+   "next": "last",
+   "camera": [{"at": 0, "shot": "two", "of": ["mom", "leo"], "cut": true, "dist": 1.0}],
+   "actors": [{"at": 0, "who": "mom", "do": "clip", "clip": "nod"}],
+   "words": [{"at": 200, "who": "mom", "text": {"zh_TW": "好。燈會留著。", "en": "All right. I'll leave the light on."}}]
+  },
+  {
+   "id": "with",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "two", "of": ["mom", "leo"], "cut": true, "dist": 1.0}],
+   "actors": [{"at": 0, "who": "mom", "do": "clip", "clip": "kneel"}],
+   "words": [{"at": 200, "who": "mom", "text": {"zh_TW": "當然好。", "en": "Of course."}}]
+  },
+  {
+   "id": "last",
+   "end": "time",
+   "ms": 4800,
+   "camera": [{"at": 0, "shot": "wide", "of": ["leo", "mom", "oak"], "dist": 1.35, "ms": 3800}],
+   "actors": [{"at": 0, "who": "leo", "do": "face", "to": "far"}, {"at": 0, "who": "mom", "do": "face", "to": "far"}],
+   "words": [{"at": 300, "text": {"zh_TW": "（燒焦的樹枝上，有一片新的葉子。）", "en": "(On a scorched branch, there is one new leaf.)"}}],
+   "effects": [{"at": 3700, "do": "fade", "to": 1, "ms": 900}]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_farmer_wife", "prop_oak"],
+  "places": ["town"],
+  "effects": ["magic_dark_cast_1"],
+  "sounds": ["sfx.heartbeat", "sfx.walk"],
+  "music": ["music.battle_shadow", "music.theme_song"],
+  "monsters": []
+ }
+}

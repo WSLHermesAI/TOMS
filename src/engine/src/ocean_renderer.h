@@ -23,6 +23,9 @@ struct sLook {
     glm::mat4 m_mat4View{1.0f}, m_mat4Proj{1.0f};
     float m_fFovYDegrees = 45.0f;
     float m_fSunElevationDeg = 36.0f, m_fSunAzimuthDeg = 38.0f;
+    float m_fSunStrength = 1.0f;   // 0: the sun is down
+    float m_fNight = 0.0f, m_fStars = 0.0f, m_fMoon = 0.0f;   // each 0..1: the night's sky over the day's, the stars, the moon's light
+    float m_fMoonElevationDeg = 24.0f, m_fMoonAzimuthDeg = -12.0f;
     float m_fTurbidity = 2.2f, m_fSkyStrength = 1.0f, m_fExposure = 0.8f;
     float m_fCloudCover = 0.42f, m_fCloudScale = 1.5f, m_fCloudSpeed = 0.012f, m_fCloudDark = 0.45f;
     glm::vec3 m_v3Deep{0.004f, 0.05f, 0.12f};

@@ -57,6 +57,7 @@ void f_RegisterMenuTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszState, &sUiWorkRow::m_strState);
         l_oS.RegisterMember(toms::ui::g_pszButton, &sUiWorkRow::m_strButton);
         l_oS.RegisterMember(toms::ui::g_pszBar, &sUiWorkRow::m_strBar);
+        l_oS.RegisterMember(toms::field::g_pszLevels, &sUiWorkRow::m_vLevels);
         l_oS.RegisterMember(toms::ui::g_pszSelected, &sUiWorkRow::m_bSelected);
     }
     l_oC.RegisterArray<std::vector<sUiWorkRow>>();
@@ -66,6 +67,8 @@ void f_RegisterMenuTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszTitle, &sUiWork::m_strTitle);
         l_oS.RegisterMember(toms::ui::g_pszNoteLine, &sUiWork::m_strNoteLine);
         l_oS.RegisterMember(toms::ui::g_pszCloseText, &sUiWork::m_strCloseText);
+        l_oS.RegisterMember(toms::ui::g_pszDebugText, &sUiWork::m_strDebugText);
+        l_oS.RegisterMember(toms::ui::g_pszDebugOn, &sUiWork::m_bDebugOn);
         l_oS.RegisterMember(toms::ui::g_pszBackText, &sUiWork::m_strBackText);
         l_oS.RegisterMember(toms::ui::g_pszTabs, &sUiWork::m_vTabs);
         l_oS.RegisterMember(toms::ui::g_pszRows, &sUiWork::m_vRows);
@@ -80,6 +83,7 @@ void f_RegisterMenuTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszResultScore, &sUiWork::m_strResultScore);
         l_oS.RegisterMember(toms::ui::g_pszResultLines, &sUiWork::m_strResultLines);
         l_oS.RegisterMember(toms::ui::g_pszAgainText, &sUiWork::m_strAgainText);
+        l_oS.RegisterMember(toms::ui::g_pszNextText, &sUiWork::m_strNextText);
     }
     if (auto l_oS = l_oC.RegisterStruct<sUiCinema>()) {
         l_oS.RegisterMember(toms::ui::g_pszVisible, &sUiCinema::m_bVisible);
@@ -394,6 +398,8 @@ void f_RegisterScreenTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszMainSmithLabel, &sUiMain::m_strSmithLabel);
         l_oS.RegisterMember(toms::ui::g_pszMainConfirm, &sUiMain::m_bConfirm);
         l_oS.RegisterMember(toms::ui::g_pszMainConfirmText, &sUiMain::m_strConfirmText);
+        l_oS.RegisterMember(toms::ui::g_pszMainConfirmHigh, &sUiMain::m_strConfirmHigh);
+        l_oS.RegisterMember(toms::ui::g_pszMainConfirmHint, &sUiMain::m_strConfirmHint);
         l_oS.RegisterMember(toms::ui::g_pszYesLabel, &sUiMain::m_strYesLabel);
         l_oS.RegisterMember(toms::ui::g_pszNoLabel, &sUiMain::m_strNoLabel);
         l_oS.RegisterMember(toms::ui::g_pszTallyGaveUp, &sUiMain::m_bTallyGaveUp);

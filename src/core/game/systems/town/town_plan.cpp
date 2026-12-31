@@ -2,6 +2,7 @@
 #include "town_plan.h"
 
 #include "field_keys.h"
+#include "work_names.h"
 #include "hero_mover.h"   // cHeroMover::f_PlanPath: the way over a grid
 
 #include <json.hpp>
@@ -81,6 +82,7 @@ bool cTownPlan::f_Load(const nlohmann::json& l_jFile, int l_iPeople) {
         l_oP.m_v2Block = f_Vec2(l_jP, field::g_pszBlock);
         l_oP.m_v2Door = f_Vec2(l_jP, field::g_pszDoor, l_oP.m_v2At + glm::vec2(0.0f, l_oP.m_v2Block.y * 0.5f + 0.8f));
         l_oP.m_fHeight = l_jP.value(field::g_pszHeight, 4.0f);
+        l_oP.m_bBuilt = l_jP.value(field::g_pszBuilt, true);
         m_vPlots.push_back(std::move(l_oP));
     }
     return f_Loaded();

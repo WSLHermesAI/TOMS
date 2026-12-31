@@ -252,6 +252,21 @@ The owner asked to think this through. The proposal:
   is spent from full, the timer starts.
 - The maximum and what happens at 0 are Q144.
 
+### 3.6 Where a climb starts (the owner, 2026-12-31)
+
+A chapter no longer forces the first floor. When the map maker is rescued (chapter 2) and his mission, the east cottage, is
+handed in (doc 53), the box that asks before a climb has a second choice: **the highest floor reached in this chapter**,
+or the first floor.
+
+- Each chapter keeps its own highest floor (`tower.best.<chapter>`). In an older save, a cleared chapter counts as its
+  last floor, and a floor already walked counts too.
+- Before the mission is done, the box says what opens the choice. With only the first floor reached there is nothing to
+  choose. When he falls and starts again, he starts at the floor he had chosen.
+- It holds for the story, the challenge and Ten Years Later. The dungeon tower keeps its own starts (doc 38 §8f).
+- **To change who opens it:** `tower_run.json` `"startHigh"`: `"quest"` (the mission) and `"hint"` (the line shown before).
+- Code: `cClimbStart` (`systems/tower/climb_start.h`). Tests: `unit.climb_start_test`, `scenario.climb_start_choice`,
+  `scenario.climb_start_first`.
+
 ## 6. The main screen (the owner, 2026-11-28)
 
 A new phase: **the main screen** (主畫面), after the title. From it the player **picks a story, then a chapter** in it,

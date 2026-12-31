@@ -22,6 +22,7 @@ struct sClimb {
     int m_iGold0 = 0, m_iCrystals0 = 0;                             // what the hero had at its start
     int m_iMonsters = 0, m_iBestCombo = 0, m_iPerfects = 0, m_iDamage = 0;
     long long m_llStart = 0;
+    bool m_bHigh = false;                                           // it started at the highest floor reached: again there after a death (climb_start.h)
     std::set<std::string> m_setFloors;
 };
 

@@ -24,6 +24,7 @@ struct sEndingDefinition {
     std::string m_strTone;               // "good"/"bad"/"neutral"/"secret-good"/"secret-neutral" -- cosmetic only
     std::string m_strUnlocksHint;        // a meta hint id revealed once this ending is first seen (may be empty)
     std::string m_strChapter;            // the chapter this ending finishes ("": none): it counts as cleared (docs/gameplay/49 §6.1)
+    std::string m_strScene;              // its cut scene, shown before its page ("": none; docs/gameplay/48 §9)
     bool m_bAllowsRebirth = false;     // whether M8's (not yet built) rebirth offer applies after this one
     nlohmann::json m_jRequires;       // a condition.h tree, evaluated via toms::evaluate()
 };

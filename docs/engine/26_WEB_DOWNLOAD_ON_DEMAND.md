@@ -67,6 +67,7 @@ tools/web/file_plan.py (web_parts.json)     toms_game.data = the core, with web_
 | `look/<name>` | `stage3d/looks/<name>/` and its row in `stage3d.json` | the floor whose look it is |
 | `foe/<enemy>` | its entry in `enemies.json`, its look in `looks.json` (following `base`), its 3D fighter in `actors3d.json` ([29](29_3D_HERO.md) §8) | a floor with that monster on it, its battle |
 | `gear/<item>` | its entry in `items.json` (a weapon's battle clips), the 3D hero who holds it (`actors3d.json`: battle and walking) | the weapon the hero wears; another one put on is asked for at once, in the background |
+| `song` | the title's song (`title_song.json`, [gameplay 52](../gameplay/52_TITLE_SONG.md)), 2.6 MB | the player says yes on the title; it does not wait for the quality question (`f_RequestNow`) |
 | `scene/<id>` | a story scene (`cinematics/<id>.json`, [gameplay 48](../gameplay/48_CINEMATIC_STORY.md)): its people in 3D and what they carry, its music, whom it fights | a floor with that scene on it |
 | `story/<id>` | a story with its own figure of the hero (`actors3d.json` `"heroOfStory"`) or somebody who climbs along (`tower_run.json` `"friends"`): their 3D figures | the floors of that story |
 | `town` | `town.json` (its models, its sky, the looks of its ground), its 3D people (`town_people.json`, `actors3d.json`) | the 3D town is opened (§4.7) |

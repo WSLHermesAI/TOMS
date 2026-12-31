@@ -185,7 +185,7 @@ and Cragmaul on 2026-12-30; the owner chose it, and the hero, Leo at 22 and all 
 `python tools/model3d/refine_model.py <names>`, then `metal_parts.py` and `make_actors_3d.py`. The new model stands exactly where the old one did, on the same
 skeleton, so the clips and settings stay. What it replaced is in `Build/art_out/models/before_refine/`.
 
-- **Where it is:** a ComfyUI of its own, `D:\Work\AI\ComfyUI-d3d` (0.50.0, port 8190); the working one stays at 0.44.2. The models are in
+- **Where it is:** a ComfyUI of its own, `D:\Work\AI\ComfyUI-d3d` (0.50.0, port 8190); the working one is 0.50.0 too since 2026-12-31, but without the colour step. The models are in
   `D:\Work\AI\models`. The colour step is not in ComfyUI yet: pull request #18720 (still a draft) is applied to that copy only.
 - **What it costs on the RTX 4070:** 161 to 172 s for the hero and 431 s for Cragmaul, after TRELLIS.2's 66 to 77 s. The card was at 11 to 11.9 GB of
   12 (other programs included), so close other programs that use the card.
@@ -199,4 +199,6 @@ skeleton, so the clips and settings stay. What it replaced is in `Build/art_out/
   "Remesh" step (`solid`) closes it, but at its template's 384 the face is gone: use 1024.
 - **The light copy:** 30,000 triangles straight from the fine shape, with its detail baked into a normal map, looked better than `lighten.py`.
 - **Size in the game:** 30,000 triangles for the hero and Leo, 20,000 for a boss (it was 14,000). The 27 files are 86.0 MB together, they were 83.1 MB.
-- **Colours that moved:** the hive bear's hat (orange to yellow), the bell warden (green to bronze), Astrowl's wings (bluer), Vorkath's face (whiter).
+- **A new model needs its metal baked again.** 18 bosses first got the metal map of the old layout: grey metal patches on Thornveil's face, torn metal on armour, a bronze
+  bell warden (the owner saw it, 2026-12-31). `make_metal.py` now bakes again by itself when the light copy is newer than the bake. To check a face, look at its metal map alone.
+- **Colours that moved:** the hive bear's hat (orange to yellow), Astrowl's wings (bluer), Vorkath's face (whiter).

@@ -1,0 +1,34 @@
+{
+  "_comment": "The blacksmith's rescue on F02 as a scene (docs/gameplay/48 §9): the cage key in the bag, the cage bumped, the first choice: the lock jams, the guard comes, the fight, he bends the bars himself; the key is used and he is home.",
+  "scene": "stage",
+  "stage": "F02",
+  "battle3d": true,
+  "actors3d": true,
+  "player": {
+    "x": 6,
+    "y": 2,
+    "equip": [
+      "sword"
+    ],
+    "inventory": [
+      "key_cage"
+    ]
+  },
+  "test": {
+    "frames": 430,
+    "keys": "up@10,enter@265,enter@300,enter@395,enter@410",
+    "acts": "dlg_choose:0@45,cin_skip_now@100,cin_choose:1@125,cin_press@145,cin_skip_now@165,winFight@240,cin_skip_now@330"
+  },
+  "expect": {
+    "scene": "stage",
+    "cinematic": "",
+    "stage": "F02",
+    "at": [
+      6,
+      2
+    ],
+    "flags": [
+      "home.blacksmith"
+    ]
+  }
+}

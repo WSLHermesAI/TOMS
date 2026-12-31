@@ -6,6 +6,8 @@
 Made from curves here, no AI model and no Blender. Writes into assets/media/actors3d:
     weapon_bandit_knife.glb   the forest bandit's knife, held as every weapon is: the grip at the origin, the blade up
     prop_post.glb             a wooden post, 1 tall, its foot at the origin
+    prop_cage.glb             the blacksmith's iron cage on F02, 1 tall, its front to +z; prop_cage_bent.glb: two of its front bars bent apart
+    prop_rope_hang.glb        a rope from the ceiling, 1 tall, its low end at the origin
     prop_rope_baker.glb       a rope wound round the baker's chest and arms as they are in the clip "tied" (or "struggle"). It is made
                               round his real outline, so another person needs a line in ROPES; prints the "attach" of actors3d.json
 """
@@ -18,7 +20,9 @@ import numpy as np
 
 OUT = Path(__file__).resolve().parents[2] / 'assets' / 'media' / 'actors3d'
 # a person: model, the clip, the bone that carries the rope, its turns (heights, in the model's own units over its height), the rope's thickness
-ROPES = {'prop_rope_baker': {'model': 'folk_baker', 'clips': 'folk_clips', 'clip': 'tied', 'bone': 'bone_2', 'turns': (0.40, 0.435, 0.47, 0.505), 'thick': 0.0135}}
+ROPES = {'prop_rope_baker': {'model': 'folk_baker', 'clips': 'folk_clips', 'clip': 'tied', 'bone': 'bone_2', 'turns': (0.40, 0.435, 0.47, 0.505), 'thick': 0.0135},
+         'prop_rope_innkeeper': {'model': 'folk_innkeeper', 'clips': 'folk_clips', 'clip': 'tied', 'bone': 'bone_2', 'turns': (0.40, 0.435, 0.47, 0.505), 'thick': 0.0125},
+         'prop_rope_dwarf': {'model': 'folk_dwarf', 'clips': 'folk_clips', 'clip': 'tied', 'bone': 'bone_2', 'turns': (0.40, 0.44, 0.48), 'thick': 0.015}}
 
 
 class Mesh:
@@ -232,8 +236,50 @@ def post():
     mesh.write(OUT / 'prop_post.glb', {'wood': ((0.23, 0.14, 0.085), 0.0, 0.95), 'cut': ((0.50, 0.35, 0.20), 0.0, 0.9)}, 'post')
 
 
+def hanging():
+    mesh = Mesh()
+    mesh.tube('rope', [(0.004 * math.sin(9 * t), t, 0.004 * math.cos(7 * t)) for t in np.linspace(0, 1, 40)], 0.011, 6, False, 0.5)
+    for h in (0.0, 0.02, 0.04):   # the loops round what hangs in it
+        mesh.tube('rope', [(0.035 * math.cos(a), h, 0.035 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 13)[:-1]], 0.010, 6, True, 0.5)
+    mesh.write(OUT / 'prop_rope_hang.glb', {'rope': ((0.30, 0.38, 0.16), 0.0, 0.9)}, 'rope_hang')
+
+
+def cage(name, bent):
+    """Bars between a plate and a roof, bands round them, a lock at the front; bent: the two bars in the middle of the front pushed apart."""
+    mesh, half, each = Mesh(), 0.31, 6
+    def slab(low, high, wide):
+        c = [(sx * wide, y, sz * wide) for y in (low, high) for sx, sz in ((-1, -1), (-1, 1), (1, 1), (1, -1))]
+        mesh.add('plate', c, [(3, 2, 1, 0), (4, 5, 6, 7)] + [(k, (k + 1) % 4, 4 + (k + 1) % 4, 4 + k) for k in range(4)])
+    slab(0.0, 0.03, half + 0.035)
+    slab(0.95, 0.985, half + 0.035)
+    ring = [(0.05 * math.cos(a), 1.01 + 0.05 * math.sin(a), 0) for a in np.linspace(0, 2 * math.pi, 13)[:-1]]
+    mesh.tube('iron', ring, 0.011, 6, True)
+    for side in range(4):
+        turn = np.array([[math.cos(side * math.pi / 2), 0, math.sin(side * math.pi / 2)], [0, 1, 0], [-math.sin(side * math.pi / 2), 0, math.cos(side * math.pi / 2)]])
+        for k in range(each):
+            x = -half + 2 * half * k / each
+            push = 0.0
+            if bent and side == 0 and k in (2, 3, 4):
+                push = {2: -0.115, 3: 0.075, 4: 0.055}[k]
+            path = [turn @ np.array([x + push * math.sin(math.pi * t) ** 1.4, 0.02 + 0.94 * t, half + abs(push) * 0.35 * math.sin(math.pi * t)]) for t in np.linspace(0, 1, 13 if push else 5)]
+            mesh.tube('iron', path, 0.0105, 7)
+        for h in (0.16, 0.80):   # the bands: open at the front once it is bent
+            for a, b in (((-half, -0.17), (0.17, half)) if bent and side == 0 else ((-half, half),)):
+                mesh.tube('band', [turn @ np.array([x, h, half]) for x in (a, b)], 0.015, 6)
+    if not bent:
+        c = [(x, y, z) for z in (half + 0.012, half + 0.05) for x, y in ((0.06, 0.40), (0.15, 0.40), (0.15, 0.51), (0.06, 0.51))]
+        mesh.add('brass', c, [(4, 5, 6, 7), (3, 2, 1, 0)] + [(k, (k + 1) % 4, 4 + (k + 1) % 4, 4 + k) for k in range(4)])
+        mesh.tube('iron', [(0.075, 0.51, half + 0.03), (0.08, 0.55, half + 0.03), (0.105, 0.57, half + 0.03), (0.13, 0.55, half + 0.03), (0.135, 0.51, half + 0.03)], 0.009, 6)
+        mesh.add('hole', [(0.096, 0.43, half + 0.052), (0.114, 0.43, half + 0.052), (0.110, 0.475, half + 0.052), (0.100, 0.475, half + 0.052)], [(0, 1, 2, 3)])
+    mesh.write(OUT / (name + '.glb'), {'iron': ((0.095, 0.085, 0.080), 0.55, 0.62), 'band': ((0.085, 0.060, 0.045), 0.45, 0.8), 'plate': ((0.16, 0.13, 0.11), 0.5, 0.8),
+                                       'brass': ((0.55, 0.38, 0.14), 0.7, 0.4), 'hole': ((0.02, 0.02, 0.02), 0.0, 1.0)}, name)
+
+
 if __name__ == '__main__':
     knife()
     post()
+    hanging()
+    cage('prop_cage', False)
+    cage('prop_cage_bent', True)
     for l_strName, l_mapR in ROPES.items():
         rope(l_strName, l_mapR)

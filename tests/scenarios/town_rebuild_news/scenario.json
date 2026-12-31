@@ -1,0 +1,26 @@
+{
+  "_comment": "The first visit to the ruined village: a dialog says what to do (docs/gameplay/53 §5).",
+  "scene": "main",
+  "actors3d": true,
+  "flags": [
+    "hub.village",
+    "home.baker",
+    "town.news_in_test"
+  ],
+  "test": {
+    "frames": 120,
+    "acts": "main_town@5"
+  },
+  "expect": {
+    "scene": "notice",
+    "flags": [
+      "town.news_told",
+      "town.quest_told.rebuild_elder_house",
+      "town.quest_told.rebuild_bakery"
+    ],
+    "tower": {
+      "town": "town",
+      "townBuilt": 0
+    }
+  }
+}

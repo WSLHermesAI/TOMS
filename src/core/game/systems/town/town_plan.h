@@ -20,6 +20,7 @@ struct sTownPlot {
     glm::vec2 m_v2Block{0.0f};              // its walls: width (x), depth (z); 0: he walks through
     glm::vec2 m_v2Door{0.0f};               // where he stands to go in
     float m_fHeight = 4.0f;
+    bool m_bBuilt = true;                      // false: a ruin or a building site (docs/gameplay/53)
 };
 
 struct sTownArea {                          // a named piece of the town, where people stroll and work

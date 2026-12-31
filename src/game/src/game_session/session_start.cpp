@@ -155,17 +155,18 @@ bool cGameSession::f_Start(const sSessionOptions& l_oOpts, std::string& l_strErr
     m_upGame->f_SetActors3D(l_oOpts.m_bBattle3D, l_oOpts.m_bBattle3DWait);
     // The 3D scene behind the title: the sea, or a model; without either the title is plain.
     bool l_bOcean = l_oOpts.m_strTitleScene == "ocean";
+#if defined(__EMSCRIPTEN__) || defined(__ANDROID__)   // one thread on the web, a phone's GPU: "low"; Graphics quality High: "medium"
+    const auto& l_oSet = m_upGame->f_Settings();
+    m_iSeaQuality = toms::gfx::f_LevelOf(l_oSet.m_arrGfx.data(), l_oSet.m_iBattle3D, l_oOpts.m_bPhone) == toms::gfx::g_iLevelHigh ? 1 : 2;
+#else
+    m_iSeaQuality = 0;   // "high"
+#endif
+    m_bSeaTried = false;
     if (l_oOpts.m_bTitleSceneInTurns && l_oOpts.m_strTitleScene.empty()) l_bOcean = f_NextTitleBackground() % 2 == 0;
     if (l_bOcean) {
         m_upTitleScene = std::make_unique<cTitleScene>();
         std::string l_strWhy;
-#if defined(__EMSCRIPTEN__) || defined(__ANDROID__)   // one thread on the web, a phone's GPU: "low"; Graphics quality High: "medium"
-        const auto& l_oSet = m_upGame->f_Settings();
-        const int l_iSea = toms::gfx::f_LevelOf(l_oSet.m_arrGfx.data(), l_oSet.m_iBattle3D, l_oOpts.m_bPhone) == toms::gfx::g_iLevelHigh ? 1 : 2;
-#else
-        const int l_iSea = 0;   // "high"
-#endif
-        if (!m_upTitleScene->f_LoadOcean(l_strWhy, l_iSea)) {
+        if (!m_upTitleScene->f_LoadOcean(l_strWhy, m_iSeaQuality)) {
             std::fprintf(stderr, "[title] no ocean: %s\n", l_strWhy.c_str());
             m_upTitleScene->f_Shutdown();
             m_upTitleScene.reset();

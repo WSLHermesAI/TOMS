@@ -90,6 +90,8 @@ body.home { background-color: #16203a; }
 #nostam { position: absolute; left: 50%; margin-left: -210px; top: 50%; transform: translateY(-50%); width: 420px; padding: 18px; z-index: 5; text-align: center; }
 #mconfirm { position: absolute; left: 50%; margin-left: -210px; top: 50%; transform: translateY(-50%); width: 420px; padding: 18px; z-index: 6; text-align: center; }
 #ctext { font-size: 22dp; color: #ffe39a; margin-bottom: 16px; }
+#chigh { margin: 0 12px 14px 12px; }
+#chint { font-size: 17dp; color: #c8d2ea; margin: -6px 0 14px 0; }
 #ntext { font-size: 22dp; color: #ffffff; }
 
 /* a tall phone: the tower lower, the buttons in a row under the hero */
@@ -140,6 +142,8 @@ body.phone #pback { width: 240px; height: 64px; line-height: 64px; font-size: 30
 body.phone #mconfirm, body.phone #nostam { margin-left: -350px; width: 700px; padding: 30px; }
 body.phone #ctext, body.phone #ntext { font-size: 38px; }
 body.phone #ctext { margin-bottom: 28px; }
+body.phone #chigh { height: 72px; line-height: 72px; margin: 0 14px 22px 14px; font-size: 32px; }
+body.phone #chint { font-size: 28px; margin: -10px 0 24px 0; }
 body.phone #nbtns { margin-top: 26px; }
 body.phone #tbtns .btn, body.phone #nbtns .btn, body.phone #cbtns .btn { min-width: 230px; height: 72px; line-height: 72px; margin: 0 14px; font-size: 32px; }
 

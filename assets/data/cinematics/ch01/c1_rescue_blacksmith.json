@@ -1,0 +1,315 @@
+{
+ "id": "c1_rescue_blacksmith",
+ "title": {"zh_TW": "鐵匠與生鏽的鎖", "en": "The Blacksmith and the Rusty Lock"},
+ "place": "village",
+ "cast": {
+  "leo": {"actor": "@hero", "at": "door", "face": "cage_at", "hidden": true, "height": 1.7, "name": {"zh_TW": "里歐", "en": "Leo"}, "color": "#9fd4ff"},
+  "smith": {"actor": "folk_blacksmith", "at": "cage_at", "face": "front", "clip": "idle", "height": 1.72, "name": "npc.blacksmith.name", "color": "#ffd98a"},
+  "bones": {"actor": "mon_skeleton", "at": "dark", "face": "front", "hidden": true, "height": 1.65, "color": "#ff9c86"},
+  "cage": {"actor": "prop_cage", "at": "cage_at", "face": "front", "height": 2.15},
+  "cage_bent": {"actor": "prop_cage_bent", "at": "cage_at", "face": "front", "height": 2.15, "hidden": true}
+ },
+ "marks": {"cage_at": [1.6, 0, -1.9], "front": [0.2, 0, 1.5], "lock": [1.15, 0, -0.45], "door": [-3.0, 0, 4.4], "dark": [-3.6, 0, -2.6], "near": [-1.5, 0, -1.5], "door_near": [-2.0, 0, 1.2], "beside": [-0.35, 0, -0.95], "guard": [0.75, 0, -0.75], "back_off": [-0.85, 0, -1.15], "out": [1.05, 0, -0.35], "away": [-0.75, 0, 0.55], "home": [-3.6, 0, 4.6], "side": [2.9, 0, -2.7]},
+ "steps": [
+  {
+   "id": "key",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["smith", "leo"], "cut": true, "dist": 1.1},
+    {"at": 2300, "shot": "close", "of": ["smith"], "cut": true, "side": -1}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "show"},
+    {"at": 50, "who": "leo", "do": "run", "to": "lock"},
+    {"at": 300, "who": "smith", "do": "sign", "sign": "!", "ms": 1400},
+    {"at": 1900, "who": "leo", "do": "face", "to": "smith"},
+    {"at": 2300, "who": "smith", "do": "clip", "clip": "talk"},
+    {"at": 2300, "who": "smith", "do": "face", "to": "leo"}
+   ],
+   "words": [
+    {"at": 500, "who": "smith", "text": {"zh_TW": "里歐！是籠子的鑰匙！", "en": "Leo! That's the cage key!"}},
+    {"at": 2400, "who": "smith", "text": {"zh_TW": "快，插進去，往右轉。輕輕的……", "en": "Quick, put it in and turn it right. Gently now..."}}
+   ],
+   "sounds": [
+    {"at": 0, "music": "music.stage_walk", "volume": 0.4, "ms": 1500},
+    {"at": 250, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 650, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1050, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1500, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 60, "do": "fade", "to": 0, "ms": 700}
+   ]
+  },
+  {
+   "id": "jam",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "two", "of": ["leo", "smith"], "cut": true, "dist": 0.85},
+    {"at": 700, "shake": 0.04, "ms": 300},
+    {"at": 3600, "shot": "close", "of": ["smith"], "cut": true, "side": 1}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "face", "to": "smith"},
+    {"at": 500, "who": "leo", "do": "clip", "clip": "attack"},
+    {"at": 1300, "who": "smith", "do": "sign", "sign": "……", "ms": 1800},
+    {"at": 3600, "who": "smith", "do": "clip", "clip": "nod"}
+   ],
+   "words": [
+    {"at": 700, "text": {"zh_TW": "（喀。鑰匙轉了半圈，卡住了。）", "en": "(Clunk. The key turns halfway and sticks.)"}},
+    {"at": 3600, "who": "smith", "text": {"zh_TW": "……鎖生鏽了。唉，這把鎖是我自己打的，早該上油。", "en": "...Rusted. And I made that lock myself. I knew I should have oiled it."}}
+   ],
+   "sounds": [{"at": 650, "sound": "sfx.battle_block", "volume": 0.8}]
+  },
+  {
+   "id": "bones",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "follow", "of": ["bones"], "cut": true, "dist": 1.3},
+    {"at": 2500, "shot": "shoulder", "of": ["leo", "bones"], "ms": 700}
+   ],
+   "actors": [
+    {"at": 0, "who": "bones", "do": "show"},
+    {"at": 50, "who": "bones", "do": "walk", "to": "near"},
+    {"at": 1500, "who": "leo", "do": "face", "to": "bones"},
+    {"at": 1500, "who": "leo", "do": "sign", "sign": "!", "ms": 1300},
+    {"at": 2500, "who": "bones", "do": "face", "to": "leo"},
+    {"at": 2700, "who": "bones", "do": "clip", "clip": "threaten"},
+    {"at": 1500, "who": "smith", "do": "clip", "clip": "scared"},
+    {"at": 1500, "who": "smith", "do": "face", "to": "bones"}
+   ],
+   "words": [
+    {"at": 300, "text": {"zh_TW": "（喀啦、喀啦、喀啦……）", "en": "(Clack, clack, clack...)"}},
+    {"at": 2700, "who": "bones", "text": {"zh_TW": "犯人，不准出來。訪客，不准走。", "en": "Prisoners stay in. Visitors stay too."}}
+   ],
+   "sounds": [
+    {"at": 200, "sound": "sfx.monster_impact", "volume": 0.35},
+    {"at": 700, "sound": "sfx.monster_impact", "volume": 0.35},
+    {"at": 1200, "sound": "sfx.monster_impact", "volume": 0.35},
+    {"at": 1300, "stop": true, "ms": 900}
+   ]
+  },
+  {
+   "id": "answer",
+   "end": "choice",
+   "again": true,
+   "camera": [{"at": 0, "shot": "wide", "of": ["leo", "bones", "smith"], "ms": 900, "turn": 12}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "show"},
+    {"at": 0, "who": "bones", "do": "show"},
+    {"at": 0, "who": "leo", "do": "face", "to": "bones"},
+    {"at": 0, "who": "bones", "do": "face", "to": "leo"},
+    {"at": 0, "who": "smith", "do": "clip", "clip": "scared"}
+   ],
+   "words": [{"at": 300, "who": "smith", "text": {"zh_TW": "里歐，小心！那是看守！", "en": "Careful, Leo! That's the guard!"}}],
+   "sounds": [{"at": 0, "music": "music.battle_village", "volume": 0.45, "ms": 1500}],
+   "choices": [
+    {"label": {"zh_TW": "「那就把你拆了，拿骨頭來開鎖。」", "en": "\"Then I'll pick the lock with your ribs.\""}, "next": "brave"},
+    {"label": {"zh_TW": "「鐵匠叔叔，再等我一下下！」", "en": "\"One moment, sir. This won't take long!\""}, "next": "polite"}
+   ]
+  },
+  {
+   "id": "brave",
+   "end": "press",
+   "next": "blow",
+   "camera": [{"at": 0, "shot": "low", "of": ["bones"], "cut": true}],
+   "actors": [
+    {"at": 0, "who": "bones", "do": "sign", "sign": "？", "ms": 1300},
+    {"at": 1500, "who": "bones", "do": "clip", "clip": "threaten"}
+   ],
+   "words": [{"at": 200, "who": "bones", "text": {"zh_TW": "我的肋骨？……這根是我最喜歡的！", "en": "My ribs? ...This one's my favourite!"}}],
+   "sounds": [{"at": 300, "sound": "sfx.monster_impact", "volume": 0.4}]
+  },
+  {
+   "id": "polite",
+   "end": "press",
+   "next": "blow",
+   "camera": [{"at": 0, "shot": "close", "of": ["smith"], "cut": true, "side": -1}],
+   "actors": [{"at": 0, "who": "smith", "do": "clip", "clip": "nod"}],
+   "words": [{"at": 200, "who": "smith", "text": {"zh_TW": "不急不急，我都蹲三天了。……不對，很急！它舉刀了！", "en": "No hurry, I've been in here three days. ...No, hurry! It's swinging!"}}],
+   "sounds": []
+  },
+  {
+   "id": "blow",
+   "end": "play",
+   "camera": [{"at": 0, "shot": "two", "of": ["bones", "smith"], "cut": true, "dist": 1.15}],
+   "actors": [
+    {"at": 0, "who": "bones", "do": "put", "to": "near"},
+    {"at": 0, "who": "bones", "do": "run", "to": "back_off"},
+    {"at": 0, "who": "leo", "do": "put", "to": "door_near"},
+    {"at": 0, "who": "smith", "do": "clip", "clip": "scared"},
+    {"at": 300, "who": "bones", "do": "clip", "clip": "raise"},
+    {"at": 700, "who": "leo", "do": "run", "to": "beside", "speed": 1.6}
+   ],
+   "words": [{"at": 0, "text": {"zh_TW": "它砍向籠子裡的鐵匠！", "en": "It swings at the blacksmith in his cage!"}}],
+   "sounds": [{"at": 200, "sound": "sfx.heartbeat", "volume": 1.0}],
+   "play": {"ms": 1800, "from": 0.5, "to": 0.8},
+   "good": {"next": "caught"},
+   "late": {"next": "scratch"}
+  },
+  {
+   "id": "caught",
+   "end": "time",
+   "ms": 1700,
+   "next": "fight",
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["bones", "leo", "smith"], "cut": true, "dist": 0.95, "turn": -8},
+    {"at": 330, "shake": 0.07, "ms": 420}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "guard"},
+    {"at": 0, "who": "bones", "do": "put", "to": "back_off"},
+    {"at": 0, "who": "bones", "do": "face", "to": "leo"},
+    {"at": 0, "who": "leo", "do": "face", "to": "bones"},
+    {"at": 0, "who": "bones", "do": "clip", "clip": "idle"},
+    {"at": 10, "who": "bones", "do": "clip", "clip": "attack"},
+    {"at": 80, "who": "leo", "do": "clip", "clip": "attack"},
+    {"at": 700, "who": "bones", "do": "clip", "clip": "hurt"},
+    {"at": 750, "who": "bones", "do": "face", "to": "leo"}
+   ],
+   "words": [{"at": 500, "who": "leo", "text": {"zh_TW": "你的對手是我！", "en": "Your fight is with me!"}}],
+   "sounds": [{"at": 300, "sound": "sfx.battle_parry", "volume": 1.0}],
+   "effects": [{"at": 320, "fx": "monster_parried", "on": "bones"}]
+  },
+  {
+   "id": "scratch",
+   "end": "time",
+   "ms": 1700,
+   "next": "fight",
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["bones", "leo", "smith"], "cut": true, "dist": 0.95, "turn": -8},
+    {"at": 330, "shake": 0.1, "ms": 420}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "guard"},
+    {"at": 0, "who": "bones", "do": "put", "to": "back_off"},
+    {"at": 0, "who": "bones", "do": "face", "to": "leo"},
+    {"at": 0, "who": "leo", "do": "face", "to": "bones"},
+    {"at": 0, "who": "bones", "do": "clip", "clip": "idle"},
+    {"at": 10, "who": "bones", "do": "clip", "clip": "attack"},
+    {"at": 340, "who": "leo", "do": "clip", "clip": "hurt"},
+    {"at": 750, "who": "bones", "do": "face", "to": "leo"}
+   ],
+   "words": [{"at": 500, "who": "leo", "text": {"zh_TW": "好痛！……骨頭怎麼這麼硬！", "en": "Ow! ...Why are bones so hard!"}}],
+   "sounds": [{"at": 330, "sound": "sfx.monster_impact", "volume": 1.0}],
+   "effects": [{"at": 340, "fx": "sword_hit_1", "on": "leo"}],
+   "story": [{"at": 340, "type": "addStat", "stat": "hp", "delta": -3}]
+  },
+  {
+   "id": "fight",
+   "end": "fight",
+   "monsters": [{"enemy": "skeleton", "hp": 36, "atk": 22, "def": 34, "exp": 26, "gold": 4}],
+   "watch": [
+    "smith",
+    "cage"
+   ],
+   "actors": [
+    {"at": 0, "who": "cage", "do": "put", "to": "side"},
+    {"at": 0, "who": "smith", "do": "put", "to": "side"},
+    {"at": 0, "who": "smith", "do": "face", "to": "front"},
+    {"at": 0, "who": "smith", "do": "clip", "clip": "scared"}
+   ]
+  },
+  {
+   "id": "bend",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "two", "of": ["leo", "smith"], "cut": true, "dist": 1.05},
+    {"at": 2300, "shot": "close", "of": ["smith"], "cut": true, "side": 1, "dist": 1.2},
+    {"at": 2500, "shake": 0.03, "ms": 1700},
+    {"at": 4300, "shot": "wide", "of": ["smith", "leo"], "cut": true, "dist": 0.95},
+    {"at": 4300, "shake": 0.1, "ms": 500}
+   ],
+   "actors": [
+    {"at": 0, "who": "bones", "do": "hide", "ms": 0},
+    {"at": 0, "who": "cage", "do": "put", "to": "cage_at"},
+    {"at": 0, "who": "smith", "do": "put", "to": "cage_at"},
+    {"at": 0, "who": "smith", "do": "face", "to": "front"},
+    {"at": 0, "who": "cage", "do": "face", "to": "front"},
+    {"at": 0, "who": "smith", "do": "clip", "clip": "idle"},
+    {"at": 0, "who": "leo", "do": "put", "to": "away"},
+    {"at": 0, "who": "leo", "do": "face", "to": "smith"},
+    {"at": 60, "who": "leo", "do": "walk", "to": "lock", "stop": 0.7},
+    {"at": 1500, "who": "leo", "do": "face", "to": "smith"},
+    {"at": 2300, "who": "smith", "do": "clip", "clip": "struggle"},
+    {"at": 4300, "who": "cage", "do": "hide", "ms": 0},
+    {"at": 4300, "who": "cage_bent", "do": "show"},
+    {"at": 4300, "who": "smith", "do": "clip", "clip": "cheer"},
+    {"at": 4500, "who": "leo", "do": "sign", "sign": "？！", "ms": 1600}
+   ],
+   "words": [
+    {"at": 300, "who": "leo", "text": {"zh_TW": "打贏了！我再試試鑰匙……", "en": "Got it! Let me try the key again..."}},
+    {"at": 2300, "who": "smith", "text": {"zh_TW": "讓開一點。嗯……嘿……唷——！", "en": "Stand back. Hnnn... rrrgh...!"}},
+    {"at": 4400, "who": "smith", "text": {"zh_TW": "……開了。早知道第一天就自己動手。", "en": "...Open. I should have done that on day one."}}
+   ],
+   "sounds": [
+    {"at": 0, "music": "music.stage_walk", "volume": 0.4, "ms": 2500},
+    {"at": 2700, "sound": "sfx.battle_block", "volume": 0.5},
+    {"at": 3500, "sound": "sfx.battle_block", "volume": 0.7},
+    {"at": 4300, "sound": "sfx.battle_break", "volume": 0.8}
+   ],
+   "effects": [
+    {"at": 0, "do": "fade", "to": 1, "ms": 0},
+    {"at": 80, "do": "fade", "to": 0, "ms": 700},
+    {"at": 4300, "fx": "miss_puff", "on": "smith"}
+   ]
+  },
+  {
+   "id": "free",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "orbit", "of": ["smith", "leo"], "cut": true, "deg": -30, "ms": 9000, "turn": 24, "dist": 1.0}],
+   "actors": [
+    {"at": 0, "who": "cage", "do": "hide", "ms": 0},
+    {"at": 0, "who": "cage_bent", "do": "show"},
+    {"at": 0, "who": "leo", "do": "put", "to": "away"},
+    {"at": 0, "who": "smith", "do": "clip", "clip": "idle"},
+    {"at": 50, "who": "smith", "do": "walk", "to": "out"},
+    {"at": 50, "who": "leo", "do": "face", "to": "smith"},
+    {"at": 1700, "who": "smith", "do": "face", "to": "leo"},
+    {"at": 1800, "who": "smith", "do": "clip", "clip": "talk"},
+    {"at": 1700, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 1700, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 1800, "who": "smith", "text": {"zh_TW": "謝啦，里歐！他們抓我，是要我替那個『主人』打一扇門。我才不幹。", "en": "Thanks, Leo! They wanted me to forge a door for that 'Master' of theirs. Not a chance."}},
+    {"at": 5200, "who": "smith", "text": {"zh_TW": "我回村子把爐火燒起來。帶金幣和材料來，我幫你把武器升級！", "en": "I'll go home and light the forge. Bring me gold and materials and I'll make your weapons better!"}}
+   ],
+   "sounds": [
+    {"at": 300, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 800, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "story": [
+    {"at": 200, "type": "take", "itemId": "key_cage"},
+    {"at": 1700, "type": "rescue", "npc": "blacksmith", "text": "village.smith_rescued"}
+   ]
+  },
+  {
+   "id": "home",
+   "end": "time",
+   "ms": 4300,
+   "camera": [{"at": 0, "shot": "wide", "of": ["smith", "leo"], "ms": 900, "dist": 1.25}],
+   "actors": [
+    {"at": 0, "who": "smith", "do": "clip", "clip": "wave"},
+    {"at": 1500, "who": "smith", "do": "run", "to": "home"},
+    {"at": 1600, "who": "leo", "do": "face", "to": "smith"},
+    {"at": 3500, "who": "smith", "do": "face", "to": "leo"},
+    {"at": 3500, "who": "smith", "do": "clip", "clip": "wave"}
+   ],
+   "words": [{"at": 100, "who": "smith", "text": {"zh_TW": "還有——出去的時候，幫我把那把鎖丟了！", "en": "And throw that lock away on your way out!"}}],
+   "sounds": [
+    {"at": 1600, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2100, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 4000, "do": "fade", "to": 1, "ms": 600}]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_blacksmith", "mon_skeleton", "prop_cage", "prop_cage_bent"],
+  "places": ["village"],
+  "effects": ["miss_puff", "monster_parried", "sword_hit_1"],
+  "sounds": ["sfx.battle_block", "sfx.battle_break", "sfx.battle_parry", "sfx.heartbeat", "sfx.monster_impact", "sfx.walk"],
+  "music": ["music.battle_village", "music.stage_walk"],
+  "monsters": ["skeleton"]
+ }
+}

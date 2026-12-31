@@ -106,6 +106,7 @@ void f_AppInput(sApp& l_oApp, int& l_iPw, int& l_iPh) {
         for (const auto& l_oP : l_oArgs.m_vPresses)
             if (l_oApp.m_iFrameNo >= l_oP.m_iFrame && l_oApp.m_iFrameNo < l_oP.m_iFrame + 2) l_oIn.m_arrDown[(size_t)l_oP.m_eKey] = true;
     }
+    f_ReadTilt(l_oApp, l_oIn);
     for (const auto& l_oC : l_oArgs.m_vClicks) {                      // scripted clicks (tests)
         const int l_iD = l_oApp.m_iFrameNo - l_oC.m_iFrame;                 // hover 2 frames, press 2, release, stay
         if (l_iD < -2 || l_iD > 4) continue;

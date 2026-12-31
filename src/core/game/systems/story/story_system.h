@@ -4,6 +4,7 @@
 // (progress, floor, battle); what it asks of the screens and the game goes on the bus.
 #pragma once
 
+#include "climb_start.h"   // toms::cClimbStart: where a climb starts
 #include "game_fwd.h"   // every type below by name only; the .cpp includes what it looks into
 
 #include <functional>
@@ -65,7 +66,7 @@ struct sStorySystemData {
 class cStorySystem : private sStorySystemData {
 public:
     using sData = sStorySystemData;
-    explicit cStorySystem(const sData& l_oD) : sStorySystemData(l_oD) {}
+    explicit cStorySystem(const sData& l_oD);
 
     void f_ChooseDialogue(int l_iIdx);
     using tDress = std::function<void(nlohmann::json&)>;   // changes a talk's data before it opens
@@ -133,7 +134,9 @@ public:
     bool f_ChapterCleared(const std::string& l_strId) const;
     bool f_ChapterOpen(const toms::sTowerChapter& l_oC) const;
     std::string f_ChapterName(const toms::sTowerChapter& l_oC) const;
-    void f_StartClimb(const std::string& l_strChapter, unsigned l_uSeed = 0);   // l_uSeed: the dungeon tower's mazes (0: new ones; docs/gameplay/38)
+    toms::sClimbChoice f_ClimbChoice(const toms::sTowerChapter& l_oC) const;   // its first floor, or the highest reached (climb_start.h)
+    void f_FloorReached(const std::string& l_strFloor);   // the climb is on this floor
+    void f_StartClimb(const std::string& l_strChapter, unsigned l_uSeed = 0, bool l_bHigh = false);   // l_uSeed: the dungeon tower's mazes (0: new ones; docs/gameplay/38)
     void f_FillTally(bool l_bCleared);
     void f_ClimbDied();
     void f_ClimbCleared();
@@ -177,6 +180,7 @@ public:
     std::string f_TrialHowTo(const std::string& l_strWeapon) const;
     std::string f_TrialWeaponsAbout() const;
     void f_TriggerEnding(const std::string& l_strEndingId);
+    void f_ShowEnding(const std::string& l_strEndingId);   // its page: at once, or after its cut scene
     void f_MarkEndedChapters();   // the chapters finished by an ending seen count as cleared (docs/gameplay/49 §6.1)
     void f_StartMission(const std::string& l_strId);
     void f_StartFloorMissions(const std::string& l_strFloor);   // quests with "startOnFloor" this floor (not taken yet)
@@ -220,6 +224,7 @@ public:
 
 private:
     std::vector<std::string> m_vMonsterDied;   // "monsterDied" events of monsters beaten, waiting for the battle to be left
+    toms::cClimbStart m_oClimbStart;
 };
 
 }  // namespace toms

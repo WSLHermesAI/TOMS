@@ -97,6 +97,19 @@ sScene cSceneBook::f_Read(const nlohmann::json& l_jFile) {
     return l_oS;
 }
 
+nlohmann::json cSceneBook::f_ForNow(nlohmann::json l_jFile, const std::function<bool(const nlohmann::json&)>& l_fnHolds) {
+    auto l_fnKeep = [&](nlohmann::json& l_jList) {
+        nlohmann::json l_jOut = nlohmann::json::array();
+        for (nlohmann::json& l_jE : l_jList) if (!l_jE.is_object() || !l_jE.contains(field::g_pszRequires) || l_fnHolds(l_jE[field::g_pszRequires])) l_jOut.push_back(std::move(l_jE));
+        l_jList = std::move(l_jOut);
+    };
+    if (!l_jFile.is_object() || !l_jFile.contains(field::g_pszSteps) || !l_jFile[field::g_pszSteps].is_array()) return l_jFile;
+    l_fnKeep(l_jFile[field::g_pszSteps]);
+    for (nlohmann::json& l_jS : l_jFile[field::g_pszSteps])
+        if (l_jS.is_object() && l_jS.contains(field::g_pszChoices) && l_jS[field::g_pszChoices].is_array()) l_fnKeep(l_jS[field::g_pszChoices]);
+    return l_jFile;
+}
+
 nlohmann::json cSceneBook::f_ActionIn(const nlohmann::json& l_jActions) {
     if (!l_jActions.is_array()) return nlohmann::json();
     for (const auto& l_jA : l_jActions)

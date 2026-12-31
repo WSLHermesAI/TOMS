@@ -35,6 +35,8 @@ struct sScenePerson {
     glm::vec3 m_v3To{0.0f};
     float m_fSpeed = 1.4f, m_fStepMs = 0.0f;
     std::string m_strLookAt;                // it keeps looking at them
+    glm::vec2 m_v2Tilt{0.0f}, m_v2TiltTo{0.0f};   // turned round its middle, degrees: now, and where it is going
+    float m_fTiltMs = 0.0f;                 // ...in so many ms still
     std::set<std::string> m_setAway;        // what it carries and does not show now
 };
 

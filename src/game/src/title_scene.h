@@ -31,6 +31,9 @@ public:
     // The sea instead of a model. False + error when this backend cannot draw it.
     // l_iQuality: ocean::g_arrQualities.
     bool f_LoadOcean(std::string& l_strError, int l_iQuality);
+    // The sea by night (docs/gameplay/52): 0 its day, 0.6 the sun has just set, 1 stars and the moon.
+    void f_SetNight(float l_fNight) { m_fNight = l_fNight; }
+    bool f_IsOcean() const { return m_upOcean != nullptr; }
     void f_Shutdown();
     bool f_Ready() const { return m_spGpu != nullptr || m_upOcean != nullptr; }
     uint16_t f_ViewCount() const { return m_upOcean ? (uint16_t)1 : cGltfRenderer::m_u16Views; }   // how many views it draws in, from kFirstView
@@ -50,6 +53,7 @@ private:
     glm::vec3 m_v3BoundsMin{-1.0f}, m_v3BoundsMax{1.0f};
     std::unique_ptr<ocean::cOceanRenderer> m_upOcean;    // set: the sea is drawn, not the model
     ocean::sLook m_oOceanLook;
+    float m_fNight = 0.0f;
     int m_iOceanRows = 0, m_iOceanSimEvery = 1, m_iOceanFrame = 0;
     float m_fOceanPendingDt = 0.0f;                     // time the waves have not been simulated for yet
     void f_DrawOcean(double l_dDtSeconds, uint32_t l_uWidth, uint32_t l_uHeight);

@@ -13,6 +13,7 @@
 #include "hero_progress.h"
 #include "story_system.h"
 #include "town_view.h"
+#include "town_work.h"
 #include "ui_names.h"
 #include "walk_view3d.h"
 #include "battle_system.h"
@@ -203,7 +204,6 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     m_oCast.f_SetHeroWeapon([this] { return m_oGear.f_Equipped().m_strWeaponId; });
     f_SetUpCastStory();
     m_oTown.f_Load(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataTown)), f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataTownPeople)), [this](const std::string& l_strPath) { return toms::f_VfsExists(m_upRes->f_Resolve(l_strPath)); });   // the 3D town (docs/gameplay/39)
-    m_oTown.f_SetPlaceOpen([this](const std::string& l_strAct) { return l_strAct != toms::ui::g_pszMainSmith || m_oStory.f_SmithOpen(); });
     m_oTown.f_SetOnEnter([this](const std::string& l_strAct) { m_oUi.f_UiEvent(l_strAct, 0); });
     m_oTown.f_SetRecord([this](const std::string& l_strPlace) { const auto l_itP = m_oData.m_mapHubDefs.find(l_strPlace); return l_itP == m_oData.m_mapHubDefs.end() ? std::string() : l_itP->second.m_strUnlockFlag; },
                         [this](const std::string& l_strFlag) { return m_oRun.f_Flag(l_strFlag); });   // who is home from the tower (docs/gameplay/40)
@@ -213,6 +213,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
         m_oStory.f_ActivateHubLocation(l_strPlace, [this, l_strId](nlohmann::json& l_jTalk) { m_oTown.f_Dress(l_jTalk, l_strId); });   // (their gift or request first)
     });
     m_oTown.f_SetItems([this](const std::string& l_strItem) { return (int)std::count(m_oPl.m_vInv.begin(), m_oPl.m_vInv.end(), l_strItem); }, [this](const std::string& l_strItem) { return m_oItems.f_Name(l_strItem, m_oLocale); });
+    f_SetUpSong();   // data/title_song.json (docs/gameplay/52)
     f_SetUpWork();   // data/town_work.json: the town's jobs and quests (docs/gameplay/50)
     m_oWalkView.f_SetModelFiles([this](const std::string& l_strPath) { return m_upRes->f_Resolve(l_strPath); });
     m_oWalkView.f_LoadStage3DView();    // its values the walking scene reads every frame, read once
@@ -312,6 +313,8 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     m_oStory.f_LoadNpcs();   // NPC files and event variables (docs/gameplay/event_editor/08_NPC_DIALOGUE.md)
     // data/store.json: which of those items the store sells, and how prices grow
     m_oUi.f_LoadStore();
+    for (sStoreItemDef& l_oD : m_oShop.m_vStoreItems)   // sold once a house of the town stands again: that quest's title
+        for (const toms::sTownQuest& l_oQ : m_oWork.f_Book().f_Quests()) if (l_oQ.m_strId == l_oD.m_strTown) l_oD.m_jTownTitle = l_oQ.m_jTitle;
     // data/stats.json: the player's attributes and the level-up numbers (docs/gameplay/03_PLAYER_MENU.md section 3).
     {
         nlohmann::json l_jSj = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataStats));

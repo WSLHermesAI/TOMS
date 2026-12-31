@@ -7,7 +7,7 @@
 // lets title_screen_test exercise the whole flow headlessly, with no renderer or UI.
 //
 // Pages:
-//   Menu     -> New Game | Continue | Settings
+//   Menu     -> New Game | Continue | Settings | the song (docs/gameplay/52)
 //   Continue -> one row per save slot (data/save/slotN.json) + Back
 //   Settings -> language rows, then art style rows (only when there is more than one style), the Graphics
 //               quality rows, the Graphics rows, Controls + Back
@@ -79,16 +79,23 @@ enum class eTitleAction {
     CycleGraphics,
     // The last row, Controls (docs/gameplay/46): the caller opens its screen.
     OpenControls,
+    // The menu's last row, the song (docs/gameplay/52): the caller plays or stops it, or calls f_AskSong().
+    PressSong,
+    // "Download the song?" answered Yes: the caller downloads and plays it. No (or Esc): nothing.
+    DownloadSong,
+    DismissSong,
 };
 
 class cTitleScreen {
 public:
-    static constexpr int m_iMenuItemCount = 3;   // New Game / Continue / Settings
+    int f_MenuItemCount() const { return m_bSongRow ? 4 : 3; }   // New Game / Continue / Settings / the song
+    void f_SetSongRow(bool l_bOn) { m_bSongRow = l_bOn; }
+    bool f_SongRow() const { return m_bSongRow; }
     static constexpr int m_iMaxSlots = 8;        // save slots listed on the Continue page
     static constexpr int m_iMaxLanguages = 16;
 
     void f_Open();                       // show the title, reset to the Menu page
-    void f_Close() { m_bOpen = false; f_CloseConfirm(); f_CloseLanguageConfirm(); f_CloseStyleConfirm(); f_CloseQualityConfirm(); m_bAskFirst = false; }
+    void f_Close() { m_bOpen = false; f_CloseConfirm(); f_CloseLanguageConfirm(); f_CloseStyleConfirm(); f_CloseQualityConfirm(); m_bAskFirst = m_bConfirmSong = false; }
     bool f_IsOpen() const { return m_bOpen; }
 
     eTitlePage f_Page() const { return m_ePage; }
@@ -184,7 +191,11 @@ public:
     bool f_QualityConfirmOpen() const { return m_bConfirmQuality; }
     int f_QualityConfirmRow() const { return m_iConfirmQualityRow; }
     bool f_QualityConfirmYesSelected() const { return m_bConfirmQualityYes; }
-    bool f_AnyConfirmOpen() const { return m_bConfirmNewGame || m_bConfirmLanguage || m_bConfirmStyle || m_bConfirmQuality || m_bAskFirst; }
+    // ---- "Download the song?" confirm dialog (docs/gameplay/52): its file is not here yet ----
+    void f_AskSong() { m_bConfirmSong = m_bConfirmSongYes = true; }
+    bool f_SongConfirmOpen() const { return m_bConfirmSong; }
+    bool f_SongConfirmYesSelected() const { return m_bConfirmSongYes; }
+    bool f_AnyConfirmOpen() const { return m_bConfirmSong || m_bConfirmNewGame || m_bConfirmLanguage || m_bConfirmStyle || m_bConfirmQuality || m_bAskFirst; }
 
 private:
     bool m_bOpen = false;
@@ -227,6 +238,8 @@ private:
     int m_iConfirmQualityRow = 0;      // the row the dialog is about
     bool m_bConfirmQualityYes = true;
     void f_CloseQualityConfirm() { m_bConfirmQuality = false; m_iConfirmQualityRow = 0; m_bConfirmQualityYes = true; }
+
+    bool m_bSongRow = false, m_bConfirmSong = false, m_bConfirmSongYes = true;
 
     int m_iGfxCount = 0;
     int m_iGfxRow = 0;

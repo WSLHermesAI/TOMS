@@ -19,8 +19,9 @@
   },
   "actions": [
     {
-      "type": "startDialogue",
-      "dialogue": "c6_cradles"
+      "type": "cinematic",
+      "scene": "ch06/c6_rescue_children",
+      "talk": "c6_cradles"
     }
   ]
 }

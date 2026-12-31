@@ -13,6 +13,7 @@ public:
 
 private:
     void f_Continue(sUiTitle& l_oT) const;   // the save slots
+    void f_Song(sUiTitle& l_oT) const;       // the menu's last row, "download the song?" (docs/gameplay/52)
     void f_Settings(sUiTitle& l_oT) const;   // language, art style, graphics quality, graphics
 
     const cGameUi& m_oUi;

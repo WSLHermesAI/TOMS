@@ -67,6 +67,11 @@ PEOPLE = {
     'nia': 'a brave stubborn little girl of nine, small with a big head and short legs, dark brown hair in two short thick braids tied with yellow ribbons, big curious amber eyes, a determined '
            'little smile, a mustard yellow short hooded cape that ends at the elbows, a cream long-sleeved shirt, a dark teal knee-length tunic dress with small white stars sewn along the hem, a rope belt, '
            'dark brown leggings, sturdy brown ankle boots, a faint warm golden glow on both fists.',
+    'liora': 'a brave gentle princess of about eighteen, long golden blonde hair loose behind the shoulders with a thin silver circlet and one small star jewel on the forehead, calm grey eyes, a soft '
+             'smile, a rose pink knee-length royal dress with a fitted top, a high pale lilac grey collar and long sleeves, small silver stars embroidered along the hem, a narrow silver belt, white '
+             'stockings, silver-grey ankle boots.',
+    'kai': 'a proud loyal young royal knight of about twenty, no helmet, short messy auburn hair, a small scar on the chin and a confident half smile, polished silver-grey steel breastplate, round '
+           'steel shoulder plates and arm guards, a dark red scarf at the neck, a dark red tunic skirt to the thighs under the armour, grey-purple trousers, dark red tall boots with steel shin plates.',
 }
 
 

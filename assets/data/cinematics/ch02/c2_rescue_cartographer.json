@@ -1,0 +1,258 @@
+{
+ "id": "c2_rescue_cartographer",
+ "title": {"zh_TW": "倒著看的地圖", "en": "The Map Upside Down"},
+ "place": "forest",
+ "cast": {
+  "leo": {"actor": "@hero", "at": "door", "face": "map", "height": 1.7, "name": {"zh_TW": "里歐", "en": "Leo"}, "color": "#9fd4ff", "hidden": true},
+  "map": {"actor": "folk_cartographer", "at": "hang", "face": "front", "height": 1.65, "name": "npc.cartographer.name", "color": "#a9e3e0", "tilt": [0, 180], "clip": "look"},
+  "rope": {"actor": "prop_rope_hang", "at": "rope_at", "height": 3.6},
+  "snake": {"actor": "mon_vine_snake", "at": "high", "face": "map", "height": 1.2, "color": "#ff9c86", "hidden": true}
+ },
+ "marks": {"hang": [0.9, 0.7, -1.0], "rope_at": [0.9, 2.3, -1.0], "low": [0.9, 1.1, -1.0], "ground": [0.9, -0.6, -1.0], "stood": [0.9, 0, -1.0], "front": [0.4, 0, 4], "door": [-3.3, 0, 3.2], "near": [-0.7, 0, 0.3], "high": [3.6, 0, -2.0], "below": [2.0, 0, -1.2], "bite": [1.75, 0, -0.85], "guard": [0.85, 0, -0.2], "by": [-0.4, 0, 0.1], "home": [-3.7, 0, 4.2]},
+ "steps": [
+  {
+   "id": "come",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["map", "leo"], "cut": true, "dist": 1.15},
+    {"at": 2500, "shot": "low", "of": ["map"], "cut": true, "side": 1, "dist": 0.75}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "show"},
+    {"at": 50, "who": "leo", "do": "walk", "to": "near", "speed": 1.7},
+    {"at": 2000, "who": "leo", "do": "sign", "sign": "？", "ms": 1400},
+    {"at": 2300, "who": "leo", "do": "face", "to": "map"}
+   ],
+   "words": [
+    {"at": 400, "who": "map", "text": {"zh_TW": "往左三步……不對，我倒著，所以是右邊。右邊三步。", "en": "Three steps left... No, I'm upside down. Three steps right."}},
+    {"at": 2700, "who": "map", "text": {"zh_TW": "噓，我在畫逃生路線。", "en": "Shh. I'm drawing an escape route."}}
+   ],
+   "sounds": [
+    {"at": 0, "music": "music.stage_walk", "volume": 0.4, "ms": 1500},
+    {"at": 200, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 650, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1100, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1550, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 60, "do": "fade", "to": 0, "ms": 700}]
+  },
+  {
+   "id": "you",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "two", "of": ["leo", "map"], "cut": true},
+    {"at": 2400, "shot": "low", "of": ["map"], "cut": true, "side": -1, "dist": 0.7}
+   ],
+   "actors": [
+    {"at": 0, "who": "map", "do": "clip", "clip": "idle"},
+    {"at": 2400, "who": "map", "do": "sign", "sign": "！", "ms": 1400},
+    {"at": 2500, "who": "map", "do": "clip", "clip": "wave"}
+   ],
+   "words": [
+    {"at": 200, "who": "leo", "text": {"zh_TW": "你掛在藤蔓上多久了？", "en": "How long have you been hanging there?"}},
+    {"at": 2500, "who": "map", "text": {"zh_TW": "啊，里歐！你就是逃生路線！", "en": "Oh, Leo! YOU are the escape route!"}}
+   ]
+  },
+  {
+   "id": "vine",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["snake", "below"], "cut": true, "dist": 1.2},
+    {"at": 2700, "shot": "shoulder", "of": ["snake", "leo"], "ms": 700}
+   ],
+   "actors": [
+    {"at": 0, "who": "snake", "do": "show"},
+    {"at": 50, "who": "snake", "do": "walk", "to": "below", "speed": 1.1},
+    {"at": 2000, "who": "leo", "do": "sign", "sign": "!", "ms": 1300},
+    {"at": 2000, "who": "leo", "do": "face", "to": "snake"},
+    {"at": 2000, "who": "map", "do": "clip", "clip": "scared"},
+    {"at": 2700, "who": "snake", "do": "face", "to": "map"},
+    {"at": 2900, "who": "snake", "do": "clip", "clip": "threaten"}
+   ],
+   "words": [
+    {"at": 300, "text": {"zh_TW": "（那不是藤蔓。）", "en": "(That was not a vine.)"}},
+    {"at": 2900, "who": "map", "text": {"zh_TW": "對了，地圖上這裡寫著：「有蛇」。我自己寫的。", "en": "Ah, yes. The map says \"snake\" right here. I wrote that."}}
+   ],
+   "sounds": [
+    {"at": 200, "stop": true, "ms": 600},
+    {"at": 500, "sound": "sfx.cry_small_1", "volume": 0.7},
+    {"at": 2800, "sound": "sfx.roar_small", "volume": 0.6}
+   ]
+  },
+  {
+   "id": "answer",
+   "end": "choice",
+   "again": true,
+   "camera": [{"at": 0, "shot": "wide", "of": ["leo", "map", "snake"], "cut": true, "dist": 1.0, "turn": 8}],
+   "actors": [
+    {"at": 0, "who": "snake", "do": "show"},
+    {"at": 0, "who": "snake", "do": "put", "to": "below"},
+    {"at": 0, "who": "snake", "do": "face", "to": "map"},
+    {"at": 0, "who": "leo", "do": "face", "to": "snake"},
+    {"at": 0, "who": "map", "do": "clip", "clip": "scared"}
+   ],
+   "words": [{"at": 100, "who": "map", "text": {"zh_TW": "不要急，先想好路線！", "en": "Don't rush. Plan your route first!"}}],
+   "sounds": [{"at": 0, "music": "music.battle_village", "volume": 0.45, "ms": 1500}],
+   "choices": [
+    {"label": {"zh_TW": "「路線就是：直直衝過去！」", "en": "\"The route is: straight ahead!\""}, "next": "straight"},
+    {"label": {"zh_TW": "「你先把筆放下啦！」", "en": "\"Would you put the pen down!\""}, "next": "pen"}
+   ]
+  },
+  {
+   "id": "straight",
+   "end": "press",
+   "next": "blow",
+   "camera": [{"at": 0, "shot": "low", "of": ["map"], "cut": true, "side": 1, "dist": 0.7}],
+   "actors": [{"at": 0, "who": "map", "do": "clip", "clip": "nod"}],
+   "words": [{"at": 200, "who": "map", "text": {"zh_TW": "最短路徑。我喜歡！", "en": "The shortest path. I like it!"}}]
+  },
+  {
+   "id": "pen",
+   "end": "press",
+   "next": "blow",
+   "camera": [{"at": 0, "shot": "low", "of": ["map"], "cut": true, "side": 1, "dist": 0.7}],
+   "actors": [{"at": 0, "who": "map", "do": "clip", "clip": "talk"}],
+   "words": [{"at": 200, "who": "map", "text": {"zh_TW": "再一條線……這裡的樹畫歪了……牠過來了！", "en": "One more line... that tree is crooked... it's coming!"}}]
+  },
+  {
+   "id": "blow",
+   "end": "play",
+   "camera": [{"at": 0, "shot": "two", "of": ["snake", "map"], "cut": true, "dist": 1.2}],
+   "actors": [
+    {"at": 0, "who": "snake", "do": "put", "to": "below"},
+    {"at": 0, "who": "leo", "do": "put", "to": "near"},
+    {"at": 0, "who": "map", "do": "clip", "clip": "scared"},
+    {"at": 200, "who": "snake", "do": "run", "to": "bite", "speed": 0.8},
+    {"at": 600, "who": "snake", "do": "clip", "clip": "raise"},
+    {"at": 700, "who": "leo", "do": "run", "to": "guard", "speed": 1.4}
+   ],
+   "words": [{"at": 0, "text": {"zh_TW": "蛇向製圖師撲去！", "en": "The snake strikes at the cartographer!"}}],
+   "sounds": [{"at": 200, "sound": "sfx.heartbeat", "volume": 1.0}],
+   "play": {"ms": 1650, "from": 0.5, "to": 0.8},
+   "good": {"next": "caught"},
+   "late": {"next": "bite"}
+  },
+  {
+   "id": "caught",
+   "end": "time",
+   "ms": 1700,
+   "next": "fight",
+   "camera": [{"at": 0, "shot": "wide", "of": ["snake", "leo", "map"], "cut": true, "dist": 0.95}, {"at": 320, "shake": 0.07, "ms": 420}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "guard"},
+    {"at": 0, "who": "snake", "do": "put", "to": "bite"},
+    {"at": 0, "who": "leo", "do": "face", "to": "snake"},
+    {"at": 0, "who": "snake", "do": "face", "to": "leo"},
+    {"at": 10, "who": "snake", "do": "clip", "clip": "attack"},
+    {"at": 80, "who": "leo", "do": "clip", "clip": "attack"},
+    {"at": 700, "who": "snake", "do": "clip", "clip": "hurt"}
+   ],
+   "words": [{"at": 500, "who": "leo", "text": {"zh_TW": "此路不通！", "en": "No through road!"}}],
+   "sounds": [{"at": 300, "sound": "sfx.battle_parry", "volume": 1.0}],
+   "effects": [{"at": 320, "fx": "monster_parried", "on": "snake"}]
+  },
+  {
+   "id": "bite",
+   "end": "time",
+   "ms": 1700,
+   "next": "fight",
+   "camera": [{"at": 0, "shot": "wide", "of": ["snake", "leo", "map"], "cut": true, "dist": 0.95}, {"at": 320, "shake": 0.1, "ms": 420}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "guard"},
+    {"at": 0, "who": "snake", "do": "put", "to": "bite"},
+    {"at": 0, "who": "leo", "do": "face", "to": "snake"},
+    {"at": 0, "who": "snake", "do": "face", "to": "leo"},
+    {"at": 10, "who": "snake", "do": "clip", "clip": "attack"},
+    {"at": 340, "who": "leo", "do": "clip", "clip": "hurt"}
+   ],
+   "words": [{"at": 500, "who": "leo", "text": {"zh_TW": "牠咬我！", "en": "It bit me!"}}],
+   "sounds": [{"at": 330, "sound": "sfx.monster_impact", "volume": 1.0}],
+   "effects": [{"at": 340, "fx": "sword_hit_1", "on": "leo"}],
+   "story": [{"at": 340, "type": "addStat", "stat": "hp", "delta": -6}]
+  },
+  {
+   "id": "fight",
+   "end": "fight",
+   "monsters": [{"enemy": "vine_snake", "hp": 58, "atk": 66, "def": 100, "exp": 90, "gold": 4}]
+  },
+  {
+   "id": "fall",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "two", "of": ["leo", "map"], "cut": true, "dist": 1.1}, {"at": 2500, "shake": 0.1, "ms": 400}],
+   "actors": [
+    {"at": 0, "who": "snake", "do": "hide", "ms": 0},
+    {"at": 0, "who": "leo", "do": "put", "to": "by"},
+    {"at": 0, "who": "leo", "do": "face", "to": "map"},
+    {"at": 0, "who": "map", "do": "clip", "clip": "look"},
+    {"at": 0, "who": "rope", "do": "show"},
+    {"at": 1900, "who": "leo", "do": "clip", "clip": "attack"},
+    {"at": 2150, "who": "map", "do": "run", "to": "ground", "speed": 5},
+    {"at": 2150, "who": "map", "do": "tilt", "tilt": [-90, 0], "ms": 250},
+    {"at": 2150, "who": "rope", "do": "hide", "ms": 0},
+    {"at": 3550, "who": "map", "do": "walk", "to": "stood", "speed": 1.6},
+    {"at": 3600, "who": "map", "do": "tilt", "tilt": [0, 0], "ms": 450},
+    {"at": 3700, "who": "map", "do": "face", "to": "leo"}
+   ],
+   "words": [
+    {"at": 300, "who": "leo", "text": {"zh_TW": "別動，我把藤蔓砍斷。", "en": "Hold still, I'll cut the vine."}},
+    {"at": 3700, "who": "map", "text": {"zh_TW": "……哎喲。原來下面是這邊。", "en": "...Ouch. So THAT way is down."}}
+   ],
+   "sounds": [
+    {"at": 0, "music": "music.stage_walk", "volume": 0.4, "ms": 2500},
+    {"at": 1950, "sound": "sfx.sword_slash", "volume": 0.8},
+    {"at": 2450, "sound": "sfx.monster_impact", "volume": 0.7}
+   ],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 60, "do": "fade", "to": 0, "ms": 700}, {"at": 2450, "fx": "miss_puff", "on": "ground"}]
+  },
+  {
+   "id": "free",
+   "end": "press",
+   "camera": [{"at": 0, "shot": "orbit", "of": ["map", "leo"], "cut": true, "deg": -26, "ms": 9000, "turn": 20}],
+   "actors": [
+    {"at": 0, "who": "map", "do": "put", "to": "stood"},
+    {"at": 0, "who": "map", "do": "tilt", "tilt": [0, 0], "ms": 0},
+    {"at": 0, "who": "map", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "map", "do": "face", "to": "leo"},
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [
+    {"at": 200, "who": "leo", "text": {"zh_TW": "跟我回家吧。", "en": "Come home with me."}},
+    {"at": 2300, "who": "map", "text": {"zh_TW": "回村後來問我。我把看到被抓的人，都畫在地圖上。", "en": "Ask me back in the village. I'll mark everyone I saw them take on my map."}}
+   ],
+   "story": [{"at": 300, "type": "rescue", "npc": "cartographer"}]
+  },
+  {
+   "id": "home",
+   "end": "time",
+   "ms": 5200,
+   "camera": [{"at": 0, "shot": "wide", "of": ["map", "leo"], "ms": 900, "dist": 1.25}],
+   "actors": [
+    {"at": 0, "who": "map", "do": "clip", "clip": "look"},
+    {"at": 1300, "who": "map", "do": "walk", "to": "high", "speed": 2},
+    {"at": 1300, "who": "leo", "do": "face", "to": "map"},
+    {"at": 2400, "who": "map", "do": "sign", "sign": "！", "ms": 1000},
+    {"at": 2600, "who": "map", "do": "walk", "to": "home", "speed": 3.2}
+   ],
+   "words": [{"at": 100, "who": "map", "text": {"zh_TW": "出口在……這邊。不，那邊！", "en": "The way out is... here. No, there!"}}],
+   "sounds": [
+    {"at": 1400, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1750, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2100, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2450, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2800, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 3150, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 3500, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 4700, "do": "fade", "to": 1, "ms": 600}]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_cartographer", "mon_vine_snake", "prop_rope_hang"],
+  "places": ["forest"],
+  "effects": ["miss_puff", "monster_parried", "sword_hit_1"],
+  "sounds": ["sfx.battle_parry", "sfx.cry_small_1", "sfx.heartbeat", "sfx.monster_impact", "sfx.roar_small", "sfx.sword_slash", "sfx.walk"],
+  "music": ["music.battle_village", "music.stage_walk"],
+  "monsters": ["vine_snake"]
+ }
+}

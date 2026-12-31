@@ -38,7 +38,10 @@ static nlohmann::json f_SceneActionOf(const std::map<std::string, toms::sEventDe
 }
 
 nlohmann::json cGame::f_ReadScene(const std::string& l_strScene) const {
-    return l_strScene.empty() ? nlohmann::json() : toms::f_ReadJsonFileSafe(m_oArt.f_PathFor(toms::pattern::g_pszCinematic, l_strScene));
+    if (l_strScene.empty()) return nlohmann::json();
+    return toms::cSceneBook::f_ForNow(toms::f_ReadJsonFileSafe(m_oArt.f_PathFor(toms::pattern::g_pszCinematic, l_strScene)), [this](const nlohmann::json& l_jC) {
+        return toms::f_Evaluate(l_jC, cGameConditionContext(m_oPl, m_oMeta, m_mapMissionTrackers, m_oRun, m_oGear.f_Equipped()));
+    });
 }
 
 void cGame::f_SetUpCinema() {
@@ -66,6 +69,14 @@ void cGame::f_SetUpCinema() {
         if (m_oCinemaRun.m_strShownFor.empty() && !f_StartScene(l_oE.m_strScene, std::string()) && !l_oE.m_strTalk.empty())
             m_oStory.f_RunDialogueAction({{toms::field::g_pszType, toms::story_action::g_pszStartDialogue}, {toms::field::g_pszDialogue, l_oE.m_strTalk}});
     }));
+    m_vStoryAnswers.push_back(m_oBus.f_Listen<toms::sEndingSceneAsked>([this](const toms::sEndingSceneAsked& l_oE) { m_oEndingScene = {l_oE.m_strEnding, l_oE.m_strScene}; }));
+}
+
+// An ending waiting: once nothing else plays its cut scene, then its page (docs/gameplay/48 §9)
+void cGame::f_StepEndingScene() {
+    if (m_oEndingScene.m_strEnding.empty() || m_oCinema.f_On()) return;
+    if (const std::string l_strScene = std::exchange(m_oEndingScene.m_strScene, std::string()); !l_strScene.empty() && f_StartScene(l_strScene, std::string())) return;
+    m_oStory.f_ShowEnding(std::exchange(m_oEndingScene.m_strEnding, std::string()));
 }
 
 bool cGame::f_StartScene(const std::string& l_strScene, const std::string& l_strEvent) {
@@ -137,6 +148,12 @@ void cGame::f_StepCinema(int l_iDtMs) {
         }
     }
     m_oCinema.f_Update(l_iDtMs);
+    f_FinishSceneEvent();
+    if (m_oTitle.f_IsOpen()) m_oEndingScene = toms::sEndingScene{};
+    f_StepEndingScene();
+}
+
+void cGame::f_FinishSceneEvent() {
     if (m_oCinemaRun.m_strEnded.empty()) return;
     m_oCinemaRun.m_strShownFor = std::exchange(m_oCinemaRun.m_strEnded, std::string());   // the event itself, now without its scene
     for (const auto& l_spO : std::vector<std::shared_ptr<cMapObject>>(m_oFloor.f_Objects())) {

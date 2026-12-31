@@ -19,8 +19,9 @@
   },
   "actions": [
     {
-      "type": "startDialogue",
-      "dialogue": "c1_healer"
+      "type": "cinematic",
+      "scene": "ch01/c1_rescue_healer",
+      "talk": "c1_healer"
     }
   ]
 }

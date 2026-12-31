@@ -11,7 +11,7 @@
   "unlockstage": 1,
   "layout": "card_grid",
   "cost_rule": {
-    "description": "Prices come from data/items.json (\"price\"). \"growth\" multiplies an entry's price after every purchase: 2 doubles it (2, 4, 8, ...), 1 keeps it fixed."
+    "description": "Prices come from data/items.json (\"price\"). \"growth\" multiplies an entry's price after every purchase: 2 doubles it (2, 4, 8, ...), 1 keeps it fixed. \"town\": sold once this quest of the town's board has built its house again (docs/gameplay/53_TOWN_REBUILD.md)."
   },
   "items": [
     {
@@ -65,7 +65,8 @@
     },
     {
       "item": "twin_daggers",
-      "growth": 1
+      "growth": 1,
+      "town": "rebuild_smith"
     },
     {
       "item": "war_hammer",
@@ -218,23 +219,28 @@
     },
     {
       "item": "guardian_plate",
-      "growth": 1
+      "growth": 1,
+      "town": "rebuild_smith"
     },
     {
       "item": "swift_leather",
-      "growth": 1
+      "growth": 1,
+      "town": "rebuild_weavers"
     },
     {
       "item": "focus_talisman",
-      "growth": 1
+      "growth": 1,
+      "town": "rebuild_library"
     },
     {
       "item": "berserker_charm",
-      "growth": 1
+      "growth": 1,
+      "town": "rebuild_tall_house"
     },
     {
       "item": "guardian_ring",
-      "growth": 1
+      "growth": 1,
+      "town": "rebuild_east_house"
     },
     {
       "item": "chest_key_bronze",
@@ -242,19 +248,93 @@
     },
     {
       "item": "chest_key_iron",
-      "growth": 1
+      "growth": 1,
+      "town": "rebuild_shop"
     },
     {
       "item": "chest_key_silver",
-      "growth": 1
+      "growth": 1,
+      "town": "rebuild_shop"
     },
     {
       "item": "chest_key_gold",
-      "growth": 1
+      "growth": 1,
+      "town": "rebuild_library"
     },
     {
       "item": "chest_key_diamond",
-      "growth": 1
+      "growth": 1,
+      "town": "rebuild_library"
+    },
+    {
+      "item": "food_honey_bread",
+      "growth": 1,
+      "town": "rebuild_bakery"
+    },
+    {
+      "item": "potion_blue",
+      "growth": 2,
+      "town": "rebuild_clinic"
+    },
+    {
+      "item": "food_herb_tea",
+      "growth": 1,
+      "town": "rebuild_clinic"
+    },
+    {
+      "item": "exp_up",
+      "growth": 2,
+      "town": "rebuild_elder_house"
+    },
+    {
+      "item": "food_cheese",
+      "growth": 1,
+      "town": "rebuild_west_house"
+    },
+    {
+      "item": "food_stew",
+      "growth": 1,
+      "town": "rebuild_inn"
+    },
+    {
+      "item": "food_fruit_pie",
+      "growth": 1,
+      "town": "rebuild_family"
+    },
+    {
+      "item": "gem_def",
+      "growth": 2,
+      "town": "rebuild_mill"
+    },
+    {
+      "item": "mat_iron_ore",
+      "growth": 1,
+      "town": "rebuild_smith"
+    },
+    {
+      "item": "mat_steel_ingot",
+      "growth": 1,
+      "town": "rebuild_smith"
+    },
+    {
+      "item": "mat_mana_shard",
+      "growth": 1,
+      "town": "rebuild_library"
+    },
+    {
+      "item": "mat_bowstring",
+      "growth": 1,
+      "town": "rebuild_weavers"
+    },
+    {
+      "item": "mat_eagle_feather",
+      "growth": 1,
+      "town": "rebuild_tall_house"
+    },
+    {
+      "item": "mat_star_dust",
+      "growth": 1,
+      "town": "rebuild_east_house"
     }
   ]
 }

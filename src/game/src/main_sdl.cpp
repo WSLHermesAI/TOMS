@@ -32,6 +32,7 @@
 //   --drag=<x0:y0:x1:y1:n@f,...> press at (x0,y0) at frame f, move to (x1,y1) over n frames, let go (tests);
 //                               "o:cx:cy:r:turns:n@f" goes round a circle instead (turns < 0: anticlockwise)
 //   --wheel=<x:y:d@f,...> turn the mouse wheel by d at design point (x,y) at frame f (tests)
+//   --tilt=<deg@f,...>    a phone tilted so many degrees to its right from frame f on (tests; docs/gameplay/50 section 2.3)
 //   --fixed-dt=<ms>       every frame advances exactly this long, so a scripted run is identical
 //                         every time (screenshot smoke tests, tests/CMakeLists.txt)
 //   --anim=<file>#<clip>  play one clip of an .anim file over the screen (anim_clip.h; tests)

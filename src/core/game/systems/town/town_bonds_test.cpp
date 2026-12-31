@@ -58,9 +58,9 @@ int main() {   // (run in assets/)
     CHECK(l_oBook.f_State(*l_pElders) == eQuestState::Taken, "the elder's is taken");
     l_oBonds.f_TakeErrand(l_oBook, *l_pBaker);
     CHECK(l_oBook.f_State(*l_pFirst) == eQuestState::Taken && l_oBook.f_State(*l_pElders) == eQuestState::Open, "the baker's taken, the elder's dropped");
-    l_oBook.f_NoteJob(*l_oBook.f_Job(l_pFirst->m_vGoals[0].m_strJob), 0);
+    l_oBook.f_NoteJob(*l_oBook.f_Job(l_pFirst->m_vGoals[0].m_strJob), 1, 0);
     CHECK(l_oBook.f_State(*l_pFirst) == eQuestState::Taken, "badly done does not count");
-    for (int l_i = 0; l_i < l_pFirst->m_vGoals[0].m_iCount; l_i++) l_oBook.f_NoteJob(*l_oBook.f_Job(l_pFirst->m_vGoals[0].m_strJob), 90);
+    for (int l_i = 0; l_i < l_pFirst->m_vGoals[0].m_iCount; l_i++) l_oBook.f_NoteJob(*l_oBook.f_Job(l_pFirst->m_vGoals[0].m_strJob), 1, 90);
     CHECK(l_oBook.f_State(*l_pFirst) == eQuestState::Ready, "ready to hand in");
     l_oBonds.f_FinishErrand(*l_pBaker);
     CHECK(l_oBonds.f_Points(*l_pBaker) == 20 + l_oBonds.f_ErrandPoints() && l_oBonds.f_Errand(*l_pBaker) != l_pFirst, "its points, and the other errand");
@@ -84,8 +84,8 @@ int main() {   // (run in assets/)
     for (const sTownQuest& l_oQ : l_oBook.f_Quests()) CHECK(l_oBonds.f_Of(l_oQ.m_strFriend) && l_oQ.m_iAffinity > 0, l_oQ.m_strId + ": for a villager");
     cTownPlan l_oPlans[3];
     const int l_iPeople[3] = {0, 4, 10};
-    const nlohmann::json l_jAll = cTownWorkBook::f_BuiltTown(l_jTown, [](const std::string&) { return true; });
-    for (int l_i = 0; l_i < 3; l_i++) CHECK(l_oPlans[l_i].f_Load(l_jAll, l_iPeople[l_i]), "the town");
+    const nlohmann::json l_jAll = cTownWorkBook::f_BuiltTown(l_jTown, [](const std::string&) { return true; }), l_jRuins = cTownWorkBook::f_BuiltTown(l_jTown, [](const std::string&) { return false; });
+    for (int l_i = 0; l_i < 3; l_i++) CHECK(l_oPlans[l_i].f_Load(l_i == 1 ? l_jRuins : l_jAll, l_iPeople[l_i]), "the town");   // (the middle one still in ruins)
     for (const sTownBond& l_oB : l_oBonds.f_People()) {
         CHECK(!l_oB.m_vErrands.empty() && l_oB.m_vRewards.size() == l_vSteps.size(), l_oB.m_strWho + ": errands and a reward a step");
         for (const sTownQuest& l_oE : l_oB.m_vErrands) CHECK(l_oBook.f_Job(l_oE.m_vGoals[0].m_strJob) && f_Words(l_oE.m_jDesc), l_oE.m_strId + ": its job and words");

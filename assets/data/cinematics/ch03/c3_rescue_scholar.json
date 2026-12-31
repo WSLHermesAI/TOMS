@@ -1,0 +1,268 @@
+{
+ "id": "c3_rescue_scholar",
+ "title": {"zh_TW": "別動那本！", "en": "Not That One!"},
+ "place": "ruins",
+ "cast": {
+  "leo": {"actor": "@hero", "at": "door", "face": "books", "height": 1.7, "name": {"zh_TW": "里歐", "en": "Leo"}, "color": "#9fd4ff", "hidden": true},
+  "scholar": {"actor": "folk_scholar", "at": "under", "face": "front", "height": 1.65, "name": "npc.scholar.name", "color": "#c9d6ff", "hidden": true},
+  "books": {"actor": "prop_books", "at": "books_at", "height": 1.0, "face": "front"},
+  "bat1": {"actor": "mon_tomebat", "at": "high1", "face": "books", "height": 0.95, "color": "#ff9c86", "hidden": true},
+  "bat2": {"actor": "mon_tomebat", "at": "high2", "face": "books", "height": 0.85, "color": "#ff9c86", "hidden": true}
+ },
+ "marks": {"books_at": [0.9, 0, -1.0], "under": [0.9, 0, -1.0], "front": [0.2, 0, 4], "door": [-3.3, 0, 3.2], "near": [-0.65, 0, -0.2], "high1": [3.4, 0, -2.8], "high2": [3.9, 0, -0.6], "land1": [2.35, 0, -1.5], "land2": [2.6, 0, -0.3], "guard": [1.0, 0, 0.15], "dash": [1.75, 0, -0.35], "by": [-0.5, 0, 0.0], "up": [0.75, 0, -0.15], "aside": [2.1, 0, -1.5], "home": [-3.7, 0, 4.2]},
+ "steps": [
+  {
+   "id": "come",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "wide", "of": ["books", "leo"], "cut": true, "dist": 1.1},
+    {"at": 2500, "shot": "close", "of": ["books"], "cut": true, "side": 1, "dist": 1.4}
+   ],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "show"},
+    {"at": 50, "who": "leo", "do": "walk", "to": "near", "speed": 1.7},
+    {"at": 2400, "who": "leo", "do": "face", "to": "books"},
+    {"at": 2500, "who": "books", "do": "sign", "sign": "！", "ms": 1500}
+   ],
+   "words": [
+    {"at": 400, "text": {"zh_TW": "（書山裡傳來翻頁的聲音。）", "en": "(Somewhere inside the hill of books, a page turns.)"}},
+    {"at": 2700, "who": "scholar", "text": {"zh_TW": "（書堆裡）救命！啊，等等，讓我看完這一段。", "en": "(from the books) Help! Ah, wait, let me finish this paragraph."}}
+   ],
+   "sounds": [
+    {"at": 0, "music": "music.stage_walk", "volume": 0.4, "ms": 1500},
+    {"at": 200, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 650, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1100, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 1550, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2000, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 60, "do": "fade", "to": 0, "ms": 700}]
+  },
+  {
+   "id": "dig",
+   "end": "choice",
+   "again": true,
+   "camera": [{"at": 0, "shot": "two", "of": ["leo", "books"], "cut": true, "dist": 1.05}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "show"},
+    {"at": 0, "who": "leo", "do": "put", "to": "near"},
+    {"at": 0, "who": "leo", "do": "face", "to": "books"},
+    {"at": 100, "who": "leo", "do": "clip", "clip": "ease"}
+   ],
+   "words": [{"at": 100, "who": "leo", "text": {"zh_TW": "我要從哪一本開始搬？", "en": "Which book do I move first?"}}],
+   "choices": [
+    {"label": {"zh_TW": "「最上面那本。」", "en": "\"The one on top.\""}, "next": "top"},
+    {"label": {"zh_TW": "「抽最下面那本，比較快！」", "en": "\"The bottom one. It's faster!\""}, "next": "bottom"}
+   ]
+  },
+  {
+   "id": "top",
+   "end": "press",
+   "next": "bats",
+   "camera": [{"at": 0, "shot": "close", "of": ["books"], "cut": true, "side": -1, "dist": 1.4}],
+   "actors": [{"at": 200, "who": "books", "do": "sign", "sign": "♪", "ms": 1500}],
+   "words": [{"at": 200, "who": "scholar", "text": {"zh_TW": "（書堆裡）很好！輕拿輕放，書脊朝外！", "en": "(from the books) Excellent! Gently, spines facing out!"}}],
+   "sounds": [{"at": 500, "sound": "sfx.hit_wood_1", "volume": 0.4}, {"at": 1100, "sound": "sfx.hit_wood_2", "volume": 0.4}]
+  },
+  {
+   "id": "bottom",
+   "end": "press",
+   "next": "bats",
+   "camera": [{"at": 0, "shot": "close", "of": ["books"], "cut": true, "side": -1, "dist": 1.4}, {"at": 700, "shake": 0.09, "ms": 500}],
+   "actors": [{"at": 200, "who": "books", "do": "sign", "sign": "!", "ms": 1400}, {"at": 400, "who": "leo", "do": "clip", "clip": "hurt"}],
+   "words": [
+    {"at": 200, "who": "scholar", "text": {"zh_TW": "（書堆裡）住手！那是初版！初！版！", "en": "(from the books) Stop! That's a first edition! First! Edition!"}}
+   ],
+   "sounds": [{"at": 700, "sound": "sfx.hit_wood_3", "volume": 0.8}, {"at": 1000, "sound": "sfx.hit_wood_1", "volume": 0.6}],
+   "effects": [{"at": 750, "fx": "miss_puff", "on": "books"}]
+  },
+  {
+   "id": "bats",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "follow", "of": ["bat1"], "cut": true, "dist": 1.5},
+    {"at": 2300, "shot": "wide", "of": ["leo", "books", "bat1", "bat2"], "cut": true, "dist": 0.95, "turn": -10}
+   ],
+   "actors": [
+    {"at": 0, "who": "bat1", "do": "show"},
+    {"at": 0, "who": "bat2", "do": "show"},
+    {"at": 0, "who": "leo", "do": "put", "to": "near"},
+    {"at": 50, "who": "bat1", "do": "walk", "to": "land1", "speed": 1.5},
+    {"at": 350, "who": "bat2", "do": "walk", "to": "land2", "speed": 1.5},
+    {"at": 1900, "who": "leo", "do": "face", "to": "bat1"},
+    {"at": 2300, "who": "bat1", "do": "face", "to": "leo"},
+    {"at": 2300, "who": "bat2", "do": "face", "to": "leo"},
+    {"at": 2500, "who": "bat1", "do": "clip", "clip": "threaten"},
+    {"at": 2700, "who": "bat2", "do": "clip", "clip": "threaten"}
+   ],
+   "words": [
+    {"at": 300, "text": {"zh_TW": "（兩隻白色的蝙蝠，從書頁之間鑽了出來。）", "en": "(Two white bats wriggle out from between the pages.)"}},
+    {"at": 2500, "who": "scholar", "text": {"zh_TW": "（書堆裡）是書頁蝙蝠！牠們專吃結局！", "en": "(from the books) Page-bats! They eat the endings!"}}
+   ],
+   "sounds": [
+    {"at": 100, "stop": true, "ms": 500},
+    {"at": 300, "sound": "sfx.cry_bug_1", "volume": 0.6},
+    {"at": 700, "music": "music.battle_crypt", "volume": 0.45, "ms": 1500},
+    {"at": 2600, "sound": "sfx.cry_ghost_1", "volume": 0.7}
+   ]
+  },
+  {
+   "id": "blow",
+   "end": "play",
+   "camera": [{"at": 0, "shot": "two", "of": ["bat1", "books"], "cut": true, "dist": 1.2}],
+   "actors": [
+    {"at": 0, "who": "bat1", "do": "put", "to": "land1"},
+    {"at": 0, "who": "bat2", "do": "put", "to": "land2"},
+    {"at": 0, "who": "bat1", "do": "face", "to": "books"},
+    {"at": 0, "who": "leo", "do": "put", "to": "near"},
+    {"at": 200, "who": "bat1", "do": "run", "to": "dash", "speed": 0.9},
+    {"at": 600, "who": "leo", "do": "run", "to": "guard", "speed": 1.6},
+    {"at": 900, "who": "bat1", "do": "clip", "clip": "raise"}
+   ],
+   "words": [{"at": 0, "text": {"zh_TW": "蝙蝠撲向書堆！", "en": "A bat swoops at the books!"}}],
+   "sounds": [{"at": 200, "sound": "sfx.heartbeat", "volume": 1.0}],
+   "play": {"ms": 1650, "from": 0.5, "to": 0.8},
+   "good": {"next": "caught"},
+   "late": {"next": "bite"}
+  },
+  {
+   "id": "caught",
+   "end": "time",
+   "ms": 1700,
+   "next": "fight",
+   "camera": [{"at": 0, "shot": "wide", "of": ["bat1", "leo", "books"], "cut": true, "dist": 0.95}, {"at": 320, "shake": 0.07, "ms": 420}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "guard"},
+    {"at": 0, "who": "bat1", "do": "put", "to": "dash"},
+    {"at": 0, "who": "leo", "do": "face", "to": "bat1"},
+    {"at": 0, "who": "bat1", "do": "face", "to": "leo"},
+    {"at": 10, "who": "bat1", "do": "clip", "clip": "attack"},
+    {"at": 80, "who": "leo", "do": "clip", "clip": "attack"},
+    {"at": 700, "who": "bat1", "do": "clip", "clip": "hurt"}
+   ],
+   "words": [{"at": 500, "who": "leo", "text": {"zh_TW": "圖書館裡請安靜！", "en": "Quiet in the library!"}}],
+   "sounds": [{"at": 300, "sound": "sfx.battle_parry", "volume": 1.0}],
+   "effects": [{"at": 320, "fx": "monster_parried", "on": "bat1"}]
+  },
+  {
+   "id": "bite",
+   "end": "time",
+   "ms": 1700,
+   "next": "fight",
+   "camera": [{"at": 0, "shot": "wide", "of": ["bat1", "leo", "books"], "cut": true, "dist": 0.95}, {"at": 320, "shake": 0.09, "ms": 420}],
+   "actors": [
+    {"at": 0, "who": "leo", "do": "put", "to": "guard"},
+    {"at": 0, "who": "bat1", "do": "put", "to": "dash"},
+    {"at": 0, "who": "leo", "do": "face", "to": "bat1"},
+    {"at": 0, "who": "bat1", "do": "face", "to": "leo"},
+    {"at": 10, "who": "bat1", "do": "clip", "clip": "attack"},
+    {"at": 340, "who": "leo", "do": "clip", "clip": "hurt"}
+   ],
+   "words": [{"at": 500, "who": "leo", "text": {"zh_TW": "我又不是書！", "en": "I'm not even a book!"}}],
+   "sounds": [{"at": 330, "sound": "sfx.monster_impact", "volume": 1.0}],
+   "effects": [{"at": 340, "fx": "sword_hit_1", "on": "leo"}],
+   "story": [{"at": 340, "type": "addStat", "stat": "hp", "delta": -8}]
+  },
+  {
+   "id": "fight",
+   "end": "fight",
+   "watch": ["books"],
+   "monsters": ["tomebat", "tomebat"]
+  },
+  {
+   "id": "out",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "two", "of": ["leo", "books"], "cut": true, "dist": 1.05},
+    {"at": 1500, "shake": 0.08, "ms": 500},
+    {"at": 2300, "shot": "close", "of": ["scholar"], "cut": true, "side": 1, "dist": 1.3}
+   ],
+   "actors": [
+    {"at": 0, "who": "bat1", "do": "hide", "ms": 0},
+    {"at": 0, "who": "bat2", "do": "hide", "ms": 0},
+    {"at": 0, "who": "leo", "do": "put", "to": "by"},
+    {"at": 0, "who": "leo", "do": "face", "to": "books"},
+    {"at": 0, "who": "leo", "do": "hide", "part": "weapon"},
+    {"at": 1400, "who": "scholar", "do": "put", "to": "up"},
+    {"at": 1500, "who": "scholar", "do": "show"},
+    {"at": 1500, "who": "scholar", "do": "clip", "clip": "kneel"},
+    {"at": 1500, "who": "scholar", "do": "face", "to": "leo"},
+    {"at": 1500, "who": "books", "do": "walk", "to": "aside", "speed": 2},
+    {"at": 2400, "who": "scholar", "do": "clip", "clip": "idle"},
+    {"at": 3000, "who": "scholar", "do": "clip", "clip": "talk"}
+   ],
+   "words": [
+    {"at": 300, "who": "leo", "text": {"zh_TW": "我拉你出來。一、二……三！", "en": "I'll pull you out. One, two... three!"}},
+    {"at": 2500, "who": "scholar", "text": {"zh_TW": "謝謝你，孩子。……你沒有折到書角吧？", "en": "Thank you, child. ...You didn't fold any corners, did you?"}}
+   ],
+   "sounds": [
+    {"at": 0, "music": "music.stage_walk", "volume": 0.4, "ms": 2500},
+    {"at": 1450, "sound": "sfx.hit_wood_3", "volume": 0.8},
+    {"at": 1700, "sound": "sfx.hit_wood_1", "volume": 0.6}
+   ],
+   "effects": [{"at": 0, "do": "fade", "to": 1, "ms": 0}, {"at": 60, "do": "fade", "to": 0, "ms": 700}, {"at": 1550, "fx": "miss_puff", "on": "books"}]
+  },
+  {
+   "id": "word",
+   "end": "press",
+   "camera": [
+    {"at": 0, "shot": "shoulder", "of": ["scholar", "leo"], "cut": true},
+    {"at": 3000, "shot": "shoulder", "of": ["leo", "scholar"], "cut": true}
+   ],
+   "actors": [
+    {"at": 0, "who": "scholar", "do": "clip", "clip": "talk"},
+    {"at": 0, "who": "scholar", "do": "face", "to": "leo"},
+    {"at": 0, "who": "leo", "do": "clip", "clip": "ease"},
+    {"at": 3100, "who": "leo", "do": "sign", "sign": "？", "ms": 1500}
+   ],
+   "words": [
+    {"at": 200, "who": "scholar", "text": {"zh_TW": "收集者有一本名冊。你的名字旁邊，寫著兩個字：「神裔」。", "en": "The Collectors keep a ledger. Next to your name is one word: \"Godborn\"."}},
+    {"at": 3100, "who": "leo", "text": {"zh_TW": "神……什麼？", "en": "God... what?"}}
+   ],
+   "sounds": [{"at": 100, "stop": true, "ms": 1500}],
+   "story": [{"at": 300, "type": "rescue", "npc": "scholar"}]
+  },
+  {
+   "id": "home",
+   "end": "time",
+   "ms": 4800,
+   "camera": [{"at": 0, "shot": "wide", "of": ["scholar", "books", "leo"], "ms": 900, "dist": 1.2}],
+   "actors": [
+    {"at": 0, "who": "scholar", "do": "clip", "clip": "nod"},
+    {"at": 1700, "who": "scholar", "do": "walk", "to": "home", "speed": 1.7},
+    {"at": 1700, "who": "leo", "do": "face", "to": "scholar"},
+    {"at": 1900, "who": "books", "do": "walk", "to": "home", "speed": 1.7, "stop": 0.9},
+    {"at": 2300, "who": "leo", "do": "sign", "sign": "？！", "ms": 1500}
+   ],
+   "words": [{"at": 100, "who": "scholar", "text": {"zh_TW": "回村再慢慢說。走吧——書也要一起走！", "en": "I'll explain in the village. Come along. You too, books!"}}],
+   "sounds": [
+    {"at": 0, "music": "music.stage_walk", "volume": 0.35, "ms": 1500},
+    {"at": 1800, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2220, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 2640, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 3060, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 3480, "sound": "sfx.walk", "volume": 1.0},
+    {"at": 3900, "sound": "sfx.walk", "volume": 1.0}
+   ],
+   "effects": [{"at": 4300, "do": "fade", "to": 1, "ms": 600}]
+  }
+ ],
+ "uses": {
+  "actors": ["folk_scholar", "mon_tomebat", "prop_books"],
+  "places": ["ruins"],
+  "effects": ["miss_puff", "monster_parried", "sword_hit_1"],
+  "sounds": [
+   "sfx.battle_parry",
+   "sfx.cry_bug_1",
+   "sfx.cry_ghost_1",
+   "sfx.heartbeat",
+   "sfx.hit_wood_1",
+   "sfx.hit_wood_2",
+   "sfx.hit_wood_3",
+   "sfx.monster_impact",
+   "sfx.walk"
+  ],
+  "music": ["music.battle_crypt", "music.stage_walk"],
+  "monsters": ["tomebat"]
+ }
+}

@@ -15,6 +15,10 @@ body.scene { background-color: transparent; }
 
 /* The current page: a centred column of rows. Width and start depend on the page. */
 #page { position: absolute; left: 0; right: 0; top: 330px; }
+#page.menu  { top: 300px; }   /* four rows with the song's (docs/gameplay/52) */
+#page.menu .trow { min-height: 60px; margin-bottom: 10px; }
+#page.menu .label { padding-top: 10px; }
+#page.menu .sub { padding-bottom: 8px; }
 #page.slots { top: 196px; }
 #page.langs { top: 236px; }
 #header    { font-size: 34px; color: #f9e9b1; margin-bottom: 8px; }
