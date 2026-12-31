@@ -5,60 +5,52 @@
    "md5": "372d42e26d2ffe57bf2c0be1e5093d4d"
   },
   "actors3d/boss_astrowl.full.glb": {
-   "bytes": 2009884,
-   "md5": "bbc5eac97f81de5a582cc2319ed5273e"
+   "bytes": 1885452,
+   "md5": "f17df30cea25d6d5c6afa6e4a8ba00e2"
   },
   "actors3d/boss_astrowl.glb": {
-   "bytes": 532251,
-   "md5": "132c6289a410a5348dc94a0950ba9311"
-  },
-  "actors3d/boss_astrowl.small-astc.glb": {
-   "bytes": 411775,
-   "md5": "38fc6ab7a8052e28e37de990bafd2a24"
+   "bytes": 520455,
+   "md5": "20440dfdcfd54f8ff162e58761fc6e71"
   },
   "actors3d/boss_astrowl.small.glb": {
-   "bytes": 412132,
-   "md5": "333bde3a17eacc89f8b84ae6955f52cb"
+   "bytes": 418871,
+   "md5": "7daeeaa4680bcd66386f0613577be412"
   },
   "actors3d/boss_bat_matron.full.glb": {
-   "bytes": 1189425,
-   "md5": "24d6975f29b9a8fdfe0f98d7d2430042"
+   "bytes": 1153942,
+   "md5": "0c291beb05055a72a35b142313eddd3d"
   },
   "actors3d/boss_bat_matron.glb": {
-   "bytes": 378437,
-   "md5": "4f8dcfda48cd99ec703c0470f0a12040"
+   "bytes": 422590,
+   "md5": "a1cc269429088d44a01c0e6012839265"
   },
   "actors3d/boss_bat_matron.small.glb": {
-   "bytes": 298464,
-   "md5": "4c6eb58e954decfb88c379ada171eaaf"
+   "bytes": 354829,
+   "md5": "8d33269db36c8ec6c8bcf8ab2d54a87b"
   },
   "actors3d/boss_bell_warden.full.glb": {
-   "bytes": 1342771,
-   "md5": "ac453c6e55393fd500741edd3782be91"
+   "bytes": 1807255,
+   "md5": "7101c9d1cc8b91891d7761be073ce2d1"
   },
   "actors3d/boss_bell_warden.glb": {
-   "bytes": 391513,
-   "md5": "4bba129f4a0d71032ed065be70e80976"
+   "bytes": 460166,
+   "md5": "060a814f55d0386b1c89de9a0445d489"
   },
   "actors3d/boss_bell_warden.small.glb": {
-   "bytes": 309489,
-   "md5": "d18d5c34ef76feb128b56468bd3dafed"
+   "bytes": 375762,
+   "md5": "a2cfd48fd6043e27a15390ca74e83782"
   },
   "actors3d/boss_chronoknight.full.glb": {
-   "bytes": 1531827,
-   "md5": "63a9a2eabecd05565d7bd574de45da00"
+   "bytes": 1714669,
+   "md5": "a3b90b516c98d604a3f7d30c2267fcac"
   },
   "actors3d/boss_chronoknight.glb": {
-   "bytes": 450174,
-   "md5": "bdf2a39eea396807da3d5784fd0baf4c"
-  },
-  "actors3d/boss_chronoknight.small-astc.glb": {
-   "bytes": 353984,
-   "md5": "607b74582134e6687f9dd9253c5e566a"
+   "bytes": 505747,
+   "md5": "ba5b3689093a5253d2d5e81164ad157c"
   },
   "actors3d/boss_chronoknight.small.glb": {
-   "bytes": 353819,
-   "md5": "e7c1bdd411e1a735c6009bf6a635ea25"
+   "bytes": 411344,
+   "md5": "4251c7661281a69d5b02ffef28351c99"
   },
   "actors3d/boss_chronoknight_shield.full.glb": {
    "bytes": 261234,
@@ -77,88 +69,88 @@
    "md5": "d51854394e178d666e827486dafe7fe3"
   },
   "actors3d/boss_cragmaul.full.glb": {
-   "bytes": 1862927,
-   "md5": "bd91afbd9a707b1c3f8af78971f41e3c"
+   "bytes": 1749534,
+   "md5": "794c009da2a52ebb03c399dd1a771ec8"
   },
   "actors3d/boss_cragmaul.glb": {
-   "bytes": 515682,
-   "md5": "8df6d70ba7995dd6a9ff94d3aa113fa3"
+   "bytes": 506777,
+   "md5": "d1966665415c86f5c9d147d46c3b60bf"
   },
   "actors3d/boss_cragmaul.small.glb": {
-   "bytes": 408250,
-   "md5": "821916d24560f4dad2bfea0b3e843ed1"
+   "bytes": 404478,
+   "md5": "fac69011f362d69dc6d55fea210508c1"
   },
   "actors3d/boss_cragtortle.full.glb": {
-   "bytes": 1950618,
-   "md5": "fc1ebfe78dabef29d19c340c513010e4"
+   "bytes": 2029885,
+   "md5": "f907dbbdaa0751279e9c6dc3d7538b4f"
   },
   "actors3d/boss_cragtortle.glb": {
-   "bytes": 536522,
-   "md5": "9d334775ddba452c61efbc38f133a16a"
+   "bytes": 579194,
+   "md5": "c7228eeb0d6536f3066c6e6fe84cf3f9"
   },
   "actors3d/boss_cragtortle.small.glb": {
-   "bytes": 413357,
-   "md5": "e6b9f5950330d174262cca25de58f87b"
+   "bytes": 465351,
+   "md5": "26a0cedc334b30e51cf0b7f57eb3ab9c"
   },
   "actors3d/boss_fungolem.full.glb": {
-   "bytes": 1241399,
-   "md5": "fede0b457c2f63c524723091111b8bd6"
+   "bytes": 1507425,
+   "md5": "baa6e26d50fc86a8bd12e0c76bcff215"
   },
   "actors3d/boss_fungolem.glb": {
-   "bytes": 369108,
-   "md5": "12d21b2fa83adf8ed747097d6dc461c3"
+   "bytes": 429768,
+   "md5": "4f30dd48738391c9bf9a06e3e8df79e9"
   },
   "actors3d/boss_fungolem.small.glb": {
-   "bytes": 289889,
-   "md5": "0e88e4cba4580ca2e4e020e9dbc17354"
+   "bytes": 350962,
+   "md5": "966daac39514407821e1686002630bf0"
   },
   "actors3d/boss_gearjaw.full.glb": {
-   "bytes": 1676402,
-   "md5": "dfd42679b5ccc4d14eee175e95510382"
+   "bytes": 1934556,
+   "md5": "6b0ced856d20a1e240b98fa38c965f4f"
   },
   "actors3d/boss_gearjaw.glb": {
-   "bytes": 459013,
-   "md5": "a480bdd553d399005d065171dcba7db4"
+   "bytes": 524870,
+   "md5": "9ead8e18b81d227c2045a70d25a8289a"
   },
   "actors3d/boss_gearjaw.small.glb": {
-   "bytes": 356804,
-   "md5": "892d03c06ab94f38c8ecdc34f597a4b5"
+   "bytes": 417224,
+   "md5": "ae1ab0c572cf32cedafd5e4eb4a7fb64"
   },
   "actors3d/boss_glacibear.full.glb": {
-   "bytes": 867532,
-   "md5": "9b74eabd66848252bccf07724e1fdf1c"
+   "bytes": 1166840,
+   "md5": "24ff990df408a7e9c51c708ff1e25285"
   },
   "actors3d/boss_glacibear.glb": {
-   "bytes": 263288,
-   "md5": "e5be11bda03d0fa8c31498ed69231df0"
+   "bytes": 361832,
+   "md5": "38e2141881b5bc75c3986851b09957fe"
   },
   "actors3d/boss_glacibear.small.glb": {
-   "bytes": 224934,
-   "md5": "9872efa200c6695c652caaab7c7507fa"
+   "bytes": 313778,
+   "md5": "4cba9b857689d8b609d9232331958af4"
   },
   "actors3d/boss_golem.full.glb": {
-   "bytes": 1375118,
-   "md5": "561bdcdeba50d1adc1b01df105cb95d0"
+   "bytes": 1371095,
+   "md5": "0d71bc2d7350c12268d8bc249625f5bc"
   },
   "actors3d/boss_golem.glb": {
-   "bytes": 413750,
-   "md5": "68e05f857d42eb230f76ddb3b2a5dc3e"
+   "bytes": 457297,
+   "md5": "955e36294e75af7fdf94258ffe4a658d"
   },
   "actors3d/boss_golem.small.glb": {
-   "bytes": 319011,
-   "md5": "ecd9cb137e6fca377e7084cba0b26b8b"
+   "bytes": 374503,
+   "md5": "1596d807ac97ffe3d2d70757583b168a"
   },
   "actors3d/boss_gravewarden.full.glb": {
-   "bytes": 1599898,
-   "md5": "c3e04ea1161f1eb7808dd93cac802b5e"
+   "bytes": 1478827,
+   "md5": "4fe98a79c15a2ce68da0faeb8aa0fdc8"
   },
   "actors3d/boss_gravewarden.glb": {
-   "bytes": 432021,
-   "md5": "58f52c7ae02702d0c80a0d09f0914d89"
+   "bytes": 457119,
+   "md5": "518344bdfd21415c69e10b40821456ef"
   },
   "actors3d/boss_gravewarden.small.glb": {
-   "bytes": 335560,
-   "md5": "dfab0ba750172cab18820ba0dfd9fb57"
+   "bytes": 374495,
+   "md5": "a3c31dcb61243764297ae82bbb7951a1"
   },
   "actors3d/boss_gravewarden_torch.full.glb": {
    "bytes": 190949,
@@ -173,44 +165,40 @@
    "md5": "dec7e85245f13b3c6ca23751776c9a15"
   },
   "actors3d/boss_grimoox.full.glb": {
-   "bytes": 1845282,
-   "md5": "e46de36c1830c16afb1e234119aaf77a"
+   "bytes": 1776927,
+   "md5": "2a78d9c1b869eb27050af9fac8a9c7b8"
   },
   "actors3d/boss_grimoox.glb": {
-   "bytes": 509387,
-   "md5": "3401a0d1c5fe234425117cd309b94940"
-  },
-  "actors3d/boss_grimoox.small-astc.glb": {
-   "bytes": 393068,
-   "md5": "7262ad85bacc3e2d84f5bc3e319303be"
+   "bytes": 500372,
+   "md5": "ab6a3b7dfd746d47407092135583e088"
   },
   "actors3d/boss_grimoox.small.glb": {
-   "bytes": 401679,
-   "md5": "c410052eeb4d132ddcf8d85218a1ff02"
+   "bytes": 404722,
+   "md5": "f520af30ef02a0581de8ee28ed089c23"
   },
   "actors3d/boss_hearthound.full.glb": {
-   "bytes": 1216387,
-   "md5": "152982d41e725c0bcb42cc9da99eee23"
+   "bytes": 1327282,
+   "md5": "38ffe10bd4f5045ebc6e0a462e4fba9d"
   },
   "actors3d/boss_hearthound.glb": {
-   "bytes": 370762,
-   "md5": "413d4af6b0995f5b30eeac1bb08cb7c3"
+   "bytes": 422543,
+   "md5": "28d2c831cb437eb6a36dd7585b5a5650"
   },
   "actors3d/boss_hearthound.small.glb": {
-   "bytes": 296718,
-   "md5": "64f693c634039707cba3ad445c5814b2"
+   "bytes": 351151,
+   "md5": "818d3d1eee65adc53678030aa7b9adc3"
   },
   "actors3d/boss_hexwhisker.full.glb": {
-   "bytes": 1377384,
-   "md5": "f64a3dcc8c7daa852a561f5a2be14582"
+   "bytes": 1380756,
+   "md5": "8154aa6e4d0e3c5548e895cd4583644d"
   },
   "actors3d/boss_hexwhisker.glb": {
-   "bytes": 406996,
-   "md5": "ccf00b617e58abd524d9f1c17739001a"
+   "bytes": 448258,
+   "md5": "beb943e86335458a219fb8151c691f65"
   },
   "actors3d/boss_hexwhisker.small.glb": {
-   "bytes": 318297,
-   "md5": "cc123245d48547d6a436079643b055f6"
+   "bytes": 372227,
+   "md5": "8105d82b70964d6258911813b318fcb5"
   },
   "actors3d/boss_hexwhisker_staff.full.glb": {
    "bytes": 257625,
@@ -225,88 +213,88 @@
    "md5": "bdd4de6240e3dfc452fb03085857d6f0"
   },
   "actors3d/boss_hivebear.full.glb": {
-   "bytes": 1624011,
-   "md5": "3f0df891da88751061100ef944b77b21"
+   "bytes": 1489616,
+   "md5": "751f9a3f96b8958377938b939c8fd875"
   },
   "actors3d/boss_hivebear.glb": {
-   "bytes": 430560,
-   "md5": "a8e009ec5cf69dd25f023c428cc5f72d"
+   "bytes": 435262,
+   "md5": "26d86ad8956739d929af8909153dead2"
   },
   "actors3d/boss_hivebear.small.glb": {
-   "bytes": 340063,
-   "md5": "8371e2d1ed0ae7c04c7af84344b55167"
+   "bytes": 355965,
+   "md5": "5b3bd038ae0218e9e70af85681722316"
   },
   "actors3d/boss_hoardmaw.full.glb": {
-   "bytes": 2354975,
-   "md5": "0c00e05a79deb8ea4b6352db11de27e1"
+   "bytes": 2016261,
+   "md5": "5b73121715bfab0571db35287c2fd909"
   },
   "actors3d/boss_hoardmaw.glb": {
-   "bytes": 614021,
-   "md5": "1164ec4e1b65097d32ba6856d0dc447c"
+   "bytes": 541018,
+   "md5": "55c13bcb1beaa9edc69a5ae99cb4fff7"
   },
   "actors3d/boss_hoardmaw.small.glb": {
-   "bytes": 469556,
-   "md5": "c4ddf10d7222f8c587b29539dbd9a9f4"
+   "bytes": 428822,
+   "md5": "a169bf9810b9f6036cd5b6c59fc5ab86"
   },
   "actors3d/boss_inner_qingxiao.full.glb": {
-   "bytes": 1586448,
-   "md5": "2d1504ec7671844c8fe40fe30b05ed62"
+   "bytes": 1584724,
+   "md5": "ac8d39ab5f5a6a4b381540dd1e0304ba"
   },
   "actors3d/boss_inner_qingxiao.glb": {
-   "bytes": 440155,
-   "md5": "a82ac092d99590bb7dd9bec7714233e2"
+   "bytes": 477151,
+   "md5": "e12ad965939c0ca00239d37a27aa241a"
   },
   "actors3d/boss_inner_qingxiao.small.glb": {
-   "bytes": 343524,
-   "md5": "1f7a996fe6a75a94cbda207cecd357b9"
+   "bytes": 392666,
+   "md5": "3ec2440ee157a3e2dddd77d4fe9f2dbf"
   },
   "actors3d/boss_skeleton_scholar_boss.full.glb": {
-   "bytes": 1700505,
-   "md5": "cf9390fddf2fd2a4ee40434fef963c7c"
+   "bytes": 1537806,
+   "md5": "0e85995549467baa20cda9a183737301"
   },
   "actors3d/boss_skeleton_scholar_boss.glb": {
-   "bytes": 458395,
-   "md5": "a29fa726a852e6fd794177558722d91d"
+   "bytes": 463586,
+   "md5": "e8674ef458053cb76d107c17a5db01e7"
   },
   "actors3d/boss_skeleton_scholar_boss.small.glb": {
-   "bytes": 354106,
-   "md5": "9aea884c833e27b37a042dac4b46a3ab"
+   "bytes": 378697,
+   "md5": "fca60ac3a3ea0af031238d772b7389b6"
   },
   "actors3d/boss_slime_king.full.glb": {
-   "bytes": 1900111,
-   "md5": "9c4d57ec5ec69074f25ebcc22e164295"
+   "bytes": 1411660,
+   "md5": "0e27772fe2986daacc9d4efe24c713a9"
   },
   "actors3d/boss_slime_king.glb": {
-   "bytes": 499457,
-   "md5": "f41699efee6a3956904639e123f6c364"
+   "bytes": 466376,
+   "md5": "b9103bfb5f1ec139785e212ee4195b2b"
   },
   "actors3d/boss_slime_king.small.glb": {
-   "bytes": 390704,
-   "md5": "2e25d309b253ee5512e81b7acc4d5a01"
+   "bytes": 384095,
+   "md5": "09d34c8f2608c8f53a974448eb391ee1"
   },
   "actors3d/boss_sphinxie.full.glb": {
-   "bytes": 2129363,
-   "md5": "7858f577f95f3ffbc52fe3315ac26c46"
+   "bytes": 1797250,
+   "md5": "da671e168bd57b566c1e696401f7a411"
   },
   "actors3d/boss_sphinxie.glb": {
-   "bytes": 541505,
-   "md5": "7590d4b1473a78855cfdcca3d5af51b4"
+   "bytes": 470506,
+   "md5": "7afd7c0df062e3f1d157d0e7091a6695"
   },
   "actors3d/boss_sphinxie.small.glb": {
-   "bytes": 420604,
-   "md5": "975dafcfc90b5f82fc043729a67290d0"
+   "bytes": 380210,
+   "md5": "0717189661d9823724d13b185707c9ed"
   },
   "actors3d/boss_thornveil.full.glb": {
-   "bytes": 1439188,
-   "md5": "5c728349442ef31afc81fe2209f5990e"
+   "bytes": 1540081,
+   "md5": "1aac97138da056b9751ebac668458d4e"
   },
   "actors3d/boss_thornveil.glb": {
-   "bytes": 419440,
-   "md5": "2d27c2b8c88b33d9e071212149b7dbca"
+   "bytes": 463712,
+   "md5": "122dc022c741395470c8fc624550f401"
   },
   "actors3d/boss_thornveil.small.glb": {
-   "bytes": 325904,
-   "md5": "27e8c8384c0cea20c26b8a8977292bc8"
+   "bytes": 376535,
+   "md5": "3e61554e0c5af80701c8c0400adf8f55"
   },
   "actors3d/boss_thornveil_spear.full.glb": {
    "bytes": 373485,
@@ -321,52 +309,52 @@
    "md5": "c959680241c31cd6af4a838310ab3440"
   },
   "actors3d/boss_traitor_captain.full.glb": {
-   "bytes": 1421455,
-   "md5": "362278cdb0b602c37128b216a7afa64b"
+   "bytes": 1564215,
+   "md5": "64a45167091fe395d68275cf2581eb84"
   },
   "actors3d/boss_traitor_captain.glb": {
-   "bytes": 424517,
-   "md5": "c0be06592bf2cf6ce331935d4af7d45b"
+   "bytes": 474107,
+   "md5": "71c2b28694a1df63f28eff517cb0fe92"
   },
   "actors3d/boss_traitor_captain.small.glb": {
-   "bytes": 329183,
-   "md5": "7feee57325212c7ab79a127f06d07ccb"
+   "bytes": 384183,
+   "md5": "7e2f3ec2f1a3260b8555c1134a113dcf"
   },
   "actors3d/boss_twin_golem.full.glb": {
-   "bytes": 1492758,
-   "md5": "ce13dab42e53a6d35252f24e0a6075fe"
+   "bytes": 1788346,
+   "md5": "e19ea31c8858ed6aa4e723d842751c70"
   },
   "actors3d/boss_twin_golem.glb": {
-   "bytes": 427178,
-   "md5": "a0140d01099cbd9978df389c3911ddbe"
+   "bytes": 492452,
+   "md5": "659298ff3627b969849a39d04812fc16"
   },
   "actors3d/boss_twin_golem.small.glb": {
-   "bytes": 334266,
-   "md5": "1648f138305c0ce63abfcf46ce555498"
+   "bytes": 397974,
+   "md5": "8b801bfc87986465f1162e2be206c08a"
   },
   "actors3d/boss_vorkath.full.glb": {
-   "bytes": 1578621,
-   "md5": "5ca18588c128cbbad4b416f4fefba780"
+   "bytes": 1392972,
+   "md5": "0f94a07a20b34a1938e8f4112974c7a8"
   },
   "actors3d/boss_vorkath.glb": {
-   "bytes": 465724,
-   "md5": "2d54de028c98d38f7a4eb5ec1b19fe84"
+   "bytes": 465521,
+   "md5": "41b6dce707d43e08dd06b19575eebc36"
   },
   "actors3d/boss_vorkath.small.glb": {
-   "bytes": 365083,
-   "md5": "7949835ad7c6da5f2c82e14d9c897998"
+   "bytes": 382417,
+   "md5": "34aa4acbe24135b78bcd981be9029196"
   },
   "actors3d/boss_wraith_choir.full.glb": {
-   "bytes": 1529605,
-   "md5": "67d063fe378305d674a7f933de46c7c1"
+   "bytes": 1211209,
+   "md5": "5b0436ea64e2c49452552e00ba7f7ea5"
   },
   "actors3d/boss_wraith_choir.glb": {
-   "bytes": 449632,
-   "md5": "fe2b8d7655e50caa3328014e75f988a4"
+   "bytes": 432477,
+   "md5": "cf156e4463d65546071578eb2712e906"
   },
   "actors3d/boss_wraith_choir.small.glb": {
-   "bytes": 354156,
-   "md5": "5c38519114fd90e79f7bed5c603936b2"
+   "bytes": 361722,
+   "md5": "7219c7e2194735eeb5643eca0bfc7d4a"
   },
   "actors3d/folk_archer_scout.full.glb": {
    "bytes": 447872,
@@ -528,6 +516,30 @@
    "bytes": 161964,
    "md5": "fe854815dadd50c868256bad7998d184"
   },
+  "actors3d/folk_kai.full.glb": {
+   "bytes": 560467,
+   "md5": "3147db3b8e682cde9628cf747022484c"
+  },
+  "actors3d/folk_kai.glb": {
+   "bytes": 285221,
+   "md5": "b34251b4194d276f1381c135587255c2"
+  },
+  "actors3d/folk_kai.small.glb": {
+   "bytes": 210021,
+   "md5": "03c481fc2040686eb3510db9cd3b1955"
+  },
+  "actors3d/folk_liora.full.glb": {
+   "bytes": 601408,
+   "md5": "f1fd1a6bc3e852392fc275a36ea3d12a"
+  },
+  "actors3d/folk_liora.glb": {
+   "bytes": 317631,
+   "md5": "fd990e87b7a2e959d1a9e67226b95309"
+  },
+  "actors3d/folk_liora.small.glb": {
+   "bytes": 237289,
+   "md5": "25fe9e5a7ec29086d54019540697d2d3"
+  },
   "actors3d/folk_miller.full.glb": {
    "bytes": 365273,
    "md5": "8a401ffb74c9ab017e9fde5d7643719c"
@@ -637,76 +649,76 @@
    "md5": "4b878697a902af4d543a87d0d42d676a"
   },
   "actors3d/hero_battle.full.glb": {
-   "bytes": 1360265,
-   "md5": "67b13c3a9d25abfc1c52cec0b6603be0"
+   "bytes": 1254333,
+   "md5": "82c420cd8c7a8f361b05e36dd9e1008e"
   },
   "actors3d/hero_battle.glb": {
-   "bytes": 844786,
-   "md5": "45c87a7f7033cf8bc25bd299284459d7"
+   "bytes": 773540,
+   "md5": "240c766d8038070dc7106949a2310073"
   },
   "actors3d/hero_battle.small.glb": {
-   "bytes": 472079,
-   "md5": "1500e7edf14103cdab38c02fdfd62b3b"
+   "bytes": 457425,
+   "md5": "c5dced5735805281081dadd041f34b8f"
   },
   "actors3d/hero_bow_clips.glb": {
-   "bytes": 67967,
-   "md5": "297a721bed4e453d55e18eab7b607e8d"
+   "bytes": 67961,
+   "md5": "f6572f337be30e497098107ec1e1f8f6"
   },
   "actors3d/hero_staff_clips.glb": {
-   "bytes": 70629,
-   "md5": "09a296664996201aec7379731bd5e856"
+   "bytes": 70774,
+   "md5": "dc140aa4367f64103c85cea594b1674c"
   },
   "actors3d/hero_sword_clips.glb": {
-   "bytes": 87394,
-   "md5": "3fcc51637de2faf7864808b83c9ec1cc"
+   "bytes": 87646,
+   "md5": "18cfd2b8a826597e018c46ca2cdfbab2"
   },
   "actors3d/hero_walk.full.glb": {
-   "bytes": 462302,
-   "md5": "c9c31cb8257ecc0d56105e9d12287ef8"
+   "bytes": 444947,
+   "md5": "b6ddb60c2a0272e72b22afd35520c728"
   },
   "actors3d/hero_walk.glb": {
-   "bytes": 267304,
-   "md5": "8ea5967a7706b085636b4506a00d1d6f"
+   "bytes": 266774,
+   "md5": "6a37858f030d039ff7de36e2ce60d01e"
   },
   "actors3d/hero_walk.small.glb": {
-   "bytes": 206072,
-   "md5": "5963effa426052489b034eb9d765d48c"
+   "bytes": 209457,
+   "md5": "83832ac110b8b75503ed079a3577a0ce"
   },
   "actors3d/leo_battle.full.glb": {
-   "bytes": 1247066,
-   "md5": "9d7af3ac8e0c828d7979a6a9e74137af"
+   "bytes": 1020910,
+   "md5": "ed124af460316fe89bc1b4aa9f4acdcb"
   },
   "actors3d/leo_battle.glb": {
-   "bytes": 492219,
-   "md5": "bebe79761222c4e0cc68b423a4063820"
+   "bytes": 464365,
+   "md5": "2b019b7916e9824b34bf0ad80ae58547"
   },
   "actors3d/leo_battle.small.glb": {
-   "bytes": 428219,
-   "md5": "97d342775b2974b3bac26afebfe2782b"
+   "bytes": 411153,
+   "md5": "af5f80008fda3fb30657c6dcf00a224b"
   },
   "actors3d/leo_bow_clips.glb": {
-   "bytes": 66971,
-   "md5": "af1e6b9cbd053ea07820701560736bf1"
+   "bytes": 67274,
+   "md5": "17d56b8b30301f3805a68f07c3c229eb"
   },
   "actors3d/leo_staff_clips.glb": {
-   "bytes": 70339,
-   "md5": "912e577caa3d5eca15cf6b308c4a454d"
+   "bytes": 70597,
+   "md5": "ce286aa1b79e5a7e1a4cf74a6db11933"
   },
   "actors3d/leo_sword_clips.glb": {
-   "bytes": 83024,
-   "md5": "287a1463296a6b373ce7cc8aeb80cf5f"
+   "bytes": 83048,
+   "md5": "7d14f601305fabea984d403bebf8681b"
   },
   "actors3d/leo_walk.full.glb": {
-   "bytes": 476293,
-   "md5": "93ca0bac82bc13f963c6205e27bd6163"
+   "bytes": 411681,
+   "md5": "2a0e167666b0d39ce32ffea358a1c1f5"
   },
   "actors3d/leo_walk.glb": {
-   "bytes": 267921,
-   "md5": "9f2cbef17374e31cfa9114e3847ab126"
+   "bytes": 253330,
+   "md5": "4da1665ba99ece1454172fda7f9c85a3"
   },
   "actors3d/leo_walk.small.glb": {
-   "bytes": 205160,
-   "md5": "2d52f1e74bf74f7b087d8e337e56d94b"
+   "bytes": 202568,
+   "md5": "2680206c0d6a27b4cc76d9524a797de8"
   },
   "actors3d/mon_armored_ogre.glb": {
    "bytes": 120885,
@@ -1324,6 +1336,62 @@
    "bytes": 67729,
    "md5": "82f9b5a11e163352ac5d6f33e3663c9c"
   },
+  "actors3d/prop_barrel.glb": {
+   "bytes": 102104,
+   "md5": "af573b460bfc29afa549c1811243eb3e"
+  },
+  "actors3d/prop_barrel.small.glb": {
+   "bytes": 65730,
+   "md5": "0dca13def0a6accba8581630b33000eb"
+  },
+  "actors3d/prop_books.glb": {
+   "bytes": 368766,
+   "md5": "4c3f686daa421fec1abf73d3de9d4e5e"
+  },
+  "actors3d/prop_books.small.glb": {
+   "bytes": 232934,
+   "md5": "bbb6536749f00664d02a79446eda55c0"
+  },
+  "actors3d/prop_bucket.glb": {
+   "bytes": 114484,
+   "md5": "da828e35418e1eadc7b664a06c3cc7f9"
+  },
+  "actors3d/prop_bucket.small.glb": {
+   "bytes": 66563,
+   "md5": "6780441f478f882ed13c54b58296901d"
+  },
+  "actors3d/prop_cage.glb": {
+   "bytes": 5088,
+   "md5": "27ecef09a34883df03637e5758f208c9"
+  },
+  "actors3d/prop_cage_bent.glb": {
+   "bytes": 12876,
+   "md5": "9e1c083f594ebcf3c22c2f14e1fd52b0"
+  },
+  "actors3d/prop_cradle.glb": {
+   "bytes": 124596,
+   "md5": "ed6386ba9d7b0e2f7284423c4d9c9bd9"
+  },
+  "actors3d/prop_cradle.small.glb": {
+   "bytes": 99338,
+   "md5": "279158de04eadeb0acca48e46ab30d85"
+  },
+  "actors3d/prop_feast.glb": {
+   "bytes": 315375,
+   "md5": "62a5869c39da170832da439fccc032ea"
+  },
+  "actors3d/prop_feast.small.glb": {
+   "bytes": 228869,
+   "md5": "a732d45aa983a058ba85cdefbe371758"
+  },
+  "actors3d/prop_oak.glb": {
+   "bytes": 422087,
+   "md5": "bdffbe1d4167b257beae1000389cd562"
+  },
+  "actors3d/prop_oak.small.glb": {
+   "bytes": 287511,
+   "md5": "a869beeb389e8c704531c34c1b4dd57e"
+  },
   "actors3d/prop_post.glb": {
    "bytes": 3039,
    "md5": "80c9bb5d179d3487f47936e431806e6b"
@@ -1331,6 +1399,66 @@
   "actors3d/prop_rope_baker.glb": {
    "bytes": 37612,
    "md5": "89b5504c41c36d6988520798560faea7"
+  },
+  "actors3d/prop_rope_dwarf.glb": {
+   "bytes": 29293,
+   "md5": "b7f3af473814c93062d1c8e232c72273"
+  },
+  "actors3d/prop_rope_hang.glb": {
+   "bytes": 11705,
+   "md5": "68929afc7ed72aa694d6bcf0baae8107"
+  },
+  "actors3d/prop_rope_innkeeper.glb": {
+   "bytes": 37142,
+   "md5": "de8c9b4b7f8878e5eb6acf8757326e93"
+  },
+  "actors3d/prop_sheep.glb": {
+   "bytes": 195271,
+   "md5": "44ee690deb9c136c2782782622ca4fc2"
+  },
+  "actors3d/prop_sheep.small.glb": {
+   "bytes": 129880,
+   "md5": "d4dd6919f6c8213b1a3a8343fdc7fcf7"
+  },
+  "actors3d/prop_star.glb": {
+   "bytes": 161814,
+   "md5": "9a22f084d60ccdcb3cc06f0d62ed303e"
+  },
+  "actors3d/prop_star.small.glb": {
+   "bytes": 122799,
+   "md5": "5a46d027e96064355f376e9bed571014"
+  },
+  "actors3d/prop_star_lit.glb": {
+   "bytes": 140216,
+   "md5": "ad57dc37f7fd92e27475717f0a043043"
+  },
+  "actors3d/prop_star_lit.small.glb": {
+   "bytes": 108132,
+   "md5": "dec8788a3163e7158de70f78a0ef27d7"
+  },
+  "actors3d/prop_stew.glb": {
+   "bytes": 328362,
+   "md5": "ed6053c134a87580c9163ab668cf3d1a"
+  },
+  "actors3d/prop_stew.small.glb": {
+   "bytes": 220106,
+   "md5": "f227b31322accd20d21562c914cc7a2e"
+  },
+  "actors3d/prop_table.glb": {
+   "bytes": 224364,
+   "md5": "e00e6ee958378bcc7ec2ef8912340b89"
+  },
+  "actors3d/prop_table.small.glb": {
+   "bytes": 155801,
+   "md5": "9f51c020db415c4f0cca39ec4c118c89"
+  },
+  "actors3d/prop_throne.glb": {
+   "bytes": 264844,
+   "md5": "17ded8d24660909cbaf68a7b27185716"
+  },
+  "actors3d/prop_throne.small.glb": {
+   "bytes": 177760,
+   "md5": "a5523842442a3af0ac2c4bf7d79fd26d"
   },
   "actors3d/thicketoad.glb": {
    "bytes": 580418,
@@ -1349,48 +1477,48 @@
    "md5": "74ce880dd37dd87905f85c9944ad5b53"
   },
   "actors3d/weapon_bow.full.glb": {
-   "bytes": 107811,
-   "md5": "32c5adf1224a06f6b2116bad6ba127cf"
+   "bytes": 107812,
+   "md5": "8f35e31e26c1eb68848f94cd06598f3b"
   },
   "actors3d/weapon_bow.glb": {
-   "bytes": 51723,
-   "md5": "b186bc47335a8babea8b8151f3aec3aa"
+   "bytes": 51724,
+   "md5": "aa3e84f4b0e0120a37ae028d995f678a"
   },
   "actors3d/weapon_bow.small.glb": {
    "bytes": 40322,
-   "md5": "5af6cc9c08d8f89f1084c3f673e7ee52"
+   "md5": "50e115f519145040ee22e3c918255299"
   },
   "actors3d/weapon_bow_clips.glb": {
-   "bytes": 1384,
-   "md5": "e1e0a6e127c81398552323c4512e683a"
+   "bytes": 1442,
+   "md5": "af547b57cba5a25e8b41cf8ca793e95c"
   },
   "actors3d/weapon_magic_knife.glb": {
    "bytes": 7944,
    "md5": "44ba1983359b2723d60fad01504e1e2c"
   },
   "actors3d/weapon_staff.full.glb": {
-   "bytes": 406788,
-   "md5": "4d51b3cea509e164ace31b21f1246a80"
+   "bytes": 406789,
+   "md5": "caca2ebabbbcbc8b22bc722ebb87a2f1"
   },
   "actors3d/weapon_staff.glb": {
-   "bytes": 159405,
-   "md5": "b32b8d93756c8ac411d2e57eb64461d9"
+   "bytes": 159406,
+   "md5": "ed89932a8e50129a94f7ecbf39f868ba"
   },
   "actors3d/weapon_staff.small.glb": {
-   "bytes": 94872,
-   "md5": "e30af7aec76541819971b1f2136b0637"
+   "bytes": 94873,
+   "md5": "d38762c52b8a5fc45ba526c2373dc575"
   },
   "actors3d/weapon_sword.full.glb": {
-   "bytes": 131832,
-   "md5": "d8d88830fe432429412754899f261b56"
+   "bytes": 131836,
+   "md5": "ef6f9f7801f8c3c78273ccd4db0e8c94"
   },
   "actors3d/weapon_sword.glb": {
-   "bytes": 59303,
-   "md5": "e02e715882574a14bfca17fd75203f63"
+   "bytes": 59307,
+   "md5": "262d33ce948fc2be6c6642a9375e9b64"
   },
   "actors3d/weapon_sword.small.glb": {
-   "bytes": 41534,
-   "md5": "42931a11542a7e21a58960cc31730102"
+   "bytes": 41542,
+   "md5": "1572adbedf80c341bee96b808343a88c"
   },
   "actors3d/weapon_war_hammer.glb": {
    "bytes": 4751,
@@ -1869,84 +1997,100 @@
    "md5": "5e74371bb0f01f50fca70b0a4718a3ce"
   },
   "music/battle_cave.ogg": {
-   "bytes": 522422,
-   "md5": "668ecff05a2e7049e2d9046caf1a3bce"
+   "bytes": 601751,
+   "md5": "7ec4841ccdc2b211dfcff74bbce1131b"
   },
   "music/battle_crypt.ogg": {
-   "bytes": 480528,
-   "md5": "c7fbd578e4bf7aa76d73895def56d427"
+   "bytes": 476817,
+   "md5": "8e2549a689f43c75bae13e3c5215e2fa"
   },
   "music/battle_crystal.ogg": {
-   "bytes": 495921,
-   "md5": "5c4619c4caa2a4bc2c3b393ddb382112"
+   "bytes": 518301,
+   "md5": "4b605380141febd632474549fc34d299"
   },
   "music/battle_desert.ogg": {
-   "bytes": 468440,
-   "md5": "8e1df09e84ef9d5a7a4277ea40153cc7"
+   "bytes": 553489,
+   "md5": "962974040fc7fbe16e2e4cd883844e20"
   },
   "music/battle_ice.ogg": {
-   "bytes": 463089,
-   "md5": "9cae92736ca6fae0533d18461396fce0"
+   "bytes": 516833,
+   "md5": "252f1ae906343a5e270ab394a26edc8c"
   },
   "music/battle_lose.ogg": {
-   "bytes": 84167,
-   "md5": "688ed8033e10eb9818ea71190ec9b6aa"
+   "bytes": 82186,
+   "md5": "6a9cb215c177811ba2fb21c4a1e4c347"
   },
   "music/battle_normal.ogg": {
-   "bytes": 466990,
-   "md5": "829203948010c5b03d5a318055f102df"
+   "bytes": 621945,
+   "md5": "702faad02b708392e81a7509f39df821"
   },
   "music/battle_shadow.ogg": {
-   "bytes": 479544,
-   "md5": "42f2c536222a3546643e867772c5f57b"
+   "bytes": 599402,
+   "md5": "22b291aad304a81fd59dcff237972c84"
   },
   "music/battle_village.ogg": {
-   "bytes": 599770,
-   "md5": "4b0fabdc62899caf59b30b527929bec3"
+   "bytes": 551379,
+   "md5": "73f2ce695f93efa3f722bb60157f2221"
   },
   "music/battle_win.ogg": {
-   "bytes": 57695,
-   "md5": "9e5fc6c4ba52f76df74bb2e74a59249d"
+   "bytes": 94539,
+   "md5": "9369e2f1da4f893a5ba32a6ae37cb1a5"
+  },
+  "music/battle_win_2.ogg": {
+   "bytes": 101943,
+   "md5": "18e8860b06e1b892d5f65d9d63a4a7fc"
+  },
+  "music/battle_win_3.ogg": {
+   "bytes": 114354,
+   "md5": "7dbd31912075b22dce2a970346cf49d2"
+  },
+  "music/battle_win_4.ogg": {
+   "bytes": 129817,
+   "md5": "d34e52f0e077c9c95b17f8f71ae2c3ac"
   },
   "music/boss_chapter.ogg": {
-   "bytes": 488355,
-   "md5": "6288f4a737d87e471850807040758b70"
+   "bytes": 593490,
+   "md5": "8e65233d335abf94c41c8138bbfeb073"
   },
   "music/boss_chapter_low.ogg": {
-   "bytes": 482527,
-   "md5": "22b31452087acb71ec53f229ec6de4df"
+   "bytes": 562285,
+   "md5": "813204a92bccc2a7aa1471c14463d05b"
   },
   "music/boss_final.ogg": {
-   "bytes": 586181,
-   "md5": "30a8610ce14cee1fcbeb82ffb8849c13"
+   "bytes": 666315,
+   "md5": "59ae0b0d9b087aa333c704716991516d"
   },
   "music/boss_final_low.ogg": {
-   "bytes": 589091,
-   "md5": "ee5624b3853ea232de00c0f2bcf8ebdb"
+   "bytes": 659350,
+   "md5": "aa76b9a67435ece4dc546000f59e43b9"
   },
   "music/boss_hollow.ogg": {
-   "bytes": 579977,
-   "md5": "8eb2cdac94c7341f462177feaf918d50"
+   "bytes": 557379,
+   "md5": "ee7cc9b160d65ddc598ac9e0fa0584fc"
   },
   "music/boss_hollow_low.ogg": {
-   "bytes": 579743,
-   "md5": "db843e0db54b9f29ce0ed2245abac57b"
+   "bytes": 551713,
+   "md5": "a8b6345d48276c2ec94264484788a1fd"
   },
   "music/boss_mini.ogg": {
-   "bytes": 525803,
-   "md5": "dd990e8944926d780f3844f71486586a"
+   "bytes": 676351,
+   "md5": "283d960e54f1c9e994a1564ec76f66f6"
   },
   "music/boss_stage.ogg": {
-   "bytes": 634312,
-   "md5": "3c5febf49c8828aabb361970df9d55db"
+   "bytes": 589103,
+   "md5": "83fe79ac2a36f384aedcadf970a9dbf7"
   },
   "music/forest_battle.ogg": {
-   "bytes": 462124,
-   "md5": "f4b0b48c7f0c395fc29a32f27edc3408"
+   "bytes": 554156,
+   "md5": "c73a838dad25b03a0339330ff5c8d035"
   },
   "music/stage_walk.ogg": {
-   "bytes": 917723,
-   "md5": "dfef0e9b267e4344b36d78b124c606de"
+   "bytes": 853874,
+   "md5": "67b51aeacdb9253772e04705806df018"
+  },
+  "music/theme_song.ogg": {
+   "bytes": 2724769,
+   "md5": "ef5cb26be9876fbf2911b59b2a5d8e5a"
   },
   "sfx/battle_block.ogg": {
    "bytes": 5514,
@@ -2204,6 +2348,10 @@
    "bytes": 6463,
    "md5": "14c7427151ea854c945c54937a51c4d8"
   },
+  "sfx/magic_light_hit.ogg": {
+   "bytes": 9130,
+   "md5": "0bc5da387938c7dcca0bc14c19a57e5d"
+  },
   "sfx/monster_impact.ogg": {
    "bytes": 7945,
    "md5": "b07b574f958ab01c30988eac0efe7191"
@@ -2251,6 +2399,166 @@
   "sfx/roar_stone.ogg": {
    "bytes": 13452,
    "md5": "ef2552001740b094e0314f312fa6cf6f"
+  },
+  "sfx/shout_azure_hexagram.ogg": {
+   "bytes": 12630,
+   "md5": "e9543c3641823c7758ccca2dbb27442a"
+  },
+  "sfx/shout_bow_1.ogg": {
+   "bytes": 8615,
+   "md5": "87a3311dab95d83940c090585171d1ab"
+  },
+  "sfx/shout_bow_2.ogg": {
+   "bytes": 8080,
+   "md5": "93275f5814f582b20f129b55569bc4b0"
+  },
+  "sfx/shout_bow_3.ogg": {
+   "bytes": 7532,
+   "md5": "2f6ddbf981d1a56ac47add18037ed551"
+  },
+  "sfx/shout_bow_4.ogg": {
+   "bytes": 10903,
+   "md5": "19f83256b119fdb2e322039df28798b7"
+  },
+  "sfx/shout_bow_5.ogg": {
+   "bytes": 9466,
+   "md5": "43ab934a32e8e8b81c78aa96ace569a4"
+  },
+  "sfx/shout_cyclone_volley.ogg": {
+   "bytes": 13006,
+   "md5": "592619db5d31090cbdd2cffcd2492133"
+  },
+  "sfx/shout_earth_splitter.ogg": {
+   "bytes": 11397,
+   "md5": "63fc8d5177dd017329e0294ab31a6423"
+  },
+  "sfx/shout_falcon_rain.ogg": {
+   "bytes": 12321,
+   "md5": "ef358b6508e177c662aabdbbaf390761"
+  },
+  "sfx/shout_heavy_1.ogg": {
+   "bytes": 11950,
+   "md5": "9bec40f3428dea7582b5f2127b6a7663"
+  },
+  "sfx/shout_heavy_2.ogg": {
+   "bytes": 8367,
+   "md5": "874f84a2a05971d297549ce6a16ee8cf"
+  },
+  "sfx/shout_heavy_3.ogg": {
+   "bytes": 8947,
+   "md5": "a2139a2c8a85fc83a7cb8a09b3fdf027"
+  },
+  "sfx/shout_heavy_4.ogg": {
+   "bytes": 7459,
+   "md5": "074be95802fea4709b43053313a8fa6a"
+  },
+  "sfx/shout_magic_1.ogg": {
+   "bytes": 7481,
+   "md5": "a63fd3c806ce42039731322768042738"
+  },
+  "sfx/shout_magic_2.ogg": {
+   "bytes": 7671,
+   "md5": "ae602b8dfe999824b500effb7a3708e9"
+  },
+  "sfx/shout_magic_3.ogg": {
+   "bytes": 8419,
+   "md5": "612f90410d8f4ff7f81d431c5b403ab5"
+  },
+  "sfx/shout_magic_4.ogg": {
+   "bytes": 9909,
+   "md5": "3cb4d05b449869c7fa30d90bf6463cfc"
+  },
+  "sfx/shout_moon_ring.ogg": {
+   "bytes": 11332,
+   "md5": "b1c3c415e654039ecec4dfea90be9cb8"
+  },
+  "sfx/shout_sigil_chain.ogg": {
+   "bytes": 11480,
+   "md5": "dcdcd82cc1d6d6f146d5bd893bae1735"
+  },
+  "sfx/shout_star_piercer.ogg": {
+   "bytes": 13056,
+   "md5": "d6f21bb45c81ef319a2f1a688723cfab"
+  },
+  "sfx/shout_star_seal.ogg": {
+   "bytes": 18455,
+   "md5": "dcbcb2cfdf41cdfa97d446fa55f0d232"
+  },
+  "sfx/shout_sword_1.ogg": {
+   "bytes": 7586,
+   "md5": "8acc83668e2685a478f7fef74d28df42"
+  },
+  "sfx/shout_sword_2.ogg": {
+   "bytes": 6970,
+   "md5": "7eac6fc63d4de38874c54e5fd999abb5"
+  },
+  "sfx/shout_sword_3.ogg": {
+   "bytes": 7909,
+   "md5": "c3beb0bb3a5416ee5590969692b2c963"
+  },
+  "sfx/shout_sword_4.ogg": {
+   "bytes": 10424,
+   "md5": "96ecac211f30f0410980921653ac1543"
+  },
+  "sfx/shout_sword_5.ogg": {
+   "bytes": 11659,
+   "md5": "e9a5d980cd7c4b8b6b03469dd8f1c338"
+  },
+  "sfx/shout_taichi_spin.ogg": {
+   "bytes": 11910,
+   "md5": "b699d4dc0b80b309121d07ac6b3d4b64"
+  },
+  "sfx/shout_thunder_call.ogg": {
+   "bytes": 9798,
+   "md5": "b3349a318716132d232adce88115d42f"
+  },
+  "sfx/shout_tiger_wind.ogg": {
+   "bytes": 11114,
+   "md5": "1e192410758c277c7f8d3a8b9f5c7e93"
+  },
+  "sfx/ult_azure_hexagram.ogg": {
+   "bytes": 16228,
+   "md5": "87343c5d42f958c4703a42a4140b034d"
+  },
+  "sfx/ult_cyclone_volley.ogg": {
+   "bytes": 17531,
+   "md5": "c2842c5b3e6abf3748d01933a1d18472"
+  },
+  "sfx/ult_earth_splitter.ogg": {
+   "bytes": 18272,
+   "md5": "d27012740756deabe9ed2abaa8ef09a3"
+  },
+  "sfx/ult_falcon_rain.ogg": {
+   "bytes": 19749,
+   "md5": "7c06583b511b18c7412a64cf3ee7ea6d"
+  },
+  "sfx/ult_moon_ring.ogg": {
+   "bytes": 13014,
+   "md5": "21e173a4b23bc3f168c81f4d9b870c2a"
+  },
+  "sfx/ult_sigil_chain.ogg": {
+   "bytes": 16608,
+   "md5": "0c97ac9255c52e7d8ef94a8d41a1e49d"
+  },
+  "sfx/ult_star_piercer.ogg": {
+   "bytes": 18729,
+   "md5": "2d76f7b426ba0b91182265edb65d49ef"
+  },
+  "sfx/ult_star_seal.ogg": {
+   "bytes": 15021,
+   "md5": "c90e0b6c0b74d1bc41ea9f719f309097"
+  },
+  "sfx/ult_taichi_spin.ogg": {
+   "bytes": 17600,
+   "md5": "57daa4a70719dccec3f07cfb6983ec73"
+  },
+  "sfx/ult_thunder_call.ogg": {
+   "bytes": 18059,
+   "md5": "871cf9b018f205b0621f53dac4be326b"
+  },
+  "sfx/ult_tiger_wind.ogg": {
+   "bytes": 16290,
+   "md5": "af6e772021425ab3dd909f219da4bafd"
   },
   "sfx/voice_argh.ogg": {
    "bytes": 12159,
@@ -3448,6 +3756,18 @@
    "bytes": 42976,
    "md5": "bd465f5d01526d39b6395d857867a004"
   },
+  "town/rubble.full.glb": {
+   "bytes": 1412721,
+   "md5": "bb30f4b90b63d1931b71daa1ce965de3"
+  },
+  "town/rubble.glb": {
+   "bytes": 591516,
+   "md5": "355a665147de8601f63564817ad82716"
+  },
+  "town/rubble.small.glb": {
+   "bytes": 426734,
+   "md5": "958a32b864f56bb37a5da66d0d17e6c0"
+  },
   "town/ruin.full.glb": {
    "bytes": 981938,
    "md5": "28d138960e3a333597fe9ae7595d9554"
@@ -3460,6 +3780,30 @@
    "bytes": 211209,
    "md5": "1d8273b45639fdb38aff410dd5377e16"
   },
+  "town/ruin_low.full.glb": {
+   "bytes": 1156535,
+   "md5": "a945c6a04c9dc2698a53c7f4fdf866cc"
+  },
+  "town/ruin_low.glb": {
+   "bytes": 376266,
+   "md5": "c56be420730ecb9630fcd92476b07152"
+  },
+  "town/ruin_low.small.glb": {
+   "bytes": 260570,
+   "md5": "2fb03db5666f0532c2ffaada4841060f"
+  },
+  "town/ruin_tall.full.glb": {
+   "bytes": 806110,
+   "md5": "2625c8cbc41dfc6ac416aed9111aa683"
+  },
+  "town/ruin_tall.glb": {
+   "bytes": 266922,
+   "md5": "584f6f99ed57bda2979bfc81b100e241"
+  },
+  "town/ruin_tall.small.glb": {
+   "bytes": 188636,
+   "md5": "836db68600294eebbd5a8138d914a42b"
+  },
   "town/shop.full.glb": {
    "bytes": 1166920,
    "md5": "2445cfcade8c2af9d6cbc84bb187b598"
@@ -3471,6 +3815,18 @@
   "town/shop.small.glb": {
    "bytes": 209427,
    "md5": "eb1622113aa99c9e6d2381ec1c1e63f2"
+  },
+  "town/site.full.glb": {
+   "bytes": 738938,
+   "md5": "25a55096ac3d8dd85d2d8feb2558ac14"
+  },
+  "town/site.glb": {
+   "bytes": 238041,
+   "md5": "aaa04ce38f9d9cea3f7273d8033d9e0d"
+  },
+  "town/site.small.glb": {
+   "bytes": 167401,
+   "md5": "cd85fd84328a36091f6082418d483955"
   },
   "town/sky_afternoon.jpg": {
    "bytes": 77316,
@@ -3619,6 +3975,9 @@
    "music/battle_shadow.ogg",
    "music/battle_village.ogg",
    "music/battle_win.ogg",
+   "music/battle_win_2.ogg",
+   "music/battle_win_3.ogg",
+   "music/battle_win_4.ogg",
    "music/boss_final.ogg",
    "music/boss_mini.ogg",
    "music/boss_stage.ogg",
@@ -3699,6 +4058,46 @@
    "sfx/roar_machine.ogg",
    "sfx/roar_small.ogg",
    "sfx/roar_stone.ogg",
+   "sfx/shout_azure_hexagram.ogg",
+   "sfx/shout_bow_1.ogg",
+   "sfx/shout_bow_2.ogg",
+   "sfx/shout_bow_3.ogg",
+   "sfx/shout_bow_4.ogg",
+   "sfx/shout_bow_5.ogg",
+   "sfx/shout_cyclone_volley.ogg",
+   "sfx/shout_earth_splitter.ogg",
+   "sfx/shout_falcon_rain.ogg",
+   "sfx/shout_heavy_1.ogg",
+   "sfx/shout_heavy_2.ogg",
+   "sfx/shout_heavy_3.ogg",
+   "sfx/shout_heavy_4.ogg",
+   "sfx/shout_magic_1.ogg",
+   "sfx/shout_magic_2.ogg",
+   "sfx/shout_magic_3.ogg",
+   "sfx/shout_magic_4.ogg",
+   "sfx/shout_moon_ring.ogg",
+   "sfx/shout_sigil_chain.ogg",
+   "sfx/shout_star_piercer.ogg",
+   "sfx/shout_star_seal.ogg",
+   "sfx/shout_sword_1.ogg",
+   "sfx/shout_sword_2.ogg",
+   "sfx/shout_sword_3.ogg",
+   "sfx/shout_sword_4.ogg",
+   "sfx/shout_sword_5.ogg",
+   "sfx/shout_taichi_spin.ogg",
+   "sfx/shout_thunder_call.ogg",
+   "sfx/shout_tiger_wind.ogg",
+   "sfx/ult_azure_hexagram.ogg",
+   "sfx/ult_cyclone_volley.ogg",
+   "sfx/ult_earth_splitter.ogg",
+   "sfx/ult_falcon_rain.ogg",
+   "sfx/ult_moon_ring.ogg",
+   "sfx/ult_sigil_chain.ogg",
+   "sfx/ult_star_piercer.ogg",
+   "sfx/ult_star_seal.ogg",
+   "sfx/ult_taichi_spin.ogg",
+   "sfx/ult_thunder_call.ogg",
+   "sfx/ult_tiger_wind.ogg",
    "sfx/voice_argh.ogg",
    "sfx/voice_aw_man.ogg",
    "sfx/voice_eat_this.ogg",
@@ -5170,6 +5569,289 @@
    "sfx/monster_impact.ogg",
    "sfx/roar_human.ogg"
   ],
+  "scene/ch01/c1_rescue_blacksmith": [
+   "actors3d/boss_clips.glb",
+   "actors3d/folk_blacksmith.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/mon_skeleton.glb",
+   "actors3d/prop_cage.glb",
+   "actors3d/prop_cage_bent.glb",
+   "music/battle_village.ogg",
+   "music/stage_walk.ogg",
+   "sfx/battle_block.ogg",
+   "sfx/battle_break.ogg",
+   "sfx/battle_parry.ogg",
+   "sfx/enemy_attack.ogg",
+   "sfx/heartbeat.ogg",
+   "sfx/monster_impact.ogg"
+  ],
+  "scene/ch01/c1_rescue_healer": [
+   "actors3d/boss_clips.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_healer.glb",
+   "actors3d/mon_thorn_boar.glb",
+   "actors3d/prop_sheep.glb",
+   "music/battle_village.ogg",
+   "music/stage_walk.ogg",
+   "sfx/battle_parry.ogg",
+   "sfx/cry_beast_1.ogg",
+   "sfx/cry_beast_2.ogg",
+   "sfx/enemy_attack.ogg",
+   "sfx/heartbeat.ogg",
+   "sfx/monster_impact.ogg",
+   "sfx/roar_beast.ogg"
+  ],
+  "scene/ch01/c1_rescue_tobi": [
+   "actors3d/boss_clips.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_village_boy.glb",
+   "actors3d/mon_slime.glb",
+   "actors3d/prop_barrel.glb",
+   "music/battle_village.ogg",
+   "music/stage_walk.ogg",
+   "sfx/cry_jelly_1.ogg",
+   "sfx/cry_jelly_2.ogg",
+   "sfx/enemy_attack.ogg",
+   "sfx/heartbeat.ogg",
+   "sfx/hit_jelly_1.ogg",
+   "sfx/hit_jelly_2.ogg",
+   "sfx/hit_jelly_3.ogg",
+   "sfx/hit_wood_2.ogg"
+  ],
+  "scene/ch02/c2_rescue_cartographer": [
+   "actors3d/boss_clips.glb",
+   "actors3d/folk_cartographer.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/mon_vine_snake.glb",
+   "actors3d/prop_rope_hang.glb",
+   "music/battle_village.ogg",
+   "music/stage_walk.ogg",
+   "sfx/battle_parry.ogg",
+   "sfx/cry_small_1.ogg",
+   "sfx/enemy_attack.ogg",
+   "sfx/heartbeat.ogg",
+   "sfx/monster_impact.ogg",
+   "sfx/roar_small.ogg"
+  ],
+  "scene/ch03/c3_rescue_innkeeper": [
+   "actors3d/boss_clips.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_innkeeper.glb",
+   "actors3d/mon_kobold.glb",
+   "actors3d/prop_post.glb",
+   "actors3d/prop_rope_innkeeper.glb",
+   "actors3d/prop_stew.glb",
+   "music/battle_cave.ogg",
+   "music/stage_walk.ogg",
+   "sfx/battle_parry.ogg",
+   "sfx/cry_small_2.ogg",
+   "sfx/enemy_attack.ogg",
+   "sfx/heartbeat.ogg",
+   "sfx/hit_jelly_1.ogg",
+   "sfx/hit_jelly_2.ogg",
+   "sfx/hit_metal_1.ogg",
+   "sfx/hit_wood_1.ogg",
+   "sfx/roar_small.ogg"
+  ],
+  "scene/ch03/c3_rescue_scholar": [
+   "actors3d/boss_clips.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_scholar.glb",
+   "actors3d/mon_tomebat.glb",
+   "actors3d/prop_books.glb",
+   "music/battle_crypt.ogg",
+   "music/stage_walk.ogg",
+   "sfx/battle_parry.ogg",
+   "sfx/cry_bug_1.ogg",
+   "sfx/cry_ghost_1.ogg",
+   "sfx/enemy_attack.ogg",
+   "sfx/heartbeat.ogg",
+   "sfx/hit_wood_1.ogg",
+   "sfx/hit_wood_2.ogg",
+   "sfx/hit_wood_3.ogg",
+   "sfx/monster_impact.ogg"
+  ],
+  "scene/ch04/c4_rescue_archer": [
+   "actors3d/boss_clips.glb",
+   "actors3d/folk_archer_scout.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/mon_bone_archer.glb",
+   "actors3d/prop_barrel.glb",
+   "music/battle_cave.ogg",
+   "music/stage_walk.ogg",
+   "sfx/enemy_attack.ogg",
+   "sfx/hit_bone_1.ogg",
+   "sfx/hit_bone_2.ogg",
+   "sfx/hit_wood_2.ogg",
+   "sfx/monster_impact.ogg",
+   "sfx/shout_bow_1.ogg",
+   "sfx/shout_sword_2.ogg"
+  ],
+  "scene/ch04/c4_rescue_dwarf": [
+   "actors3d/boss_clips.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_dwarf.glb",
+   "actors3d/mon_mole_miner.glb",
+   "actors3d/prop_post.glb",
+   "actors3d/prop_rope_dwarf.glb",
+   "music/battle_cave.ogg",
+   "music/stage_walk.ogg",
+   "sfx/battle_parry.ogg",
+   "sfx/enemy_attack.ogg",
+   "sfx/heartbeat.ogg",
+   "sfx/hit_metal_2.ogg",
+   "sfx/hit_stone_3.ogg",
+   "sfx/hit_wood_1.ogg",
+   "sfx/roar_beast.ogg"
+  ],
+  "scene/ch05/c5_rescue_cells": [
+   "actors3d/boss_clips.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_fisherman.glb",
+   "actors3d/folk_kai.glb",
+   "actors3d/folk_miller.glb",
+   "actors3d/folk_tailor.glb",
+   "actors3d/folk_weaver.glb",
+   "actors3d/mon_skeleton.glb",
+   "actors3d/mon_skull_knight.glb",
+   "actors3d/mon_slime.glb",
+   "actors3d/prop_bucket.glb",
+   "music/battle_crypt.ogg",
+   "music/stage_walk.ogg",
+   "sfx/cry_jelly_1.ogg",
+   "sfx/cry_jelly_2.ogg",
+   "sfx/enemy_attack.ogg",
+   "sfx/hit_jelly_1.ogg",
+   "sfx/hit_jelly_2.ogg",
+   "sfx/hit_jelly_3.ogg",
+   "sfx/hit_metal_1.ogg",
+   "sfx/hit_metal_2.ogg",
+   "sfx/roar_jelly.ogg",
+   "sfx/shout_sword_3.ogg"
+  ],
+  "scene/ch05/c5_rescue_mira": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_kai.glb",
+   "actors3d/folk_mira.glb",
+   "music/theme_song.ogg",
+   "sfx/hit_metal_3.ogg",
+   "sfx/hit_stone_1.ogg"
+  ],
+  "scene/ch06/c6_rescue_children": [
+   "actors3d/folk_children.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_kai.glb",
+   "actors3d/folk_village_boy.glb",
+   "actors3d/prop_cradle.glb",
+   "music/battle_crystal.ogg",
+   "music/theme_song.ogg",
+   "sfx/heartbeat.ogg",
+   "sfx/hit_crystal_1.ogg",
+   "sfx/hit_crystal_2.ogg",
+   "sfx/hit_crystal_3.ogg"
+  ],
+  "scene/ch07/c7_star": [
+   "actors3d/boss_clips.glb",
+   "actors3d/boss_gravewarden.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_liora.glb",
+   "actors3d/prop_star.glb",
+   "actors3d/prop_star_lit.glb",
+   "music/boss_hollow_low.ogg",
+   "music/theme_song.ogg",
+   "sfx/die_ghost.ogg",
+   "sfx/heartbeat.ogg",
+   "sfx/magic_light_hit.ogg",
+   "sfx/roar_ghost.ogg"
+  ],
+  "scene/ch07/end_avenger": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_farmer_wife.glb",
+   "actors3d/prop_oak.glb",
+   "music/battle_shadow.ogg",
+   "music/theme_song.ogg",
+   "sfx/heartbeat.ogg"
+  ],
+  "scene/ch07/end_god": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_liora.glb",
+   "actors3d/prop_star.glb",
+   "actors3d/prop_throne.glb",
+   "music/boss_hollow_low.ogg",
+   "sfx/heartbeat.ogg"
+  ],
+  "scene/ch07/end_home": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_farmer.glb",
+   "actors3d/folk_farmer_wife.glb",
+   "actors3d/folk_kai.glb",
+   "actors3d/folk_liora.glb",
+   "actors3d/prop_stew.glb",
+   "music/theme_song.ogg"
+  ],
+  "scene/ch07/end_secret": [
+   "actors3d/boss_clips.glb",
+   "actors3d/folk_baker.glb",
+   "actors3d/folk_bran.glb",
+   "actors3d/folk_chest_peddler.glb",
+   "actors3d/folk_children.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_farmer_wife.glb",
+   "actors3d/folk_kai.glb",
+   "actors3d/folk_liora.glb",
+   "actors3d/folk_mira.glb",
+   "actors3d/mon_slime.glb",
+   "actors3d/prop_bucket.glb",
+   "actors3d/prop_feast.glb",
+   "music/theme_song.ogg",
+   "sfx/cry_jelly_1.ogg",
+   "sfx/cry_jelly_2.ogg"
+  ],
+  "scene/later/end_ashes": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_farmer.glb",
+   "actors3d/folk_farmer_wife.glb",
+   "actors3d/prop_stew.glb",
+   "actors3d/prop_table.glb",
+   "music/battle_shadow.ogg"
+  ],
+  "scene/later/end_best": [
+   "actors3d/folk_baker.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_farmer.glb",
+   "actors3d/folk_farmer_wife.glb",
+   "actors3d/folk_kai.glb",
+   "actors3d/folk_nia.glb",
+   "actors3d/hero_battle.glb",
+   "actors3d/hero_sword_clips.glb",
+   "actors3d/prop_table.glb",
+   "music/theme_song.ogg",
+   "sfx/cry_human_1.ogg"
+  ],
+  "scene/later/end_lamplighter": [
+   "actors3d/folk_baker.glb",
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_farmer_wife.glb",
+   "actors3d/folk_kai.glb",
+   "actors3d/folk_nia.glb",
+   "actors3d/hero_battle.glb",
+   "actors3d/hero_sword_clips.glb",
+   "actors3d/prop_star_lit.glb",
+   "music/theme_song.ogg",
+   "sfx/hit_metal_3.ogg"
+  ],
+  "scene/later/end_whole": [
+   "actors3d/folk_clips.glb",
+   "actors3d/folk_farmer_wife.glb",
+   "actors3d/folk_nia.glb",
+   "actors3d/prop_stew.glb",
+   "music/theme_song.ogg",
+   "sfx/hit_jelly_1.ogg",
+   "sfx/hit_jelly_2.ogg"
+  ],
+  "song": [
+   "music/theme_song.ogg"
+  ],
   "story/later": [
    "actors3d/arrow.glb",
    "actors3d/folk_clips.glb",
@@ -5237,8 +5919,12 @@
    "town/library.glb",
    "town/mill.glb",
    "town/pieces.glb",
+   "town/rubble.glb",
    "town/ruin.glb",
+   "town/ruin_low.glb",
+   "town/ruin_tall.glb",
    "town/shop.glb",
+   "town/site.glb",
    "town/sky_afternoon.jpg",
    "town/smith.glb",
    "town/stall.glb",
@@ -5300,6 +5986,8 @@
    "actors3d/folk_fisherman.glb": "actors3d/folk_fisherman.full.glb",
    "actors3d/folk_healer.glb": "actors3d/folk_healer.full.glb",
    "actors3d/folk_innkeeper.glb": "actors3d/folk_innkeeper.full.glb",
+   "actors3d/folk_kai.glb": "actors3d/folk_kai.full.glb",
+   "actors3d/folk_liora.glb": "actors3d/folk_liora.full.glb",
    "actors3d/folk_miller.glb": "actors3d/folk_miller.full.glb",
    "actors3d/folk_mira.glb": "actors3d/folk_mira.full.glb",
    "actors3d/folk_nia.glb": "actors3d/folk_nia.full.glb",
@@ -5340,8 +6028,12 @@
    "town/inn.glb": "town/inn.full.glb",
    "town/library.glb": "town/library.full.glb",
    "town/mill.glb": "town/mill.full.glb",
+   "town/rubble.glb": "town/rubble.full.glb",
    "town/ruin.glb": "town/ruin.full.glb",
+   "town/ruin_low.glb": "town/ruin_low.full.glb",
+   "town/ruin_tall.glb": "town/ruin_tall.full.glb",
    "town/shop.glb": "town/shop.full.glb",
+   "town/site.glb": "town/site.full.glb",
    "town/smith.glb": "town/smith.full.glb",
    "town/stall.glb": "town/stall.full.glb",
    "town/tower.glb": "town/tower.full.glb",
@@ -5349,10 +6041,10 @@
    "town/weavers.glb": "town/weavers.full.glb"
   },
   "small.astc": {
-   "actors3d/boss_astrowl.glb": "actors3d/boss_astrowl.small-astc.glb",
+   "actors3d/boss_astrowl.glb": "actors3d/boss_astrowl.small.glb",
    "actors3d/boss_bat_matron.glb": "actors3d/boss_bat_matron.small.glb",
    "actors3d/boss_bell_warden.glb": "actors3d/boss_bell_warden.small.glb",
-   "actors3d/boss_chronoknight.glb": "actors3d/boss_chronoknight.small-astc.glb",
+   "actors3d/boss_chronoknight.glb": "actors3d/boss_chronoknight.small.glb",
    "actors3d/boss_chronoknight_shield.glb": "actors3d/boss_chronoknight_shield.small.glb",
    "actors3d/boss_cragmaul.glb": "actors3d/boss_cragmaul.small.glb",
    "actors3d/boss_cragtortle.glb": "actors3d/boss_cragtortle.small.glb",
@@ -5362,7 +6054,7 @@
    "actors3d/boss_golem.glb": "actors3d/boss_golem.small.glb",
    "actors3d/boss_gravewarden.glb": "actors3d/boss_gravewarden.small.glb",
    "actors3d/boss_gravewarden_torch.glb": "actors3d/boss_gravewarden_torch.small.glb",
-   "actors3d/boss_grimoox.glb": "actors3d/boss_grimoox.small-astc.glb",
+   "actors3d/boss_grimoox.glb": "actors3d/boss_grimoox.small.glb",
    "actors3d/boss_hearthound.glb": "actors3d/boss_hearthound.small.glb",
    "actors3d/boss_hexwhisker.glb": "actors3d/boss_hexwhisker.small.glb",
    "actors3d/boss_hexwhisker_staff.glb": "actors3d/boss_hexwhisker_staff.small.glb",
@@ -5391,6 +6083,8 @@
    "actors3d/folk_fisherman.glb": "actors3d/folk_fisherman.small.glb",
    "actors3d/folk_healer.glb": "actors3d/folk_healer.small.glb",
    "actors3d/folk_innkeeper.glb": "actors3d/folk_innkeeper.small.glb",
+   "actors3d/folk_kai.glb": "actors3d/folk_kai.small.glb",
+   "actors3d/folk_liora.glb": "actors3d/folk_liora.small.glb",
    "actors3d/folk_miller.glb": "actors3d/folk_miller.small.glb",
    "actors3d/folk_mira.glb": "actors3d/folk_mira.small.glb",
    "actors3d/folk_nia.glb": "actors3d/folk_nia.small.glb",
@@ -5481,6 +6175,18 @@
    "actors3d/mon_wraith.glb": "actors3d/mon_wraith.small.glb",
    "actors3d/mon_yeti.glb": "actors3d/mon_yeti.small.glb",
    "actors3d/mon_zombie.glb": "actors3d/mon_zombie.small.glb",
+   "actors3d/prop_barrel.glb": "actors3d/prop_barrel.small.glb",
+   "actors3d/prop_books.glb": "actors3d/prop_books.small.glb",
+   "actors3d/prop_bucket.glb": "actors3d/prop_bucket.small.glb",
+   "actors3d/prop_cradle.glb": "actors3d/prop_cradle.small.glb",
+   "actors3d/prop_feast.glb": "actors3d/prop_feast.small.glb",
+   "actors3d/prop_oak.glb": "actors3d/prop_oak.small.glb",
+   "actors3d/prop_sheep.glb": "actors3d/prop_sheep.small.glb",
+   "actors3d/prop_star.glb": "actors3d/prop_star.small.glb",
+   "actors3d/prop_star_lit.glb": "actors3d/prop_star_lit.small.glb",
+   "actors3d/prop_stew.glb": "actors3d/prop_stew.small.glb",
+   "actors3d/prop_table.glb": "actors3d/prop_table.small.glb",
+   "actors3d/prop_throne.glb": "actors3d/prop_throne.small.glb",
    "actors3d/thicketoad.glb": "actors3d/thicketoad.small.glb",
    "actors3d/weapon_bow.glb": "actors3d/weapon_bow.small.glb",
    "actors3d/weapon_staff.glb": "actors3d/weapon_staff.small.glb",
@@ -5675,8 +6381,12 @@
    "town/inn.glb": "town/inn.small.glb",
    "town/library.glb": "town/library.small.glb",
    "town/mill.glb": "town/mill.small.glb",
+   "town/rubble.glb": "town/rubble.small.glb",
    "town/ruin.glb": "town/ruin.small.glb",
+   "town/ruin_low.glb": "town/ruin_low.small.glb",
+   "town/ruin_tall.glb": "town/ruin_tall.small.glb",
    "town/shop.glb": "town/shop.small.glb",
+   "town/site.glb": "town/site.small.glb",
    "town/sky_afternoon.jpg": "town/sky_afternoon.small.webp",
    "town/smith.glb": "town/smith.small.glb",
    "town/stall.glb": "town/stall.small-astc.glb",
@@ -5727,6 +6437,8 @@
    "actors3d/folk_fisherman.glb": "actors3d/folk_fisherman.small.glb",
    "actors3d/folk_healer.glb": "actors3d/folk_healer.small.glb",
    "actors3d/folk_innkeeper.glb": "actors3d/folk_innkeeper.small.glb",
+   "actors3d/folk_kai.glb": "actors3d/folk_kai.small.glb",
+   "actors3d/folk_liora.glb": "actors3d/folk_liora.small.glb",
    "actors3d/folk_miller.glb": "actors3d/folk_miller.small.glb",
    "actors3d/folk_mira.glb": "actors3d/folk_mira.small.glb",
    "actors3d/folk_nia.glb": "actors3d/folk_nia.small.glb",
@@ -5817,6 +6529,18 @@
    "actors3d/mon_wraith.glb": "actors3d/mon_wraith.small.glb",
    "actors3d/mon_yeti.glb": "actors3d/mon_yeti.small.glb",
    "actors3d/mon_zombie.glb": "actors3d/mon_zombie.small.glb",
+   "actors3d/prop_barrel.glb": "actors3d/prop_barrel.small.glb",
+   "actors3d/prop_books.glb": "actors3d/prop_books.small.glb",
+   "actors3d/prop_bucket.glb": "actors3d/prop_bucket.small.glb",
+   "actors3d/prop_cradle.glb": "actors3d/prop_cradle.small.glb",
+   "actors3d/prop_feast.glb": "actors3d/prop_feast.small.glb",
+   "actors3d/prop_oak.glb": "actors3d/prop_oak.small.glb",
+   "actors3d/prop_sheep.glb": "actors3d/prop_sheep.small.glb",
+   "actors3d/prop_star.glb": "actors3d/prop_star.small.glb",
+   "actors3d/prop_star_lit.glb": "actors3d/prop_star_lit.small.glb",
+   "actors3d/prop_stew.glb": "actors3d/prop_stew.small.glb",
+   "actors3d/prop_table.glb": "actors3d/prop_table.small.glb",
+   "actors3d/prop_throne.glb": "actors3d/prop_throne.small.glb",
    "actors3d/thicketoad.glb": "actors3d/thicketoad.small.glb",
    "actors3d/weapon_bow.glb": "actors3d/weapon_bow.small.glb",
    "actors3d/weapon_staff.glb": "actors3d/weapon_staff.small.glb",
@@ -6011,8 +6735,12 @@
    "town/inn.glb": "town/inn.small.glb",
    "town/library.glb": "town/library.small.glb",
    "town/mill.glb": "town/mill.small.glb",
+   "town/rubble.glb": "town/rubble.small.glb",
    "town/ruin.glb": "town/ruin.small.glb",
+   "town/ruin_low.glb": "town/ruin_low.small.glb",
+   "town/ruin_tall.glb": "town/ruin_tall.small.glb",
    "town/shop.glb": "town/shop.small.glb",
+   "town/site.glb": "town/site.small.glb",
    "town/sky_afternoon.jpg": "town/sky_afternoon.small.webp",
    "town/smith.glb": "town/smith.small.glb",
    "town/stall.glb": "town/stall.small.glb",
@@ -6021,5 +6749,5 @@
    "town/weavers.glb": "town/weavers.small.glb"
   }
  },
- "version": 51
+ "version": 52
 }
