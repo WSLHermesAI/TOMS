@@ -156,7 +156,7 @@ int cPostPass::f_Shade(uint16_t l_u16First, bgfx::TextureHandle l_oScene, uint32
 }
 
 int cPostPass::f_Submit(uint16_t l_u16First, bgfx::TextureHandle l_oScene, uint32_t l_uW, uint32_t l_uH, uint32_t l_uScreenW, uint32_t l_uScreenH,
-                        const cGltfRenderer::sFinish& l_oF, const glm::mat4& l_mat4Proj, bool l_bSrgbOut, bgfx::TextureHandle l_oShafts) {
+                        const cGltfRenderer::sFinish& l_oF, const glm::mat4& l_mat4Proj, bool l_bSrgbOut, bgfx::TextureHandle l_oShafts, float l_fSeconds) {
     int l_iDraws = f_Shade(l_u16First, l_oScene, l_uW, l_uH, l_oF, l_mat4Proj);
     const bool l_bShade = l_iDraws > 0;
     const uint32_t l_uClamp = BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP;
@@ -181,7 +181,7 @@ int cPostPass::f_Submit(uint16_t l_u16First, bgfx::TextureHandle l_oScene, uint3
         }
     }
     const glm::vec4 l_v4P(0.0f, l_bShade ? 1.0f : 0.0f, l_bGlow ? l_oF.m_fGlow / (float)m_iSteps : 0.0f, l_bSrgbOut ? 1.0f : 0.0f);
-    const glm::vec4 l_v4Grade(l_oF.m_fSaturation, l_oF.m_fContrast, l_oF.m_fCorners, 0.0f), l_v4Tint(l_oF.m_v3Tint, 1.0f);
+    const glm::vec4 l_v4Grade(l_oF.m_fSaturation, l_oF.m_fContrast, l_oF.m_fCorners, l_oF.m_fShimmer), l_v4Tint(l_oF.m_v3Tint, l_fSeconds);
     bgfx::setUniform(m_oUParams, &l_v4P);
     bgfx::setUniform(m_oUGrade, &l_v4Grade);
     bgfx::setUniform(m_oUTint, &l_v4Tint);

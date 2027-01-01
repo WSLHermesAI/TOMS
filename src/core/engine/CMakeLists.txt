@@ -11,11 +11,11 @@
 set(E ${CMAKE_CURRENT_SOURCE_DIR})
 
 # What every library of ours reads at the start of each file, compiled once (docs/project/17_BUILD_SPEED.md). Only headers
-# that never change: no header of the project. Desktop MSVC; the web and Android compile without it, so a file still has to
+# that never change: no header of the project. Desktop MSVC and the web; Android compiles without it, so a file still has to
 # include what it uses.
-option(TOMS_PCH "Precompiled headers: json, glm and the standard library read once (MSVC)" ON)
+option(TOMS_PCH "Precompiled headers: json, glm and the standard library read once (MSVC, the web)" ON)
 function(toms_shared_pch target)
-    if(MSVC AND TOMS_PCH)
+    if((MSVC OR EMSCRIPTEN) AND TOMS_PCH)
         if(target STREQUAL "toms_anim")
             target_precompile_headers(${target} PRIVATE "${TOMS_CORE_SRC}/engine/toms_pch.h")
         else()

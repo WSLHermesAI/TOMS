@@ -43,7 +43,7 @@ struct sTextureRef {
     bool f_Valid() const { return m_iTexture >= 0; }
 };
 
-enum class eSurface { Plain, Wet, Water };   // what the realistic look draws in its own way (docs/engine/34_REALISTIC_ART.md R4; fs_mesh_rich.sc)
+enum class eSurface { Plain, Wet, Water, Embers, Magma };   // what the realistic look draws in its own way (docs/engine/34_REALISTIC_ART.md R4; fs_mesh_rich.sc)
 
 struct sMaterial {
     std::string m_strName;

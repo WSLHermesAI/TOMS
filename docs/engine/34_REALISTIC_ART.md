@@ -2,7 +2,7 @@
 
 中文：[zh_TW/34_REALISTIC_ART.md](zh_TW/34_REALISTIC_ART.md).
 
-**Status: R0 to R6 are built for the two examples (§8) and wait for the owner's judgement.** The answers are in §7. R7 waits for the owner's word. Not on the web or a phone.
+**Status: R0 to R6 are built for the two examples (§8) and wait for the owner's judgement; so does the volcano (§9).** The answers are in §7. R7 waits for the owner's word. Not on the web or a phone.
 
 ## 1. In short
 
@@ -144,7 +144,7 @@ Cards between these two were not measured.
 
 ### 8.5 Not as in the target yet
 
-- The hero has today's model: his hair, leather and metal were not remade (part of R5).
+- The hero has today's model; his cloth, leather and hair were made more real later (§9).
 - Floors: people and some items are still flat pictures, and the evening light is less strong than in the target.
 - The sea moves in patches of light that look large from high up.
 
@@ -161,3 +161,51 @@ The owner: "the wooden seems too plain, it seems should have more detail".
 - **Dirt:** soft dark and pale patches over the boards; darker and mossier by a pool and at a wall's foot (`"boards"` `"mossy"`: how many of the last boards are overgrown).
 - **The water:** its net of light shows faintly in the shade too; the sun's patches on the sea are weaker.
 - **Speed:** F01 on the RTX 4070 at 1920 x 1080: about 2.5 ms a picture, 579 MB of video memory with the close camera.
+
+## 9. The volcano: the Dungeon Tower's first floor and its fight (2027-01-01)
+
+The owner gave two more pictures: the floor with cracked, glowing rock and flowing lava, and the fight there. Built, and waiting for the owner's judgement.
+
+![Left: the target. Middle: before. Right: now](realistic_art/volcano_floor_built.jpg)
+![Left: the target. Middle: before. Right: now](realistic_art/volcano_battle_built.jpg)
+
+**Where it shows:** every floor with the look `volcano`, and every fight in the place `lava` (also the fights of the story's lava floors, whose own floors are as before).
+The hero's new materials show everywhere the realistic look is on.
+
+### 9.1 What was asked and what was built
+
+| Asked | Built |
+|---|---|
+| Fine lava rock, cracks with glowing magma | Two scans of dark rock broken into plates; the cracks glow and breathe, some have closed |
+| Lava that melts, flows, lights in orange | Two layers that flow into each other, hotter veins, plates of crust; it lights the shore, the things and the hero beside it. The shore is broken rock |
+| Crystals, smoke, hot air, sparks | Crystals with fire inside, boulders and slabs, small volcanoes, smoke and embers over the lava, the air shimmers over what glows |
+| The small hero in blue | The same body and clothes: weave, creases, worn leather, dust on the boots, strands of hair |
+| Light like Unreal's | HDR, contact shade, shadows in three areas, reflections, glow. The light thrown by the lava is worked out from the map, not traced (no real-time GI) |
+| The same screen layout | Not touched |
+| The fight: haze, film colours, lens, lived-in textures | A painted mountain with a lava fall, hewn rock spikes, red haze, soft far side, darker edges, the Mossling with real moss |
+
+### 9.2 Speed
+
+On the RTX 4070 (Direct3D 11, 1920 x 1080, no vsync): the floor about 1.3 ms a picture, the fight about 1.7 ms. Graphics built into the processor keep the plain look by themselves (§8.1).
+
+### 9.3 The data
+
+- **`"surfaces"`** has two more kinds: `embers` (values: how strong the glow is, the share of open cracks, 1 for a crystal) and `magma` (repeats a metre, speed, crust); `lava_common.sh`.
+- **A floor's:** `"heatLight"` (`floor_heat.h`), `"floorAir"` (`floor_air.h`: an effect of `battle.particle`, over the `sea` or the `ground`, one tile of `every`), `"pieces"` (a thing of the
+  plain kit becomes one of these), `"relief"` `"rock"` / `"sideRock"` (the ground's and the shore's pictures, `"jagged"`: metres the shore is broken), `"finish"` `"shimmer"`.
+
+### 9.4 The files and their tools
+
+| Files | Size | Made by |
+|---|---|---|
+| `stage3d/looks/real/` `embers_*`, `basalt_*`, `magma_r` | 34 MB | `tools/stage3d/make_lava_ground.py` from Poly Haven scans (CC0) |
+| `stage3d/scenery/things_volcano.glb` | 11 MB | `tools/stage3d/make_volcano_things.py` |
+| `battle3d/lava_real/`: sky, far side, ground, spikes | 23 MB | `tools/battle3d/paint_real_places.py`, `make_lava_place.py` |
+| `actors3d/hero_battle_real.glb`, `hero_walk_real.glb` | 9 MB | `tools/model3d/make_real_hero.py` (run it again after the hero is made anew) |
+| `actors3d/mon_mossling_real.glb` | 7 MB | `tools/model3d/refine_model.py`, `make_actors_3d.py mossling_real`, then `grow_strands.py` |
+
+### 9.5 Not as in the target yet
+
+- On the floor, monsters, people and items are still flat pictures.
+- Of the volcano's monsters only the Mossling has a realistic model (and the Thicketoad, §8).
+- The floor's fog stays (Q313), so the lava is dark farther away.

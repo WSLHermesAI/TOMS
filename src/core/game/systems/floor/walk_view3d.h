@@ -17,6 +17,7 @@
 namespace toms {
 class cFloorScenery;
 class cFloorProps;
+class cFloorAir;
 class cWalkCamera;
 struct sWalkCameraFrame;
 
@@ -177,6 +178,7 @@ public:
     // ---- the floor's scenery (docs/gameplay/44_FLOOR_SCENERY.md; walk_view3d_scenery.cpp): pools, steps, nooks, item boxes ----
     void f_SetModelFiles(std::function<std::string(const std::string&)> l_fnResolve);
     void f_SetWaitForModels(bool l_bWait);
+    void f_SetAirFx(std::function<std::shared_ptr<res::cParticleRes>()> l_fn) { m_fnAirFx = std::move(l_fn); }   // the particles of a floor's air (floor_air.h)
     float f_GroundY(float l_fX, float l_fZ) const;    // the ground's height at a point (metres; a flat floor: 0)
     float f_SurfaceY(float l_fX, float l_fZ) const;   // the same, but a pool's water
     void f_DrawScenery();                             // the nooks' figures and the boxes, before the map's sprites
@@ -197,6 +199,9 @@ private:
     std::vector<uint8_t> m_vFogShown;                  // the seen tiles as drawn while the whole floor shows (f_Walk3DFog)
     std::unique_ptr<cFloorScenery> m_upScenery;
     std::unique_ptr<cFloorProps> m_upProps;
+    void f_DrawAir();                                 // embers and smoke over it, last (docs/engine/34 §9)
+    std::unique_ptr<cFloorAir> m_upAir;
+    std::function<std::shared_ptr<res::cParticleRes>()> m_fnAirFx;
     glm::ivec2 m_v2HeroWas{0}, m_v2LastStep{0, -1};
     std::function<bool(const std::string&)> m_fnQuestTarget;
     void f_LoadFightersAhead();              // the 3D fighters this floor's fights will need, read while he walks

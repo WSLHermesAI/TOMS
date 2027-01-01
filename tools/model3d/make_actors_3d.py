@@ -205,6 +205,8 @@ MONSTERS = {
     'mammoth': {'chin': [0.27, 0.30, 0.2]},   # its trunk
     'mossling': {'body': [0.16, 0.20, 0.17, 0.34]},   # its belt
     'tartling': {'body': [0.20, 0.24, 0.33, 0.43]},   # the tart round its waist
+    # with the realistic look on (docs/engine/34 section 9): refine_model.py made it, grow_strands.py grows its moss after this
+    'mossling_real': {'model': str(MODELS / 'mossling_real_rigged.glb'), 'triangles': 24000, 'body': [0.16, 0.20, 0.17, 0.34]},
 }
 for _name in [*MONSTERS, *(n for n in [*DESIGNS, *PAINTED] if n not in MONSTERS)]:   # 'neck': the head is what is over the neck
     MONSTERS[_name] = {'model': str(MODELS / ('mon_%s_800_rigged.glb' % _name)), 'triangles': 800, 'arms_out': 8, 'head': 'neck', **MONSTERS.get(_name, {})}
@@ -226,7 +228,7 @@ def main():
         work.write_text(json.dumps(dict(job, out=str(OUT)), indent=1), encoding='utf-8')
         done = subprocess.run([blender(), '-b', '--factory-startup', '--python-exit-code', '1', '-P', str(Path(__file__).with_name(script)), '--', str(work)],
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace')
-        if name in MONSTERS and not done.returncode:
+        if name in MONSTERS and not name.endswith('_real') and not done.returncode:
             with painting:   # one at a time
                 match(name)   # its painting's colours again (match_colours.py)
         return name, done.returncode, done.stdout

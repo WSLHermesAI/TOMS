@@ -30,6 +30,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pictures  # noqa: E402
+import shared_folder  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.path.join(HERE, 'web_parts.json')
@@ -177,6 +178,11 @@ def main(argv=None):
     ap.add_argument('--astc-cache')
     ap.add_argument('--stamp')
     a = ap.parse_args(argv)
+    with shared_folder.cOnlyOne(a.out):   # both web builds pack into one folder
+        return pack_all(a)
+
+
+def pack_all(a):
     cfg = json.load(open(CONFIG, encoding='utf-8'))
     sizes, qualities = cfg.get('pictures', {}), cfg['quality']
     astc = pictures.cPictures(a.texturec, a.astc_cache or os.path.join(a.out, '..', 'astc_models'))
@@ -212,8 +218,9 @@ def main(argv=None):
                     if n:
                         files['.%s-astc' % q] = data
             for tail, data in files.items():
-                with open(base + tail + '.glb', 'wb') as f:
+                with open(base + tail + '.glb.tmp', 'wb') as f:
                     f.write(data)
+                os.replace(base + tail + '.glb.tmp', base + tail + '.glb')   # (the other web build may be reading it)
             done = {'files': sorted(files), 'astc': bool(astc.texturec)}
             with open(note, 'w') as f:
                 json.dump(done, f)

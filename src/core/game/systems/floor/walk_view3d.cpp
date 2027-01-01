@@ -6,6 +6,7 @@
 #include "dialogue_state.h"
 #include "field_keys.h"
 #include "file_gate_state.h"
+#include "floor_air.h"
 #include "floor_rules.h"
 #include "floor_scenery.h"
 #include "fp_pad.h"
@@ -25,6 +26,7 @@
 #include "real_look.h"
 #include "render_iface.h"
 #include "res_keys.h"
+#include "resource_types.h"
 #include "run_away.h"
 #include "save_slots.h"
 #include "scenario_state.h"
@@ -174,6 +176,8 @@ const nlohmann::json& toms::cWalkView3D::f_Walk3DStage() const {
     f_BuildScenery(l_vWalls, l_strLook);
     m_upScenery->f_AddToRow(l_jFloor, l_jScenery);
     m_oWalk.m_strThingsKit = l_jRow.value(toms::field::g_pszKit, m_upScenery->f_Model());   // the item boxes and the nooks' figures too
+    m_upAir->f_Set(l_jRow.value(toms::field::g_pszFloorAir, nlohmann::json()), l_vWalls);   // (docs/engine/34 §9)
+    l_jRow.erase(toms::field::g_pszFloorAir);
     toms::f_RealScenery(l_jRow, l_jFloor, l_jScenery, m_upScenery->f_Flat());
     l_jRow[toms::field::g_pszProps] = nlohmann::json::array({{{toms::field::g_pszFloor, l_jFloor}, {toms::field::g_pszAt, {0, 0, 0}}}});
     for (nlohmann::json& l_jP : l_jScenery) l_jRow[toms::field::g_pszProps].push_back(std::move(l_jP));
@@ -341,6 +345,10 @@ bool toms::cWalkView3D::f_WalkSceneShown() const {
 toms::sWalk3DCamera toms::cWalkView3D::f_Walk3DCamera(float l_fDtSeconds) {
     m_oFpPad.f_Update((int)(l_fDtSeconds * 1000.0f));
     m_oMiniMap.f_Update((int)(l_fDtSeconds * 1000.0f));
+    if (!m_upAir->f_Empty()) {
+        const std::shared_ptr<toms::res::cParticleRes> l_spFx = m_fnAirFx ? m_fnAirFx() : nullptr;
+        m_upAir->f_Update(l_fDtSeconds, glm::vec2(m_oPl.m_iX + 0.5f, m_oPl.m_iY + 0.5f), [&](const std::string& l_strFx) { return l_spFx ? l_spFx->f_Find(l_strFx) : nullptr; });
+    }
     if (m_pRen) m_oMiniMap.f_SetScreen((float)m_pRen->f_Width(), (float)m_pRen->f_Height());
     m_upCamera->f_MoveButton(m_oMiniMap.f_Split(), m_oMiniMap.f_Split() ? m_oMiniMap.f_BesideAt() : glm::vec2(0.0f));
     const toms::sWalkCameraFrame l_oCamF = f_CameraFrame();   // its level now: close, normal, far, the whole floor (docs/gameplay/45)

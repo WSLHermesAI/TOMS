@@ -15,6 +15,9 @@ import fnmatch
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import shared_folder  # noqa: E402
+
 
 def main():
     l_oAp = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -24,6 +27,11 @@ def main():
     l_oAp.add_argument("--skip", action="append", default=[], help="file name pattern to leave out (repeatable)")
     l_oAp.add_argument("--stamp", help="file touched when done (the build's output)")
     l_oArgs = l_oAp.parse_args()
+    with shared_folder.cOnlyOne(l_oArgs.out):   # both web builds convert into one folder
+        return convert(l_oArgs)
+
+
+def convert(l_oArgs):
     try:
         from PIL import Image
     except ImportError:

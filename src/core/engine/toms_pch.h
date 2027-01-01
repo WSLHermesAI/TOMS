@@ -1,6 +1,6 @@
-// toms_pch.h -- what is read before each of our C++ files on Windows, compiled once (src/core/engine/CMakeLists.txt
+// toms_pch.h -- what is read before each of our C++ files on Windows and the web, compiled once (src/core/engine/CMakeLists.txt
 // toms_shared_pch; docs/project/17_BUILD_SPEED.md). Never include it by hand, and put no header of the project in it: a
-// change of one would compile everything again. The web and Android builds do not have it: a file includes what it uses.
+// change of one would compile everything again. The Android build does not have it: a file includes what it uses.
 #pragma once
 #include <algorithm>
 #include <array>

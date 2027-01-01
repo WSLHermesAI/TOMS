@@ -304,6 +304,7 @@ void toms::cWalkView3D::f_DrawWalk3D() {
         f_DrawStairSign(l_oS, 0.0f, 0.0f, l_oV.m_fTs);
         m_pRen->f_EndWorld();
     }
+    f_DrawAir();
     f_DrawWalk3DStairPointer();
 }
 

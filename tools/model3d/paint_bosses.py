@@ -70,9 +70,19 @@ THINGS = {
 }
 
 
+# for the realistic look (docs/engine/34): the painting today's model was made from, in real materials. Its shape stays: refine_model.py starts from that model
+REAL = {
+    'mossling_real': ('mossling_1', 'Real materials as in a photograph of a film puppet: the round hood on its head is thick living forest moss, olive green, thousands of tiny soft fuzzy strands, a little uneven; '
+                      'the face is smooth matte warm brown wood-like skin with soft pores and faint rosy cheeks, with big glossy dark brown eyes, a small nose and a calm mouth; the chest is brown coarse bark-fibre; '
+                      'the arms, mitten hands, legs and feet are covered with short fuzzy olive moss; a belt of small moss leaves.'),
+}
+AS_REAL = ('Turn exactly this same character into a photorealistic one, with the same pose, the same proportions and the same outline, in front of the same plain white background. %s '
+           'Soft even studio light, no strong shadows, no ground, macro photograph, sharp fine detail, natural colours.')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('names', nargs='*', metavar='name', help=', '.join([*BOSSES, *LOW_POLY, *DESIGNS, *THINGS]))
+    p.add_argument('names', nargs='*', metavar='name', help=', '.join([*BOSSES, *LOW_POLY, *DESIGNS, *THINGS, *REAL]))
     p.add_argument('--seeds', nargs='*', type=int, default=[1, 2])
     a = p.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -80,6 +90,9 @@ def main():
     for name in a.names or [*BOSSES, *THINGS]:
         if name in DESIGNS:   # nothing but a tiny sprite: Capling's painting gives the style, the words the rest
             jobs += [(OUT / ('%s_%d.png' % (name, seed)), OUT / 'capling_1.png', STYLE + DESIGNS[name] + SHAPE, seed) for seed in a.seeds]
+            continue
+        if name in REAL:
+            jobs += [(OUT / ('%s_%d.png' % (name, seed)), OUT / (REAL[name][0] + '.png'), AS_REAL % REAL[name][1], seed) for seed in a.seeds]
             continue
         concept, more = BOSSES.get(name) or LOW_POLY.get(name) or THINGS[name]
         cut = CONCEPTS / (concept + '.png')

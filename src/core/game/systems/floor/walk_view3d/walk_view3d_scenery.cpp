@@ -6,6 +6,7 @@
 #include "field_keys.h"
 #include "floor_props.h"
 #include "floor_rules.h"
+#include "floor_air.h"
 #include "floor_scenery.h"
 #include "game_content.h"
 #include "game_names.h"
@@ -28,10 +29,18 @@
 #include <utility>
 #include <vector>
 
-toms::cWalkView3D::cWalkView3D(const sData& l_oD) : sWalkView3DData(l_oD), m_upCamera(std::make_unique<cWalkCamera>()), m_upScenery(std::make_unique<cFloorScenery>()), m_upProps(std::make_unique<cFloorProps>()) {}
+toms::cWalkView3D::cWalkView3D(const sData& l_oD) : sWalkView3DData(l_oD), m_upCamera(std::make_unique<cWalkCamera>()), m_upScenery(std::make_unique<cFloorScenery>()), m_upProps(std::make_unique<cFloorProps>()), m_upAir(std::make_unique<cFloorAir>()) {}
 toms::cWalkView3D::~cWalkView3D() = default;
 
 void toms::cWalkView3D::f_SetModelFiles(std::function<std::string(const std::string&)> l_fnResolve) { m_upProps->f_SetFiles(std::move(l_fnResolve)); }
+void toms::cWalkView3D::f_DrawAir() {
+    if (m_upAir->f_Empty() || !m_fnAirFx) return;
+    const std::shared_ptr<toms::res::cParticleRes> l_spFx = m_fnAirFx();
+    if (!l_spFx) return;
+    m_upAir->f_Draw(m_pRen, l_spFx->f_Atlases(), [this](const glm::vec3& l_v3At) { return f_Walk3DSpriteMatrix(glm::vec2(0.0f), l_v3At, 0.01f); },
+                    [this](float l_fX, float l_fZ) { return f_FogSight(l_fX, l_fZ); });
+}
+
 void toms::cWalkView3D::f_SetWaitForModels(bool l_bWait) { m_upProps->f_SetWait(l_bWait); }
 
 // The floor as its scenery needs it: what must stay level (doors, gates, cages, a boss of four tiles), what is standing somewhere

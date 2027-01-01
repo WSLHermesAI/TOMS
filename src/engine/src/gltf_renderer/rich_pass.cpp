@@ -33,6 +33,9 @@ void cRichPass::f_Init() {
     m_oUShaftMtx = bgfx::createUniform("u_shaftMtx", bgfx::UniformType::Mat4);
     m_oUShaftEye = bgfx::createUniform("u_shaftEye", bgfx::UniformType::Vec4);
     m_oUShaftParams = bgfx::createUniform("u_shaftParams", bgfx::UniformType::Vec4);
+    m_oSHeat = bgfx::createUniform("s_heat", bgfx::UniformType::Sampler);
+    m_oUHeat = bgfx::createUniform("u_heat", bgfx::UniformType::Vec4);
+    m_oUHeatMap = bgfx::createUniform("u_heatMap", bgfx::UniformType::Vec4);
     const std::vector<uint8_t> l_vLeaves = f_LeafMask(g_iLeafSide);
     m_oLeaves = bgfx::createTexture2D((uint16_t)g_iLeafSide, (uint16_t)g_iLeafSide, true, 1, bgfx::TextureFormat::R8, 0, bgfx::copy(l_vLeaves.data(), (uint32_t)l_vLeaves.size()));
     static const uint32_t l_uBlack = 0u;
@@ -53,11 +56,11 @@ void cRichPass::f_Shutdown() {
         if (bgfx::isValid(*l_pP)) bgfx::destroy(*l_pP);
         *l_pP = BGFX_INVALID_HANDLE;
     }
-    for (bgfx::UniformHandle* l_pU : {&m_oSTex, &m_oSLeaf, &m_oSLast, &m_oULeaf, &m_oUMirror, &m_oUMirrorEye, &m_oUMirrorMtx, &m_oUShaftMtx, &m_oUShaftEye, &m_oUShaftParams}) {
+    for (bgfx::UniformHandle* l_pU : {&m_oSTex, &m_oSLeaf, &m_oSLast, &m_oULeaf, &m_oUMirror, &m_oUMirrorEye, &m_oUMirrorMtx, &m_oUShaftMtx, &m_oUShaftEye, &m_oUShaftParams, &m_oSHeat, &m_oUHeat, &m_oUHeatMap}) {
         if (bgfx::isValid(*l_pU)) bgfx::destroy(*l_pU);
         *l_pU = BGFX_INVALID_HANDLE;
     }
-    for (bgfx::TextureHandle* l_pT : {&m_oLeaves, &m_oBlack}) {
+    for (bgfx::TextureHandle* l_pT : {&m_oLeaves, &m_oBlack, &m_oHeat}) {
         if (bgfx::isValid(*l_pT)) bgfx::destroy(*l_pT);
         *l_pT = BGFX_INVALID_HANDLE;
     }
@@ -85,6 +88,7 @@ bool cRichPass::f_Ensure(sPicture& l_oP, uint32_t l_uW, uint32_t l_uH, bool l_bM
 int cRichPass::f_Begin(const cGltfRenderer::sFrame& l_oFrame, uint16_t l_u16View, bgfx::TextureHandle l_oScene, uint32_t l_uW, uint32_t l_uH) {
     const cGltfRenderer::sAir& l_oA = l_oFrame.m_oAir;
     m_v4Leaf = glm::vec4(std::clamp(l_oA.m_fLeaves, 0.0f, 1.0f), 1.0f / std::max(0.1f, l_oA.m_fLeafSize), l_oA.m_fLeafSway, l_oFrame.m_fWindTime);
+    m_v4Heat = bgfx::isValid(m_oHeat) ? l_oFrame.m_v4Heat : glm::vec4(0.0f);
     m_oWas = m_oWill;
     m_oWill = sSeen();
     int l_iDraws = 0;
@@ -110,6 +114,18 @@ int cRichPass::f_Begin(const cGltfRenderer::sFrame& l_oFrame, uint16_t l_u16View
 void cRichPass::f_BindLeaves() const {
     bgfx::setUniform(m_oULeaf, &m_v4Leaf);
     bgfx::setTexture(12, m_oSLeaf, m_oLeaves);
+    bgfx::setUniform(m_oUHeat, &m_v4Heat);
+    bgfx::setUniform(m_oUHeatMap, &m_v4HeatMap);
+    bgfx::setTexture(13, m_oSHeat, bgfx::isValid(m_oHeat) ? m_oHeat : m_oBlack);
+}
+
+void cRichPass::f_SetHeatMap(int l_iW, int l_iH, const std::vector<uint8_t>& l_vNear, const glm::vec2& l_v2From, float l_fTexel) {
+    if (bgfx::isValid(m_oHeat)) bgfx::destroy(m_oHeat);
+    m_oHeat = BGFX_INVALID_HANDLE;
+    if (l_iW <= 0 || l_iH <= 0 || l_iW > 4096 || l_iH > 4096 || l_fTexel <= 0.0f || l_vNear.size() != (size_t)l_iW * (size_t)l_iH) return;
+    m_oHeat = bgfx::createTexture2D((uint16_t)l_iW, (uint16_t)l_iH, false, 1, bgfx::TextureFormat::R8, BGFX_SAMPLER_UVW_CLAMP, bgfx::copy(l_vNear.data(), (uint32_t)l_vNear.size()));
+    const glm::vec2 l_v2Each(1.0f / ((float)l_iW * l_fTexel), 1.0f / ((float)l_iH * l_fTexel));
+    m_v4HeatMap = glm::vec4(l_v2Each, -l_v2From * l_v2Each);
 }
 
 void cRichPass::f_BindMirror() const {

@@ -77,7 +77,12 @@ uniform vec4 u_seeThrough;       // xyz: the point to see (the hero), w: the rad
 #if TOMS_RICH   // (docs/engine/34_REALISTIC_ART.md R4, R5)
 uniform vec4 u_surface;          // 1 wet ground: the water's height (world metres), its picture's relief (metres), how wet the rest is;
                                  // 2 water: how deep where its vertex colour's red is 1 (metres), its waves, its bed's repeats a metre; 3 skin: light under it, its wet coat, -
-uniform vec4 u_surfaceColor;     // the water's colour where it is deep, the seconds
+                                 // 4 embers: how much its cracks glow, how many of them (0..1), 1: a crystal (its vertex colour: r the rock's shade, g the glow inside);
+                                 // 5 magma: its picture's repeats a metre, how fast it flows, how much crust (0..1)
+uniform vec4 u_surfaceColor;     // the water's colour where it is deep (embers: x their light), the seconds
+#endif
+#if !TOMS_LITE
+#include "lava_common.sh"
 #endif
 
 #define PI 3.14159265
@@ -436,14 +441,33 @@ vec3 waterAt(vec3 at, vec3 V, vec4 kinds, vec2 pixel)
     float foam = smoothstep(0.78, 1.0, kinds.g + (slope.x + slope.y) * 0.9) * 0.10;
     return mix(color, sun + around, foam) + shine;
 }
+
+// Lava: its own light; where a crust floats on it, rock that the sun shines on.
+vec3 lavaAt(vec3 at, vec3 V, vec4 kinds)
+{
+    vec2 slope;
+    float crust;
+    vec3 color = magmaAt(at.xz, kinds.g, u_surface.yzw, u_surfaceColor.w, slope, crust) * u_surfaceColor.rgb;
+    vec3 N = normalize(vec3(-slope.x, 1.0, -slope.y));
+    vec3 rock = vec3(0.030, 0.022, 0.020);
+    float firstShadow = 2.0;
+    vec3 up = vec3(0.0, 1.0, 0.0);
+    vec3 lit = rock * lightAround(N) * u_lightCount.y;
+    if (u_lightCount.x > 0.5)
+        lit += shadeLight(u_lightPos[0], u_lightDirs[0], u_lightColors[0], u_lightSpot[0], at, up, N, V, rock, vec3_splat(0.04), vec3_splat(1.0), 0.30, firstShadow);
+    return color + lit * (0.25 + 0.75 * crust);
+}
 #endif
 
 void main()
 {
 #if TOMS_RICH
-    if (u_surface.x > 1.5 && u_surface.x < 2.5)
+    if ((u_surface.x > 1.5 && u_surface.x < 2.5) || u_surface.x > 4.5)
     {
-        vec3 w = waterAt(v_worldPos, normalize(u_camPos.xyz - v_worldPos), v_color0, gl_FragCoord.xy);
+        vec3 toEye = normalize(u_camPos.xyz - v_worldPos);
+        vec3 w;
+        if (u_surface.x > 4.5) w = lavaAt(v_worldPos, toEye, v_color0);
+        else w = waterAt(v_worldPos, toEye, v_color0, gl_FragCoord.xy);
         if (u_haze.x > 0.0)
         {
             vec4 haze = hazeTo(u_camPos.xyz, v_worldPos);
@@ -533,6 +557,16 @@ void main()
         metallic *= mr.b;
     }
 #if TOMS_RICH
+    bool hot = u_surface.x > 3.5 && u_surface.x < 4.5;
+    float hotNear = 0.0, hotShade = 1.0;
+    if (hot)   // the cracks of a cooled ground, or a crystal's inside (its vertex colour)
+    {
+        vec3 pic = texture2D(s_metalRough, uvFor(v_texcoord0, u_texSet.y)).rgb;
+        hotNear = pic.b;
+        hotShade = pic.r;
+        metallic = 0.0;
+        if (u_surface.w > 0.5) base.rgb *= v_color0.r / max(v_color0.rgb, vec3_splat(0.02));
+    }
     // Wet ground: its picture's blue is how high each place is, and water stands in the low ones
     bool wet = u_surface.x > 0.5 && u_surface.x < 1.5;
     float pool = 0.0;
@@ -677,7 +711,7 @@ void main()
     if (wet)   // (the light is x the ambient below: the picture's own is whole already)
         reflected = mix(reflected, reflectionAt(v_worldPos, R, rough, gl_FragCoord.xy) / max(u_lightCount.y, 0.01), smoothstep(0.55, 0.3, rough));
     vec3 coat = vec3_splat(0.0);
-    if (u_surface.x > 2.5)
+    if (u_surface.x > 2.5 && u_surface.x < 3.5)
     {
         // Light goes into skin and comes out redder a little way off: past the edge of the shadow, and through thin parts from behind
         vec3 toSun = -u_lightDirs[0].xyz;
@@ -706,11 +740,17 @@ void main()
 #endif
     vec3 ambient = diffuse * irradiance + envBRDF(f0, f90, rough, NoV) * reflected;
 #if TOMS_RICH
-    ambient += coat * u_surface.z * step(2.5, u_surface.x);
+    if (u_surface.x > 2.5 && u_surface.x < 3.5) ambient += coat * u_surface.z;
 #endif
     float ao = 1.0;
     if (u_texSet.w > 0.5) ao = mix(1.0, texture2D(s_occlusion, uvFor(v_texcoord0, u_texSet.w)).r, u_pbr.w);
+#if TOMS_RICH
+    if (hot) ao *= hotShade;
+#endif
     color += ambient * u_lightCount.y * ao;
+#if !TOMS_LITE
+    color += diffuse * heatLight(v_worldPos, N) * (0.35 + 0.65 * ao);
+#endif
 
     vec3 emissive = u_emissiveCutoff.rgb;
     if (u_texSet2.x > 0.5)
@@ -718,6 +758,28 @@ void main()
         vec3 et = texture2D(s_emissive, uvFor(v_texcoord0, u_texSet2.x)).rgb;
         emissive *= u_uvRotation.y > 0.5 ? toLinear(et) : et;
     }
+#if TOMS_RICH
+    if (hot)
+    {
+        float seconds = u_surfaceColor.w;
+        float under = fireUnder(v_worldPos.xz, seconds);
+        if (u_surface.w > 0.5)   // a crystal: the fire in its middle, seen through the faces turned to the eye
+        {
+            float inside = (v_color0.g - 0.05) / 0.95 * (0.72 + 0.28 * sin(seconds * 0.9 + v_worldPos.x * 1.7 + v_worldPos.z * 2.3)) * (0.55 + 0.45 * NoV) * (0.75 + 0.5 * hotShade);
+            emissive += hotColor(clamp(inside * 1.15, 0.0, 0.92)) * u_surface.y * smoothstep(0.02, 0.15, inside);
+        }
+        else
+        {
+            float open = smoothstep(1.0 - u_surface.z - 0.22, 1.0 - u_surface.z + 0.22, under);
+            float there = hotNear * mix(0.45, 1.0, open);
+            float core = smoothstep(0.62, 0.97, there);
+            float hotter = 0.5 + 0.5 * sin(v_worldPos.x * 3.1 + 2.0 * sin(v_worldPos.z * 2.3) + seconds * 0.3) * sin(v_worldPos.z * 3.7 + v_worldPos.x - seconds * 0.23);
+            emissive += hotColor(core * (0.34 + 0.20 * open + 0.26 * hotter * open)) * (core * u_surface.y);
+            emissive += base.rgb * vec3(3.2, 0.42, 0.03) * (there * there * there * open * u_surface.y * 2.2);   // on the plates' edges
+        }
+        emissive *= u_surfaceColor.rgb;
+    }
+#endif
 #if !TOMS_LITE
     // a sprite's glow (its own picture) takes its colour too, so a tinted sprite stays tinted (enemies.json "tint")
     if (u_fogKind.x > 0.5) emissive *= v_color0.rgb;

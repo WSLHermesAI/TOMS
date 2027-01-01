@@ -3,10 +3,12 @@
 
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "names/real_names.h"
+#include "names/work_names.h"
 
 #include <json.hpp>
 
 #include <algorithm>
+#include <utility>
 
 namespace toms::next {
 namespace {
@@ -31,6 +33,7 @@ void f_ReadLook(const nlohmann::json& l_jRow, cGltfRenderer::sFrame& l_oLook) {
         l_oF.m_fContrast = l_itF->value(toms::field::g_pszContrast, l_oF.m_fContrast);
         l_oF.m_fCorners = l_itF->value(toms::field::g_pszCorners, l_oF.m_fCorners);
         l_oF.m_fShade = l_itF->value(toms::field::g_pszContactShade, l_oF.m_fShade);
+        l_oF.m_fShimmer = l_itF->value(toms::field::g_pszShimmer, l_oF.m_fShimmer);
         l_oF.m_fShadeReach = l_itF->value(toms::field::g_pszShadeReach, l_oF.m_fShadeReach);
     }
     l_oLook.m_iSunAreas = l_jRow.value(toms::field::g_pszShadowAreas, 1);
@@ -60,6 +63,8 @@ void f_ReadLook(const nlohmann::json& l_jRow, cGltfRenderer::sFrame& l_oLook) {
         l_oA.m_fShaftThin = l_itA->value(toms::field::g_pszShaftThin, l_oA.m_fShaftThin);
         l_oA.m_fFireGlow = l_itA->value(toms::field::g_pszFireGlow, 0.0f);
     }
+    if (const auto l_itH = l_jRow.find(toms::field::g_pszHeatLight); l_itH != l_jRow.end() && l_itH->is_object())   // (where it comes from: floor_heat.h)
+        l_oLook.m_v4Heat = glm::vec4(f_Vec3(l_itH->value(toms::field::g_pszColor, nlohmann::json()), glm::vec3(0.0f)), std::max(0.05f, l_itH->value(toms::field::g_pszHigh, 0.6f)));
     l_oLook.m_bReflections = l_jRow.value(toms::field::g_pszReflect, false);
 }
 void f_SetSurfaces(const nlohmann::json& l_jRow, gltf::sModel& l_oM) {
@@ -70,7 +75,9 @@ void f_SetSurfaces(const nlohmann::json& l_jRow, gltf::sModel& l_oM) {
         const auto l_itM = l_itS->find(l_oMat.m_strName);
         if (l_itM == l_itS->end() || !l_itM->is_object()) continue;
         const std::string l_strKind = l_itM->value(toms::field::g_pszKind, std::string());
-        l_oMat.m_eSurface = l_strKind == toms::surface_kind::g_pszWet ? gltf::eSurface::Wet : l_strKind == toms::surface_kind::g_pszWater ? gltf::eSurface::Water : gltf::eSurface::Plain;
+        static const std::pair<const char*, gltf::eSurface> l_arrKinds[] = {{toms::surface_kind::g_pszWet, gltf::eSurface::Wet}, {toms::surface_kind::g_pszWater, gltf::eSurface::Water},
+                                                                            {toms::surface_kind::g_pszEmbers, gltf::eSurface::Embers}, {toms::surface_kind::g_pszMagma, gltf::eSurface::Magma}};
+        for (const auto& [l_pszName, l_eKind] : l_arrKinds) if (l_strKind == l_pszName) l_oMat.m_eSurface = l_eKind;
         l_oMat.m_v3Surface = f_Vec3(l_itM->value(toms::field::g_pszValues, nlohmann::json()), l_oMat.m_v3Surface);
         l_oMat.m_v3SurfaceColor = f_Vec3(l_itM->value(toms::field::g_pszColor, nlohmann::json()), l_oMat.m_v3SurfaceColor);
     }

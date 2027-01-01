@@ -175,7 +175,8 @@
         "liquid": "magma", "pools": 0.0, "sea": "magma", "shoreDrop": 0.55, "raised": 0.0, "mazeThings": true,
         "patches": [[1.0, 0.72, 0.6], [0.72, 0.68, 0.74]], "patchShare": 0.2, "palettes": [{ "ground": [1.0, 0.92, 0.88], "wall": [1.0, 0.8, 0.72] }],
         "things": { "ember_rocks": 5, "basalt_columns": 3, "bones": 1 }, "thingShare": 0.32,
-        "shoreThings": { "basalt_columns": 4, "ember_rocks": 3 }, "shoreThingShare": 0.2,
+        "openThings": { "ember_rocks": 1 }, "openThingShare": 0.06,
+        "shoreThings": { "basalt_columns": 4, "ember_rocks": 3 }, "shoreThingShare": 0.34,
         "farThings": { "volcano_cone": 3, "basalt_columns": 3 }, "farThingShare": 0.75
       },
       "ocean": {
@@ -333,7 +334,39 @@
       "groundRepeat": 3.4,
       "sky": { "hdr": "battle3d/lava/sky.jpg", "intensity": 0.8, "background": false },
       "exposure": 0.8,
-      "light": { "dir": [0.4, -0.8, 0.4], "color": [1.0, 0.72, 0.52], "intensity": 4.2, "ambient": 0.55 }
+      "light": { "dir": [0.4, -0.8, 0.4], "color": [1.0, 0.72, 0.52], "intensity": 4.2, "ambient": 0.55 },
+      "real": {
+        "groundRepeat": 6.0, "fogColor": [0.006, 0.0016, 0.001],
+        "sky": { "intensity": 0.9 }, "exposure": 0.8,
+        "light": { "dir": [0.55, -0.70, 0.30], "color": [1.0, 0.80, 0.64], "intensity": 7.0, "ambient": 0.6 },
+        "finish": { "glow": 0.55, "threshold": 1.0, "tint": [1.04, 1.0, 0.96], "saturation": 1.05, "contrast": 0.22, "corners": 0.3, "contactShade": 1.0, "shadeReach": 0.45, "shimmer": 0.0016 },
+        "shadowAreas": 3, "reflect": true,
+        "airLight": { "shafts": 0.0, "fireGlow": 0.0 },
+        "kit": "stage3d/scenery/things_volcano.glb",
+        "pieces": {
+          "ember_rocks": ["boulders_a", "boulders_b", "crystals_small", "crystals_mid", "slabs"],
+          "basalt_columns": ["crystals_big", "crystals_mid", "shards", "boulders_a"],
+          "volcano_cone": ["volcano_far"]
+        },
+        "floorAir": [
+          { "fx": "floor_embers", "over": "sea", "every": 9, "high": 0.5, "size": 1.0 },
+          { "fx": "floor_embers", "over": "ground", "every": 16, "high": 0.5, "size": 1.0 },
+          { "fx": "place_smoke", "over": "sea", "every": 6, "high": 0.1, "size": 0.45 }
+        ],
+        "heatLight": { "color": [4.2, 0.95, 0.13], "reach": 3.0, "high": 0.8 },
+        "relief": {
+          "patches": [], "ground": [0.52, 0.50, 0.55], "wall": [0.6, 0.57, 0.6],
+          "rock": { "color": "looks/real/embers_c.ktx", "normal": "looks/real/embers_n.ktx", "rough": "looks/real/embers_r.ktx", "jagged": 0.28 },
+          "sideRock": { "color": "looks/real/basalt_c.ktx", "normal": "looks/real/basalt_n.ktx", "rough": "looks/real/basalt_r.ktx" }
+        },
+        "seaLook": { "color": [1.0, 0.0, 0.0], "shore": [0.2, 1.0, 0.0], "liquidColor": "looks/real/basalt_c.ktx", "liquidNormal": "looks/real/basalt_n.ktx", "liquidRough": "looks/real/magma_r.ktx" },
+        "surfaces": {
+          "volcano_ground": { "kind": "embers", "values": [1.1, 0.5, 0.0], "color": [1.0, 1.0, 1.0] },
+          "crystal": { "kind": "embers", "values": [1.0, 0.0, 1.0], "color": [1.0, 1.0, 1.0] },
+          "volcano_wall": { "kind": "embers", "values": [0.0, 0.0, 0.0], "color": [1.0, 1.0, 1.0] },
+          "liquid": { "kind": "magma", "values": [0.2, 0.05, 0.8], "color": [1.0, 1.0, 1.0] }
+        }
+      }
     },
     "ocean": {
       "fogColor": [0.004, 0.055, 0.120],

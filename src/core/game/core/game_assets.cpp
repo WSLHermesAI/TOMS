@@ -189,6 +189,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     f_SetUpSong();   // data/title_song.json (docs/gameplay/52)
     f_SetUpWork();   // data/town_work.json: the town's jobs and quests (docs/gameplay/50)
     m_oWalkView.f_SetModelFiles([this](const std::string& l_strPath) { return m_upRes->f_Resolve(l_strPath); });
+    m_oWalkView.f_SetAirFx([this] { m_oBattleSys.f_LoadBattleFxFile(); return m_spBattleFxFile; });
     m_oWalkView.f_LoadStage3DView();    // its values the walking scene reads every frame, read once
     f_SetUpGameplayDebug();   // its "fog" and "firstPerson" cameras: System > Debug: gameplay's defaults (docs/gameplay/28, 29)
     m_oFloorRules.f_LoadBehaviors();     // data/monster_behaviors.json: monsters that move on the floor (docs/gameplay/31)

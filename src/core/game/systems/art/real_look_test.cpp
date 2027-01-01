@@ -24,6 +24,13 @@ int main() {
     CHECK(l_jLook == json::parse(R"({"exposure": 1})"), "its scenery fields leave the row");
     CHECK(l_jFloor["relief"]["boards"]["across"] == 6 && l_jFloor["relief"]["liquid"]["color"][2] == 1 && l_jFloor["relief"]["levels"].size() == 1, "the relief: both");
     CHECK(l_jProps[0]["model"] == "b.glb" && l_jProps[1]["sea"]["liquid"]["repeat"] == 2 && !l_jProps[1].contains("model"), "the kit and the sea");
+    json l_jKit = json::parse(R"({"kit": "b.glb", "pieces": {"rock": ["rock_a", "rock_b"]}})");
+    json l_jThings = json::parse(R"([{"model": "a.glb", "scatter": {"rock": [], "tree": [[1, 0, 1, 0, 1]]}}])");
+    for (int l_iK = 0; l_iK < 40; l_iK++) l_jThings[0]["scatter"]["rock"].push_back(json::array({l_iK, 0, 3, 0, 1}));
+    toms::f_RealScenery(l_jKit, l_jFloor, l_jThings);
+    const json& l_jS = l_jThings[0]["scatter"];
+    CHECK(!l_jS.contains("rock") && l_jS["tree"].size() == 1 && l_jS["rock_a"].size() + l_jS["rock_b"].size() == 40 && !l_jS["rock_a"].empty() && !l_jS["rock_b"].empty(),
+          "a piece's places shared out among the kit's own pieces");
     json l_jFlat = json::object();
     toms::f_RealScenery(l_jLook, l_jFlat, l_jProps);
     CHECK(l_jFlat.empty() && l_jProps[0]["model"] == "b.glb", "nothing asked: nothing changed");

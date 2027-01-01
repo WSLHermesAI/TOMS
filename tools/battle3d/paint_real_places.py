@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """paint_real_places.py -- the far view of a battle place in the realistic look (docs/engine/34_REALISTIC_ART.md R3), painted on this PC.
 
-    python tools/battle3d/paint_real_places.py [village] [--seeds 1 2 3]
+    python tools/battle3d/paint_real_places.py [village] [lava] [--seeds 1 2 3]
 
 ComfyUI (127.0.0.1:8188), Z-Image Turbo, then four times as big by RealESRGAN. Writes Build/art_out/places/real_<place>_<seed>.png;
 make_real_places.py takes the one named there and puts it on an arc behind the place's 3D things, and makes the place's light from it.
@@ -25,6 +25,11 @@ VIEWS = {
                'charred beams, torn dark red cloth banners, small fires burning in windows and on roofs, more of them and taller on the right. Thick dark smoke rises from the right side. '
                'A huge dramatic evening sky fills the upper two thirds: heavy grey-violet clouds lit orange and red from below, dark at the top. The lowest part is dark empty wet mud. '
                'No people, no animals. Photorealistic, natural light, fine detail, shot on a 24 mm lens, deep dusk colours, film still.',
+    'lava': 'Cinematic fantasy film still, a volcanic underworld at dusk, everything bathed in deep crimson and orange light. A vast flooded plain of glowing molten lava with islands of low black '
+            'rock reaches into the distance under a thick red haze. Behind it, filling the width, a huge dark jagged mountain ridge, hazy and layered, with one thin tall bright waterfall of lava falling '
+            'from its high cliff a little right of the middle. At the far left and far right edges gigantic near-vertical dark rock cliffs rise out of the top of the picture with thin streams of glowing '
+            'lava running down them. Heavy smoky clouds of dark maroon and dusty red fill the sky, glowing pale orange and peach at the upper right where the low sun is hidden. The lowest part is flat '
+            'black cracked rock. No people, no animals, no buildings, no blue. Photorealistic, volumetric light, strong atmospheric depth, fine detail, 35 mm lens, filmic colour grading.',
 }
 
 

@@ -52,6 +52,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import pictures  # noqa: E402
+import shared_folder  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CONFIG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'web_parts.json')
@@ -470,7 +471,8 @@ def main(argv=None):
     plan = Plan(a.media, a.data, a.webp, code_dir=a.code, glb=a.glb)
     astc_cache = a.astc_cache or os.path.join(os.path.dirname(os.path.abspath(a.out)), 'astc')
     texturec = os.path.abspath(a.texturec) if a.texturec and os.path.isfile(a.texturec) else None
-    lst, core = plan.build(astc_cache, texturec)
+    with shared_folder.cOnlyOne(astc_cache):   # both web builds keep the encoded pages in one folder
+        lst, core = plan.build(astc_cache, texturec)
     text = json.dumps(lst, indent=1, sort_keys=True) + '\n'
     write_if_changed(os.path.join(a.out, LIST_NAME), text)
     mirror({f: plan.files[f] for f in lst['files']}, os.path.join(a.out, 'assets'))

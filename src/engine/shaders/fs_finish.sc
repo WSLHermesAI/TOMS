@@ -10,8 +10,8 @@ SAMPLER2D(s_glow, 1);
 SAMPLER2D(s_shade, 2);
 SAMPLER2D(s_shafts, 3);
 uniform vec4 u_postParams;   // -, 1: with the contact shading, the glow's strength, 1: write sRGB
-uniform vec4 u_postGrade;    // saturation, contrast, darker corners, -
-uniform vec4 u_postTint;     // rgb: the light's colour x this
+uniform vec4 u_postGrade;    // saturation, contrast, darker corners, hot air: how far it bends the picture (of its height; 0: none)
+uniform vec4 u_postTint;     // rgb: the light's colour x this, the seconds
 uniform vec4 u_postLens;     // the lens: sharp up to (metres), softest from, how soft (of the picture's height; 0: all sharp), 1: with the light in the air
 uniform vec4 u_postTexel;    // the scene's texel xy, the half-size picture's
 
@@ -37,6 +37,16 @@ vec3 throughLens(vec2 uv, vec4 here, vec2 pixel)
 void main()
 {
     vec2 uv = v_texcoord0;
+    if (u_postGrade.w > 0.0)   // hot air rises over what glows: the glow just below says how much
+    {
+        float side = u_postTexel.x / u_postTexel.y;   // (a picture's height in its width)
+        float hot = dot(texture2DLod(s_glow, uv, 0.0).rgb, vec3(0.6, 0.4, 0.0));
+        hot = clamp(hot * 1.5, 0.0, 1.0);
+        float t = u_postTint.w;
+        vec2 p = vec2(uv.x / side, uv.y) * 34.0;
+        vec2 wave = vec2(sin(p.y * 2.1 - t * 5.2 + 1.7 * sin(p.x * 0.9 + t * 1.3)), 0.5 * sin(p.y * 1.3 - t * 3.7 + 2.3 * sin(p.x * 1.1)));
+        uv += wave * vec2(side, 1.0) * (hot * u_postGrade.w);
+    }
     vec4 here = texture2DLod(s_tex, uv, 0.0);
     vec3 c = u_postLens.z > 0.0 ? throughLens(uv, here, gl_FragCoord.xy) : unpackHdr(here.rgb);
     if (u_postParams.y > 0.5)   // less of it on what the sun shines on: it takes the sky's light, not the sun's

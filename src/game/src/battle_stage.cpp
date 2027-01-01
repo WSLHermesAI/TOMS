@@ -1,4 +1,5 @@
 // battle_stage.cpp -- see battle_stage.h.
+#include "names/real_names.h"
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::wall_style
 #include "battle_stage.h"
@@ -254,6 +255,10 @@ std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_
         l_oL.m_v3BoundsMin = f_Vec3(l_jB[0], l_oL.m_v3BoundsMin);
         l_oL.m_v3BoundsMax = f_Vec3(l_jB[1], l_oL.m_v3BoundsMax);
     }
+    if (const auto l_itH = l_jRow.find(toms::field::g_pszHeatLight); l_itH != l_jRow.end() && l_itH->is_object())   // (the rows of the sea that lies between the ground)
+        for (const auto& l_jP : l_jRow.value(toms::field::g_pszProps, nlohmann::json::array()))
+            if (l_jP.contains(toms::field::g_pszSea) && l_jP[toms::field::g_pszSea].contains(toms::field::g_pszWalls))
+                l_oL.m_oHeat = f_HeatMap(l_jP[toms::field::g_pszSea][toms::field::g_pszWalls].get<std::vector<std::string>>(), l_itH->value(toms::field::g_pszReach, 2.0f));
     for (auto& l_pairModel : l_oL.m_mapModels) f_SetSurfaces(l_jRow, l_pairModel.second->m_oModel);   // (docs/engine/34)
     for (auto& l_pairModel : l_oL.m_mapModels)
         if (!l_pairModel.second->m_spGpu)   // (one kept is on the card, and another stage may be drawing it)
@@ -365,6 +370,7 @@ bool cBattleStage::f_Upload(sLoaded& l_oL, std::string& l_strError) {
     } else {
         m_oRenderer.f_ClearEnvironment();
     }
+    m_oRenderer.f_SetHeatMap(l_oL.m_oHeat.m_iW, l_oL.m_oHeat.m_iH, l_oL.m_oHeat.m_vNear, l_oL.m_oHeat.m_v2From, l_oL.m_oHeat.m_fTexel);
     m_mapModels = std::move(l_oL.m_mapModels);   // (the place before went when this one was asked for)
     for (auto& l_pairModel : m_mapModels) {
         if (l_pairModel.second->m_spGpu) continue;   // kept

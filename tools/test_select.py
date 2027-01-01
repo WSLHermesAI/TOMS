@@ -187,6 +187,8 @@ RULES = [
     (['tests/CMakeLists.txt'], 'TESTS_CMAKE', 'the test list: the tests on the changed lines'),
     (['*_test.cpp'], 'SELF', 'a unit test itself'),
     # the web's files downloaded when needed (docs/engine/26): the file plan, the download layer, the gate; on Windows
+    (['tools/web/shared_folder*'], named('tools.web_shared_folder', 'tools.file_plan'),
+     'the lock of the folder both web builds pack into (docs/project/17 §4): its test and the file plan that uses it'),
     (['tools/web/file_plan*', 'tools/web/pack_glb.py', 'tools/web/pictures.py', 'tools/web/web_parts.json', 'tests/stream/*'], named('tools.file_plan', 'stream.*'),
      "the web's file plan (docs/engine/26 §3): its test and the stream tests (the game from the core only)"),
     (['src/core/engine/glyph_atlas*'], named('unit.glyph_atlas_test'),
@@ -201,11 +203,11 @@ RULES = [
     (['web/*', 'tools/web_smoke_test.mjs', 'tools/build_web.cmd', 'tools/serve_web*'], is_web, 'the web page: web tests'),
     (['tools/web/*'], is_web, 'the web package (pack_webp.py: the atlas pages as WebP): web tests'),
     # the realistic look (docs/engine/34): its data and options; its pictures come with the 3D floor's and the village fight's tests
-    (['src/core/game/systems/art/real_look*', 'src/core/game/core/names/real_names.h', 'src/core/game/systems/floor/wall_growth*', 'src/game/src/floor_boards.*', 'src/game/src/battle_stage/stage_look.*'],
-     named('unit.real_look_test', 'unit.wall_growth_test', 'unit.battle_places_test', 'scenario.walk_3d', 'scenario.battle_3d', 'scenario.floor_boxes'),
+    (['src/core/game/systems/art/real_look*', 'src/core/game/core/names/real_names.h', 'src/core/game/systems/floor/wall_growth*', 'src/core/game/systems/floor/floor_air*', 'src/core/game/systems/floor/floor_heat*', 'src/game/src/floor_boards.*', 'src/game/src/battle_stage/stage_look.*'],
+     named('unit.real_look_test', 'unit.wall_growth_test', 'unit.floor_air_test', 'unit.battle_places_test', 'scenario.walk_3d', 'scenario.battle_3d', 'scenario.floor_boxes'),
      'the realistic look (docs/engine/34): its unit tests, a floor and a fight in 3D'),
-    (['tools/battle3d/make_real_places.py', 'tools/battle3d/paint_real_places.py'], named('scenario.battle_3d'), "the realistic village's tools: a fight in it"),
-    (['src/engine/src/gltf_renderer/rich_pass.*', 'src/engine/src/gltf_renderer/leaf_mask.*', 'src/engine/shaders/fs_keep.sc', 'src/engine/shaders/fs_shafts.sc', 'src/engine/shaders/fs_finish.sc', 'src/engine/shaders/leaf_common.sh', 'src/engine/shaders/mirror_common.sh'],
+    (['tools/battle3d/make_real_places.py', 'tools/battle3d/make_lava_place.py', 'tools/battle3d/paint_real_places.py', 'tools/stage3d/make_lava_ground.py', 'tools/stage3d/make_volcano_things.py', 'tools/stage3d/make_real_things.py', 'tools/model3d/make_real_hero.py', 'tools/model3d/grow_strands.py'], named('scenario.battle_3d'), "the realistic village's tools: a fight in it"),
+    (['src/engine/src/gltf_renderer/rich_pass.*', 'src/engine/src/gltf_renderer/leaf_mask.*', 'src/engine/shaders/fs_keep.sc', 'src/engine/shaders/fs_shafts.sc', 'src/engine/shaders/fs_finish.sc', 'src/engine/shaders/leaf_common.sh', 'src/engine/shaders/mirror_common.sh', 'src/engine/shaders/lava_common.sh'],
      named('scenario.walk_3d', 'scenario.battle_3d'), 'wet ground, water, leaf shade, light in the air: a floor and a fight in 3D'),
     # glTF
     (['src/core/engine/gltf*', 'src/engine/src/gltf*', 'src/engine/shaders/*mesh*', 'src/engine/shaders/fs_shadow.sc',

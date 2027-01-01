@@ -1428,12 +1428,18 @@
   {"name":"place_smoke","duration":6,"loop":true,"emitters":[
    {"name":"smoke","maxParticles":60,"emission":{"rate":9},"shape":{"type":"box","size":[90,20]},"life":[4.5,7.0],"speed":[75,120],"direction":-84,"spread":9,"size":[110,170],"color":[[0.16,0.12,0.13,0.5],[0.24,0.15,0.12,0.45]],"sprite":"fx:smoke","overLife":{"color":[{"t":0,"v":[2.4,1.1,0.5,0]},{"t":0.12,"v":[1.8,0.9,0.55,1]},{"t":0.4,"v":[1,1,1,0.85]},{"t":1,"v":[0.8,0.8,1,0]}],"size":[{"t":0,"v":0.7},{"t":1,"v":3.4}]},"render":{"blend":"normal","order":0},"rotation":[0,360],"spin":[-14,14]}
   ]},
+  {"name":"place_dark_smoke","duration":6,"loop":true,"emitters":[
+   {"name":"smoke","maxParticles":60,"emission":{"rate":9},"shape":{"type":"box","size":[90,20]},"life":[4.5,7.0],"speed":[75,120],"direction":-84,"spread":9,"size":[110,170],"color":[[0.050,0.020,0.019,0.42],[0.085,0.028,0.022,0.38]],"sprite":"fx:smoke","overLife":{"color":[{"t":0,"v":[2.4,1.1,0.5,0]},{"t":0.12,"v":[1.8,0.9,0.55,1]},{"t":0.4,"v":[1,1,1,0.85]},{"t":1,"v":[0.8,0.8,1,0]}],"size":[{"t":0,"v":0.7},{"t":1,"v":3.4}]},"render":{"blend":"normal","order":0},"rotation":[0,360],"spin":[-14,14]}
+  ]},
   {"name":"place_fire","duration":6,"loop":true,"emitters":[
    {"name":"flame","maxParticles":110,"emission":{"rate":70},"shape":{"type":"box","size":[150,12]},"life":[0.45,0.8],"speed":[57.0,123.5],"direction":-90,"spread":14,"size":[42.75,76.0],"color":[[1,0.62,0.22,0.9],[1,0.42,0.1,0.85]],"sprite":"fx:glow","overLife":{"color":[{"t":0,"v":[1,1,0.85,0.2]},{"t":0.15,"v":[1,1,1,1]},{"t":0.6,"v":[1,0.7,0.6,0.7]},{"t":1,"v":[0.8,0.35,0.3,0]}],"size":[{"t":0,"v":1},{"t":1,"v":0.25}]},"render":{"blend":"add","order":1},"rotation":[0,360],"forces":{"drag":1.0,"gravity":[0,-70]}},
    {"name":"sparks","maxParticles":40,"emission":{"rate":12},"shape":{"type":"box","size":[150,10]},"life":[1.0,2.2],"speed":[70,180],"direction":-90,"spread":30,"size":[3,7],"color":[[1,0.62,0.22,0.9],[1,0.42,0.1,0.85]],"sprite":"fx:glow","overLife":{"color":[{"t":0,"v":[1,1,1,0]},{"t":0.2,"v":[1,1,1,1]},{"t":0.75,"v":[1,1,1,1]},{"t":1,"v":[1,1,1,0]}]},"render":{"blend":"add","order":2},"forces":{"drag":0.9,"gravity":[0,-30]}}
   ]},
   {"name":"place_embers","duration":6,"loop":true,"emitters":[
    {"name":"embers","maxParticles":90,"emission":{"rate":15},"shape":{"type":"box","size":[1500,500]},"life":[3.0,6.0],"speed":[25,80],"direction":-65,"spread":40,"size":[3,7],"color":[[1,0.7,0.25,1],[1,0.42,0.12,1]],"sprite":"fx:glow","overLife":{"color":[{"t":0,"v":[1,1,1,0]},{"t":0.2,"v":[1,1,1,1]},{"t":0.75,"v":[1,1,1,1]},{"t":1,"v":[1,1,1,0]}]},"render":{"blend":"add","order":0},"forces":{"drag":0.2,"gravity":[6,-6]}}
+  ]},
+  {"name":"floor_embers","duration":6,"loop":true,"emitters":[
+   {"name":"embers","maxParticles":30,"emission":{"rate":5},"shape":{"type":"box","size":[360,120]},"life":[3.0,6.0],"speed":[18,60],"direction":-65,"spread":40,"size":[2.5,5.5],"color":[[1,0.50,0.12,1],[1,0.27,0.05,1]],"sprite":"fx:glow","overLife":{"color":[{"t":0,"v":[1,1,1,0]},{"t":0.2,"v":[1,1,1,1]},{"t":0.75,"v":[1,1,1,1]},{"t":1,"v":[1,1,1,0]}]},"render":{"blend":"add","order":0},"forces":{"drag":0.2,"gravity":[6,-6]}}
   ]},
   {"name":"place_leaves","duration":6,"loop":true,"emitters":[
    {"name":"leaves","maxParticles":40,"emission":{"rate":5},"shape":{"type":"box","size":[1400,60]},"life":[5.0,8.0],"speed":[35,65],"direction":75,"spread":30,"size":[9,15],"color":[[0.55,0.75,0.2,0.95],[0.85,0.7,0.2,0.95]],"sprite":"fx:spark","overLife":{"color":[{"t":0,"v":[1,1,1,0]},{"t":0.2,"v":[1,1,1,1]},{"t":0.75,"v":[1,1,1,1]},{"t":1,"v":[1,1,1,0]}]},"render":{"blend":"normal","order":0},"rotation":[0,360],"spin":[-150,150]},

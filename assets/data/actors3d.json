@@ -93,6 +93,7 @@
    "pace": {"walk": 0.95, "run": 2.25}
   },
   "hero_sword": {
+   "real": "hero_sword_real",
    "base": "hero",
    "clips": "actors3d/hero_sword_clips.glb",
    "fxAt": "weapon",
@@ -104,6 +105,7 @@
    }
   },
   "hero_staff": {
+   "real": "hero_staff_real",
    "base": "hero",
    "clips": "actors3d/hero_staff_clips.glb",
    "fxAt": "weapon",
@@ -115,6 +117,7 @@
    }
   },
   "hero_bow": {
+   "real": "hero_bow_real",
    "base": "hero",
    "clips": "actors3d/hero_bow_clips.glb",
    "fxAt": "weapon",
@@ -130,28 +133,45 @@
    "shot": {"model": "actors3d/arrow.glb", "on": "weapon:string", "toward": "weapon:bow", "flightMs": 180, "speed": 24, "flightMostMs": 300, "arc": 0.12, "stickMs": 450, "trailFx": "arrow_trail", "trailEveryMs": 8}
   },
   "hero_knife": {
+   "real": "hero_knife_real",
    "base": "hero_sword",
    "attach": [{"name": "weapon", "model": "actors3d/weapon_magic_knife.glb", "bone": "hand_r"}]
   },
-  "hero_knife_walk": {"base": "hero_knife", "model": "actors3d/hero_walk.glb", "blendMs": 140},
+  "hero_knife_walk": {"real": "hero_knife_walk_real", "base": "hero_knife", "model": "actors3d/hero_walk.glb", "blendMs": 140},
   "hero_hammer": {
+   "real": "hero_hammer_real",
    "base": "hero_sword",
    "attach": [{"name": "weapon", "model": "actors3d/weapon_war_hammer.glb", "bone": "hand_r"}]
   },
-  "hero_hammer_walk": {"base": "hero_hammer", "model": "actors3d/hero_walk.glb", "blendMs": 140},
-  "hero_unarmed": {"base": "hero_sword", "fxAt": "hand_r", "attach": []},
-  "hero_unarmed_walk": {"base": "hero_unarmed", "model": "actors3d/hero_walk.glb", "blendMs": 140},
+  "hero_hammer_walk": {"real": "hero_hammer_walk_real", "base": "hero_hammer", "model": "actors3d/hero_walk.glb", "blendMs": 140},
+  "hero_unarmed": {"real": "hero_unarmed_real", "base": "hero_sword", "fxAt": "hand_r", "attach": []},
+  "hero_unarmed_walk": {"real": "hero_unarmed_walk_real", "base": "hero_unarmed", "model": "actors3d/hero_walk.glb", "blendMs": 140},
   "hero_daggers": {
+   "real": "hero_daggers_real",
    "base": "hero_sword",
    "attach": [
     {"name": "weapon", "model": "actors3d/weapon_sword.glb", "bone": "hand_r", "scale": 0.6},
     {"name": "weapon_l", "model": "actors3d/weapon_sword.glb", "bone": "hand_l", "turn": [180, 0, 0], "scale": 0.6}
    ]
   },
-  "hero_daggers_walk": {"base": "hero_daggers", "model": "actors3d/hero_walk.glb", "blendMs": 140},
-  "hero_sword_walk": {"base": "hero_sword", "model": "actors3d/hero_walk.glb", "blendMs": 140},
-  "hero_staff_walk": {"base": "hero_staff", "model": "actors3d/hero_walk.glb", "blendMs": 140},
-  "hero_bow_walk": {"base": "hero_bow", "model": "actors3d/hero_walk.glb", "blendMs": 140},
+  "hero_daggers_walk": {"real": "hero_daggers_walk_real", "base": "hero_daggers", "model": "actors3d/hero_walk.glb", "blendMs": 140},
+  "hero_sword_walk": {"real": "hero_sword_walk_real", "base": "hero_sword", "model": "actors3d/hero_walk.glb", "blendMs": 140},
+  "hero_staff_walk": {"real": "hero_staff_walk_real", "base": "hero_staff", "model": "actors3d/hero_walk.glb", "blendMs": 140},
+  "hero_bow_walk": {"real": "hero_bow_walk_real", "base": "hero_bow", "model": "actors3d/hero_walk.glb", "blendMs": 140},
+  "hero_sword_real": {"base": "hero_sword", "model": "actors3d/hero_battle_real.glb", "rim": 0.0, "soft": 0.12},
+  "hero_sword_walk_real": {"base": "hero_sword_walk", "model": "actors3d/hero_walk_real.glb", "rim": 0.0, "soft": 0.12},
+  "hero_staff_real": {"base": "hero_staff", "model": "actors3d/hero_battle_real.glb", "rim": 0.0, "soft": 0.12},
+  "hero_staff_walk_real": {"base": "hero_staff_walk", "model": "actors3d/hero_walk_real.glb", "rim": 0.0, "soft": 0.12},
+  "hero_bow_real": {"base": "hero_bow", "model": "actors3d/hero_battle_real.glb", "rim": 0.0, "soft": 0.12},
+  "hero_bow_walk_real": {"base": "hero_bow_walk", "model": "actors3d/hero_walk_real.glb", "rim": 0.0, "soft": 0.12},
+  "hero_knife_real": {"base": "hero_knife", "model": "actors3d/hero_battle_real.glb", "rim": 0.0, "soft": 0.12},
+  "hero_knife_walk_real": {"base": "hero_knife_walk", "model": "actors3d/hero_walk_real.glb", "rim": 0.0, "soft": 0.12},
+  "hero_hammer_real": {"base": "hero_hammer", "model": "actors3d/hero_battle_real.glb", "rim": 0.0, "soft": 0.12},
+  "hero_hammer_walk_real": {"base": "hero_hammer_walk", "model": "actors3d/hero_walk_real.glb", "rim": 0.0, "soft": 0.12},
+  "hero_unarmed_real": {"base": "hero_unarmed", "model": "actors3d/hero_battle_real.glb", "rim": 0.0, "soft": 0.12},
+  "hero_unarmed_walk_real": {"base": "hero_unarmed_walk", "model": "actors3d/hero_walk_real.glb", "rim": 0.0, "soft": 0.12},
+  "hero_daggers_real": {"base": "hero_daggers", "model": "actors3d/hero_battle_real.glb", "rim": 0.0, "soft": 0.12},
+  "hero_daggers_walk_real": {"base": "hero_daggers_walk", "model": "actors3d/hero_walk_real.glb", "rim": 0.0, "soft": 0.12},
   "thicketoad": {
    "model": "actors3d/thicketoad.glb",
    "real": "thicketoad_real",
@@ -292,7 +312,8 @@
   "mon_stormlet": {"base": "boss", "model": "actors3d/mon_stormlet.glb", "smooth": 2, "scale": 0.531},
   "mon_tartling": {"base": "boss", "model": "actors3d/mon_tartling.glb", "smooth": 2, "scale": 0.459},
   "mon_tomebat": {"base": "boss", "model": "actors3d/mon_tomebat.glb", "smooth": 2, "scale": 0.452},
-  "mon_mossling": {"base": "boss", "model": "actors3d/mon_mossling.glb", "smooth": 2, "scale": 0.347},
+  "mon_mossling": {"real": "mon_mossling_real", "base": "boss", "model": "actors3d/mon_mossling.glb", "smooth": 2, "scale": 0.347},
+  "mon_mossling_real": {"base": "mon_mossling", "model": "actors3d/mon_mossling_real.glb", "smooth": 0, "rim": 0.0, "soft": 0.2, "scale": 0.396},
   "mon_yeti": {"base": "boss", "model": "actors3d/mon_yeti.glb", "smooth": 2, "scale": 0.286},
   "mon_capling": {
    "base": "boss",

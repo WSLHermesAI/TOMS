@@ -41,6 +41,7 @@ JOBS = {
            'triangles': 20000} for n in BOSSES},
     # the realistic Thicketoad (docs/engine/34): a copy of today's model is its start, and today's stays as it is
     'thicketoad_real': {'full': 'toad_arms', 'light': 'toad_real_3000', 'rigged': 'toad_real_rigged', 'picture': MODELS.parent / 'real' / 'toad' / 'real_1.png', 'triangles': 50000},
+    'mossling_real': {'full': 'mon_mossling', 'light': 'mossling_real_800', 'rigged': 'mossling_real_rigged', 'picture': PICTURES / 'mossling_real_3.png', 'triangles': 24000},
 }
 SIDES = ('back', 'left', 'right')
 # whose sides take the picture's colours by histogram: what the front teaches corner by corner went wrong there (white fur yellow, gold purple)

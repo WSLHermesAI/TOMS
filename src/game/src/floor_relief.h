@@ -15,7 +15,7 @@ namespace toms::next {
 
 struct sLiquid {
     bool m_bOn = false;
-    std::string m_strColorFile, m_strNormalFile;
+    std::string m_strColorFile, m_strNormalFile, m_strRoughFile;   // (the last: none, or what flowing lava is made of)
     glm::vec3 m_v3Color{0.1f, 0.4f, 0.6f}, m_v3Shore{0.8f, 0.95f, 1.0f}, m_v3Glow{0.0f};
     float m_fRepeat = 2.0f, m_fRoughness = 0.15f;
     glm::vec2 m_v2Flow{0.02f, 0.01f};         // how fast its picture moves (repeats a second)
@@ -31,6 +31,12 @@ struct sBoardLook {
     float m_fPlankLong = 2.0f;               // metres the picture covers along them
 };
 
+// A surface's pictures in place of the look's (the realistic look, docs/engine/34)
+struct sRockLook {
+    std::string m_strColorFile, m_strNormalFile, m_strRoughFile;
+    bool f_On() const { return !m_strColorFile.empty() && !m_strNormalFile.empty() && !m_strRoughFile.empty(); }
+};
+
 struct sFloorRelief {
     bool m_bOn = false;
     std::vector<std::string> m_vLevels, m_vTints, m_vTall;   // a letter a tile (floor_scenery.h)
@@ -40,6 +46,8 @@ struct sFloorRelief {
     glm::vec3 m_v3Ground{1.0f}, m_v3Wall{1.0f};
     sLiquid m_oLiquid;
     sBoardLook m_oBoards;
+    sRockLook m_oRock, m_oSideRock;                          // the ground's, the sides'
+    float m_fJagged = 0.0f;                                  // > 0: the shore is broken rock, its edge so far in and out (metres)
 };
 sLiquid f_ReadLiquid(const nlohmann::json& l_jL);
 sFloorRelief f_ReadRelief(const nlohmann::json& l_jR);      // anything but an object: off

@@ -155,6 +155,10 @@ std::shared_ptr<cGltfRenderer::sGpuModel> cGltfRenderer::f_Upload(const gltf::sM
     return l_spGpu;
 }
 
+void cGltfRenderer::f_SetHeatMap(int l_iW, int l_iH, const std::vector<uint8_t>& l_vNear, const glm::vec2& l_v2From, float l_fTexel) {
+    if (m_upImpl->m_bReady) m_upImpl->m_oRich.f_SetHeatMap(l_iW, l_iH, l_vNear, l_v2From, l_fTexel);
+}
+
 void cGltfRenderer::f_SetNoFog(bool l_bNoFog) { m_upImpl->m_bNoFog = l_bNoFog; }
 
 void cGltfRenderer::f_SetFogSeen(int l_iW, int l_iH, const std::vector<uint8_t>& l_vSeen, int l_iVersion) {

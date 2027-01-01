@@ -790,7 +790,7 @@ class Writer:
                 f = self.at + m['pictures']
                 if not m.get('flat'):
                     pbr['baseColorTexture'] = self.picture(uri=f + '_c.ktx')
-                    pbr['metallicRoughnessTexture'] = out['occlusionTexture'] = self.picture(uri=f + '_r.ktx')
+                    pbr['metallicRoughnessTexture'] = out['occlusionTexture'] = self.picture(uri=self.at + m.get('rough', m['pictures']) + '_r.ktx')
                 out['normalTexture'] = self.picture(uri=f + '_n.ktx')
             self.doc['materials'].append(out)
             self.looks[look] = len(self.doc['materials']) - 1
@@ -885,10 +885,9 @@ class Source:
         return sum(len(v[4]) for v in out.values()) // 3
 
 
-def main():
-    listing = '--list' in sys.argv
+def fill(w):
+    """Every piece into the kit (make_volcano_things.py's has them too)."""
     toy.check_facing()
-    w = Writer()
     for name, p in PIECES.items():
         print('%-14s %6d triangles  %s' % (name, p.triangles(), ', '.join(p.parts)))
         w.node(name, p.arrays(), toy.HINGE if name in toy.LIDS else None)
@@ -905,7 +904,12 @@ def main():
         if name not in have:
             w.node(name, {'toy_' + glow: [np.array(pos), np.array(nor), np.array(col), np.zeros((len(pos), 2)), np.array(idx)] for glow, (pos, nor, col, idx) in p.parts.items()},
                    toy.HINGE if name in toy.LIDS else None)
-    if listing:
+
+
+def main():
+    w = Writer()
+    fill(w)
+    if '--list' in sys.argv:
         return
     w.save(OUT)
     print('%d pieces -> %s (%.1f MB)' % (len(w.doc['nodes']), OUT.relative_to(ROOT), OUT.stat().st_size / 1e6))

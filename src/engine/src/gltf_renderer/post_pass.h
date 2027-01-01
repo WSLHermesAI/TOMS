@@ -23,7 +23,7 @@ public:
     // l_oScene: the scene's picture (w x h, packHdr's light, farIn's distances); l_mat4Proj: its camera's; the screen: l_uScreenW x l_uScreenH;
     // l_oShafts: the light in the air (half its size), or invalid. Returns the draws made.
     int f_Submit(uint16_t l_u16First, bgfx::TextureHandle l_oScene, uint32_t l_uW, uint32_t l_uH, uint32_t l_uScreenW, uint32_t l_uScreenH,
-                 const cGltfRenderer::sFinish& l_oF, const glm::mat4& l_mat4Proj, bool l_bSrgbOut, bgfx::TextureHandle l_oShafts);
+                 const cGltfRenderer::sFinish& l_oF, const glm::mat4& l_mat4Proj, bool l_bSrgbOut, bgfx::TextureHandle l_oShafts, float l_fSeconds);
     void f_ReleaseGlow();
     void f_ReleaseShade();
 

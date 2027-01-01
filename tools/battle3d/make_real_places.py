@@ -304,12 +304,18 @@ def make(place):
         print('%-8s %6d triangles' % (name, p.triangles()))
         w.node(name, p.arrays())
     w.save(out / 'kit.glb')
-    # the painting on its arc
+    make_far(place, at, out)
+
+
+def make_far(place, at, out):
+    """The painting on its arc, and the light all round (make_lava_place.py's too)."""
     art = Image.open(VIEWS / ('real_%s_%d.png' % (place, at['view']))).convert('RGB')
     size = (4096, 2560)
     bc7.save(out / 'far_c.ktx', np.asarray(art.resize(size, Image.LANCZOS)), srgb=True, normal=False)
     w = things.Writer(LOOKS)
-    wide = FAR_R * math.radians(FAR_DEG)
+    deg = at.get('deg', FAR_DEG)                                          # how wide the painting is seen; the arc's rest shows it mirrored
+    wide = FAR_R * math.radians(deg)
+    along = lambda i: (i / steps - 0.5) * FAR_DEG / deg + 0.5
     tall = wide * size[1] / size[0]
     top = EYE + tall * at['horizon']
     steps, pos, uv = 48, [], []
@@ -317,7 +323,7 @@ def make(place):
         t = math.radians(FAR_DEG * (i / steps - 0.5) + at['turn'])
         for v in (0, 1):
             pos.append((FAR_R * math.sin(t), top - tall * v, -FAR_R * math.cos(t)))
-            uv.append((i / steps, v))
+            uv.append((along(i), v))
     idx = [v for i in range(steps) for v in (i * 2, i * 2 + 1, i * 2 + 3, i * 2, i * 2 + 3, i * 2 + 2)]
     rings = 7                         # over it a lid to straight above, the clouds turned over: no edge in the sky from low down
     for k in range(rings + 1):
@@ -325,12 +331,12 @@ def make(place):
         for i in range(steps + 1):
             t = math.radians(FAR_DEG * (i / steps - 0.5) + at['turn'])
             pos.append((FAR_R * math.cos(e) * math.sin(t), top + FAR_R * 0.55 * math.sin(e), -FAR_R * math.cos(e) * math.cos(t)))
-            uv.append((i / steps, 0.34 * k / rings))
+            uv.append((along(i), 0.34 * k / rings))
     first = (steps + 1) * 2
     idx += [v for k in range(rings) for i in range(steps) for a in [first + k * (steps + 1) + i] for v in (a, a + 1, a + steps + 2, a, a + steps + 2, a + steps + 1)]
     nor = [(-x, 0, -z) if y < top else (-x * 0.5, -1, -z * 0.5) for x, y, z in pos]
     picture = w.picture(uri='far_c.ktx')
-    w.doc['samplers'][0].update(wrapS=33071, wrapT=33071)
+    w.doc['samplers'][0].update(wrapS=33071 if deg >= FAR_DEG else 33648, wrapT=33071)
     w.doc['extensionsUsed'] = ['KHR_materials_emissive_strength']
     w.doc['materials'].append({'name': 'far', 'doubleSided': True, 'pbrMetallicRoughness': {'baseColorFactor': [0, 0, 0, 1], 'metallicFactor': 0.0, 'roughnessFactor': 1.0},
                                'emissiveFactor': [1, 1, 1], 'emissiveTexture': picture, 'extensions': {'KHR_materials_emissive_strength': {'emissiveStrength': at.get('bright', 1.0)}}})
@@ -341,7 +347,7 @@ def make(place):
     sky = np.zeros((256, 512, 3))
     lon = (np.arange(512) + 0.5) / 512 * 360 - 180 - at['turn']                   # 0: where the fights look
     lon = np.abs((lon + 180) % 360 - 180) * np.sign((lon + 180) % 360 - 180)
-    u = lon / FAR_DEG + 0.5
+    u = lon / deg + 0.5
     u = np.abs((u + 2) % 2)
     u = np.where(u > 1, 2 - u, u)
     for y in range(256):
@@ -354,7 +360,7 @@ def make(place):
         elif e < 0:
             sky[y] = sky[y] * 0.35 + np.array([40, 24, 18]) * min(1, -e * 3) * 0.6
     Image.fromarray(np.clip(np.roll(sky, 0, 1), 0, 255).astype(np.uint8)).resize((1024, 512), Image.BICUBIC).filter(ImageFilter.GaussianBlur(5)).save(out / 'sky.jpg', quality=90)
-    t = math.radians(FAR_DEG * (at['sun'][0] - 0.5) + at['turn'])
+    t = math.radians(deg * (at['sun'][0] - 0.5) + at['turn'])
     up = (top - tall * at['sun'][1] - EYE) / FAR_R
     d = unit((-math.sin(t), -up, math.cos(t)))
     print('the sun: %.0f degrees to the right, %.1f up; "dir": [%.2f, %.2f, %.2f]; %.1f MB' % (math.degrees(t), math.degrees(math.atan(up)), *d, sum(f.stat().st_size for f in out.iterdir()) / 1e6))

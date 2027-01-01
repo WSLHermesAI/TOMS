@@ -15,7 +15,9 @@ public:
     // A frame's start, before any draw of it. l_oScene: the picture it is drawn into (w x h); it is kept for the next frame's reflections
     // in l_u16View, after the scene's own views (invalid: this frame has no such picture). Returns the draws made.
     int f_Begin(const cGltfRenderer::sFrame& l_oFrame, uint16_t l_u16View, bgfx::TextureHandle l_oScene, uint32_t l_uW, uint32_t l_uH);
-    // A draw's: the leaves (every shader but the light one); the reflections (fs_mesh_rich.sc)
+    // Where lava lies (lava_common.sh): cGltfRenderer::f_SetHeatMap
+    void f_SetHeatMap(int l_iW, int l_iH, const std::vector<uint8_t>& l_vNear, const glm::vec2& l_v2From, float l_fTexel);
+    // A draw's: the leaves and the lava's light (every shader but the light one); the reflections (fs_mesh_rich.sc)
     void f_BindLeaves() const;
     void f_BindMirror() const;
 
@@ -39,11 +41,13 @@ private:
     sPicture m_oLast, m_oShafts;
     struct sSeen { bool m_bThere = false; glm::mat4 m_mat4ViewProj{1.0f}; glm::vec3 m_v3Eye{0.0f}; float m_fExposure = 1.0f; };
     sSeen m_oWas, m_oWill;                 // how the kept picture was seen; and the one this frame keeps
-    glm::vec4 m_v4Leaf{0.0f}, m_v4Mirror{0.0f};
+    glm::vec4 m_v4Leaf{0.0f}, m_v4Mirror{0.0f}, m_v4Heat{0.0f}, m_v4HeatMap{0.0f};
     bgfx::ProgramHandle m_oKeep = BGFX_INVALID_HANDLE, m_oShaft = BGFX_INVALID_HANDLE;
     bgfx::UniformHandle m_oSTex = BGFX_INVALID_HANDLE, m_oSLeaf = BGFX_INVALID_HANDLE, m_oSLast = BGFX_INVALID_HANDLE, m_oULeaf = BGFX_INVALID_HANDLE,
                         m_oUMirror = BGFX_INVALID_HANDLE, m_oUMirrorEye = BGFX_INVALID_HANDLE, m_oUMirrorMtx = BGFX_INVALID_HANDLE,
                         m_oUShaftMtx = BGFX_INVALID_HANDLE, m_oUShaftEye = BGFX_INVALID_HANDLE, m_oUShaftParams = BGFX_INVALID_HANDLE;
+    bgfx::UniformHandle m_oSHeat = BGFX_INVALID_HANDLE, m_oUHeat = BGFX_INVALID_HANDLE, m_oUHeatMap = BGFX_INVALID_HANDLE;
+    bgfx::TextureHandle m_oHeat = BGFX_INVALID_HANDLE;
     bgfx::TextureHandle m_oLeaves = BGFX_INVALID_HANDLE, m_oBlack = BGFX_INVALID_HANDLE;
     bgfx::VertexLayout m_oLayout;
 };

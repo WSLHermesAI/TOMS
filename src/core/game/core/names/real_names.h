@@ -34,6 +34,15 @@ inline constexpr const char g_pszRoughFile[] = "rough";       // "boards": its p
 inline constexpr const char g_pszPlanks[] = "planks";         // how many planks its picture has, one over the other
 inline constexpr const char g_pszPlankLong[] = "plankLong";   // metres its picture covers along them
 inline constexpr const char g_pszAcross[] = "across";         // boards a tile
+inline constexpr const char g_pszSideRock[] = "sideRock";   // "relief" "rock": a ground's pictures in place of the look's (color, normal, rough; "jagged": metres its shore is broken), "sideRock" its sides'
+inline constexpr const char g_pszJagged[] = "jagged";
+inline constexpr const char g_pszLiquidRough[] = "liquidRough";   // a liquid's third picture (flowing lava)
+inline constexpr const char g_pszHeatLight[] = "heatLight";   // the light a floor's sea throws on what is beside it (lava): color, reach, high (metres)
+inline constexpr const char g_pszShimmer[] = "shimmer";       // "finish": hot air over what glows, how far it bends the picture (of its height)
+inline constexpr const char g_pszPieces[] = "pieces";         // a kit's: { "<piece>": ["<piece>", ...] }, each place takes one of them
+inline constexpr const char g_pszFloorAir[] = "floorAir";     // a walked floor's air (floor_air.h): { "fx", "over": "sea" / "ground", "every": one tile of so many, "high", "size" }
+inline constexpr const char g_pszOver[] = "over";
+inline constexpr const char g_pszEvery[] = "every";
 // Settings > Graphics' (settings.json "graphics")
 inline constexpr const char g_pszRealArt[] = "realArt";
 inline constexpr const char g_pszReflections[] = "reflections";
@@ -43,4 +52,6 @@ inline constexpr const char g_pszLightShafts[] = "lightShafts";
 namespace toms::surface_kind {
 inline constexpr const char g_pszWet[] = "wet";
 inline constexpr const char g_pszWater[] = "water";
+inline constexpr const char g_pszEmbers[] = "embers";     // a cooled ground with fire in its cracks, a glowing crystal
+inline constexpr const char g_pszMagma[] = "magma";       // flowing lava
 }  // namespace toms::surface_kind

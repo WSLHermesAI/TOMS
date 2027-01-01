@@ -58,7 +58,7 @@ bool cGltfRenderer::sImpl::f_BindSurface(const gltf::sMaterial& l_oMat) {
     const bool l_bSkin = m_pLook && (m_pLook->m_fSkin > 0.0f || m_pLook->m_fWet > 0.0f);
     if (!bgfx::isValid(m_oMeshRich) || (!l_bSkin && l_oMat.m_eSurface == gltf::eSurface::Plain)) return false;
     const glm::vec4 l_v4Surface = l_bSkin ? glm::vec4(3.0f, m_pLook->m_fSkin, m_pLook->m_fWet, 0.0f)
-                                          : glm::vec4(l_oMat.m_eSurface == gltf::eSurface::Wet ? 1.0f : 2.0f, l_oMat.m_v3Surface);
+                                          : glm::vec4((float)l_oMat.m_eSurface + (l_oMat.m_eSurface >= gltf::eSurface::Embers ? 1.0f : 0.0f), l_oMat.m_v3Surface);   // (3: skin)
     const glm::vec4 l_v4Color(l_oMat.m_v3SurfaceColor, m_oFrame.m_fWindTime);
     bgfx::setUniform(m_oUSurface, &l_v4Surface);
     bgfx::setUniform(m_oUSurfaceColor, &l_v4Color);

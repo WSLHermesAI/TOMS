@@ -28,7 +28,7 @@
   },
   "pictures": {"default": 512, "hero_battle.glb": 1024, "thicketoad.glb": 1024},
   "exclude": ["fonts/**", "env/**", "models/VirtualCity.glb", "atlas/brawler*", "anim/brawler*", "web_files.json",
-              "stage3d/looks/real/**", "stage3d/scenery/things_real.glb", "battle3d/village_real/**", "actors3d/thicketoad_real.glb"],
+              "stage3d/looks/real/**", "stage3d/scenery/things_real.glb", "stage3d/scenery/things_volcano.glb", "battle3d/village_real/**", "battle3d/lava_real/**", "actors3d/*_real.glb"],
   "downloadable": ["actors3d/**", "anim/**", "atlas/**", "battle3d/**", "fx/**", "models/**", "music/**", "sfx/**", "stage3d/**", "town/**"],
   "core": ["atlas/game.*", "atlas/fx.*", "anim/monster_idle.anim", "anim/npc_idle.anim", "anim/map_hint.anim", "anim/door_open.anim"],
   "fight": ["fx/battle.particle", "fx/ultimates.particle"],

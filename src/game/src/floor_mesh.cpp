@@ -221,11 +221,15 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
             }
         }
 
+    if (l_oRelief.m_oSideRock.f_On())   // (its picture covers 2 m)
+        for (sPart* l_pP : {&l_oSide, &l_oTop, &l_oStairSide, &l_oTallTop}) for (glm::vec2& l_v2Uv : l_pP->m_vUv) l_v2Uv *= 0.5f;
     // merged: one mesh (node "floor"); instanced: the walls' face and top each their own mesh and node (their instances)
     const int l_iWallMesh = l_bInstancedWalls ? 1 : 0, l_iTopMesh = l_bInstancedWalls ? 2 : 0;
     const std::string l_strDir = "looks/" + l_strLook + "/";
     auto l_fnPart = [&](const sPart& l_oPart, const char* l_pszName, const char* l_pszTex, const glm::vec3& l_v3Color, float l_fRough, int l_iMesh) {
         if (l_bBoards) return sPartOut{&l_oPart, l_strLook + "_" + l_pszName, l_oBoards.m_strColorFile, l_oBoards.m_strNormalFile, l_v3Color, glm::vec3(0.0f), 1.0f, l_iMesh, l_oBoards.m_strRoughFile};
+        const sRockLook& l_oRock = l_pszTex[0] == 'g' ? l_oRelief.m_oRock : l_oRelief.m_oSideRock;   // ("ground", else its sides)
+        if (l_oRock.f_On()) return sPartOut{&l_oPart, l_strLook + "_" + l_pszName, l_oRock.m_strColorFile, l_oRock.m_strNormalFile, l_v3Color, glm::vec3(0.0f), 1.0f, l_iMesh, l_oRock.m_strRoughFile};
         return sPartOut{&l_oPart, l_strLook + "_" + l_pszName, l_strDir + l_pszTex + "_c.jpg", l_strDir + l_pszTex + "_n.jpg", l_v3Color, glm::vec3(0.0f), l_fRough, l_iMesh};
     };
     const glm::vec3 l_v3Ground = l_oRelief.m_v3Ground, l_v3Wall = l_oRelief.m_v3Wall;   // (white: a floor without relief)
@@ -236,7 +240,7 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
                        l_fnPart(l_oStair, "stair", "ground", l_v3Ground * std::clamp(l_fStairShade, 0.05f, 1.0f), 0.85f, 0),   // the ground's boards, darkened
                        l_fnPart(l_oStairSide, "wall", "wall", l_v3Wall, 0.85f, 0),   // (instanced only: else empty)
                        l_fnPart(l_oTallTop, "top", "top", l_v3Wall, 0.95f, 0),
-                       {&l_oLiquid, g_pszLiquidMaterial, l_oL.m_strColorFile, l_oL.m_strNormalFile, glm::vec3(1.0f), l_oL.m_v3Glow, l_oL.m_fRoughness, 0}},
+                       {&l_oLiquid, g_pszLiquidMaterial, l_oL.m_strColorFile, l_oL.m_strNormalFile, glm::vec3(1.0f), l_oL.m_v3Glow, l_oL.m_fRoughness, 0, l_oL.m_strRoughFile}},
                       {toms::field::g_pszFloor, g_pszWallNode, g_pszTopNode});
 }
 

@@ -68,6 +68,7 @@ public:
         float m_fSaturation = 1.0f, m_fContrast = 0.0f, m_fCorners = 0.0f;   // 1: as it is; 0..1; how much darker the corners are
         float m_fShade = 0.0f, m_fShadeReach = 0.7f;   // the contact shading where things meet: how strong (0: none), how far (metres)
         float m_fShadeFar = 140.0f;             // none from here on (metres)
+        float m_fShimmer = 0.0f;                // hot air: how far it bends the picture above what glows (x its height; 0: none)
         float m_fSharpTo = 0.0f, m_fSoftFrom = 1.0f, m_fSoft = 0.0f;   // the lens: sharp up to here, softest from there (metres), how soft (x the picture's height; 0: all sharp)
     };
     // The air (haze_common.sh): what is far takes its colour, thicker near the ground, warmer towards the first light (the sun).
@@ -136,6 +137,7 @@ public:
         sFinish m_oFinish;
         sHaze m_oHaze;
         sAir m_oAir;
+        glm::vec4 m_v4Heat{0.0f};               // the light a lake of lava throws on what is beside it (linear), the height at which it is halved; where: f_SetHeatMap
         bool m_bReflections = false;            // wet and watery places reflect the scene (needs the finishing pass); else only the sky
         // The wind (materials with m_fSway): the way it blows (x, z), how strong, the seconds; what is walked through bends away
         // from m_v4Push (xyz the feet, w the radius)
@@ -182,6 +184,8 @@ public:
     // The fog's seen map (Frame's fog): one byte a tile, row by row (0 never seen .. 255 seen), w x h tiles, tile (x, y)
     // the square x..x+1, y..y+1 in world x, z. Uploaded again only when it changes (the caller's version).
     void f_SetFogSeen(int l_iW, int l_iH, const std::vector<uint8_t>& l_vSeen, int l_iVersion);
+    // How near lava is (Frame's m_v4Heat): a byte a texel, w x h texels, the first one's corner at l_v2From (x, z), l_fTexel metres each
+    void f_SetHeatMap(int l_iW, int l_iH, const std::vector<uint8_t>& l_vNear, const glm::vec2& l_v2From, float l_fTexel);
     // What is drawn from here on is not in the fog (the sea round a floor, docs/gameplay/44), until it is set back.
     void f_SetNoFog(bool l_bNoFog);
 

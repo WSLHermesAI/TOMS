@@ -497,7 +497,58 @@
         {"at": [-7.0, 3.6, -15.5], "fx": "place_smoke", "size": 1.6, "intensity": 0}
       ],
       "clouds": {"min": 0.8, "speed": 0.05},
-      "air": []
+      "air": [],
+      "real": {
+        "sky": {"hdr": "battle3d/lava_real/sky.jpg", "intensity": 1.0, "yaw": 0, "blur": 0},
+        "exposure": 0.78,
+        "light": {"dir": [-0.66, -0.56, 0.24], "color": [1.0, 0.62, 0.40], "intensity": 4.2, "ambient": 0.8},
+        "finish": {"glow": 0.55, "threshold": 1.0, "tint": [1.04, 0.95, 0.97], "saturation": 1.0, "contrast": 0.2, "corners": 0.38, "contactShade": 1.0, "shadeReach": 0.5, "shimmer": 0.0018},
+        "shadowAreas": 3,
+        "haze": {"density": 0.022, "thin": 0.14, "start": 7, "max": 0.5, "color": [0.15, 0.040, 0.034], "sun": 0.03},
+        "airLight": {"shafts": 0.0002, "shaftFar": 30, "shaftThin": 0.22, "fireGlow": 0.0006},
+        "lens": {"sharpTo": 10.5, "softFrom": 34, "soft": 0.0032},
+        "reflect": true,
+        "ground": "battle3d/lava_real/ground.glb",
+        "surfaces": {
+          "embers": {"kind": "embers", "values": [1.0, 0.62, 0.0], "color": [1.0, 1.0, 1.0]},
+          "crystal": {"kind": "embers", "values": [1.0, 0.0, 1.0], "color": [1.0, 1.0, 1.0]},
+          "liquid": {"kind": "magma", "values": [0.2, 0.05, 1.0], "color": [0.34, 0.26, 0.24]}
+        },
+        "props": [
+          {"model": "battle3d/lava_real/far.glb", "at": [0, 0, 0]},
+          {"model": "battle3d/lava_real/kit.glb", "node": "spikes", "at": [-5.5, 0, -5.0], "turn": 10, "scale": 1.0},
+          {"model": "battle3d/lava_real/kit.glb", "node": "spikes", "at": [6.0, 0, -6.6], "turn": 200, "scale": 1.08},
+          {"model": "battle3d/lava_real/kit.glb", "node": "spikes_far", "at": [3.6, 0, -10.5], "turn": 20, "scale": 1.0},
+          {"model": "battle3d/lava_real/kit.glb", "node": "spikes_far", "at": [-7.6, 0, -15.0], "turn": 220, "scale": 1.25},
+          {"model": "battle3d/lava_real/kit.glb", "node": "spikes_far", "at": [8.5, 0, -18.0], "turn": 70, "scale": 1.3},
+          {"model": "battle3d/lava_real/kit.glb", "node": "rocks", "at": [-4.9, 0, -1.4], "turn": 40, "scale": 0.95},
+          {"model": "battle3d/lava_real/kit.glb", "node": "rocks", "at": [4.7, 0, -3.2], "turn": -20, "scale": 0.95},
+          {"model": "battle3d/lava_real/kit.glb", "node": "rocks", "at": [-3.6, 0, -11.0], "turn": 10, "scale": 1.1},
+          {"model": "battle3d/lava_real/kit.glb", "node": "crystals", "at": [-3.0, 0, -6.4], "turn": 0, "scale": 0.9},
+          {"model": "battle3d/lava_real/kit.glb", "node": "crystals", "at": [5.9, 0, -3.9], "turn": 120, "scale": 1.0},
+          {"model": "battle3d/lava_real/kit.glb", "node": "crystals", "at": [2.9, 0, -8.6], "turn": 60, "scale": 0.9},
+          {"model": "battle3d/lava_real/kit.glb", "node": "rocks", "at": [-9.5, 0, -16.5], "turn": 30, "scale": 1.7},
+          {"model": "battle3d/lava_real/kit.glb", "node": "rocks", "at": [-1.5, 0, -19.0], "turn": 120, "scale": 1.6},
+          {"model": "battle3d/lava_real/kit.glb", "node": "rocks", "at": [5.0, 0, -15.0], "turn": 200, "scale": 1.5},
+          {"model": "battle3d/lava_real/kit.glb", "node": "rocks", "at": [1.2, 0, -13.2], "turn": 60, "scale": 1.0},
+          {"model": "battle3d/lava_real/kit.glb", "node": "rocks", "at": [11.5, 0, -20.5], "turn": 0, "scale": 2.2},
+          {"model": "battle3d/lava_real/kit.glb", "node": "stones", "at": [-3.4, 0, 2.9], "turn": 0, "scale": 1.0},
+          {"model": "battle3d/lava_real/kit.glb", "node": "stones", "at": [2.6, 0, 1.6], "turn": 90, "scale": 0.9},
+          {"model": "battle3d/lava_real/kit.glb", "node": "stones", "at": [3.3, 0, -0.6], "turn": 160, "scale": 0.9},
+          {"model": "battle3d/lava_real/kit.glb", "node": "stones", "at": [-2.6, 0, -3.4], "turn": 220, "scale": 1.0},
+          {"model": "battle3d/lava_real/kit.glb", "node": "stones", "at": [0.3, 0, 4.3], "turn": 300, "scale": 0.8}
+        ],
+        "fires": [
+          {"at": [4.5, 0.45, -5.6], "fx": "place_ash", "size": 0.05, "intensity": 22, "color": [1.0, 0.34, 0.08], "range": 10, "flicker": 0.15},
+          {"at": [-4.2, 0.45, -7.8], "fx": "place_ash", "size": 0.05, "intensity": 20, "color": [1.0, 0.34, 0.08], "range": 10, "flicker": 0.15},
+          {"at": [-7.6, 0.45, -1.6], "fx": "place_ash", "size": 0.05, "intensity": 16, "color": [1.0, 0.34, 0.08], "range": 8, "flicker": 0.15},
+          {"at": [0, 2.0, -4.0], "fx": "place_embers", "size": 1.0, "intensity": 0},
+          {"at": [0, 2.0, 0.5], "fx": "place_ash", "size": 1.0, "intensity": 0},
+          {"at": [-7.0, 2.6, -14.5], "fx": "place_dark_smoke", "size": 1.9, "intensity": 0},
+          {"at": [6.5, 2.0, -16.5], "fx": "place_dark_smoke", "size": 2.1, "intensity": 0}
+        ],
+        "clouds": {"min": 1.0, "speed": 0.0}
+      }
     },
     {
       "id": "sand",

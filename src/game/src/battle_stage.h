@@ -24,6 +24,7 @@
 #include "battle_stage/stage_models.h"
 #include "grass_field.h"
 #include "tree_field.h"
+#include "floor_heat.h"
 #include "floor_mesh.h"      // WallPiece: the walking floor's instanced walls
 
 #include <json.hpp>
@@ -144,6 +145,7 @@ private:
         gltf::sEnvironment m_oEnv;
         cGltfRenderer::sFrame m_oLook;
         glm::vec3 m_v3BoundsMin{-10.0f, 0.0f, -10.0f}, m_v3BoundsMax{10.0f, 8.0f, 10.0f};
+        sHeatMap m_oHeat;                        // where its sea of lava throws light ("heatLight")
         double m_dCpuMs = 0.0;
         std::shared_ptr<sModel> m_spWallModel;   // the floor with instanced walls (else none)
         std::vector<sWallPiece> m_vWallPieces;

@@ -113,7 +113,7 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/floor/walk_view3d/walk_view3d_fog.cpp
     ${L_GAME}/systems/floor/walk_view3d/walk_view3d_objects.cpp
     ${L_GAME}/systems/floor/walk_view3d/walk_view3d_scenery.cpp
-    ${L_GAME}/systems/floor/floor_scenery.cpp ${L_GAME}/systems/floor/floor_props.cpp ${L_GAME}/systems/art/real_look.cpp ${L_GAME}/systems/floor/wall_growth.cpp ${L_GAME}/core/map_objects/monster_mood.cpp   # pools, nooks, item boxes, moods (docs/gameplay/44)
+    ${L_GAME}/systems/floor/floor_scenery.cpp ${L_GAME}/systems/floor/floor_props.cpp ${L_GAME}/systems/art/real_look.cpp ${L_GAME}/systems/floor/wall_growth.cpp ${L_GAME}/systems/floor/floor_heat.cpp ${L_GAME}/systems/floor/floor_air.cpp ${L_GAME}/core/map_objects/monster_mood.cpp   # pools, nooks, item boxes, moods (docs/gameplay/44)
     ${L_GAME}/systems/floor/floor_rules_behaviors.cpp
     ${L_GAME}/systems/floor/floor_rules_scenario.cpp
     ${L_GAME}/systems/floor/floor_rules_chests.cpp   # the locked chests a boss reveals (data/chests.json, Q32)
@@ -225,7 +225,11 @@ if(EMSCRIPTEN)
     # build folder and packed at the PNGs' place (assets/atlas/*.webp); the PNGs are left out. The game reads "x.png"
     # as "x.webp" (vfs.h f_VfsWebpTwin, image_decode.cpp). The repo keeps only the PNGs; the desktop never sees WebP.
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
-    set(_webp_dir "${CMAKE_BINARY_DIR}/web_pack/atlas")
+    # The packed pictures and models are the same in the single-threaded and the multithreaded build: both keep them in
+    # Build/web-shared, so the second finds them made (docs/project/17_BUILD_SPEED.md). Each build has its own stamps:
+    # a shared one, touched by one build, would link the other again.
+    set(TOMS_WEB_SHARED_DIR "${CMAKE_SOURCE_DIR}/Build/web-shared" CACHE PATH "The packed pictures and models every web build shares")
+    set(_webp_dir "${TOMS_WEB_SHARED_DIR}/atlas")
     set(_webp_stamp "${CMAKE_BINARY_DIR}/web_pack/atlas.stamp")
     set(_webp_tool "${CMAKE_SOURCE_DIR}/tools/web/pack_webp.py")
     file(GLOB _atlas_pngs CONFIGURE_DEPENDS "${TOMS_ASSET_DIR}/atlas/*.png")
@@ -244,13 +248,13 @@ if(EMSCRIPTEN)
         set(_host_texturec --texturec "${TOMS_HOST_TEXTUREC}")
     endif()
     # The 3D models packed, in three qualities (tools/web/pack_glb.py, web_parts.json; docs/engine/32 §6).
-    set(_glb_dir "${CMAKE_BINARY_DIR}/web_pack/models")
+    set(_glb_dir "${TOMS_WEB_SHARED_DIR}/models")
     set(_glb_stamp "${CMAKE_BINARY_DIR}/web_pack/models.stamp")
     set(_glb_tool "${CMAKE_SOURCE_DIR}/tools/web/pack_glb.py")
     file(GLOB _model_glbs CONFIGURE_DEPENDS "${TOMS_ASSET_DIR}/actors3d/*.glb" "${TOMS_ASSET_DIR}/town/*.glb" "${TOMS_ASSET_DIR}/battle3d/*/*.glb")
     add_custom_command(OUTPUT "${_glb_stamp}"
         COMMAND Python3::Interpreter "${_glb_tool}" "${TOMS_ASSET_DIR}" "${_glb_dir}" --stamp "${_glb_stamp}"
-                --astc-cache "${CMAKE_BINARY_DIR}/web_pack/astc_models" ${_host_texturec}
+                --astc-cache "${TOMS_WEB_SHARED_DIR}/astc_models" ${_host_texturec}
         DEPENDS ${_model_glbs} "${_glb_tool}" "${CMAKE_SOURCE_DIR}/tools/web/pictures.py" "${CMAKE_SOURCE_DIR}/tools/web/web_parts.json"
         COMMENT "The 3D models packed for the web package (about a minute the first time)"
         VERBATIM)
@@ -266,7 +270,7 @@ if(EMSCRIPTEN)
     add_custom_command(OUTPUT "${_plan_stamp}"
         COMMAND Python3::Interpreter "${_plan_tool}" --media "${TOMS_ASSET_DIR}" --data "${TOMS_DATA_DIR}"
                 --webp "${_webp_dir}" --glb "${_glb_dir}" --out "${CMAKE_BINARY_DIR}/bin" --core "${_core_dir}" --stamp "${_plan_stamp}"
-                --astc-cache "${CMAKE_BINARY_DIR}/web_pack/astc" ${_host_texturec}
+                --astc-cache "${TOMS_WEB_SHARED_DIR}/astc" ${_host_texturec}
         DEPENDS "${_webp_stamp}" "${_glb_stamp}" "${_plan_tool}" "${CMAKE_SOURCE_DIR}/tools/web/pictures.py" "${CMAKE_SOURCE_DIR}/tools/web/web_parts.json" ${_web_content}
         COMMENT "The web's core package and its downloaded files (tools/web/file_plan.py; the first time it also encodes the atlas pages, a minute or two)"
         USES_TERMINAL   # its progress shows while it runs (Ninja otherwise holds a command's output until it ends)

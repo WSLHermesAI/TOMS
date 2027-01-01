@@ -96,7 +96,7 @@ emsdk 的 Python 跑本機網頁伺服器。
 **讓 `.data` 保持小**（擁有者，2026-11-23：「data 檔太大」，43.5 MB → 16.3 MB）：
 
 - **圖集頁是 WebP**（品質 90，保留 alpha：17.5 MB 的 PNG → 3.8 MB）。建置時用 `tools/web/pack_webp.py` 把
-  `assets/media/atlas/*.png` 轉進 `Build/<preset>/web_pack/atlas/`（只轉 PNG 有改的頁），放在 PNG 的位置打包；PNG 不打包。
+  `assets/media/atlas/*.png` 轉進 `Build/web-shared/atlas/`（只轉 PNG 有改的頁），放在 PNG 的位置打包；PNG 不打包。
   `.atlas` 檔仍寫 `x.png`：找不到 `x.png` 時遊戲讀 `x.webp`（`src/core/engine/vfs.h` `f_VfsWebpTwin`），並由檔案開頭的位元組
   判斷格式（`image_decode.cpp`，libwebp 的解碼器）。repo 只存 PNG；桌面版和工具永遠不會看到 WebP。
   手動執行：`python tools/web/pack_webp.py <png 資料夾> <輸出資料夾> [--quality 90] [--skip "brawler*"]`。

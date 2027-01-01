@@ -31,7 +31,7 @@ header that nearly every file includes, and almost every feature does that. The 
 - The list of files is in [src/core/engine/CMakeLists.txt](../../src/core/engine/CMakeLists.txt). It replaces `engine_sources.cmake`.
 - **Nothing in it includes a header of the game**, so a change in the game never compiles it again. The tools link the same libraries instead
   of compiling copies of their own.
-- **`toms_pch.h`** holds the large headers that never change (json, glm, the standard library), read once for all files. MSVC only. Never put a
+- **`toms_pch.h`** holds the large headers that never change (json, glm, the standard library), read once for all files. Windows and the web. Never put a
   header of the project in it. `-DTOMS_PCH=OFF` turns it off.
 
 ## 3. A new name goes into its area's own header
@@ -45,7 +45,28 @@ header that nearly every file includes, and almost every feature does that. The 
   it.
 - `res_keys.h` and `text_keys.h` are still made by their scripts, so a new file or line of text still compiles much.
 
-## 4. What could come next
+## 4. The web build (2027-01-01)
+
+The owner found the web build too slow and asked whether an independent library (a `.so`) would help. It would not: on the web it saves only
+part of the link (about 20 s), and it makes the download larger and the threads and WebGPU's start harder. The time goes into compiling the
+game and packing its models.
+
+| On this PC | Before | After |
+|---|---|---|
+| the game's own code compiled again (308 files, one version) | 120 s | **66 s** |
+| models and atlas pages packed for the second version | 35 s + 9 s | **under 1 s** |
+| nothing changed | 7 s | 7 s |
+
+- **Precompiled headers on the web too:** `toms_pch.h` (§2), one for each version. The `.wasm` stays the same size. `-DTOMS_PCH=OFF` turns it
+  off.
+- **Packed once:** the single-threaded and the multithreaded build keep the packed models, the atlas pages and the encoded pictures in
+  `Build/web-shared/`. Each build keeps its own stamps (`Build/<preset>/web_pack/`), so one never makes the other link again. Both can be built at
+  the same time: `tools/web/shared_folder.py` lets one pack while the other waits.
+- **Build one version while working:** `tools\build_web.cmd` is the single-threaded one; `tools\build_web.cmd mt` is needed only to publish.
+- **Always use `tools\build_web.cmd`, never `emcc` with another `EM_CONFIG`.** Emscripten compares the spelling of its folder (`D:/Work` and
+  `D:\Work` differ) and clears its system libraries when it changes. The next build then compiles everything again.
+
+## 5. What could come next
 
 | Idea | Gain | Cost |
 |---|---|---|

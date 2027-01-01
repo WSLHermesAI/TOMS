@@ -74,6 +74,7 @@ sLiquid f_ReadLiquid(const nlohmann::json& l_jL) {
     if (!l_jL.is_object()) return l_oL;
     l_oL.m_strColorFile = l_jL.value(toms::field::g_pszLiquidColor, std::string());
     l_oL.m_strNormalFile = l_jL.value(toms::field::g_pszLiquidNormal, std::string());
+    l_oL.m_strRoughFile = l_jL.value(toms::field::g_pszLiquidRough, std::string());
     l_oL.m_bOn = !l_oL.m_strColorFile.empty() && !l_oL.m_strNormalFile.empty();
     l_oL.m_v3Color = f_ReadVec3(l_jL, toms::field::g_pszColor, l_oL.m_v3Color);
     l_oL.m_v3Shore = f_ReadVec3(l_jL, toms::field::g_pszShore, l_oL.m_v3Shore);
@@ -82,6 +83,16 @@ sLiquid f_ReadLiquid(const nlohmann::json& l_jL) {
     l_oL.m_fRoughness = l_jL.value(toms::field::g_pszRoughness, l_oL.m_fRoughness);
     const auto l_itF = l_jL.find(toms::field::g_pszFlow);
     if (l_itF != l_jL.end() && l_itF->is_array() && l_itF->size() >= 2) l_oL.m_v2Flow = {(*l_itF)[0].get<float>(), (*l_itF)[1].get<float>()};
+    return l_oL;
+}
+
+static sRockLook f_ReadRock(const nlohmann::json& l_jR, const char* l_pszField) {
+    sRockLook l_oL;
+    if (const auto l_itL = l_jR.find(l_pszField); l_itL != l_jR.end() && l_itL->is_object()) {
+        l_oL.m_strColorFile = l_itL->value(toms::field::g_pszColor, std::string());
+        l_oL.m_strNormalFile = l_itL->value(toms::field::g_pszNormal, std::string());
+        l_oL.m_strRoughFile = l_itL->value(toms::field::g_pszRoughFile, std::string());
+    }
     return l_oL;
 }
 
@@ -103,6 +114,9 @@ sFloorRelief f_ReadRelief(const nlohmann::json& l_jR) {
     l_oR.m_v3Ground = f_ReadVec3(l_jR, toms::field::g_pszGround, l_oR.m_v3Ground);
     l_oR.m_v3Wall = f_ReadVec3(l_jR, toms::field::g_pszWall, l_oR.m_v3Wall);
     if (const auto l_itL = l_jR.find(toms::field::g_pszLiquid); l_itL != l_jR.end()) l_oR.m_oLiquid = f_ReadLiquid(*l_itL);
+    l_oR.m_oRock = f_ReadRock(l_jR, toms::field::g_pszRock);
+    l_oR.m_oSideRock = f_ReadRock(l_jR, toms::field::g_pszSideRock);
+    if (l_oR.m_oRock.f_On()) l_oR.m_fJagged = std::clamp(l_jR.value(toms::field::g_pszRock, nlohmann::json::object()).value(toms::field::g_pszJagged, 0.0f), 0.0f, 0.3f);
     if (const auto l_itB = l_jR.find(toms::field::g_pszBoards); l_itB != l_jR.end() && l_itB->is_object()) {
         sBoardLook& l_oB = l_oR.m_oBoards;
         l_oB.m_strColorFile = l_itB->value(toms::field::g_pszColor, std::string());
@@ -203,7 +217,7 @@ std::string f_MakeSeaGlb(int l_iW, int l_iH, float l_fDrop, float l_fWidth, cons
             l_oSea.f_Triangle(l_arrU[0], l_arrU[2], l_arrU[3], {0, 1, 0});
         }
     }
-    return f_WriteGlb({{&l_oSea, g_pszLiquidMaterial, l_oL.m_strColorFile, l_oL.m_strNormalFile, glm::vec3(1.0f), l_oL.m_v3Glow, l_oL.m_fRoughness, 0}}, {toms::field::g_pszSea});
+    return f_WriteGlb({{&l_oSea, g_pszLiquidMaterial, l_oL.m_strColorFile, l_oL.m_strNormalFile, glm::vec3(1.0f), l_oL.m_v3Glow, l_oL.m_fRoughness, 0, l_oL.m_strRoughFile}}, {toms::field::g_pszSea});
 }
 
 bool f_Scatter(gltf::sModel& l_oM, gltf::cPose& l_oPose, const nlohmann::json& l_jPlaces, std::string& l_strError) {
