@@ -65,8 +65,8 @@
    "md5": "3dd9d48f774daa0fc0133b330652e665"
   },
   "actors3d/boss_clips.glb": {
-   "bytes": 96956,
-   "md5": "d51854394e178d666e827486dafe7fe3"
+   "bytes": 100836,
+   "md5": "3f9363bb57c7f2ed105225dbac81a9bf"
   },
   "actors3d/boss_cragmaul.full.glb": {
    "bytes": 1749534,
@@ -1469,8 +1469,8 @@
    "md5": "e4a2fc5e56b27145760edbecb8f29c26"
   },
   "actors3d/thicketoad_clips.glb": {
-   "bytes": 75608,
-   "md5": "16f641bb363df24484f66e3b55b5b17e"
+   "bytes": 79786,
+   "md5": "b848ae0ead70c1656d573e80afec5584"
   },
   "actors3d/weapon_bandit_knife.glb": {
    "bytes": 5553,
@@ -2108,14 +2108,6 @@
    "bytes": 6043,
    "md5": "6348c3484b6d1e1ebed4dbe441932cc9"
   },
-  "sfx/battle_miss.ogg": {
-   "bytes": 6495,
-   "md5": "e9d57a0f054735f744f20060d202f86b"
-  },
-  "sfx/battle_parry.ogg": {
-   "bytes": 5826,
-   "md5": "0220f048b2601b7157bbf7dc48a0b27c"
-  },
   "sfx/battle_perfect.ogg": {
    "bytes": 6356,
    "md5": "076afec4f10b914f3f49679ecd82653c"
@@ -2335,10 +2327,6 @@
   "sfx/hit_stone_2.ogg": {
    "bytes": 7551,
    "md5": "4ed20206da07a3965f38255a8f8951bc"
-  },
-  "sfx/hit_stone_3.ogg": {
-   "bytes": 7545,
-   "md5": "92c7d68ca14ffb7718c724c87fe6fe46"
   },
   "sfx/hit_wood_1.ogg": {
    "bytes": 6119,
@@ -4019,8 +4007,6 @@
    "sfx/battle_break.ogg",
    "sfx/battle_great.ogg",
    "sfx/battle_hit.ogg",
-   "sfx/battle_miss.ogg",
-   "sfx/battle_parry.ogg",
    "sfx/battle_perfect.ogg",
    "sfx/battle_phase.ogg",
    "sfx/battle_ultimate.ogg",
@@ -4075,7 +4061,6 @@
    "sfx/hit_metal_3.ogg",
    "sfx/hit_stone_1.ogg",
    "sfx/hit_stone_2.ogg",
-   "sfx/hit_stone_3.ogg",
    "sfx/hit_wood_1.ogg",
    "sfx/hit_wood_2.ogg",
    "sfx/hit_wood_3.ogg",
@@ -5601,7 +5586,6 @@
    "actors3d/weapon_bandit_knife.glb",
    "music/battle_village.ogg",
    "music/stage_walk.ogg",
-   "sfx/battle_parry.ogg",
    "sfx/cry_human_1.ogg",
    "sfx/cry_human_2.ogg",
    "sfx/enemy_attack.ogg",
@@ -5620,7 +5604,6 @@
    "music/stage_walk.ogg",
    "sfx/battle_block.ogg",
    "sfx/battle_break.ogg",
-   "sfx/battle_parry.ogg",
    "sfx/enemy_attack.ogg",
    "sfx/heartbeat.ogg",
    "sfx/monster_impact.ogg"
@@ -5633,7 +5616,6 @@
    "actors3d/prop_sheep.glb",
    "music/battle_village.ogg",
    "music/stage_walk.ogg",
-   "sfx/battle_parry.ogg",
    "sfx/cry_beast_1.ogg",
    "sfx/cry_beast_2.ogg",
    "sfx/enemy_attack.ogg",
@@ -5666,7 +5648,6 @@
    "actors3d/prop_rope_hang.glb",
    "music/battle_village.ogg",
    "music/stage_walk.ogg",
-   "sfx/battle_parry.ogg",
    "sfx/cry_small_1.ogg",
    "sfx/enemy_attack.ogg",
    "sfx/heartbeat.ogg",
@@ -5683,7 +5664,6 @@
    "actors3d/prop_stew.glb",
    "music/battle_cave.ogg",
    "music/stage_walk.ogg",
-   "sfx/battle_parry.ogg",
    "sfx/cry_small_2.ogg",
    "sfx/enemy_attack.ogg",
    "sfx/heartbeat.ogg",
@@ -5701,7 +5681,6 @@
    "actors3d/prop_books.glb",
    "music/battle_crypt.ogg",
    "music/stage_walk.ogg",
-   "sfx/battle_parry.ogg",
    "sfx/cry_bug_1.ogg",
    "sfx/cry_ghost_1.ogg",
    "sfx/enemy_attack.ogg",
@@ -5736,11 +5715,9 @@
    "actors3d/prop_rope_dwarf.glb",
    "music/battle_cave.ogg",
    "music/stage_walk.ogg",
-   "sfx/battle_parry.ogg",
    "sfx/enemy_attack.ogg",
    "sfx/heartbeat.ogg",
    "sfx/hit_metal_2.ogg",
-   "sfx/hit_stone_3.ogg",
    "sfx/hit_wood_1.ogg",
    "sfx/roar_beast.ogg"
   ],
@@ -6789,5 +6766,5 @@
    "town/weavers.glb": "town/weavers.small.glb"
   }
  },
- "version": 53
+ "version": 54
 }
