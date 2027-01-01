@@ -120,6 +120,7 @@ struct sUiFoe {                         // one monster of the battle (docs/gamep
     float m_fHpPct = 0;
     std::string m_strHpText;               // "Slime HP 24" (one monster: one line)
     std::string m_strName, m_strHpLine;         // "Slime" / "HP 24" (two or three: two lines, the slots are narrow)
+    std::string m_strTraits;               // its card: "slow, heavy blows", "fears magic"; "": neither
     bool m_bTarget = false;               // the player's attacks go to it (shown only with two or more)
     bool m_bDown = false;
     bool m_bAway = false;                 // the camera is close on another one: its name plate is hidden
@@ -170,6 +171,8 @@ struct sUiBattle {
     // the magic (docs/gameplay/33): the hero's MP under his HP, shown once a spell is learned
     float m_fPlayerMpPct = 0;
     std::string m_strPlayerMpText;
+    std::string m_strDefendText;         // the Defend command's guard: "Guard 9 s"; "": none
+    float m_fDefendPct = 0;              // ...what is left of it
     bool m_bMagicShown = false;          // a spell learned: the MP bar shows
     // the command menu (docs/gameplay/41): the four commands, and the open list beside them (or "pick a monster")
     bool m_bCmdShown = false;
@@ -375,7 +378,7 @@ struct sUiStairs {
 // Q7: an OK popup ("Stairs unlocked" ...), dialogs.rml.
 struct sUiNotice {
     bool m_bVisible = false;
-    std::string m_strTitle, m_strBody, m_strOk;
+    std::string m_strTitle, m_strBody, m_strOk, m_strYesLabel;   // (the yes of a question; empty: none)
 };
 
 struct sUiStageSelect {

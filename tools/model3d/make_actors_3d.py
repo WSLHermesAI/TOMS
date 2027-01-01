@@ -89,6 +89,13 @@ ACTORS = {
         'sockets': {'aim': ['bone_3', [0, -0.30, 0.45]], 'mouth': ['bone_6', [0, -0.32, 0.66]], 'head_top': ['bone_6', [0, 0, 1.0]]},
         'splay': 25,
     },
+    # the same with the realistic look on (docs/engine/34): refine_model.py thicketoad_real made it; it plays the other's clips
+    'thicketoad_real': {
+        'model': str(MODELS / 'toad_real_rigged.glb'),
+        'like': 'thicketoad',
+        'models': {'thicketoad_real': None},
+        'clips': None,
+    },
     # the town's people (docs/gameplay/40): one set of clips on the hero's skeleton; no model of its own
     'folk': {
         'model': str(MODELS / 'hero_boy_14000_rigged.glb'),
@@ -215,7 +222,7 @@ def main():
         script = 'actor_blender.py' if name in ACTORS else 'person_blender.py'
         kind = 'folk_' if name in PEOPLE else 'boss_'
         prefix = 'mon_' if name in MONSTERS else kind
-        job = ACTORS.get(name) or dict(PEOPLE.get(name) or MONSTERS.get(name) or BOSSES[name], name=prefix + name, bones=HERO_BONES, hero=str(shared[kind]))
+        job = (dict(ACTORS.get(ACTORS[name].get('like'), {}), **ACTORS[name]) if name in ACTORS else None) or dict(PEOPLE.get(name) or MONSTERS.get(name) or BOSSES[name], name=prefix + name, bones=HERO_BONES, hero=str(shared[kind]))
         work.write_text(json.dumps(dict(job, out=str(OUT)), indent=1), encoding='utf-8')
         done = subprocess.run([blender(), '-b', '--factory-startup', '--python-exit-code', '1', '-P', str(Path(__file__).with_name(script)), '--', str(work)],
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace')

@@ -1,4 +1,5 @@
 // weapon_play.cpp -- see weapon_play.h.
+#include "trait_names.h"
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "weapon_play.h"
@@ -48,6 +49,7 @@ sWeaponPlay::sRecall sWeaponPlay::f_RecallAt(int l_iLv) const {
 sWeaponPlay f_WeaponPlayFromJson(const std::string& l_strId, const nlohmann::json& l_jJ) {
     sWeaponPlay l_oW;
     l_oW.m_strId = l_strId;
+    l_oW.m_fAtkScale = std::max(0.0f, l_jJ.value(toms::field::g_pszAtkScale, l_oW.m_fAtkScale));
     if (!l_jJ.is_object()) return l_oW;
     l_oW.m_iMissWaitMs = std::max(0, l_jJ.value(toms::field::g_pszMissWaitMs, 0));
     l_oW.m_iMissFail = std::max(1, l_jJ.value(toms::field::g_pszMissFail, l_oW.m_iMissFail));
@@ -136,6 +138,7 @@ sWeaponPlay f_WeaponPlayFromJson(const std::string& l_strId, const nlohmann::jso
     l_oW.m_strPace = l_jJ.value(toms::field::g_pszPace, std::string());
     l_oW.m_strPlay = l_jJ.value(toms::field::g_pszPlay, std::string("track"));
     l_oW.m_strAround = l_jJ.value(toms::field::g_pszAround, std::string("hero"));
+    l_oW.m_strKind = l_jJ.value(toms::field::g_pszWeaponKind, l_oW.m_strKind);
     l_oW.m_strApproach = l_jJ.value(toms::field::g_pszApproach, l_oW.m_strApproach);
     l_oW.m_strUltimate = l_jJ.value(toms::field::g_pszUltimate, std::string());
     l_oW.m_bComboKeep = l_jJ.value(toms::field::g_pszComboKeep, false);

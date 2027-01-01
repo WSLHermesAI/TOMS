@@ -15,6 +15,7 @@ struct sArgs {
     int m_iRecordFrom = 0, m_iRecordStep = 1;   // --record-from=<n>, --record-step=<n>
     int m_iAnimCrowd = 0;                 // --anim-crowd=N
     bool m_bBench = false;                // --bench
+    int m_iVramLimitMb = 0;               // --vram-limit=<MB>: as on a card with only this much (docs/engine/33)
     std::string m_strPerfDump;            // --perf-dump=on|off (empty: on, off in scripted runs)
     bool m_bVsync = true, m_bStats = false, m_bFps = false;
     bool m_bHotReload = false;   // --hot-reload
@@ -28,9 +29,10 @@ struct sArgs {
     std::string m_strBattle3DWait;          // --battle-3d-wait=on|off (empty: on in scripted runs)
     float m_fUiScale = 0.0f;              // --ui-scale=<x>: the phone UI scale on desktop (testing the web build's small-screen layout)
     bool m_bPhone = false;                // --phone: the phone's graphics defaults on desktop (docs/engine/27)
-    int m_iWindowW = 1280, m_iWindowH = 720;   // --window=WxH
+    int m_iWindowW = 1280, m_iWindowH = 720;   // --window=WxH; size-ok (the window, not the canvas)
     int m_iResizeFrame = -1, m_iResizeW = 0, m_iResizeH = 0;   // --resize=frame:WxH
-    uint32_t m_uDesignW = 0, m_uDesignH = 0;   // --design=WxH (0: follow the window)
+    uint32_t m_uDesignW = 0, m_uDesignH = 0;   // --design=WxH, --design=default (0: follow the window)
+    void f_Design(const toms::sCanvas& l_oC) { m_uDesignW = l_oC.m_uW; m_uDesignH = l_oC.m_uH; }
     int m_iFixedDtMs = 0;       // > 0: deterministic frame time (tests)
     struct sPress { eKey m_eKey; int m_iFrame; };
     std::vector<sPress> m_vPresses;

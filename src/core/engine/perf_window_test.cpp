@@ -33,6 +33,15 @@ int main() {
     const toms::perf::sPerfSummary l_oNone = toms::perf::cPerfWindow::f_Summarize({});
     CHECK(l_oNone.m_iFrames == 0 && l_oNone.m_dFps == 0.0 && l_oNone.m_dAvgMs == 0.0, "no frames: zeros");
 
+    // the VRAM line
+    toms::perf::sGpuMemory l_oM;
+    CHECK(toms::perf::f_MemoryText(l_oM) == "VRAM used / total: not known here", "no numbers: says so");
+    l_oM.m_u64Used = 3072ull << 20; l_oM.m_u64Total = 12288ull << 20; l_oM.m_u64Textures = 640ull << 20;
+    CHECK(toms::perf::f_MemoryText(l_oM) == "VRAM used 3.0 GB / 12.0 GB (25%)   textures 640 MB", "used / total, textures");
+
+    l_oM.m_u64Textures = 0;
+    CHECK(toms::perf::f_MemoryText(l_oM, "RAM") == "RAM used 3.0 GB / 12.0 GB (25%)", "the RAM's line");
+
     // its close button's event (set by the host)
     int l_iClosed = 0;
     l_oW.f_SetOnClose([&] { l_iClosed++; });

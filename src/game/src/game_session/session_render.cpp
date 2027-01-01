@@ -34,6 +34,8 @@ void f_ApplyGfx(const ::cGame& l_oG, uint32_t l_uW, uint32_t l_uH, cBattleStage:
     l_oCam.m_bContactShade = l_oGfx.m_bShade;
     l_oCam.m_bSunAreas = l_oGfx.m_bSunAreas;
     l_oCam.m_fGrass = l_oGfx.m_fGrass;
+    l_oCam.m_bReflections = l_oGfx.m_bReflections;
+    l_oCam.m_bShafts = l_oGfx.m_bShafts;
 }
 
 // The design canvas inside the window (letterboxed): the device size and the canvas's rectangle in it
@@ -125,7 +127,8 @@ void cGameSession::f_Render(int l_iDtMs, const sInputState& l_oIn, uint32_t l_uD
     const sSceneShown l_oBattle = f_RenderBattleStage(l_bScene, l_iDtMs, l_uDeviceW, l_uDeviceH);
     const sSceneShown l_oWalk = f_RenderWalkStage(l_bScene || l_oBattle.m_bShown, l_iDtMs, l_uDeviceW, l_uDeviceH);
     // the next scene still on its way (the floor's model, the battle's stage): after a moment, the loading circle
-    l_oG.f_SetSceneLoading(l_oWalk.m_bComing || l_oBattle.m_bComing, l_iDtMs);
+    m_bSceneComing = l_oWalk.m_bComing || l_oBattle.m_bComing;
+    l_oG.f_SetSceneLoading(m_bSceneComing, l_iDtMs);
     m_pRenderer->f_SetSceneViews(cTitleScene::m_u16FirstView, l_bScene ? m_upTitleScene->f_ViewCount()
                                  : l_oBattle.m_bShown ? m_upBattleStage->f_ViewCount() : l_oWalk.m_bShown ? l_oWalk.m_pStage->f_ViewCount() : 0);
     if (m_upUi) m_upUi->f_SetTitleScene(l_bScene);
@@ -187,7 +190,7 @@ cGameSession::sSceneShown cGameSession::f_RenderBattleStage(bool l_bTitleScene, 
     const nlohmann::json l_jFloorStage = l_oG.f_Battle3DStageForFloor();
     if (l_pStage || !l_jFloorStage.is_null()) {
         toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateStage3D);
-        if (!m_upBattleStage) m_upBattleStage = std::make_unique<cBattleStage>();
+        if (!m_upBattleStage) m_upBattleStage = f_MakeStage();
         m_upBattleStage->f_Request(l_pStage ? *l_pStage : l_jFloorStage, m_strAssetDir, m_bBattle3DWait);
     }
     if (m_upBattleStage) {
@@ -233,7 +236,7 @@ void cGameSession::f_TownAhead() {
         return;
     }
     if (l_oG.f_TownShown() || m_bBattle3DWait) return;   // (shown: f_RenderWalkStage loads it)
-    if (!m_upTownStage) m_upTownStage = std::make_unique<cBattleStage>();
+    if (!m_upTownStage) m_upTownStage = f_MakeStage();
     m_upTownStage->f_Request(l_jTown, l_oG.f_TownStageKey(), m_strAssetDir, false);
     std::string l_strWhy;
     if (!m_upTownStage->f_Poll(l_strWhy)) std::fprintf(stderr, "[walk3d] the town cannot load: %s\n", l_strWhy.c_str());
@@ -253,7 +256,7 @@ cGameSession::sSceneShown cGameSession::f_RenderWalkStage(bool l_bOtherScene, in
     std::unique_ptr<cBattleStage>& l_upStage = l_oG.f_TownShown() ? m_upTownStage : m_upWalkStage;   // (the floor stays loaded behind the town)
     const std::string& l_strWalkKey = l_oG.f_Walk3DStageKey();
     if (!l_jWalk.is_null()) {
-        if (!l_upStage) l_upStage = std::make_unique<cBattleStage>();
+        if (!l_upStage) l_upStage = f_MakeStage();
         {
             toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateStage3D);
             l_upStage->f_Request(l_jWalk, l_strWalkKey, m_strAssetDir, m_bBattle3DWait);

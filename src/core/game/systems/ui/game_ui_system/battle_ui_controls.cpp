@@ -7,6 +7,8 @@
 #include "battle_system.h"
 #include "battle_tuning.h"
 #include "field_keys.h"
+#include "foe_traits.h"
+#include "guard_names.h"
 #include "game_content.h"
 #include "game_helpers.h"
 #include "game_names.h"
@@ -87,6 +89,7 @@ void toms::cBattleUi::f_Buttons(toms::sUiBattle& l_oB) const {
     l_oB.m_strSuperLabel = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszSuperLabel);
     for (int l_iI = 0; l_iI < m_oRun.f_SuperMax(); l_iI++) l_oB.m_vSuperDots.push_back(l_iI < m_oCs.m_iSuperCharge ? 1 : 0);
     f_Magic(l_oB);      // the MP (docs/gameplay/33)
+    f_Defend(l_oB);     // the guard (docs/gameplay/41 §3)
     f_Commands(l_oB);   // the command menu (docs/gameplay/41)
     // the revamp (docs/gameplay/15): the attack is the play, its panel only says how it is; one guard button
     l_oB.m_bShowClock = m_oCs.m_ePace == toms::ePace::Stamina;
@@ -191,6 +194,26 @@ void toms::cBattleUi::f_Result(toms::sUiBattle& l_oB) const {
         for (const std::string& l_strId : l_oR.m_vDrops) l_strWhat += (l_strWhat.empty() ? "" : ", ") + m_oItems.f_Name(l_strId, m_oLocale);
         l_oB.m_strResultDrops = f_TrParam(l_oL.f_Tr(toms::BATTLE_TEXT::g_pszResultDrops), toms::field::g_pszWhat, l_strWhat);
     }
+}
+
+// The Defend command's guard, while it lasts (docs/gameplay/41 §3)
+void toms::cBattleUi::f_Defend(toms::sUiBattle& l_oB) const {
+    const toms::cDefendStance& l_oD = m_oBattleSys.f_Defend();
+    if (!l_oD.f_On()) return;
+    l_oB.m_strDefendText = f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszDefendLeft), toms::field::g_pszN, std::to_string(l_oD.f_SecondsLeft()));
+    l_oB.m_fDefendPct = 100.0f * l_oD.f_Share();
+}
+
+// What a monster's card says of it (docs/gameplay/34 §2.4): slow but heavy blows (guard against them), low INT (use magic)
+std::string toms::cBattleUi::f_Traits(const sEnemyInst& l_oE) const {
+    std::string l_strOut;
+    const auto l_fnAdd = [this, &l_strOut](const char* l_pszKey) { l_strOut += (l_strOut.empty() ? "" : " \xC2\xB7 ") + m_oLocale.f_Tr(l_pszKey); };
+    for (const toms::sTraitText& l_oT : toms::f_TraitTexts(l_oE.m_uTraits)) l_fnAdd(l_oT.m_pszName);   // its specials (34 §2.5)
+    for (const char* l_pszMark : toms::f_ResistMarks(l_oE.m_oWeaponResist)) l_fnAdd(l_pszMark);          // what it resists and fears (17 §10)
+    const int l_iSlowFrom = m_oTuning.m_jBattleJson.value(toms::field::g_pszCommands, nlohmann::json::object()).value(toms::field::g_pszSlowFromMs, 5000);
+    if (l_oE.m_iAtkIntervalMs >= l_iSlowFrom) l_fnAdd(toms::BATTLE_TEXT::g_pszTraitSlow);
+    if (m_oTuning.m_oMagic.f_IntMul(l_oE.m_oMagic.m_iInt) >= m_oTuning.m_oMagic.f_Rules().m_fWeakAt) l_fnAdd(toms::BATTLE_TEXT::g_pszTraitMagic);
+    return l_strOut;
 }
 
 // The hero's MP under his HP (docs/gameplay/33_MAGIC.md), once a spell is learned

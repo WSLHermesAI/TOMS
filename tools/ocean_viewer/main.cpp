@@ -57,7 +57,7 @@ constexpr uint16_t g_u16ViewScene = 0, g_u16ViewUi = 1;
 
 struct sArgs {
     std::string m_strRenderer = "auto", m_strPreset, m_strQuality, m_strScreenshot, m_strRecord;
-    int m_iW = 1280, m_iH = 720, m_iFrames = 0, m_iFixedDtMs = 0, m_iRecordStep = 1;
+    int m_iW = 1280, m_iH = 720, m_iFrames = 0, m_iFixedDtMs = 0, m_iRecordStep = 1;   // size-ok (the window)
     double m_dStartTime = 0.0;
     bool m_bUi = true;
 };

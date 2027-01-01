@@ -1,9 +1,11 @@
 // actor_book.cpp -- see actor_book.h.
 #include "actor_book.h"
 
+#include "names/real_names.h"
 #include "tower_names.h"
 
 #include "field_keys.h"   // toms::field: every data field by its constant
+#include "ultimate_names.h"
 #include "game_names.h"   // toms::actor_do
 
 #include <algorithm>
@@ -36,6 +38,7 @@ json f_Whole(const json& l_jActors, const std::string& l_strName, int l_iDepth =
     json l_jOut = l_strBase.empty() ? json::object() : f_Whole(l_jActors, l_strBase, l_iDepth + 1);
     for (const auto& [l_strKey, l_jV] : l_itA->items()) l_jOut[l_strKey] = l_jV;
     if (l_strBase.empty()) l_jOut.erase(field::g_pszBase);
+    if (!l_itA->contains(field::g_pszReal)) l_jOut.erase(field::g_pszReal);   // (each actor's own: a base's is not its copies')
     return l_jOut;
 }
 
@@ -45,6 +48,7 @@ sActorDef f_ReadDef(const std::string& l_strName, const json& l_jA) {
     l_oD.m_strBase = l_jA.value(field::g_pszBase, std::string());
     l_oD.m_strModel = l_jA.value(field::g_pszModel, std::string());
     l_oD.m_strClips = l_jA.value(field::g_pszClips, std::string());
+    l_oD.m_strMoreClips = l_jA.value(field::g_pszMoreClips, std::string());
     l_oD.m_strFxAt = l_jA.value(field::g_pszFxAt, std::string());
     l_oD.m_iBlendMs = std::max(0, l_jA.value(field::g_pszBlendMs, l_oD.m_iBlendMs));
     l_oD.m_fTurn = l_jA.value(field::g_pszTurn, 0.0f);
@@ -59,6 +63,10 @@ sActorDef f_ReadDef(const std::string& l_strName, const json& l_jA) {
     l_oD.m_fRim = std::max(0.0f, l_jA.value(field::g_pszRim, 0.0f));
     l_oD.m_fSoft = std::clamp(l_jA.value(field::g_pszSoft, 0.0f), 0.0f, 1.0f);
     l_oD.m_fShine = std::clamp(l_jA.value(field::g_pszShine, 0.0f), 0.0f, 4.0f);
+    l_oD.m_fTall = std::clamp(l_jA.value(field::g_pszTall, 1.0f), 0.2f, 5.0f);
+    l_oD.m_fSkin = std::clamp(l_jA.value(field::g_pszSkin, 0.0f), 0.0f, 1.0f);
+    l_oD.m_fWet = std::clamp(l_jA.value(field::g_pszWet, 0.0f), 0.0f, 1.0f);
+    l_oD.m_strReal = l_jA.value(field::g_pszReal, std::string());
     for (const json& l_jT : l_jA.value(field::g_pszAttach, json::array())) {
         sActorAttach l_oT;
         l_oT.m_strName = l_jT.value(field::g_pszName, std::string());
@@ -110,6 +118,7 @@ json f_WriteDef(const sActorDef& l_oD) {
     json l_jA = json::object();
     f_PutText(l_jA, field::g_pszModel, l_oD.m_strModel);
     f_PutText(l_jA, field::g_pszClips, l_oD.m_strClips);
+    f_PutText(l_jA, field::g_pszMoreClips, l_oD.m_strMoreClips);
     f_PutText(l_jA, field::g_pszFxAt, l_oD.m_strFxAt);
     l_jA[field::g_pszBlendMs] = l_oD.m_iBlendMs;
     l_jA[field::g_pszTurn] = f_Tidy(l_oD.m_fTurn);
@@ -126,6 +135,10 @@ json f_WriteDef(const sActorDef& l_oD) {
     l_jA[field::g_pszRim] = f_Tidy(l_oD.m_fRim);
     l_jA[field::g_pszSoft] = f_Tidy(l_oD.m_fSoft);
     l_jA[field::g_pszShine] = f_Tidy(l_oD.m_fShine);
+    l_jA[field::g_pszTall] = f_Tidy(l_oD.m_fTall);
+    l_jA[field::g_pszSkin] = f_Tidy(l_oD.m_fSkin);
+    l_jA[field::g_pszWet] = f_Tidy(l_oD.m_fWet);
+    f_PutText(l_jA, field::g_pszReal, l_oD.m_strReal);
     l_jA[field::g_pszAttach] = json::array();
     for (const sActorAttach& l_oT : l_oD.m_vAttach) {
         json l_jT = {{field::g_pszName, l_oT.m_strName}, {field::g_pszModel, l_oT.m_strModel}, {field::g_pszBone, l_oT.m_strBone}};
@@ -190,6 +203,7 @@ std::vector<std::string> sActorDef::f_Files() const {
     auto l_fnAdd = [&](const std::string& l_strF) { if (!l_strF.empty() && std::find(l_vOut.begin(), l_vOut.end(), l_strF) == l_vOut.end()) l_vOut.push_back(l_strF); };
     l_fnAdd(m_strModel);
     l_fnAdd(m_strClips);
+    l_fnAdd(m_strMoreClips);
     for (const sActorAttach& l_oT : m_vAttach) { l_fnAdd(l_oT.m_strModel); l_fnAdd(l_oT.m_strClips); }
     l_fnAdd(m_oShot.m_strModel);
     return l_vOut;
@@ -217,6 +231,12 @@ bool cActorBook::f_Load(const json& l_jFile, std::string* l_pError) {
 const sActorDef* cActorBook::f_Find(const std::string& l_strActor) const {
     const auto l_itA = m_mapActors.find(l_strActor);
     return l_itA == m_mapActors.end() ? nullptr : &l_itA->second;
+}
+
+const sActorDef* cActorBook::f_Find(const std::string& l_strActor, bool l_bReal) const {
+    const sActorDef* l_pDef = f_Find(l_strActor);
+    const sActorDef* l_pReal = l_bReal && l_pDef && !l_pDef->m_strReal.empty() ? f_Find(l_pDef->m_strReal) : nullptr;
+    return l_pReal ? l_pReal : l_pDef;
 }
 
 std::vector<std::string> cActorBook::f_Names() const {

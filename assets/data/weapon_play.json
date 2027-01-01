@@ -1,6 +1,7 @@
 {
   "_comment": [
     "Each weapon's play settings (docs/gameplay/07_GAMEPLAY_PLAN.md §5.6; src/core/game/systems/plays/weapon_play.h).",
+    "atkScale: times the hero's whole ATK while this weapon is held, on the ATK number he sees too (1: as it is, 0.7: 30 % less; the owner, 2027-01-01). Its own flat ATK, price and bar are in items.json, its attributes in stats.json weaponAtk.",
     "missBack: how far a miss sends the combo back, by weapon level. The entry with the highest lv at or below the",
     "weapon's level applies; back is a number of points, or \"start\". The owner's example (2026-10-20): Lv 5 back to the",
     "start, Lv 10 back 5 points, Lv 15 back 4 ... A level below every entry also goes back to the start.",
@@ -181,6 +182,7 @@
     "missFail": 4
   },
   "unarmed": {
+    "atkScale": 1.0,
     "missBack": [
       {
         "lv": 1,
@@ -241,6 +243,7 @@
     "lateMs": 140
   },
   "qingxiao_blade": {
+    "atkScale": 1.0,
     "_comment": "The magic knife (the owner, 2026-12-27; docs/gameplay/47): the bar made easy to tap (a slow marker that turns back, wide windows, a miss takes back one point, the 4th miss in a row fails), each point cuts at once; its ultimate is the six-pointed star.",
     "missBack": [
       {
@@ -419,8 +422,10 @@
     "ultimate": "azure_hexagram"
   },
   "wand": {
+    "atkScale": 0.7,
     "ultimate": "comet_drop",
     "approach": "shoot",
+    "kind": "magic",
     "missBack": [
       {
         "lv": 1,
@@ -545,6 +550,7 @@
     "lateMs": 140
   },
   "twin_daggers": {
+    "atkScale": 0.8,
     "ultimate": "shadow_dance",
     "play": "hintBar",
     "_play": "the owner, 2026-12-31 (docs/gameplay/54): a marker runs along the bar; each hint asks at random for a swipe one of 8 ways or for a click. In time and right: a cut at once; the first miss stops the attack. comboDamage: each cut in a row is worth this much more than the first. answerShare: the cuts' share of the attack; the rest is the closing blow, for a full row only",
@@ -580,6 +586,7 @@
     ]
   },
   "war_hammer": {
+    "atkScale": 1.0,
     "ultimate": "mountain_breaker",
     "missBack": [
       {
@@ -689,7 +696,9 @@
     "lateMs": 140
   },
   "bow": {
+    "atkScale": 1.0,
     "approach": "shoot",
+    "kind": "ranged",
     "levels": [
       {
         "lv": 1,
@@ -864,7 +873,9 @@
     "ultimate": "cyclone_volley"
   },
   "long_bow": {
+    "atkScale": 1.0,
     "approach": "shoot",
+    "kind": "ranged",
     "levels": [
       {
         "lv": 1,
@@ -1041,6 +1052,7 @@
     "ultimate": "taichi_spin"
   },
   "sword": {
+    "atkScale": 1.0,
     "missBack": [
       {
         "lv": 1,
@@ -1244,6 +1256,7 @@
     ]
   },
   "memory_blade": {
+    "atkScale": 1.0,
     "missBack": [
       {
         "lv": 1,
@@ -1462,6 +1475,7 @@
     ]
   },
   "greatsword": {
+    "atkScale": 1.0,
     "_comment": "The two-handed sword (the owner, 2026-12-18; Q59-Q63, 13_OPEN_DECISIONS): the Memory Blade's play (the commands shown at once, then drawn from memory, each correct one a hit at once, a wrong one ends the chain and the hits so far count), but its shapes are more complex (a V from Lv 1, then M, square, circle), so it has more time to draw them, each hit does more, its power bar takes longer to fill, and its effects are its own (greatsword_*: tools/make_battle_fx.py).",
     "missBack": [
       {
@@ -1718,7 +1732,9 @@
     ]
   },
   "staff": {
+    "atkScale": 1.0,
     "approach": "shoot",
+    "kind": "magic",
     "missBack": [
       {
         "lv": 1,

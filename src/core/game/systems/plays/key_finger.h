@@ -10,6 +10,8 @@
 // Pure logic: it is handed the play and gives back the finger through a callback.
 #pragma once
 
+#include "screen_size.h"
+
 #include <glm/glm.hpp>
 
 #include <functional>
@@ -27,7 +29,7 @@ struct sKeyFingerFrame {
     bool m_bConfirm = false;           // held
     bool m_bShowRing = false;          // he plays by keys: the spot confirm would tap is shown
     int m_iDtMs = 0;
-    glm::vec2 m_v2Middle{512.0f, 384.0f};   // where a swipe with no place of its own is drawn (design px)
+    glm::vec2 m_v2Middle{g_fDefaultW * 0.5f, g_fDefaultH * 0.5f};   // where a swipe with no place of its own is drawn (design px)
 };
 
 class cKeyFinger {

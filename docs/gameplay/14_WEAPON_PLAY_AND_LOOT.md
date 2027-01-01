@@ -216,7 +216,7 @@ this one, [16](16_SKILLS_AND_PLAYS.md) and [17](17_WEAPONS_AND_PLAYS.md). "I1" a
 | 劍的普通攻擊增加打勾 | 17 §5 | Not built |
 | 弓：放進箭袋才能射、等級提升裝更多、沒箭要補（填彈） | 17 §7 | Not built |
 | 弓：左右滑動一次射多支，提高攻擊力跟命中率；畫面提示解釋兩者 | 17 §7 | Not built |
-| 怪物怕遠攻／近戰／魔法；戰鬥中切換武器；第二章武器商人、通知、切換圖示 | 17 §10, §16 Q55 | Not built |
+| 怪物怕遠攻／近戰／魔法；戰鬥中切換武器；第二章武器商人、通知、切換圖示 | 17 §10, §16 Q55 | Resistances built for high floors (17 §10.1); the rest not built |
 | 魔杖集氣、畫集氣方法、忽快忽慢節奏、連點 | 17 §8 | Not built |
 | 戰鬥遊玩判斷型態要列舉（eDRAW_SHAPE, eSEQUENCE_CLICK…），吃設定檔 | 17 §4.1 | Not built |
 | 畫形狀：position and time、兩倍速表演、點發亮、指示線、成功失敗音效動畫、可設定允許失敗 | 17 §4.3 | Not built |

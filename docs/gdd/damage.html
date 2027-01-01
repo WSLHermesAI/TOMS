@@ -36,6 +36,8 @@
 <li><a href="#mult"><span class="en">7: the multipliers</span><span class="zh">7：倍率</span></a></li>
 <li><a href="#foe"><span class="en">A monster's hit</span><span class="zh">怪物的攻擊</span></a></li>
 <li><a href="#spell"><span class="en">Spells</span><span class="zh">魔法</span></a></li>
+<li><a href="#traits"><span class="en">The specials</span><span class="zh">特性</span></a></li>
+<li><a href="#weapon-resist"><span class="en">Weapon resistances</span><span class="zh">武器抗性</span></a></li>
 <li><a href="#ex"><span class="en">Worked examples</span><span class="zh">計算範例</span></a></li>
 <li><a href="#code"><span class="en">Where it is</span><span class="zh">程式位置</span></a></li>
 </ul></div>
@@ -117,9 +119,48 @@ jabs     = that, for each of its hits</pre>
 <h2 id="spell"><span class="en">Spells</span><span class="zh">魔法</span></h2>
 <pre class="formula">hero:    random(power range) x (1 + INT magicPower %) x share of the sign drawn, split over its bolts
 target:  x its resistance for the element x (1 - INT guard)
-INT guard: 1.0% a point of INT above 10, at most 60%
+INT guard: 1.0% a point of INT above 10, at most 60%; below it every spell does 5% more a point (no INT given: 10)
 weak at resistance &gt;= 1.2, resisted at &lt;= 0.6, 0 = no effect</pre>
 <p><span class="en">A spell does not use ATK, the weapon or DEF. See <a href="magic.html">Magic</a>.</span><span class="zh">魔法不使用攻擊力、武器或防禦。見<a href="magic.html">魔法</a>。</span></p>
+<h2 id="traits"><span class="en">The monsters' specials</span><span class="zh">怪物的特性</span></h2>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Special</span><span class="zh">特性</span></th><th><span class="en">Does</span><span class="zh">效果</span></th><th><span class="en">How to beat it</span><span class="zh">怎麼打</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Thorns</span><span class="zh">帶刺</span></td><td><span class="en">a close weapon's attack costs the hero 40 % of its plain blow</span><span class="zh">近身武器攻擊時，主角受到牠普通一擊的 40 %</span></td><td><span class="en">a spell, a shooting weapon, an ultimate, or Defend first</span><span class="zh">魔法、射擊武器、絕招，或先防守</span></td></tr>
+<tr><td><span class="en">Regenerates</span><span class="zh">會再生</span></td><td><span class="en">heals 12 % of its HP after each of its turns</span><span class="zh">每次行動後恢復 12 % HP</span></td><td><span class="en">poison it, or end it fast</span><span class="zh">讓牠中毒，或快速打倒</span></td></tr>
+<tr><td><span class="en">Rages when hurt</span><span class="zh">受傷會狂怒</span></td><td><span class="en">from 50 % HP on, ATK ×1.5</span><span class="zh">HP 剩 50 % 起，攻擊 ×1.5</span></td><td><span class="en">Defend then, or keep an ultimate</span><span class="zh">那時防守，或留著絕招</span></td></tr>
+<tr><td><span class="en">Hard shell</span><span class="zh">硬殼</span></td><td><span class="en">weapon hits ×0.5 until it cracks</span><span class="zh">敲碎前武器傷害 ×0.5</span></td><td><span class="en">a spell, an ultimate, a perfect guard or a break cracks it</span><span class="zh">魔法、絕招、完美格擋或破防會敲碎</span></td></tr>
+<tr><td><span class="en">Drains life</span><span class="zh">吸血</span></td><td><span class="en">heals by the damage it does ×1</span><span class="zh">恢復造成傷害的 ×1</span></td><td><span class="en">guard or dodge</span><span class="zh">格擋或閃避</span></td></tr>
+</tbody></table></div>
+<h2 id="weapon-resist"><span class="en">Weapon resistances (high floors)</span><span class="zh">武器抗性（高樓層）</span></h2>
+<p><span class="en">Some monsters of the high floors take less from one kind of weapon and more from another: melee (swords, daggers, hammer), ranged (bows), magic (staff, wand). Spells go by element instead.</span><span class="zh">高樓層的部分怪物對某類武器受傷較少、對另一類較多：近戰（劍、短刀、戰鎚）、遠攻（弓）、魔法（法杖、魔杖）。魔法看元素。</span></p>
+<div class="tw"><table class="">
+<thead><tr><th><span class="en">Monster</span><span class="zh">怪物</span></th><th><span class="en">A weapon does</span><span class="zh">武器傷害</span></th></tr></thead>
+<tbody>
+<tr><td><span class="en">Cave Troll</span><span class="zh">洞穴巨魔</span></td><td><span class="en">magic ×1.3</span><span class="zh">魔法 ×1.3</span></td></tr>
+<tr><td><span class="en">Glow Worm</span><span class="zh">螢光蠕蟲</span></td><td><span class="en">melee ×0.5, ranged ×1.3</span><span class="zh">近戰 ×0.5、遠攻 ×1.3</span></td></tr>
+<tr><td><span class="en">Zombie</span><span class="zh">殭屍</span></td><td><span class="en">ranged ×0.5, melee ×1.3</span><span class="zh">遠攻 ×0.5、近戰 ×1.3</span></td></tr>
+<tr><td><span class="en">Ghost Maiden</span><span class="zh">幽魂少女</span></td><td><span class="en">melee ×0.5, magic ×1.3</span><span class="zh">近戰 ×0.5、魔法 ×1.3</span></td></tr>
+<tr><td><span class="en">Bone Archer</span><span class="zh">骸骨弓手</span></td><td><span class="en">ranged ×0.5, melee ×1.3</span><span class="zh">遠攻 ×0.5、近戰 ×1.3</span></td></tr>
+<tr><td><span class="en">Lich Apprentice</span><span class="zh">巫妖學徒</span></td><td><span class="en">magic ×0.5, melee ×1.3</span><span class="zh">魔法 ×0.5、近戰 ×1.3</span></td></tr>
+<tr><td><span class="en">Banshee</span><span class="zh">報喪女妖</span></td><td><span class="en">magic ×0.5, ranged ×1.3</span><span class="zh">魔法 ×0.5、遠攻 ×1.3</span></td></tr>
+<tr><td><span class="en">Fire Salamander</span><span class="zh">火蜥蜴</span></td><td><span class="en">ranged ×0.5, melee ×1.3</span><span class="zh">遠攻 ×0.5、近戰 ×1.3</span></td></tr>
+<tr><td><span class="en">Fire Imp</span><span class="zh">火焰小鬼</span></td><td><span class="en">melee ×0.5, ranged ×1.3</span><span class="zh">近戰 ×0.5、遠攻 ×1.3</span></td></tr>
+<tr><td><span class="en">Lava Golem</span><span class="zh">熔岩魔像</span></td><td><span class="en">magic ×1.3</span><span class="zh">魔法 ×1.3</span></td></tr>
+<tr><td><span class="en">Fire Drake</span><span class="zh">火焰飛龍</span></td><td><span class="en">ranged ×0.5, magic ×1.3</span><span class="zh">遠攻 ×0.5、魔法 ×1.3</span></td></tr>
+<tr><td><span class="en">Ash Wraith</span><span class="zh">灰燼怨靈</span></td><td><span class="en">melee ×0.5, magic ×1.3</span><span class="zh">近戰 ×0.5、魔法 ×1.3</span></td></tr>
+<tr><td><span class="en">Phoenix Chick</span><span class="zh">雛鳳凰</span></td><td><span class="en">melee ×0.5, ranged ×1.3</span><span class="zh">近戰 ×0.5、遠攻 ×1.3</span></td></tr>
+<tr><td><span class="en">Frost Fairy</span><span class="zh">霜之妖精</span></td><td><span class="en">magic ×0.5, ranged ×1.3</span><span class="zh">魔法 ×0.5、遠攻 ×1.3</span></td></tr>
+<tr><td><span class="en">Penguin Knight</span><span class="zh">企鵝騎士</span></td><td><span class="en">ranged ×0.5, magic ×1.3</span><span class="zh">遠攻 ×0.5、魔法 ×1.3</span></td></tr>
+<tr><td><span class="en">Mammoth Calf</span><span class="zh">小長毛象</span></td><td><span class="en">melee ×1.3</span><span class="zh">近戰 ×1.3</span></td></tr>
+<tr><td><span class="en">Blizzard Owl</span><span class="zh">暴雪貓頭鷹</span></td><td><span class="en">melee ×0.5, ranged ×1.3</span><span class="zh">近戰 ×0.5、遠攻 ×1.3</span></td></tr>
+<tr><td><span class="en">Gargoyle</span><span class="zh">石像鬼</span></td><td><span class="en">ranged ×0.5, melee ×1.3</span><span class="zh">遠攻 ×0.5、近戰 ×1.3</span></td></tr>
+<tr><td><span class="en">Shadow Assassin</span><span class="zh">暗影刺客</span></td><td><span class="en">ranged ×0.5, melee ×1.3</span><span class="zh">遠攻 ×0.5、近戰 ×1.3</span></td></tr>
+<tr><td><span class="en">Minotaur</span><span class="zh">牛頭人</span></td><td><span class="en">ranged ×1.3</span><span class="zh">遠攻 ×1.3</span></td></tr>
+<tr><td><span class="en">Dark Mage</span><span class="zh">黑暗法師</span></td><td><span class="en">magic ×0.5, melee ×1.3</span><span class="zh">魔法 ×0.5、近戰 ×1.3</span></td></tr>
+<tr><td><span class="en">Armored Ogre</span><span class="zh">鐵甲食人魔</span></td><td><span class="en">magic ×1.3</span><span class="zh">魔法 ×1.3</span></td></tr>
+<tr><td><span class="en">Demon General</span><span class="zh">惡魔將軍</span></td><td><span class="en">ranged ×0.7, melee ×1.3</span><span class="zh">遠攻 ×0.7、近戰 ×1.3</span></td></tr>
+</tbody></table></div>
 <h2 id="ex"><span class="en">Worked examples</span><span class="zh">計算範例</span></h2>
 <div class="tw"><table class="">
 <thead><tr><th><span class="en">Case</span><span class="zh">情況</span></th><th><span class="en">ATK</span><span class="zh">攻擊</span></th><th><span class="en">DEF</span><span class="zh">防禦</span></th><th><span class="en">Base (no rolls)</span><span class="zh">基礎（不擲骰）</span></th><th><span class="en">Power</span><span class="zh">力量</span></th><th><span class="en">maxMult</span><span class="zh">maxMult</span></th><th><span class="en">After the bar</span><span class="zh">力量條之後</span></th><th><span class="en">x weaponScale</span><span class="zh">x weaponScale</span></th></tr></thead>

@@ -175,6 +175,7 @@ bool f_AppInit(sApp& l_oApp) {
 #ifndef __ANDROID__
     l_oOpts.m_bTitleSceneInTurns = l_oArgs.m_iFrames == 0 && l_oArgs.m_iFixedDtMs == 0;   // a test draws the same picture every time
 #endif
+    l_oOpts.m_iVramLimitMb = l_oArgs.m_iVramLimitMb;
     if (l_oArgs.m_fUiScale > 0.0f) l_oOpts.m_fUiScale = l_oArgs.m_fUiScale;
 #if defined(__ANDROID__) || defined(TOMS_IOS)
     l_oOpts.m_bPhone = true;

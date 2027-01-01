@@ -15,6 +15,7 @@
 #include "render_iface.h"
 #include "res_keys.h"
 #include "resource_types.h"
+#include "screen_size.h"
 #include "text_keys.h"
 #include "ui_names.h"
 #include "ui_state.h"
@@ -279,7 +280,7 @@ sBattle3DCamera cCinemaSystem::f_Camera(const glm::vec2& l_v2Device, const glm::
 }
 
 sWalk3DCamera cCinemaSystem::f_TownCamera() {   // (for the window as the last frame had it)
-    const glm::vec2 l_v2Screen(m_pRen ? (float)m_pRen->f_Width() : 16.0f, m_pRen ? (float)m_pRen->f_Height() : 9.0f);
+    const glm::vec2 l_v2Screen = toms::f_ScreenSize(m_pRen);
     const bool l_bSeen = m_v2Device.y > 0.0f;
     const sBattle3DCamera l_oB = f_Camera(l_bSeen ? m_v2Device : l_v2Screen, l_bSeen ? m_v4Design : glm::vec4(0.0f, 0.0f, l_v2Screen));
     sWalk3DCamera l_oC;

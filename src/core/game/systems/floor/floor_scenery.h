@@ -51,6 +51,7 @@ public:
     bool f_On() const { return m_bOn; }
     bool f_Build(const sSceneryFloor& l_oF);                        // false: off, or this look has none (the floor is flat)
     void f_Clear();
+    const std::vector<glm::ivec2>& f_Flat() const { return m_vFlat; }   // the tiles with nothing beside them (doors, cages)
 
     // ---- for the floor's 3D row ----
     void f_AddToRow(nlohmann::json& l_jFloor, nlohmann::json& l_jProps) const;
@@ -120,6 +121,7 @@ private:
     int m_iW = 0, m_iH = 0;
     std::vector<std::string> m_vRows, m_vLevels, m_vTints, m_vTall;  // m_vTall: a wall's extra height in decimetres, a digit
     std::vector<sNook> m_vNooks;
+    std::vector<glm::ivec2> m_vFlat;
     std::vector<sPlaced> m_vThings, m_vSeaThings;
 };
 

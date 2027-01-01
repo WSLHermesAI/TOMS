@@ -152,11 +152,11 @@ void cBattleEditorWindow::f_WireParts() {
 // ---------------------------------------------------------------- the auto-play tools (docs/gameplay/34 §6.6)
 
 void cBattleEditorWindow::f_BuildPlayTools() {
-    // a replay pins the view to 16:9 (the run's 1280 x 720 canvas, letterboxed in any shape) and gives it back after
+    // a replay pins the view to 16:9 (the run's canvas, canvas.h g_oReplayCanvas, letterboxed in any shape) and gives it back after
     connect(m_pReplay, &bed::cReplayTab::f_ReplayMode, this, [this](bool l_bOn) {
         if (l_bOn) {
-            m_pBar->f_PinShape(16.0 / 9.0);
-            f_Say(tr("Replay mode: the game at 1280 x 720, as the run was made. Space play / pause, Left / Right floors, + / - speed."));
+            m_pBar->f_PinShape((double)cBgfxViewport::m_uReplayW / cBgfxViewport::m_uReplayH);
+            f_Say(tr("Replay mode: the game at %1 x %2, as the run was made. Space play / pause, Left / Right floors, + / - speed.").arg(cBgfxViewport::m_uReplayW).arg(cBgfxViewport::m_uReplayH));
         } else {
             m_pBar->f_UnpinShape();
             f_Say(tr("Replay mode off."));

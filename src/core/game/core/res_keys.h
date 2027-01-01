@@ -21,6 +21,7 @@ inline constexpr const char g_pszDataActives[]             = "data.actives";    
 inline constexpr const char g_pszDataActors3d[]            = "data.actors3d";           // json ../data/actors3d.json
 inline constexpr const char g_pszDataAutoplay[]            = "data.autoplay";           // json ../data/autoplay.json
 inline constexpr const char g_pszDataBattle[]              = "data.battle";             // json ../data/battle.json
+inline constexpr const char g_pszDataBossUltimates[]       = "data.boss_ultimates";     // json ../data/boss_ultimates.json
 inline constexpr const char g_pszDataChests[]              = "data.chests";             // json ../data/chests.json
 inline constexpr const char g_pszDataCircleSymbols[]       = "data.circle_symbols";     // json ../data/circle_symbols.json
 inline constexpr const char g_pszDataDebug[]               = "data.debug";              // json ../data/debug.json
@@ -35,10 +36,12 @@ inline constexpr const char g_pszDataItems[]               = "data.items";      
 inline constexpr const char g_pszDataKeymap[]              = "data.keymap";             // json ../data/keymap.json
 inline constexpr const char g_pszDataLooks[]               = "data.looks";              // json ../data/looks.json
 inline constexpr const char g_pszDataMagic[]               = "data.magic";              // json ../data/magic.json
+inline constexpr const char g_pszDataMemory[]              = "data.memory";             // json ../data/memory.json
 inline constexpr const char g_pszDataMinigames[]           = "data.minigames";          // json ../data/minigames.json
 inline constexpr const char g_pszDataMissions[]            = "data.missions";           // json ../data/missions.json
 inline constexpr const char g_pszDataMonsterBehaviors[]    = "data.monster_behaviors";  // json ../data/monster_behaviors.json
 inline constexpr const char g_pszDataMoves[]               = "data.moves";              // json ../data/moves.json
+inline constexpr const char g_pszDataSave[]                = "data.save";               // json ../data/save.json
 inline constexpr const char g_pszDataSkills[]              = "data.skills";             // json ../data/skills.json
 inline constexpr const char g_pszDataSpecialMoves[]        = "data.special_moves";      // json ../data/special_moves.json
 inline constexpr const char g_pszDataStage3d[]             = "data.stage3d";            // json ../data/stage3d.json
@@ -68,6 +71,7 @@ inline constexpr const char g_pszFolderNpcs[]              = "folder.npcs";     
 inline constexpr const char g_pszFolderStages[]            = "folder.stages";           // folder ../data/stages
 inline constexpr const char g_pszFxBattle[]                = "fx.battle";               // particle fx/battle.particle
 inline constexpr const char g_pszFxTownWork[]              = "fx.town_work";            // particle fx/town_work.particle
+inline constexpr const char g_pszFxUltimates[]             = "fx.ultimates";            // particle fx/ultimates.particle
 inline constexpr const char g_pszMusicBattleCave[]         = "music.battle_cave";       // file music/battle_cave.ogg
 inline constexpr const char g_pszMusicBattleCrypt[]        = "music.battle_crypt";      // file music/battle_crypt.ogg
 inline constexpr const char g_pszMusicBattleCrystal[]      = "music.battle_crystal";    // file music/battle_crystal.ogg
@@ -279,6 +283,7 @@ inline constexpr const char* g_arrAll[] = {
     g_pszDataActors3d,
     g_pszDataAutoplay,
     g_pszDataBattle,
+    g_pszDataBossUltimates,
     g_pszDataChests,
     g_pszDataCircleSymbols,
     g_pszDataDebug,
@@ -293,10 +298,12 @@ inline constexpr const char* g_arrAll[] = {
     g_pszDataKeymap,
     g_pszDataLooks,
     g_pszDataMagic,
+    g_pszDataMemory,
     g_pszDataMinigames,
     g_pszDataMissions,
     g_pszDataMonsterBehaviors,
     g_pszDataMoves,
+    g_pszDataSave,
     g_pszDataSkills,
     g_pszDataSpecialMoves,
     g_pszDataStage3d,
@@ -326,6 +333,7 @@ inline constexpr const char* g_arrAll[] = {
     g_pszFolderStages,
     g_pszFxBattle,
     g_pszFxTownWork,
+    g_pszFxUltimates,
     g_pszMusicBattleCave,
     g_pszMusicBattleCrypt,
     g_pszMusicBattleCrystal,

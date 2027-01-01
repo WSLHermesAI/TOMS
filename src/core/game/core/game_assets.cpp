@@ -1,3 +1,5 @@
+#include "save_names.h"
+#include "screen_size.h"
 #include "text_keys.h"     // toms::<GROUP>_TEXT: every line of text by its key
 // game_assets.cpp — asset/sprite/stage loading: texture atlas, sprite id order lookups,
 // and stage JSON -> Stage grid (+entity placement). Split out of game.cpp 2026-09-13.
@@ -129,7 +131,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     // Create the renderer: bgfx on every platform (src/game/compat/renderer.h). The host
     // (GameSession) owns the window and frees the renderer.
     m_pRen = new Renderer();
-    m_pRen->f_Init(1280, 720);   // size ignored by the bgfx renderer: the host sets the backbuffer size
+    m_pRen->f_Init(toms::sCanvas{}.m_uW, toms::sCanvas{}.m_uH);   // size ignored by the bgfx renderer: the host sets the backbuffer size
     // The resource cache (docs/engine/12_RESOURCE_MANAGER.md). Any ".../atlas/game.atlas" a clip or effect names is
     // the sprite atlas loaded now (provideSpriteAtlas): it is loaded once.
     m_upRes = std::make_unique<toms::res::cResourceManager>(m_pRen);
@@ -171,6 +173,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     m_oData.m_jStage3D = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataStage3d));
     f_SetUpControls();   // data/keymap.json: which keys do what (docs/gameplay/46)
     m_oCast.f_Load(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataActors3d)), [this](const std::string& l_strPath) { return m_upRes->f_Resolve(l_strPath); });   // the 3D fighters (docs/engine/29 §4)
+    m_oCast.f_SetReal([this] { return f_Gfx().m_bRealArt; });
     m_oCast.f_SetHeroWeapon([this] { return m_oGear.f_Equipped().m_strWeaponId; });
     f_SetUpCastStory();
     m_oTown.f_Load(f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataTown)), f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataTownPeople)), [this](const std::string& l_strPath) { return toms::f_VfsExists(m_upRes->f_Resolve(l_strPath)); });   // the 3D town (docs/gameplay/39)
@@ -203,6 +206,11 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
             m_oTuning.m_iHitNumberDelayMs = std::max(0, l_jBj.value(toms::field::g_pszHitNumberDelayMs, m_oTuning.m_iHitNumberDelayMs));
             m_oTuning.m_jBattleJson = l_jBj;
             m_oBattleSys.f_SetUpAttackMoment(l_jBj);   // a monster attack's beat: its rules (docs/gameplay/27 §2)
+            {   // docs/gameplay/56, 57
+                const nlohmann::json l_jUltimates = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataBossUltimates));
+                m_oBattleSys.f_SetUpUltimates(l_jUltimates);
+                m_oBattleSys.f_SetUpDodge(l_jUltimates);
+            }
             m_oTuning.m_oPaceSettings = toms::f_PaceFromJson(l_jBj);     // docs/gameplay/13 §6.3
             m_oTuning.m_oFeel = toms::f_FeelFromJson(l_jBj);             // docs/gameplay/15 §3.8
             if (l_jBj.contains(toms::field::g_pszBattleSpeeds) && l_jBj[toms::field::g_pszBattleSpeeds].is_array()) {
@@ -370,6 +378,8 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
     // runs -- on both desktop and web, since the atlas is now built the same way on both.
     {
         m_oLocale.f_LoadFromFile(m_oArt.f_PathOf(toms::key::g_pszDataText));
+        if (const nlohmann::json l_jSave = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataSave)); l_jSave.is_object())   // when the autosave writes
+            m_oSave.m_oClock.f_Set(l_jSave.value(toms::field::g_pszQuietSeconds, 30.0), l_jSave.value(toms::field::g_pszMaxWaitSeconds, 120.0));
         const bool l_bHaveSettings = f_ReadSettings();
         m_oTitle.f_SetControlsRow(true);   // Settings > Controls (docs/gameplay/46)
         m_oTitle.f_SetGraphicsRows(toms::gfx::g_iCount);   // Settings > Graphics (docs/engine/27)
@@ -622,8 +632,8 @@ void cGame::f_LoadStageNow(const std::string& l_strId, eStageArrival l_eArrival)
     // mark the shop as unlocked and pop a one-time "shop unlocked!" dialog.
     if (m_oSt.m_iIndex >= m_oShop.m_iStoreUnlockStage && !m_oShop.m_bStoreUnlocked) {
         m_oShop.m_bStoreUnlocked = true;
-        m_oShop.m_bStoreUnlockDlg = true;
-        m_oMenuState.m_bNewsStore = true;   // a dot on ≡ until the store is opened
+        m_oShop.m_bStoreUnlockDlg = m_oTown.f_RuinOf(toms::ui::g_pszMainShop) == nullptr;   // (a ruin: its quest opens it)
+        m_oMenuState.m_bNewsStore = m_oShop.m_bStoreUnlockDlg;   // a dot on ≡ until the store is opened
     }
 
     // M9 (stair alignment): arriving via a specific staircase lands exactly on the matching

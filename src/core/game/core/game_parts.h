@@ -5,6 +5,7 @@
 // resource cache after everything that holds its resources).
 #pragma once
 
+#include "canvas.h"
 #include "Audio.h"
 #include "arena_state.h"
 #include "attack_moment.h"
@@ -324,9 +325,8 @@ struct sGameParts {
     toms::cControlsScreen m_oControlsScreen{toms::cControlsScreen::sData{m_oControls, m_oSettings, m_oLocale}};
     // (the slot, the play time, the autosave: m_oSave)
     static constexpr int m_iEventLogCheckEveryMs = 500;
-    static constexpr int m_iAutosaveIntervalMs = 3000;   // flush at most this often, when dirty
     float m_fUiScale = 1.0f;    // setUiScale(): dialogue box size on phones
-    int m_iScreenShort = 768;   // f_SetScreenShort: the screen's short side in pixels (the text's default size)
+    int m_iScreenShort = (int)toms::g_uShortSide;   // f_SetScreenShort: the screen's short side in pixels (the text's default size)
     bool m_bPhone = false;      // f_SetPhone: Settings > Graphics' defaults are a phone's
     toms::sArena m_oArena;
     std::set<int> m_setTutorialSeen;       // the tutorial's "once" steps done since this new game began

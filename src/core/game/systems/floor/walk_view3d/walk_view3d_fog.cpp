@@ -67,7 +67,7 @@ void toms::cWalkView3D::f_MarkWalked() {
     if (m_oSt.m_strId.empty() || m_oPl.m_iX < 0 || m_oPl.m_iY < 0 || m_oPl.m_iX >= m_oSt.m_iWidth || m_oPl.m_iY >= m_oSt.m_iHeight) return;
     std::vector<uint8_t>& l_vW = f_WalkedOfFloor();
     uint8_t& l_u8T = l_vW[(size_t)m_oPl.m_iY * (size_t)m_oSt.m_iWidth + (size_t)m_oPl.m_iX];
-    if (l_u8T != 255) { l_u8T = 255; m_oSave.m_bSaveDirty = true; }
+    if (l_u8T != 255) { l_u8T = 255; m_oSave.m_oClock.f_Changed(); }
 }
 
 float toms::cWalkView3D::f_FogSight(float l_fX, float l_fZ) const {
@@ -80,7 +80,7 @@ void toms::cWalkView3D::f_FogRevealFloor(bool l_bSeen) {
     std::vector<uint8_t>& l_vSeen = f_FogSeenOfFloor();
     std::fill(l_vSeen.begin(), l_vSeen.end(), (uint8_t)(l_bSeen ? 255 : 0));
     m_oWalk.m_iFogSeenVersion++;
-    m_oSave.m_bSaveDirty = true;
+    m_oSave.m_oClock.f_Changed();
 }
 
 toms::sWalk3DFog toms::cWalkView3D::f_Walk3DFog(float l_fDtSeconds) {
@@ -98,7 +98,7 @@ toms::sWalk3DFog toms::cWalkView3D::f_Walk3DFog(float l_fDtSeconds) {
     std::vector<uint8_t>& l_vSeen = f_FogSeenOfFloor();
     if (toms::f_FogMarkSeen(l_vSeen, m_oSt.m_iWidth, m_oSt.m_iHeight, m_oPl.m_iX, m_oPl.m_iY, m_oGameplayDebug.f_Fog().m_fClear)) {
         m_oWalk.m_iFogSeenVersion++;
-        m_oSave.m_bSaveDirty = true;
+        m_oSave.m_oClock.f_Changed();
     }
     l_oF.m_bOn = true;
     l_oF.m_bCheap = m_oGameplayDebug.f_Fog().m_bCheap;

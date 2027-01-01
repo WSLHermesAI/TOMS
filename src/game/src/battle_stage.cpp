@@ -2,6 +2,7 @@
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "game_names.h"   // toms::wall_style
 #include "battle_stage.h"
+#include "battle_stage/stage_look.h"
 #include "floor_mesh.h"
 #include "view_cull.h"     // toms::f_BoxInView: the instanced walls' cull
 #include "color_space.h"   // TOMS_GAMMA_SPACE: web and Android blend in gamma space
@@ -36,10 +37,6 @@ glm::vec3 f_Vec3(const nlohmann::json& l_jA, const glm::vec3& l_v3Default) {
     if (!l_jA.is_array() || l_jA.size() < 3) return l_v3Default;
     return {l_jA[0].get<float>(), l_jA[1].get<float>(), l_jA[2].get<float>()};
 }
-
-}  // namespace
-
-namespace {
 
 // The prefiltered sky on disk (<save folder>/cache/sky_<hash>.env): prefiltering takes 0.2-0.4 s (src/game/pictures), so
 // it is done once per sky file and settings. Contents: "TOMSENV1", face size, mip count, the 9 SH colours, then each
@@ -103,35 +100,7 @@ cBattleStage::~cBattleStage() {
 }
 
 // ---- the worker: everything but the GPU ----
-// "finish": the scene in bright (HDR) light, finished once for the whole picture; "haze": the air far away (docs/gameplay/39
-// §9.3). A row without them is drawn as ever.
-static void f_ReadAir(const nlohmann::json& l_jRow, cGltfRenderer::sFrame& l_oLook) {
-    if (const auto l_itF = l_jRow.find(toms::field::g_pszFinish); l_itF != l_jRow.end() && l_itF->is_object()) {
-        cGltfRenderer::sFinish& l_oF = l_oLook.m_oFinish;
-        l_oF.m_bOn = true;
-        l_oF.m_fGlow = l_itF->value(toms::field::g_pszGlow, l_oF.m_fGlow);
-        l_oF.m_fGlowFrom = l_itF->value(toms::field::g_pszThreshold, l_oF.m_fGlowFrom);
-        l_oF.m_v3Tint = f_Vec3(l_itF->value(toms::field::g_pszTint, nlohmann::json()), l_oF.m_v3Tint);
-        l_oF.m_fSaturation = l_itF->value(toms::field::g_pszSaturation, l_oF.m_fSaturation);
-        l_oF.m_fContrast = l_itF->value(toms::field::g_pszContrast, l_oF.m_fContrast);
-        l_oF.m_fCorners = l_itF->value(toms::field::g_pszCorners, l_oF.m_fCorners);
-        l_oF.m_fShade = l_itF->value(toms::field::g_pszContactShade, l_oF.m_fShade);
-        l_oF.m_fShadeReach = l_itF->value(toms::field::g_pszShadeReach, l_oF.m_fShadeReach);
-    }
-    l_oLook.m_iSunAreas = l_jRow.value(toms::field::g_pszShadowAreas, 1);
-    if (const auto l_itH = l_jRow.find(toms::field::g_pszHaze); l_itH != l_jRow.end() && l_itH->is_object()) {
-        cGltfRenderer::sHaze& l_oH = l_oLook.m_oHaze;
-        l_oH.m_fDensity = l_itH->value(toms::field::g_pszDensity, 0.01f);
-        l_oH.m_fThin = l_itH->value(toms::field::g_pszThin, l_oH.m_fThin);
-        l_oH.m_fStart = l_itH->value(toms::field::g_pszStart, l_oH.m_fStart);
-        l_oH.m_fMax = l_itH->value(toms::field::g_pszMax, l_oH.m_fMax);
-        l_oH.m_v3Color = f_Vec3(l_itH->value(toms::field::g_pszColor, nlohmann::json()), l_oH.m_v3Color);
-        l_oH.m_fSun = l_itH->value(toms::field::g_pszSunLight, l_oH.m_fSun);
-        l_oH.m_fDisc = l_itH->value(toms::field::g_pszSunDisc, l_oH.m_fDisc);
-    }
-}
-
-std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_jRow, std::string l_strAssetDir) {
+std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_jRow, std::string l_strAssetDir, cStageModels::Models l_mapKept) {
     const auto l_oStart = std::chrono::steady_clock::now();
     auto l_spL = std::make_shared<sLoaded>();
     sLoaded& l_oL = *l_spL;
@@ -141,6 +110,7 @@ std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_
         const std::string l_strPath = l_fnPath(l_strRel);
         auto l_itModel = l_oL.m_mapModels.find(l_strPath);
         if (l_itModel != l_oL.m_mapModels.end()) return l_itModel->second;
+        if (const auto l_itKept = l_mapKept.find(l_strPath); l_itKept != l_mapKept.end()) return l_oL.m_mapModels[l_strPath] = l_itKept->second;
         std::string l_strBytes, l_strWhy;
         if (!toms::f_VfsReadAll(l_strPath, l_strBytes)) {
             l_oL.m_strError = "cannot read " + l_strPath;
@@ -193,7 +163,7 @@ std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_
     l_oLook.m_fEnvironmentYaw = glm::radians(l_jSky.value(toms::field::g_pszYaw, 0.0f));
     l_oLook.m_fBackgroundBlur = l_jSky.value(toms::field::g_pszBlur, 0.0f);
     l_oLook.m_fExposure = l_jRow.value(toms::field::g_pszExposure, 1.0f);
-    f_ReadAir(l_jRow, l_oLook);
+    f_ReadLook(l_jRow, l_oLook);
     // the moon: one directional light with shadows
     const nlohmann::json l_jLight = l_jRow.value(toms::field::g_pszLight, nlohmann::json::object());
     cGltfRenderer::sLight l_oMoon;
@@ -213,8 +183,8 @@ std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_
         if (l_itSame != l_oL.m_mapModels.end()) return l_itSame->second;   // two pieces alike (the town's roads): one model, put twice
         std::vector<std::string> l_vWalls;
         for (const auto& l_jRowS : l_jF.value(toms::field::g_pszWalls, nlohmann::json::array())) if (l_jRowS.is_string()) l_vWalls.push_back(l_jRowS.get<std::string>());
-        const bool l_bInstanced = l_jF.value(toms::field::g_pszInstancedWalls, false);   // (docs/gameplay/24 §8.2)
         const sFloorRelief l_oRelief = f_ReadRelief(l_jF.value(toms::field::g_pszRelief, nlohmann::json()));   // (docs/gameplay/44)
+        const bool l_bInstanced = l_jF.value(toms::field::g_pszInstancedWalls, false) && !l_oRelief.m_oBoards.m_bOn;   // (docs/gameplay/24 §8.2; boards: each its own)
         const std::string l_strGlb = f_MakeFloorGlb(l_vWalls, l_jF.value(toms::field::g_pszLook, std::string("castle")), l_jF.value(toms::field::g_pszWallHeight, 1.0f),
                                                     l_jF.value(toms::field::g_pszGroundRepeat, 2.0f), l_jF.value(toms::field::g_pszStairShade, 0.5f), l_bInstanced,
                                                     l_jF.value(toms::field::g_pszWallStyle, std::string()) == toms::wall_style::g_pszSmooth, l_oRelief);
@@ -284,8 +254,10 @@ std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_
         l_oL.m_v3BoundsMin = f_Vec3(l_jB[0], l_oL.m_v3BoundsMin);
         l_oL.m_v3BoundsMax = f_Vec3(l_jB[1], l_oL.m_v3BoundsMax);
     }
+    for (auto& l_pairModel : l_oL.m_mapModels) f_SetSurfaces(l_jRow, l_pairModel.second->m_oModel);   // (docs/engine/34)
     for (auto& l_pairModel : l_oL.m_mapModels)
-        for (gltf::sImage& l_oImg : l_pairModel.second->m_oModel.m_vImages) gltf::f_MakeMips(l_oImg);   // here, not in the frame that uploads them
+        if (!l_pairModel.second->m_spGpu)   // (one kept is on the card, and another stage may be drawing it)
+            for (gltf::sImage& l_oImg : l_pairModel.second->m_oModel.m_vImages) gltf::f_MakeMips(l_oImg);   // here, not in the frame that uploads them
     l_oL.m_dCpuMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - l_oStart).count();
     return l_spL;
 }
@@ -304,15 +276,19 @@ void cBattleStage::f_Request(const nlohmann::json& l_jRow, const std::string& l_
         m_strNextDir = l_strAssetDir;
     } else if (!l_bLoading && !(l_strKey == m_strRowKey && m_bReady)) {
         m_strLoadingKey = l_strKey;
+        // What this place and the next both use stays; the rest goes now, before the next is on the card, so the two are never there at once
+        cStageModels::Models l_mapKept = f_Kept(l_jRow, l_strAssetDir);
+        const size_t l_nBefore = m_mapModels.size(), l_nKept = l_mapKept.size();
+        f_Drop();
 #if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)
         // no threads (the single-threaded web build): made on the next poll, on the main thread, a short pause on
         // entering the floor rather than at the battle
-        m_oPending = std::async(std::launch::deferred, &cBattleStage::f_LoadCpu, l_jRow, l_strAssetDir);
+        m_oPending = std::async(std::launch::deferred, &cBattleStage::f_LoadCpu, l_jRow, l_strAssetDir, std::move(l_mapKept));
 #else
-        m_oPending = std::async(std::launch::async, &cBattleStage::f_LoadCpu, l_jRow, l_strAssetDir);
+        m_oPending = std::async(std::launch::async, &cBattleStage::f_LoadCpu, l_jRow, l_strAssetDir, std::move(l_mapKept));
 #endif
-        std::fprintf(stderr, "[battle3d] loading the stage (in the background), %.1f s after the start\n",
-                     std::chrono::duration<double>(std::chrono::steady_clock::now() - g_oProcessStart).count());
+        std::fprintf(stderr, "[battle3d] loading the stage (in the background), %.1f s after the start; %zu models before it, %zu of its own there already\n",
+                     std::chrono::duration<double>(std::chrono::steady_clock::now() - g_oProcessStart).count(), l_nBefore, l_nKept);
     }
     if (l_bWait && m_oPending.valid()) {
         std::string l_strWhy;
@@ -323,6 +299,37 @@ void cBattleStage::f_Request(const nlohmann::json& l_jRow, const std::string& l_
             if (!f_Poll(l_strWhy)) std::fprintf(stderr, "[battle3d] no 3D stage (only darkness behind the fight): %s\n", l_strWhy.c_str());
         }
     }
+}
+
+// The files a row names (the models it makes itself, a floor or a sea, are never the same twice)
+cStageModels::Models cBattleStage::f_Kept(const nlohmann::json& l_jRow, const std::string& l_strAssetDir) const {
+    cStageModels::Models l_mapOut;
+    const auto l_fnTake = [&](const nlohmann::json& l_jFrom, const char* l_pszField) {
+        const auto l_itF = l_jFrom.find(l_pszField);
+        if (l_itF == l_jFrom.end() || !l_itF->is_string() || l_itF->get<std::string>().empty()) return;
+        const std::string l_strPath = l_strAssetDir + "/" + l_itF->get<std::string>();
+        if (std::shared_ptr<sModel> l_spM = m_spModels->f_Find(l_strPath)) l_mapOut[l_strPath] = std::move(l_spM);
+    };
+    l_fnTake(l_jRow, toms::field::g_pszGround);
+    l_fnTake(l_jRow, toms::field::g_pszShadow);
+    if (const auto l_itP = l_jRow.find(toms::field::g_pszProps); l_itP != l_jRow.end() && l_itP->is_array())
+        for (const nlohmann::json& l_jP : *l_itP)
+            if (l_jP.is_object() && !l_jP.contains(toms::field::g_pszScatter)) l_fnTake(l_jP, toms::field::g_pszModel);   // (a scattered kit is its own copy)
+    return l_mapOut;
+}
+
+void cBattleStage::f_Drop() {
+    m_bReady = false;
+    m_strRowKey.clear();
+    m_vProps.clear();
+    m_vFlows.clear();
+    m_spMeadow.reset();
+    m_spWoods.reset();
+    m_spGround.reset();
+    m_spShadow.reset();
+    m_spWallModel.reset();
+    m_vWallPieces.clear();
+    m_mapModels.clear();
 }
 
 bool cBattleStage::f_Poll(std::string& l_strError) {
@@ -358,13 +365,12 @@ bool cBattleStage::f_Upload(sLoaded& l_oL, std::string& l_strError) {
     } else {
         m_oRenderer.f_ClearEnvironment();
     }
-    m_vProps.clear();   // the stage before: its GPU models go with the last reference
-    m_spGround.reset();
-    m_spShadow.reset();
-    m_mapModels = std::move(l_oL.m_mapModels);
+    m_mapModels = std::move(l_oL.m_mapModels);   // (the place before went when this one was asked for)
     for (auto& l_pairModel : m_mapModels) {
+        if (l_pairModel.second->m_spGpu) continue;   // kept
         l_pairModel.second->m_spGpu = m_oRenderer.f_Upload(l_pairModel.second->m_oModel);
         for (gltf::sImage& l_oImg : l_pairModel.second->m_oModel.m_vImages) std::vector<uint8_t>().swap(l_oImg.m_vRgba);   // the graphics card has it: a town's are hundreds of MB
+        m_spModels->f_Remember(l_pairModel.first, l_pairModel.second);
     }
     m_spGround = l_oL.m_spGround;
     m_spShadow = l_oL.m_spShadow;
@@ -394,17 +400,10 @@ bool cBattleStage::f_Upload(sLoaded& l_oL, std::string& l_strError) {
 void cBattleStage::f_Shutdown() {
     if (m_oPending.valid()) m_oPending.wait();
     m_oPending = {};
-    m_vProps.clear();
-    m_vFlows.clear();
-    m_spGround.reset();
-    m_spShadow.reset();
-    m_spWallModel.reset();
-    m_vWallPieces.clear();
-    m_mapFigures.clear();
-    m_mapModels.clear();   // their buffers first, while bgfx is up
+    f_Drop();   // its buffers first, while bgfx is up
+    m_spModels = std::make_shared<cStageModels>();
     if (m_bInit) m_oRenderer.f_Shutdown();
-    m_bInit = m_bReady = false;
-    m_strRowKey.clear();
+    m_bInit = false;
 }
 
 static constexpr float g_fFigureGlow = 0.45f;   // a 3D figure's own light, a share of the sprites' (f_DrawFigures)
@@ -518,6 +517,8 @@ glm::mat4 cBattleStage::f_Draw(float l_fDtSeconds, uint32_t l_uWidth, uint32_t l
     if (!l_oCam.m_bSunAreas) l_oF.m_iSunAreas = 1;
     if (l_oF.m_iSunAreas >= 3 && l_oF.m_bShadows) l_oF.m_iShadowMapSize = 4096;   // (each area a quarter of it)
     if (!l_oCam.m_bHaze) l_oF.m_oHaze.m_fDensity = 0.0f;
+    l_oF.m_bReflections = l_oF.m_bReflections && l_oCam.m_bReflections && l_oF.m_oFinish.m_bOn;   // Settings > Graphics > Reflections, Light in the air
+    if (!l_oCam.m_bShafts || !l_oF.m_oFinish.m_bOn) l_oF.m_oAir.m_fShafts = l_oF.m_oAir.m_fFireGlow = 0.0f;
     l_oF.m_uTargetW = l_oCam.m_uTargetW;                  // Settings > Graphics > 3D resolution
     l_oF.m_uTargetH = l_oCam.m_uTargetH;
     if (++m_iFramesDrawn == 3) {   // (the stats are the frame before's: once, so the log says what the stage costs)
@@ -626,18 +627,9 @@ void cBattleStage::f_DrawSprites(const std::vector<sWorldGroup>& l_vGroups) {
 
 void cBattleStage::f_DrawFigures(const std::vector<sWorldModel>& l_vModels) {
     if (!m_bReady) return;
-    m_iFigureFrame++;
     for (const sWorldModel& l_oW : l_vModels) {
-        sFigure& l_oF = m_mapFigures[{l_oW.m_spModel.get(), l_oW.m_iSmooth}];
-        if (!l_oF.m_spGpu) {
-            l_oF.m_spModel = l_oW.m_spModel;
-            const auto l_oT0 = std::chrono::steady_clock::now();
-            l_oF.m_spGpu = m_oRenderer.f_Upload(*l_oW.m_spModel, l_oW.m_iSmooth);
-            std::fprintf(stderr, "[battle3d] a figure to the GPU, smooth %d: %.1f ms\n", l_oW.m_iSmooth,
-                         std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - l_oT0).count());
-        }
-        l_oF.m_iLastFrame = m_iFigureFrame;
-        if (!l_oF.m_spGpu) continue;
+        cGltfRenderer::sGpuModel* l_pGpu = l_oW.m_spModel ? m_spModels->f_Figure(l_oW.m_spModel, l_oW.m_iSmooth, m_oRenderer) : nullptr;
+        if (!l_pGpu) continue;
         cGltfRenderer::sFigureLook l_oLook;
         l_oLook.m_v4Tint = glm::make_vec4(l_oW.m_arrTint);
         l_oLook.m_fEmissive = g_fFigureEmissive / std::max(0.05f, m_fExposure);   // (glowing parts: as bright in every place)
@@ -646,10 +638,10 @@ void cBattleStage::f_DrawFigures(const std::vector<sWorldModel>& l_vModels) {
         l_oLook.m_v3Rim = m_v3RimLight * (l_oW.m_fRim / std::max(0.05f, m_fExposure));   // as bright on any stage
         l_oLook.m_fSoft = l_oW.m_fSoft;
         l_oLook.m_fShine = l_oW.m_fShine;
-        m_oRenderer.f_DrawFigure(*l_oF.m_spGpu, *l_oW.m_pPose, glm::make_mat4(l_oW.m_arrPlace), l_oLook);
+        l_oLook.m_fSkin = l_oW.m_fSkin;
+        l_oLook.m_fWet = l_oW.m_fWet;
+        m_oRenderer.f_DrawFigure(*l_pGpu, *l_oW.m_pPose, glm::make_mat4(l_oW.m_arrPlace), l_oLook);
     }
-    for (auto l_itF = m_mapFigures.begin(); l_itF != m_mapFigures.end();)
-        l_itF = m_iFigureFrame - l_itF->second.m_iLastFrame > 1800 ? m_mapFigures.erase(l_itF) : std::next(l_itF);
 }
 
 }  // namespace toms::next

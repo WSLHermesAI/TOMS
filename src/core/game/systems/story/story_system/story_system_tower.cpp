@@ -237,6 +237,7 @@ void toms::cStorySystem::f_ClimbDied() {
     m_oPl.m_iHp = m_oProgress.f_EffectiveMaxHp();
     m_oBattleSys.f_BattleEvent(toms::battle_event::g_pszClimbEnd, -1, -1, 0, m_oTower.m_oClimb.m_strChapter);
     m_oBus.f_Publish(toms::sProgressChanged{});
+    m_oBus.f_Publish(sSaveAsked{});
 }
 
 void toms::cStorySystem::f_ClimbCleared() {

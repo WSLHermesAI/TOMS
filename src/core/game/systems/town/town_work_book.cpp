@@ -215,6 +215,17 @@ nlohmann::json cTownWorkBook::f_BuiltTown(const nlohmann::json& l_jTown, const s
     return l_jOut;
 }
 
+const nlohmann::json* cTownWorkBook::f_RuinOf(const nlohmann::json& l_jTown, const std::string& l_strAct, const std::function<bool(const std::string&)>& l_fnFlag) {
+    const auto l_itPlots = l_jTown.is_object() ? l_jTown.find(field::g_pszPlots) : l_jTown.end();
+    if (l_strAct.empty() || l_itPlots == l_jTown.end()) return nullptr;
+    for (const nlohmann::json& l_jP : *l_itPlots) {
+        if (l_jP.value(field::g_pszAct, std::string()) != l_strAct) continue;
+        const std::string l_strQuest = l_jP.value(field::g_pszBuildQuest, std::string());
+        return l_strQuest.empty() || (l_fnFlag && l_fnFlag(key_prefix::g_pszQuestDone + l_strQuest)) ? nullptr : &l_jP;
+    }
+    return nullptr;
+}
+
 std::string cTownWorkBook::f_BuiltKey(const nlohmann::json& l_jTown, const std::function<bool(const std::string&)>& l_fnFlag) {
     std::string l_strOut;
     const nlohmann::json l_jPlots = l_jTown.value(field::g_pszPlots, nlohmann::json::array());

@@ -5,21 +5,27 @@ protected against loss, how old saves keep loading after the game changes, and h
 save. Code: `src/core/game/save/` (`save_system.*`: the schema and file I/O; `save_slots.*`: the slots), the game
 side in `src/core/game/core/game_title_glue.cpp`.
 
+**Since 2027-01-01 a slot is a folder with a file per category.** How the files are written, kept in step and read is in
+[55_SAVE_FOLDERS.md](55_SAVE_FOLDERS.md); this page has what a save holds.
+
 ## 1. Slots and files
 
 | Platform | Where |
 |---|---|
-| desktop | `save/slot1.json` … `slot3.json` next to the game (`TOMS_SAVE_DIR` overrides) |
+| desktop | the folders `save/slot1/` … `slot3/` where the game is started (`TOMS_SAVE_DIR` overrides) |
 | web | `/save/` in the browser's IndexedDB (IDBFS) |
 | Android | the app's private folder (`SDL_GetPrefPath`) |
 
-Beside each slot: `slotN.json.bak` (the save before the last one, section 3) and, for a moment during a write,
-`slotN.json.tmp`. Settings are separate (`save/settings.json`); they survive a new game.
+In each folder: `SlotHero.json`, `SlotEvent_orphan.json`, ... and `SlotIndex.json`, each with its `.backup.json` (doc 55 §2).
+Settings are separate (`save/settings.json`); they survive a new game.
 
 **Continue** lists the slots; choosing one loads it (`Game::continueFromSlot`), and from then on the autosave writes
 to that slot. An empty slot offers a new game in it.
 
 ## 2. What a slot holds
+
+The game's data, whole. On the disk it is cut into the category files (`save_parts.cpp`), and `saveVersion` … `stageName` are in
+the index. This one-file form is still what a test scenario's save is written in (`f_ReadSaveFile`).
 
 ```json
 {
@@ -43,37 +49,34 @@ to that slot. An empty slot offers a new game in it.
 
 ## 3. When it is written, and the guards against loss
 
-- **Autosave:** a change marks the run dirty; it is written at most every 3 s. A floor change, leaving a shop, a new
-  game and a run's end write at once.
+- **Autosave:** a change marks the run dirty. It is written once nothing has changed for 30 s, at the latest after 120 s
+  (`assets/data/save.json`), in the background (`save_writer.h`). A floor change, leaving a shop, a new game, a run's end, a
+  quest's reward, a rescue and a beaten boss save at once.
 - **On quit and in the background** (`Game::flushSave`): the window closing (`SDL_EVENT_QUIT`), Android sending the app
   to the background, and the web page being hidden or closed (`pagehide`, `visibilitychange`) write the run at once,
   so the autosave's last seconds are not lost.
-- **Atomic write, flushed to the disk** (`writeJsonAtomic`): the save is written to `.tmp`, flushed to the disk
-  (`_commit` / `fsync`, so a power cut after the rename cannot leave an empty file), then renamed over the slot.
-- **Backup:** before the rename, the current slot file becomes `.bak` -- only if it still reads, so a damaged file
-  never replaces a good backup.
-- **Loading falls back to the backup:** if the slot file is missing or unreadable, its `.bak` loads; the Continue page
-  marks it "From backup" and a message says so after loading.
-- **Damaged is not empty:** if neither file reads, the slot shows "Damaged". It is not loaded and not offered for a new
+- **No mix of old and new:** every file is written beside the old one, flushed to the disk and read back, then renamed into
+  place; the index goes last, and the save counts from there (doc 55 §3). A power cut leaves the new save or the one before.
+- **Backup:** if the last save is damaged, the one before loads; the Continue page marks it "From backup" and a message says so.
+- **Damaged is not empty:** if neither save reads, the slot shows "Damaged". It is not loaded and not offered for a new
   game (that would write over a file that might still be recovered by hand); the in-game Save tab can still save over
   it on purpose.
-- **A save from a newer game version** (a higher `saveVersion` or `schemaVersion`) still loads, but is never written
+- **A save from a newer game version** (a higher `saveVersion`) still loads, but is never written
   over: the run plays without saving to that slot, the Continue page marks it "Newer version", a message says so, and
   the Save tab does not offer that slot. Its unknown fields are kept.
 - **Deleting a slot** removes its backup too.
 
 ## 4. Changing the save format (versions and migrations)
 
-Every slot carries versions: `saveVersion` (the slot header, `kSlotSaveVersion`), and `schemaVersion` in `meta` and
-`run` (`kMetaSaveSchemaVersion`, `kRunSaveSchemaVersion`).
+**Until the release, old saves are not converted** (the owner, 2027-01-01; doc 55 §5): a save with a lower `saveVersion`
+(`g_iSlotSaveVersion`, in the index), or a one-file `slotN.json`, gives a dialog on the title, and OK deletes it.
 
-- **Adding a field** needs nothing but a default: the reader takes the default when an older file lacks it (every
-  field so far was added this way). Write it in `toJson` and read it with `j.value("name", default)`.
-- **Renaming, removing, splitting a field, or changing what it means** needs a migration: raise the schema version and
-  add a step to `kMetaMigrations` / `kRunMigrations` in `save_system.cpp`. Steps run in order (v1 → v2 → v3 …) on the
-  json before it is read, so a save from any older version comes up to date. A `static_assert` reminds you to add the
-  step when the version is raised.
-- **Never refuse an old save.** `save_test` loads a version-1 file to keep this true.
+- **Adding a field** needs nothing but a default, and no new version: the reader takes the default when a file lacks it. Write it
+  in `f_ToJson` and read it with `.value(name, default)`.
+- **Renaming, removing, splitting a field, or changing what it means** raises `g_iSlotSaveVersion`. From the release on it needs
+  a converting step too.
+- `meta` and `run` still carry their own `schemaVersion` with migration steps (`save_system.cpp`): a test scenario's old save
+  loads through them.
 
 ## 5. Floor objects in the save: stable ids
 
@@ -102,7 +105,7 @@ Do not renumber uids by hand on a released floor: a player's save refers to them
 
 ## 7. Tests
 
-`save_test` (unit): round-trips, the backup after a second save, loading from the backup when the slot is cut off, a
-damaged file never replacing the backup, damaged versus empty, a newer save loading but not being overwritten (and its
-unknown fields kept), a version-1 file loading with defaults, uid keys, deleting a slot with its backup.
+`save_store_test` (unit): the categories and back; a power cut before every step of a save, then a second cut in the next one;
+damaged files and index; newer and old saves; the background writer; when the autosave writes. `save_test` (unit): the schema,
+a version-1 file with defaults, uid keys.
 `stage_core_test`: uids are present, kept on a move, new for a new object, and unique.

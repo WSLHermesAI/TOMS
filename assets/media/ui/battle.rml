@@ -30,6 +30,8 @@
     <!-- the hero's MP (docs/gameplay/33): shown once a spell is learned -->
     <div id="player-mp" class="hp" data-if="battle.magic_shown"><div class="fill-bar mp" data-style-width="battle.player_mp_pct + '%'"></div></div>
     <div id="player-mp-text" class="hp-text" data-if="battle.magic_shown">{{battle.player_mp_text}}</div>
+    <!-- the Defend command's guard (docs/gameplay/41 §3): what is left of it, running out -->
+    <div id="guard-left" data-if="battle.defend_text != ''"><div class="gl-fill" data-style-width="battle.defend_pct + '%'"></div><div class="gl-text">{{battle.defend_text}}</div></div>
     <!-- the monsters, one to four (docs/gameplay/13 §4.6): each its box, HP and name; a tap makes it the target -->
     <!-- (each data-for sits on a wrapper, its bindings on the element inside: when a list shrinks, RmlUi removes the
          extra rows before it reads them -- see player.rml) -->
@@ -63,6 +65,7 @@
         <div class="fhp"><div class="fill-bar bad" data-style-width="f.hp_pct + '%'"></div>
             <div class="fbreak" data-style-width="f.break_pct + '%'"></div>
             <div class="fmp" data-if="f.mp_on" data-class-ready="f.mp_ready" data-style-width="f.mp_pct + '%'"></div></div>
+        <div class="ftraits" data-if="battle.cmd_shown && f.traits != ''">{{f.traits}}</div>
     </div></div>
     <!-- a boss's introduction (Game::f_StartBossIntro): a banner slides in, its name types in -->
     <div id="boss-intro" data-if="battle.boss_intro" data-class-hero="battle.hero_intro">
@@ -130,6 +133,7 @@
             <!-- whom to attack: a card each; the camera goes close to the one marked (docs/gameplay/41 §5b) -->
             <div data-if="battle.cmd_target"><div data-for="f, i : battle.foes"><div class="foe-card btn" data-if="!f.down" data-class-on="f.target" data-event-click="act('battle_cmd_foe', i)">
                 <div class="fc-name">{{f.name}}</div><div class="fc-hp">{{f.hp_line}}</div>
+                <div class="fc-traits">{{f.traits}}</div>
                 <div class="fc-bar"><div class="fc-fill" data-style-width="f.hp_pct + '%'"></div></div></div></div></div>
             <div class="mb-pick btn" data-if="battle.cmd_target" data-event-click="act('battle_cmd_confirm')">{{battle.cmd_confirm}}</div>
             <div class="mb-back btn" data-event-click="act('battle_cmd_back')">{{battle.cmd_back}}</div>

@@ -179,6 +179,7 @@ bool cFloorScenery::f_Build(const sSceneryFloor& l_oF) {
     m_uSeed = f_TextHash(l_oF.m_strId);
     m_bSmooth = l_oF.m_bSmooth;
     m_vRows = l_oF.m_vRows;
+    m_vFlat = l_oF.m_vFlat;
     m_iH = (int)m_vRows.size();
     for (const std::string& l_strR : m_vRows) m_iW = std::max(m_iW, (int)l_strR.size());
     const std::vector<std::string> l_vBlank((size_t)m_iH, std::string((size_t)m_iW, '.'));

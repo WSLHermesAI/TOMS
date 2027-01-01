@@ -43,6 +43,14 @@ void toms::cTitleUi::f_Build(toms::sUiTitle& l_oT) const {
         case toms::eTitlePage::Continue: f_Continue(l_oT); break;
         case toms::eTitlePage::Settings: f_Settings(l_oT); break;
     }
+    if (m_oTitle.f_OldSavesOpen()) {   // the save format changed: every save is lost (docs/gameplay/55 §5); one button
+        l_oT.m_bConfirmOpen = l_oT.m_bConfirmYes = true;
+        l_oT.m_strConfirmQuestion = l_oL.f_Tr(toms::SAVE_TEXT::g_pszOldTitle);
+        l_oT.m_strConfirmBody = l_oL.f_Tr(toms::SAVE_TEXT::g_pszOldBody);
+        l_oT.m_strYesLabel = l_oL.f_Tr(toms::NOTICE_TEXT::g_pszOk);
+        l_oT.m_strNoLabel.clear();
+        return;
+    }
     if (m_oTitle.f_FirstQualityOpen()) {   // the web's first download: which quality (docs/engine/32 §7)
         l_oT.m_bConfirmOpen = true;
         l_oT.m_strConfirmQuestion = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszDownloadFirst);

@@ -21,6 +21,7 @@
 #pragma once
 
 #include "attack_tempo.h"
+#include "screen_size.h"
 #include "ui_state.h"   // toms::sUiBattle
 
 #include <functional>
@@ -91,7 +92,7 @@ struct sMomentStart {
 // What its marks on the screen need this frame
 struct sMomentUiFrame {
     glm::vec4 m_v4FoeBox{0.0f};                           // the monster's box on the screen (x, y, w, h; design px)
-    float m_fWidth = 1024.0f, m_fHeight = 768.0f;         // the screen
+    float m_fWidth = g_fDefaultW, m_fHeight = g_fDefaultH;         // the screen
     std::function<std::string(const char*)> m_fnTr;      // a line of text by its key (toms::<GROUP>_TEXT)
 };
 

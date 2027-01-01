@@ -56,7 +56,7 @@ def start_server():
     print('starting ComfyUI (hidden) ...', flush=True)
     OUT.mkdir(parents=True, exist_ok=True)
     log = open(OUT / 'comfyui.log', 'w', encoding='utf-8', errors='replace')
-    process = subprocess.Popen([str(VENV_PY), 'main.py', '--disable-auto-launch', '--port', '8188', '--disable-all-custom-nodes'],
+    process = subprocess.Popen([str(VENV_PY), 'main.py', '--disable-auto-launch', '--port', SERVER.rsplit(':', 1)[1].strip('/'), '--disable-all-custom-nodes'],
                                cwd=COMFY, stdout=log, stderr=log, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
     end = time.time() + 240
     while time.time() < end:

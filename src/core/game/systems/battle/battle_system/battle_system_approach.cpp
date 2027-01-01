@@ -58,7 +58,7 @@ bool toms::cBattleSystem::f_SkillJumpsIn(int l_iDtMs) {
 }
 
 // Each frame (the fight waiting or not): he stays until the action is over and its hit has landed, then jumps back. The last
-// monster down: he stays there for the slow motion and his victory
+// monster down: he stays there for the slow motion and his victory; with more fights of a sequence to come he jumps back too
 void toms::cBattleSystem::f_StepApproach(int l_iDtMs) {
     if (!m_oApproach.f_On()) return;
     if (m_oCs.m_bActive && !m_oCs.m_bWinPending) {
@@ -68,6 +68,7 @@ void toms::cBattleSystem::f_StepApproach(int l_iDtMs) {
         else if (l_bActing && !m_oBlows.f_Any() && m_oApproach.f_There() && m_oApproach.f_Foe() != m_oCs.m_iTarget && m_oCs.m_iTarget < (int)m_oCs.m_vFoes.size() && !m_oCs.m_vFoes[(size_t)m_oCs.m_iTarget].f_Down())
             f_StartApproach();   // (it fell and his move goes on: to the next one)
     }
+    if (f_PartWon() && m_oCs.m_iSlowMs <= 0 && m_oCs.m_iHitStopMs <= 0 && m_oBView.m_iBlowInMs <= 0 && !f_HeroClipOn()) m_oApproach.f_Leave();
     const toms::eApproachPhase l_eWas = m_oApproach.f_Phase();
     m_oApproach.f_Update((int)std::lround((float)l_iDtMs * f_BattleSpeed()));
     const toms::eApproachPhase l_eIs = m_oApproach.f_Phase();
@@ -103,7 +104,7 @@ glm::vec3 toms::cBattleSystem::f_ApproachSpot(int l_iPlace) const {
 // The ground under him: his spot, on the way, in front of the monster
 glm::vec3 toms::cBattleSystem::f_HeroGround() const {
     if (m_oApproach.f_On()) return glm::mix(f_ApproachSpot(m_oApproach.f_From()), f_ApproachSpot(m_oApproach.f_To()), m_oApproach.f_Way());
-    glm::vec3 l_v3At = f_Battle3DHeroHome();
+    glm::vec3 l_v3At = f_Battle3DHeroHome() + f_DodgeStep();
     if (m_oCs.m_iTravelMs > 0) {   // a sequence goes on: he runs from where he won
         const float l_fT = (float)m_oCs.m_iTravelMs / (float)std::max(1, m_oCs.m_iTravelMsMax);
         l_v3At += m_oBView.m_v3HeroCarry * (l_fT * l_fT * (3.0f - 2.0f * l_fT));

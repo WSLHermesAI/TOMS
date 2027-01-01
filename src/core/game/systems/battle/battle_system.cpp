@@ -47,6 +47,7 @@
 #include "stage.h"
 #include "text_keys.h"   // toms::<GROUP>_TEXT: every line of text by its key
 #include "touch_play.h"
+#include "ultimate_show.h"
 #include "tower_state.h"
 #include "weapon_levels.h"
 #include "weapon_upgrade.h"
@@ -88,6 +89,7 @@ void toms::cBattleSystem::f_StartCombat(const sEnemyInst& l_oE, const std::vecto
     m_oCs.m_vEvents.clear();
     m_oBlows.f_Clear();
     m_oBossShow.f_Start();
+    f_ReadyUltimates();
     m_oMemory.f_Start(std::any_of(m_oCs.m_vFoes.begin(), m_oCs.m_vFoes.end(), [](const sCombatState::sFoe& l_oF) { return l_oF.m_oEnemy.m_bEcho; }));
     m_bEchoLit = false;
     m_oFriend.f_Start(m_oCast.f_Friend());
@@ -154,7 +156,7 @@ void toms::cBattleSystem::f_StartCombat(const sEnemyInst& l_oE, const std::vecto
     m_oCloseup.f_Reset();
     m_oApproach.f_Reset();
     m_bWaiting = m_bCommandStarts = false;
-    m_oCs.m_bDefending = false; m_oCs.m_iDefendMs = 0;
+    m_oDefend.f_Reset();
     m_oCs.m_mapActiveRuntime = toms::f_MakeBattleRuntime(m_oData.m_mapActiveDefs);
     m_oCs.m_oActiveStatus = toms::sActiveStatusEffects{};
     m_oCs.m_bNextAttackGuaranteedCrit = false;
@@ -169,6 +171,7 @@ void toms::cBattleSystem::f_StartCombat(const sEnemyInst& l_oE, const std::vecto
     m_oBView.m_vFoeRigs.clear();        // the new monsters start idle (updateMonsterRig)
     m_oBView.m_vFoeRigs.resize(m_oCs.m_vFoes.size());
     m_oCs.m_strLog = m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszStart);
+    f_TraitTip();
     std::string l_strIds;
     for (const sCombatState::sFoe& l_oF : m_oCs.m_vFoes) l_strIds += (l_strIds.empty() ? "" : " + ") + l_oF.m_oEnemy.m_strId;
     f_BattleEvent(toms::battle_event::g_pszStart, -1, -1, (int)m_oCs.m_vFoes.size(), l_strIds + " (" + toms::f_PaceName(m_oCs.m_ePace) + ")");
@@ -190,27 +193,6 @@ void toms::cBattleSystem::f_StartCombat(const sEnemyInst& l_oE, const std::vecto
         m_oCs.m_bActive && l_itT != m_oData.m_mapEnemyTpl.end() && l_itT->second.value(toms::field::g_pszIntro, false)) {
         f_StartBossIntro(0);
         f_BossOpener(0);
-    }
-}
-
-// A boss opens with its special (the owner, 2026-11-28: "after its introduction it casts its magic at once"; docs/gameplay/27
-// §3.3, Q133): its first move is its first special (a move with a danger shape), its MP enough for it, its wind-up short, so
-// its cells light as soon as the introduction ends. battle.json "bossOpensWithSpecial" (default on), "openerMs".
-void toms::cBattleSystem::f_BossOpener(int l_iFoe) {
-    if (!m_oTuning.m_jBattleJson.value(toms::field::g_pszBossOpensWithSpecial, true) || f_TutorialStepNow()) return;
-    if (l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size()) return;
-    sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)l_iFoe];
-    for (const toms::sMoveChoice& l_oC : l_oF.m_oEnemy.m_vMoves) {
-        const toms::sMoveDef& l_oM = m_oTuning.m_oMoves.f_Get(l_oC.m_strId);
-        if (l_oM.m_strShape.empty()) continue;
-        l_oF.m_strMove = l_oC.m_strId;   // paid for (its MP spent, as a chosen move's is)
-        l_oF.m_fMp = std::max(l_oF.m_fMp, (float)f_FoeMoveMp(l_iFoe, l_oC.m_strId)) - (float)f_FoeMoveMp(l_iFoe, l_oC.m_strId);
-        l_oF.m_uDanger = 0u; l_oF.m_iPowerMs = 0; l_oF.m_bPowered = false;
-        l_oF.m_iClockMs = 0;
-        l_oF.m_bOpener = true;   // (before the hero's first command)
-        l_oF.m_iMoveMs = m_oCellRules.m_iWarnMs + std::max(0, m_oTuning.m_jBattleJson.value(toms::field::g_pszOpenerMs, 200));
-        f_BattleEvent(toms::battle_event::g_pszIntent, l_iFoe, -1, l_oF.m_iMoveMs, l_oF.m_strMove);
-        return;
     }
 }
 
@@ -270,6 +252,8 @@ int toms::cBattleSystem::f_BattleFrame(int l_iDtMs) {
     m_oCs.m_oTouch.f_AgeMarks(l_iDtMs);   // each answer's mark fades on, also in a hit's pause and after the last blow (the bow's yellow ring stayed)
     f_StepApproach(l_iDtMs);
     f_StepShots(l_iDtMs);
+    f_StepUltimate(l_iDtMs);
+    f_StepDodge(l_iDtMs);
     m_oCs.m_iCellsPopMs += l_iDtMs;
     {   // the cells show only while a special attack is coming (the owner, 2026-11-25): a lit danger pops them up again
         bool l_bDanger = false;
@@ -312,14 +296,21 @@ int toms::cBattleSystem::f_BattleFrame(int l_iDtMs) {
         }
         l_iBdt = 0;
     } else if (m_oCs.m_iIntroFoeFire >= 0) {   // a monster's special attack's introduction: everything waits, then it lands
-        if (m_oCs.m_iHeroIntroMs <= 0) {
+        if (m_oCs.m_iHeroIntroMs <= 0 && !m_upUltimate->f_Waits()) {   // (a boss's ultimate: as its show strikes)
             const int l_iFoe = m_oCs.m_iIntroFoeFire;
             m_oCs.m_iIntroFoeFire = -1;
             m_oCs.m_iIntroOwner = -1;
-            if (m_oCs.m_bActive && l_iFoe < (int)m_oCs.m_vFoes.size() && !m_oCs.m_vFoes[(size_t)l_iFoe].f_Down()) f_ResolveEnemyClockFire(l_iFoe);
+            if (m_oCs.m_bActive && l_iFoe < (int)m_oCs.m_vFoes.size() && !m_oCs.m_vFoes[(size_t)l_iFoe].f_Down()) {
+                m_bUltimateLands = m_upUltimate->f_Foe() == l_iFoe;
+                f_ResolveEnemyClockFire(l_iFoe);
+                m_bUltimateLands = false;
+            }
         }
         l_iBdt = 0;
     } else if (f_StepBossPhase()) {   // a boss changes: its short scene, everything waits (battle_system_boss.cpp)
+        l_iBdt = 0;
+    } else if (f_DodgeOn()) {   // the game that dodges an ultimate (docs/gameplay/57): real time, everything else waits
+        m_oCs.m_iHitStopMs = std::max(0, m_oCs.m_iHitStopMs - l_iDtMs);
         l_iBdt = 0;
     } else if (f_MomentOn()) {   // a monster attack's beat (docs/gameplay/27 §2): it runs on real time, everything else waits
         f_StepAttackMoment(l_iDtMs);
@@ -364,7 +355,7 @@ int toms::cBattleSystem::f_BattleFrame(int l_iDtMs) {
         m_oCs.m_fSlowCarry -= (float)l_iBdt;
     }
     m_oCs.m_iFrameDt = l_iBdt;
-    const bool l_bShown = m_oCs.m_iIntroFoeFire >= 0 || f_MomentOn() || m_oCs.m_iBossIntroMs > 0 || m_oCs.m_iRevealMs > 0 || m_oCs.m_iBossIntroFoe >= 0;
+    const bool l_bShown = m_oCs.m_iIntroFoeFire >= 0 || f_MomentOn() || f_DodgeOn() || m_oCs.m_iBossIntroMs > 0 || m_oCs.m_iRevealMs > 0 || m_oCs.m_iBossIntroFoe >= 0;
     m_oBView.m_iActorDt = l_bShown && m_oCs.m_iHitStopMs <= 0 ? l_iDtMs : l_iBdt;
     return l_iBdt;
 }
@@ -486,7 +477,7 @@ void toms::cBattleSystem::f_BattleEvent(const std::string& l_strType, int l_iWho
 void toms::cBattleSystem::f_BattleSetTarget(int l_iFoe) {
     if (!m_oCs.m_bActive || l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size() || m_oCs.m_vFoes[(size_t)l_iFoe].f_Down() || l_iFoe == m_oCs.m_iTarget) return;
     if (m_oCommands.f_Turn() == toms::eHeroTurn::Act) return;   // his command runs: its target stays
-    if (f_MomentOn()) return;   // a monster attack's beat: a tap on it answers the attack, it does not change the target (owner, 2026-12-03)
+    if (f_MomentOn() || f_DodgeOn()) return;   // a monster attack's beat: a tap on it answers the attack, it does not change the target (owner, 2026-12-03)
     m_oCs.m_iTarget = l_iFoe;
     f_BattleEvent(toms::battle_event::g_pszTarget, -1, l_iFoe);
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
@@ -571,12 +562,14 @@ void toms::cBattleSystem::f_FinishCombatWin() {
     // remove the lead's entity from the stage -- only when it stands on the map (a test scenario's enemy does not: x, y -1;
     // its party never does)
     const sEnemyInst& l_oLead = m_oCs.f_Lead().m_oEnemy;
+    bool l_bBossDown = false;
     const bool l_bOnMap = l_oLead.m_iY >= 0 && l_oLead.m_iY < (int)m_oSt.m_vTiles.size() && l_oLead.m_iX >= 0 && l_oLead.m_iX < (int)m_oSt.m_vTiles[l_oLead.m_iY].size();
     if (l_bOnMap) {
         const std::string l_strStatusKey = m_oFloorRules.f_StatusKeyAt(l_oLead.m_iX, l_oLead.m_iY);   // (asked before it is used up: one that moved is kept by its home tile)
         const bool l_bWasGuard = !m_oFloorRules.f_StairGuard().empty();
         for (auto& l_oE : m_oSt.m_vEntities) if (l_oE.m_iX==l_oLead.m_iX && l_oE.m_iY==l_oLead.m_iY && l_oE.m_strId==l_oLead.m_strMapId) { l_oE.m_bConsumed=true; m_oBus.f_Publish(sLinkedEventsAsked{&l_oE}); }
-        if (l_bWasGuard && m_oFloorRules.f_StairGuard().empty())   // the floor's boss beaten: its stair up opens (f_StairGuard)
+        l_bBossDown = l_bWasGuard && m_oFloorRules.f_StairGuard().empty();
+        if (l_bBossDown)   // the floor's boss beaten: its stair up opens (f_StairGuard)
             m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszProgressTitle), f_TrParam(m_oLocale.f_Tr(toms::STAIRS_TEXT::g_pszGuardBeaten), toms::field::g_pszName, l_oLead.m_strName)});   // (a dialog: announce.h)
         m_oSt.m_vTiles[l_oLead.m_iY][l_oLead.m_iX] = '.';
         // Milestone 7: persist the clear so it survives a reload of this floor (stairs or the Stage
@@ -623,6 +616,7 @@ void toms::cBattleSystem::f_FinishCombatWin() {
     // a guard of a boss's sequence beaten: no result screen and no pay yet (above); on to the next fight (game.cpp)
     if (l_bGuardStep) m_oGauntlet.m_bAdvance = true;
     m_oBus.f_Publish(toms::sProgressChanged{});   // gold/exp/level/entity-status all changed: autosave will flush it
+    if (l_bBossDown || (m_oGauntlet.m_bOn && !l_bGuardStep)) m_oBus.f_Publish(sSaveAsked{});   // a boss, or a whole sequence: kept at once
 }
 
 void toms::cBattleSystem::f_FinishCombatLose() {

@@ -97,6 +97,21 @@ std::shared_ptr<cGltfRenderer::sGpuModel> cGltfRenderer::f_Upload(const gltf::sM
     l_spGpu->m_pModel = &l_oModel;
     for (size_t l_nI = 0; l_nI < l_oModel.m_vTextures.size(); l_nI++) {
         const gltf::sTexture& l_oT = l_oModel.m_vTextures[l_nI];
+        if (l_oT.m_iImage >= 0 && l_oT.m_iImage < (int)l_oModel.m_vImages.size() && !l_oModel.m_vImages[(size_t)l_oT.m_iImage].m_strFile.empty()) {
+            const gltf::sImage& l_oImg = l_oModel.m_vImages[(size_t)l_oT.m_iImage];
+            std::weak_ptr<sSharedTexture>& l_wpKept = m_upImpl->m_mapShared[l_oImg.m_strFile + '|' + std::to_string(f_TextureFlags(l_oT))];
+            std::shared_ptr<sSharedTexture> l_spTex = l_wpKept.lock();
+            if (!l_spTex) {
+                l_spTex = std::make_shared<sSharedTexture>();
+                l_spTex->m_oTex = f_MakeTexture(l_oImg, l_oT);
+                l_wpKept = l_spTex;
+            }
+            l_spGpu->m_vBorrowed.resize(l_nI + 1, false);
+            l_spGpu->m_vBorrowed[l_nI] = true;
+            l_spGpu->m_vTextures.push_back(l_spTex->m_oTex);
+            l_spGpu->m_vShared.push_back(std::move(l_spTex));
+            continue;
+        }
         l_spGpu->m_vTextures.push_back(l_oT.m_iImage >= 0 && l_oT.m_iImage < (int)l_oModel.m_vImages.size() ? f_MakeTexture(l_oModel.m_vImages[(size_t)l_oT.m_iImage], l_oT)
                                                                                    : bgfx::TextureHandle BGFX_INVALID_HANDLE);
     }

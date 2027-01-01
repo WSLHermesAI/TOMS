@@ -1,5 +1,6 @@
 // battle_system_3d.cpp -- game_combat_3d.cpp's code, part of cBattleSystem (see battle_system.h).
 #include "battle_system.h"
+#include "actor_cast.h"
 
 #include "anim_player.h"
 #include "attack_moment.h"
@@ -16,6 +17,7 @@
 #include "scene_view.h"
 #include "stage.h"
 #include "travel_state.h"
+#include "ultimate_show.h"
 
 #include <json.hpp>
 #include <glm/glm.hpp>
@@ -141,6 +143,8 @@ toms::sBattle3DCamera toms::cBattleSystem::f_Battle3DCamera(const glm::vec2& l_v
             l_oC.m_v3Look = glm::mix(l_oC.m_v3Look, l_v3Target, l_fK);
         }
     }
+    f_ApplyDodge(l_oC, l_v2Device, l_v4Canvas);      // running from rock to rock (docs/gameplay/57)
+    f_ApplyUltimate(l_oC, l_v2Device, l_v4Canvas);   // a boss's ultimate: the camera is its (docs/gameplay/56)
     // slow motion (the last blow): a slow drift in toward the target
     if (m_oCs.m_iSlowMs > 0 && !m_oCs.m_vFoes.empty()) {
         const glm::vec3 l_v3Target = l_fnMiddle(std::clamp(m_oCs.m_iTarget, 0, (int)m_oCs.m_vFoes.size() - 1));
@@ -156,6 +160,7 @@ toms::sBattle3DCamera toms::cBattleSystem::f_Battle3DCamera(const glm::vec2& l_v
         const float l_fW = 0.5f + 0.32f * std::sin(l_fT * l_fSpeed * 6.2832f) + 0.18f * std::sin(l_fT * l_fSpeed * 15.1f + 1.3f);
         l_oC.m_fMoon = l_fMin + (1.0f - l_fMin) * glm::clamp(l_fW, 0.0f, 1.0f);
     }
+    l_oC.m_fMoon *= 1.0f - 0.45f * m_upUltimate->f_Light();   // the place darkens round an ultimate's own light
     l_oC.m_fMoon *= m_oBossShow.f_Look().m_fMoon;   // a boss's second phase: the place darkens
     // a shake: the camera itself, fading out (the 2D one's pixels as centimetres: 8 px ~ 5 cm)
     if (m_oCs.m_iShakeMs > 0 && m_oCs.m_fShakePx > 0.0f) {
@@ -202,7 +207,8 @@ float toms::cBattleSystem::f_FoeHeight(const sEnemyInst& l_oE) const {
     const bool l_bBig = l_oE.m_bBoss || l_itT->second.value(toms::field::g_pszBig, false);
     const float l_fHeight = l_iBody >= 1 && l_iBody <= 5 ? l_fOne * std::clamp(m_oTuning.m_jBodyScale.value(std::to_string(l_iBody), 1.0f), 0.1f, 10.0f)
                           : l_bBig ? l_jH.value(toms::field::g_pszBig, 3.0f) : l_fOne;
-    return l_fHeight * std::clamp(l_itT->second.value(toms::field::g_pszScale3d, 1.0f), 0.1f, 10.0f);
+    const toms::sActorDef* l_pDef = m_oCast.f_Monster(l_oE.m_strId);   // (its realistic figure may be taller: docs/engine/34)
+    return l_fHeight * std::clamp(l_itT->second.value(toms::field::g_pszScale3d, 1.0f), 0.1f, 10.0f) * (l_pDef ? l_pDef->m_fTall : 1.0f);
 }
 
 void toms::cBattleSystem::f_SetBattle3DView(bool l_bOn, const glm::mat4& l_mat4ViewProj, const glm::vec2& l_v2Device, const glm::vec4& l_v4DesignInDevice) {
@@ -257,9 +263,10 @@ void toms::cBattleSystem::f_PlaceBattle3DBoxes() {
 std::vector<glm::vec4> toms::cBattleSystem::f_Battle3DShadows() const {
     std::vector<glm::vec4> l_vOut;
     if (!m_oBView.m_jBattle3DStage.is_object()) return l_vOut;
-    const bool l_bFocus = f_CellIntroOn() && m_oCs.m_iTravelMs <= 0 && !m_oCs.m_bCellsShown;   // the first danger's moment: only the monster (as drawn)
+    const bool l_bFocus = f_CellIntroOn() && m_oCs.m_iIntroFoeFire < 0 && m_oCs.m_iTravelMs <= 0 && !m_oCs.m_bCellsShown;   // the first danger's moment: only the monster (as drawn)
     if (!l_bFocus && f_BattleRigReady() && !m_oBView.m_strBattleRigState.empty())
         l_vOut.push_back(glm::vec4(f_HeroGround(), f_Battle3DHeight(-1) * 0.32f * (1.0f - 0.35f * m_oApproach.f_Up())));
+    f_DodgeShadows(l_vOut);
     for (size_t l_nI = 0; l_nI < m_oBView.m_vFoeRigs.size() && l_nI < m_oCs.m_vFoes.size(); l_nI++)
         if (m_oBView.m_vFoeRigs[l_nI].m_upActor && !m_oBView.m_vFoeRigs[l_nI].m_strState.empty())
             l_vOut.push_back(glm::vec4(f_Battle3DMark((int)l_nI), f_Battle3DHeight((int)l_nI) * 0.42f));
@@ -311,6 +318,7 @@ void toms::cBattleSystem::f_AddBattle3DFlash(int l_iWho, int l_iDelayMs) {
 std::vector<toms::sBattle3DLight> toms::cBattleSystem::f_Battle3DLights() const {
     std::vector<sBattle3DLight> l_vOut;
     if (!m_oBView.m_jBattle3DStage.is_object()) return l_vOut;
+    f_UltimateLight(l_vOut);
     const float l_fT = (float)m_oBView.m_iBattle3DTimeMs / 1000.0f;
     int l_iN = 0;
     for (const auto& l_jF : m_oBView.m_jBattle3DStage.value(toms::field::g_pszFires, nlohmann::json::array())) {

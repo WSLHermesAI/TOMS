@@ -18,6 +18,7 @@
 #include <string>
 #include <vector>
 
+#include "canvas.h"
 #include "particle_fx.h"
 
 static int g_iChecks = 0, g_iFails = 0;
@@ -398,8 +399,8 @@ struct sGpuRecorder : cIRenderer {
     void begin() override {}
     void f_DrawSprite(const sQuad&) override { m_iQuads++; }
     void end() override {}
-    uint32_t f_Width() const override { return 1024; }
-    uint32_t f_Height() const override { return 768; }
+    uint32_t f_Width() const override { return toms::sCanvas{}.m_uW; }
+    uint32_t f_Height() const override { return toms::sCanvas{}.m_uH; }
     bool f_SupportsGpuParticles() const override { return true; }
     uint32_t f_CreateGpuParticles(uint32_t l_uCapacity) override { m_uLastCapacity = l_uCapacity; return uint32_t(++m_iCreated); }
     void f_ReleaseGpuParticles(uint32_t) override { m_iReleased++; }

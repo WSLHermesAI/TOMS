@@ -61,7 +61,7 @@ bool toms::cBattleSystem::f_StepBossPhase() {
     }
     const int l_iFoe = m_oBossShow.f_Waiting();
     if (l_iFoe < 0 || !m_oCs.m_bActive || l_iFoe >= (int)m_oCs.m_vFoes.size() || m_oCs.m_vFoes[(size_t)l_iFoe].f_Down()) return false;
-    if (m_oBlows.f_Any() || f_AttackRunning() || m_oCs.m_oSkill.m_bOn || m_oCs.m_iHeroIntroMs > 0 || m_oCs.m_iHitStopMs > 0 || f_MomentOn()) return false;
+    if (m_oBlows.f_Any() || f_AttackRunning() || m_oCs.m_oSkill.m_bOn || m_oCs.m_iHeroIntroMs > 0 || m_oCs.m_iHitStopMs > 0 || f_MomentOn() || f_DodgeOn()) return false;
     const nlohmann::json l_jP = m_oBossShow.f_Take();
     sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)l_iFoe];
     for (const toms::sMoveChoice& l_oC : toms::f_MoveChoicesFromJson(l_jP.value(toms::field::g_pszLearn, nlohmann::json::array()))) l_oF.m_oEnemy.m_vMoves.push_back(l_oC);

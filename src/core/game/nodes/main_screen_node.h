@@ -30,6 +30,7 @@ enum class eMainAction {
     Upgrade,      // m_iIndex: a row of sMainFrame::m_vSmithRows
     Notice,       // m_pszKey: a line of text (toms::<GROUP>_TEXT), shown m_iMs
     Sound,        // m_pszKey: a sound (toms::key)
+    Ruin,         // m_strId: the event of a place whose house is a ruin: say so (docs/gameplay/53)
 };
 
 struct sMainAction {
@@ -49,6 +50,7 @@ struct sMainFrame {
     std::function<bool(const sTowerChapter&)> m_fnOpen;                             // a chapter open (its floors there, the one before cleared)
     std::function<std::string(const sTowerChapter&)> m_fnChapterName;
     std::function<sClimbChoice(const sTowerChapter&)> m_fnStart;                    // where a climb of it may start (climb_start.h)
+    std::function<bool(const std::string&)> m_fnRuin;   // the place this event opens is a ruin: closed (null: none is)
     bool m_bSmithOn = false;   // the blacksmith rescued: his panel
     bool m_bShopOn = false;    // the store unlocked
     int m_iDungeonBest = 0;    // the deepest floor reached in the dungeon tower (0: none)

@@ -3,6 +3,7 @@
 // clones sharing resources, prototypes, toJson round trips, the tree's visibility rule and the stage editor's look.
 // Runs in assets/ on the shipped atlas and clips; the particle file is written to a temp folder. No GPU: a renderer
 // that records the quads.
+#include "canvas.h"
 #include "render_object.h"
 #include "vfs.h"
 
@@ -27,8 +28,8 @@ public:
     void begin() override {}
     void f_DrawSprite(const sQuad& l_oQ) override { m_vQuads.push_back(l_oQ); }
     void end() override {}
-    uint32_t f_Width() const override { return 1024; }
-    uint32_t f_Height() const override { return 768; }
+    uint32_t f_Width() const override { return toms::sCanvas{}.m_uW; }
+    uint32_t f_Height() const override { return toms::sCanvas{}.m_uH; }
 };
 
 bool f_Contains(const std::string& l_strS, const std::string& l_strPart) { return l_strS.find(l_strPart) != std::string::npos; }

@@ -1,4 +1,5 @@
 #include "field_keys.h"    // toms::field: every data field by its constant
+#include "names/real_names.h"
 #include "game_settings.h"
 #include "save_slots.h"
 #include "save_system.h"
@@ -11,7 +12,8 @@ constexpr const char* g_arrGfxKeys[toms::gfx::g_iCount] = {
     toms::field::g_pszRes3d, toms::field::g_pszLighting, toms::field::g_pszStairLights,
     toms::field::g_pszFrameRate, toms::field::g_pszFog, toms::field::g_pszShadows, toms::field::g_pszSmoothEdges,
     toms::field::g_pszHdrLight, toms::field::g_pszGlow, toms::field::g_pszHaze,
-    toms::field::g_pszContactShade, toms::field::g_pszSunShadows, toms::field::g_pszGrass, toms::field::g_pszTextSize};
+    toms::field::g_pszContactShade, toms::field::g_pszSunShadows, toms::field::g_pszGrass,
+    toms::field::g_pszRealArt, toms::field::g_pszReflections, toms::field::g_pszLightShafts, toms::field::g_pszTextSize};
 }  // namespace
 
 const char* f_GfxKey(int l_iOption) { return l_iOption >= 0 && l_iOption < toms::gfx::g_iCount ? g_arrGfxKeys[l_iOption] : ""; }

@@ -38,13 +38,14 @@ set(TOMS_UNIT_TESTS
     engine/canvas_test              engine/image_decode_test
     engine/md5_test                 engine/downloads_test   # the web's downloads (docs/engine/26)
     engine/glyph_atlas_test   # the web's text textures (docs/gameplay/01 Fonts)
+    engine/memory_keeper_test   # when unused things are let go (docs/engine/33)
     engine/perf_window_test   # the performance checker's window (docs/engine/25)
     game/core/atlas_sprites_test   game/core/res_keys_test   game/core/fog_seen_test   game/core/view_cull_test
-    game/save/save_test   game/save/graphics_options_test
+    game/save/save_test   game/save/save_store_test   game/save/graphics_options_test
     game/systems/story/cycle_system_test     game/systems/story/ending_system_test
     game/systems/hero/equipment_actives_test game/systems/hero/equipment_test    game/systems/tower/floor_table_test
     game/systems/dungeon/maze_maker_test   game/systems/dungeon/maze_filler_test   game/systems/dungeon/dungeon_run_test   game/systems/dungeon/wall_outline_test
-    game/systems/floor/footprint_test   game/systems/floor/run_away_test   game/systems/floor/walk_camera_test   game/systems/floor/door_gate_test   game/systems/hero/item_said_test   game/systems/hero/attribute_guide_test   game/systems/ui/mini_map_test   game/systems/ui/controls_test   game/systems/ui/weapon_info_test   game/systems/plays/magic_knife_test   game/systems/actors/actor3d_test   game/systems/ui/gameplay_debug_test   game/systems/ui/fp_pad_test   game/systems/floor/hero_mover_test   game/systems/town/town_test   game/systems/town/town_folk_test   game/systems/town/town_work_test   game/systems/town/town_bonds_test   game/systems/ui/overlays_test   game/systems/battle/attack_moment_test   game/systems/battle/attack_tempo_test   game/systems/battle/foe_wind_up_test   game/nodes/game_node_test   game/nodes/main_screen_node_test   game/nodes/battle_node_test   game/nodes/stage_node_test   game/systems/hero/inventory_objects_test   game/systems/battle/combat_system_test   game/systems/battle/damage_formula_test   game/systems/battle/magic_book_test   game/systems/battle/battle_commands_test   game/systems/battle/battle_shots_test   game/systems/battle/foe_closeup_test   game/systems/cinema/scene_player_test   game/systems/battle/blow_queue_test   game/systems/battle/battle_places_test   game/systems/battle/battle_music_test   game/systems/battle/hero_voice_test   game/systems/tower/climb_start_test   game/systems/battle/battle_materials_test   game/systems/battle/boss_show_test   game/systems/battle/hero_approach_test   game/systems/battle/skill_picker_test   game/systems/floor/chest_book_test   game/systems/floor/floor_scenery_test   game/systems/ui/announce_test   game/systems/ui/store_build_test   game/systems/hero/level_table_test   game/systems/auto/auto_pilot_test   game/systems/auto/run_record_test   game/systems/auto/run_states_test   game/systems/auto/run_progress_test   game/systems/auto/monster_tuner_test   game/systems/auto/replay_browser_test     game/systems/hero/forge_system_test     game/systems/tower/hub_system_test
+    game/systems/floor/footprint_test   game/systems/floor/run_away_test   game/systems/floor/walk_camera_test   game/systems/floor/door_gate_test   game/systems/hero/item_said_test   game/systems/hero/attribute_guide_test   game/systems/ui/mini_map_test   game/systems/ui/controls_test   game/systems/ui/weapon_info_test   game/systems/plays/magic_knife_test   game/systems/actors/actor3d_test   game/systems/ui/gameplay_debug_test   game/systems/ui/fp_pad_test   game/systems/floor/hero_mover_test   game/systems/town/town_test   game/systems/town/town_folk_test   game/systems/town/town_work_test   game/systems/town/town_bonds_test   game/systems/ui/overlays_test   game/systems/battle/attack_moment_test   game/systems/battle/attack_tempo_test   game/systems/battle/foe_wind_up_test   game/nodes/game_node_test   game/nodes/main_screen_node_test   game/nodes/battle_node_test   game/nodes/stage_node_test   game/systems/hero/inventory_objects_test   game/systems/battle/combat_system_test   game/systems/battle/damage_formula_test   game/systems/battle/magic_book_test   game/systems/battle/battle_commands_test   game/systems/battle/battle_shots_test   game/systems/battle/foe_closeup_test   game/systems/battle/defend_stance_test   game/systems/battle/foe_traits_test   game/systems/cinema/scene_player_test   game/systems/battle/blow_queue_test   game/systems/battle/battle_places_test   game/systems/battle/battle_music_test   game/systems/battle/hero_voice_test   game/systems/tower/climb_start_test   game/systems/battle/battle_materials_test   game/systems/battle/boss_show_test   game/systems/battle/ultimate_show_test   game/systems/battle/dodge_game_test   game/systems/battle/hero_approach_test   game/systems/battle/skill_picker_test   game/systems/floor/chest_book_test   game/systems/floor/floor_scenery_test   game/systems/floor/wall_growth_test   game/systems/art/real_look_test   game/systems/ui/announce_test   game/systems/ui/store_build_test   game/systems/hero/level_table_test   game/systems/auto/auto_pilot_test   game/systems/auto/run_record_test   game/systems/auto/run_states_test   game/systems/auto/run_progress_test   game/systems/auto/monster_tuner_test   game/systems/auto/replay_browser_test     game/systems/hero/forge_system_test     game/systems/tower/hub_system_test
     game/systems/story/mission_test       game/systems/story/run_state_test        game/systems/hero/skill_system_test
     game/systems/ui/player_menu_test   game/systems/floor/stair_links_test  game/systems/floor/floor_index_test
     game/systems/story/story_controller_test   game/systems/story/event_files_test   game/systems/story/event_chain_test   game/systems/story/talk_system_test
@@ -122,6 +123,9 @@ if(Python3_Interpreter_FOUND)
     # (the owner, 2026-11-26; docs/project/12_CPP_NAMING.md §7).
     add_test(NAME lint.game_names COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/naming/check_names.py")
     set_tests_properties(lint.game_names PROPERTIES LABELS unit TIMEOUT 60)
+    # No design resolution written in the code: canvas.h holds it (the owner, 2027-01-01; docs/gameplay/12_UI_LAYOUT.md §2.1)
+    add_test(NAME lint.design_size COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/naming/check_design_size.py")
+    set_tests_properties(lint.design_size PROPERTIES LABELS unit TIMEOUT 60)
     # text_keys.h is text.json's (toms::<GROUP>_TEXT: every line of text by its key; run tools/make_text_keys.py after changing it)
     add_test(NAME data.text_keys_up_to_date COMMAND Python3::Interpreter "${CMAKE_SOURCE_DIR}/tools/make_text_keys.py" --check)
     set_tests_properties(data.text_keys_up_to_date PROPERTIES LABELS unit TIMEOUT 60)
@@ -152,9 +156,9 @@ function(toms_smoke_test name golden renderer tolerance)
     # The game's arguments travel as one "a|b|c" string; run_smoke.cmake splits it again.
     list(JOIN ARGN "|" _scene)
     # --skip-start-story: Enter on the title's New Game goes straight to stage 1, as when these references were made;
-    # --design=1024x768: the canvas they were made on (without it the canvas follows the window's shape, canvas.h). A
+    # --design=default: the canvas they were made on (without it the canvas follows the window's shape, canvas.h). A
     # test that wants another canvas passes its own --design (or --window) after these: the last one wins.
-    set(_args "--renderer=${renderer}|--fixed-dt=16|--skip-start-story|--design=1024x768|${_scene}")
+    set(_args "--renderer=${renderer}|--fixed-dt=16|--skip-start-story|--design=default|${_scene}")
     add_test(NAME smoke.${name}
              COMMAND ${CMAKE_COMMAND}
                      -DGAME=$<TARGET_FILE:toms_game> -DDIFF=$<TARGET_FILE:image_diff>
@@ -169,7 +173,7 @@ endfunction()
 #                name        reference   backend tolerance  scene
 toms_smoke_test(title        title       d3d11   0.1  --frames=60)
 # The title over the sea (in normal play the host takes the sea and the model in turns). No reference picture: the look is still being chosen.
-add_test(NAME smoke.title_ocean COMMAND toms_game --title-scene=ocean --renderer=d3d11 --design=1024x768 --frames=20 --fixed-dt=33
+add_test(NAME smoke.title_ocean COMMAND toms_game --title-scene=ocean --renderer=d3d11 --design=default --frames=20 --fixed-dt=33
          "--screenshot=${CMAKE_BINARY_DIR}/test-run/title_ocean.png")
 set_tests_properties(smoke.title_ocean PROPERTIES LABELS smoke TIMEOUT 60 PASS_REGULAR_EXPRESSION "\\[title\\] the ocean")
 toms_smoke_test(stage        stage       d3d11   0.1  --frames=120 --keys=enter@30)

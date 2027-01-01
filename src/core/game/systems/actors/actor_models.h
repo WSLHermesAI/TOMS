@@ -8,6 +8,7 @@
 #include <future>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -27,11 +28,17 @@ public:
     bool f_Here(const std::string& l_strPath) const;           // on the disk (the web: downloaded)
     void f_RetryFailed();                                      // those that did not load are read again when next asked for (the web: their files arrived)
 
+    // The files no actor holds and nobody asked for during the last l_dIdleS seconds, but those of l_setKeep (the scene's own); how many.
+    // Call it about once a second (engine/memory_keeper.h; docs/engine/33_MEMORY.md)
+    int f_ReleaseIdle(double l_dNowS, double l_dIdleS, const std::set<std::string>& l_setKeep);
+
 private:
     struct sFile {
         std::future<Model> m_oComing;
         Model m_spModel;
         bool m_bFailed = false;
+        bool m_bAsked = true;       // since the last f_ReleaseIdle
+        double m_dUsedS = 0.0;
     };
     static Model f_Read(const std::string& l_strFile);
     std::function<std::string(const std::string&)> m_fnResolve;

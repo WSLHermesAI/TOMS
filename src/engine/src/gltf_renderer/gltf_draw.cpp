@@ -54,6 +54,32 @@ bool cGltfRenderer::sImpl::f_Lite(const gltf::sMaterial& l_oMat) const {
     return m_oFrame.m_v4SeeThrough.w <= 0.0f || m_fTop <= 0.05f;   // (the see-through cone cuts what stands up, not the ground)
 }
 
+bool cGltfRenderer::sImpl::f_BindSurface(const gltf::sMaterial& l_oMat) {
+    const bool l_bSkin = m_pLook && (m_pLook->m_fSkin > 0.0f || m_pLook->m_fWet > 0.0f);
+    if (!bgfx::isValid(m_oMeshRich) || (!l_bSkin && l_oMat.m_eSurface == gltf::eSurface::Plain)) return false;
+    const glm::vec4 l_v4Surface = l_bSkin ? glm::vec4(3.0f, m_pLook->m_fSkin, m_pLook->m_fWet, 0.0f)
+                                          : glm::vec4(l_oMat.m_eSurface == gltf::eSurface::Wet ? 1.0f : 2.0f, l_oMat.m_v3Surface);
+    const glm::vec4 l_v4Color(l_oMat.m_v3SurfaceColor, m_oFrame.m_fWindTime);
+    bgfx::setUniform(m_oUSurface, &l_v4Surface);
+    bgfx::setUniform(m_oUSurfaceColor, &l_v4Color);
+    m_oRich.f_BindMirror();
+    return true;
+}
+
+void cGltfRenderer::sImpl::f_BindLights() {
+    const glm::vec4 l_v4Cam(m_oFrame.m_v3Eye, m_oFrame.m_fExposure);
+    bgfx::setTexture(5, m_oSShadow, m_iTiles > 0 ? m_oAtlas : m_oDummyShadow);
+    bgfx::setUniform(m_oUCamPos, &l_v4Cam);
+    bgfx::setUniform(m_oULightPos, m_arrLightPos, m_iMaxLights);
+    bgfx::setUniform(m_oULightDirs, m_arrLightDirs, m_iMaxLights);
+    bgfx::setUniform(m_oULightColors, m_arrLightColors, m_iMaxLights);
+    bgfx::setUniform(m_oULightSpot, m_arrLightSpot, m_iMaxLights);
+    bgfx::setUniform(m_oULightCount, &m_v4LightCount);
+    bgfx::setUniform(m_oUShadowMtx, m_arrShadowMtx, m_iMaxShadowTiles);
+    bgfx::setUniform(m_oUShadowRect, m_arrShadowRect, m_iMaxShadowTiles);
+    bgfx::setUniform(m_oUSunAreas, &m_v4SunAreas);
+}
+
 void cGltfRenderer::f_DrawSeeThrough(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const glm::mat4& l_mat4Placement) {
     sImpl& l_oR = *m_upImpl;
     if (l_oR.m_oFrame.m_v4SeeThrough.w <= 0.0f) return;
@@ -249,7 +275,6 @@ void cGltfRenderer::f_SubmitPrimitive(sGpuModel& l_oGpu, const gltf::sPrimitive&
     if (l_oMat.m_bGround) l_v4TexSet.y = l_v4TexSet.w = 0.0f;   // (no metal/rough, no occlusion: other grounds)
     const glm::vec4 l_v4TexSet2(l_fnSlot(l_oMat.m_oEmissiveTex, 4, l_oR.m_oSEmissive, l_oR.m_oWhite), l_oMat.m_bUnlit ? 1.0f : 0.0f,
                             l_oP.m_vTangent.empty() ? 0.0f : 1.0f, float(l_oF.m_iDebug));
-    bgfx::setTexture(5, l_oR.m_oSShadow, l_oR.m_iTiles > 0 ? l_oR.m_oAtlas : l_oR.m_oDummyShadow);
     const gltf::sTextureRef& l_oXf = l_oMat.m_oBaseColorTex.f_Valid() ? l_oMat.m_oBaseColorTex : l_oMat.m_oNormalTex;
     // a 2D sprite (m_fFogKind) in gamma space: its atlas is sampled as it is, and this shader works in linear and encodes
     // at the end, so it decodes the atlas first (or its colours come out pale)
@@ -280,19 +305,11 @@ void cGltfRenderer::f_SubmitPrimitive(sGpuModel& l_oGpu, const gltf::sPrimitive&
     bgfx::setTexture(9, l_oR.m_oSEnv, l_oR.m_v4EnvParams.x > 0.5f ? l_oR.m_oEnvTex : l_oR.m_oEnvDummy);
     bgfx::setUniform(l_oR.m_oUEnvParams, &l_oR.m_v4EnvParams);
     bgfx::setUniform(l_oR.m_oUEnvSH, l_oR.m_arrEnvSH, 9);
-    const glm::vec4 l_v4Cam(l_oF.m_v3Eye, l_oF.m_fExposure);
+    l_oR.f_BindLights();
+    l_oR.m_oRich.f_BindLeaves();
     const glm::vec4 l_v4Sky(l_oF.m_v3Sky, l_oR.f_SrgbInShader() ? 1.0f : 0.0f), l_v4Ground(l_oF.m_v3Ground, l_oR.f_ToneMode(l_bBlend));
-    bgfx::setUniform(l_oR.m_oUCamPos, &l_v4Cam);
     bgfx::setUniform(l_oR.m_oUSky, &l_v4Sky);
     bgfx::setUniform(l_oR.m_oUGround, &l_v4Ground);
-    bgfx::setUniform(l_oR.m_oULightPos, l_oR.m_arrLightPos, m_iMaxLights);
-    bgfx::setUniform(l_oR.m_oULightDirs, l_oR.m_arrLightDirs, m_iMaxLights);
-    bgfx::setUniform(l_oR.m_oULightColors, l_oR.m_arrLightColors, m_iMaxLights);
-    bgfx::setUniform(l_oR.m_oULightSpot, l_oR.m_arrLightSpot, m_iMaxLights);
-    bgfx::setUniform(l_oR.m_oULightCount, &l_oR.m_v4LightCount);
-    bgfx::setUniform(l_oR.m_oUShadowMtx, l_oR.m_arrShadowMtx, m_iMaxShadowTiles);
-    bgfx::setUniform(l_oR.m_oUShadowRect, l_oR.m_arrShadowRect, m_iMaxShadowTiles);
-    bgfx::setUniform(l_oR.m_oUSunAreas, &l_oR.m_v4SunAreas);
     l_oR.f_SetHaze(l_oMat.m_bAdditive);   // (added light takes no haze)
     // The fog: off (fade 0) unless the frame has it; the seen map's texels: tile (x, y) at texel (x + 1, y + 1)
     {
@@ -332,6 +349,8 @@ void cGltfRenderer::f_SubmitPrimitive(sGpuModel& l_oGpu, const gltf::sPrimitive&
         const bgfx::ProgramHandle l_oLite = l_oColourProg.idx == l_oR.m_oMesh.idx ? l_oR.m_oMeshLite : l_oR.m_oMeshLiteInst;
         if (bgfx::isValid(l_oLite)) l_oProg = l_oLite;
     }
+    if ((l_oColourProg.idx == l_oR.m_oMesh.idx || l_oColourProg.idx == l_oR.m_oMeshInst.idx) && !l_oR.m_bSeeThroughPass && l_oF.m_iDebug == 0 && l_oR.f_BindSurface(l_oMat))
+        l_oProg = l_oColourProg.idx == l_oR.m_oMesh.idx ? l_oR.m_oMeshRich : l_oR.m_oMeshRichInst;
     if (l_bBlend) {   // the second view sorts these far to near
         const glm::vec3 l_v3Cc = glm::vec3(l_mat4SortBase * glm::vec4((l_oP.m_v3BoundsMin + l_oP.m_v3BoundsMax) * 0.5f, 1.0f));
         // (the see-through pass: nearest of all, so drawn last, over the hero)

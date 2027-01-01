@@ -22,6 +22,7 @@
 // size every frame, and calls bgfx::frame(). This header deliberately does not include bgfx
 // headers, so the core game code that includes it never sees bgfx (or its C++ settings).
 #pragma once
+#include "canvas.h"
 #include "bgfx_renderer/world_groups.h"
 #include "render_iface.h"
 #include <cstdint>
@@ -122,7 +123,7 @@ public:
     size_t   f_LastMeshCount() const { return m_nLastMeshCount; }   // meshes drawn last frame
 
     // Same API the old Vulkan Renderer had, so callers ported 1:1.
-    static inline uint32_t m_uDesignW = 1024, m_uDesignH = 768;
+    static inline uint32_t m_uDesignW = toms::sCanvas{}.m_uW, m_uDesignH = toms::sCanvas{}.m_uH;   // the canvas now (cGameSession::f_FitCanvas)
     static void f_SetDesignSize(uint32_t l_uW, uint32_t l_uH) {
         if (l_uW >= 480 && l_uW <= 2048 && l_uH >= 360 && l_uH <= 1536) { m_uDesignW = l_uW; m_uDesignH = l_uH; }
     }
@@ -234,7 +235,7 @@ private:
     void f_UploadMeshes();
     uint16_t m_u16SpriteTex = m_u16Invalid;
     std::vector<uint16_t> m_vExtraTex;   // loadTexture (freed by releaseTexture or destroy)
-    uint32_t m_uDevW = 1280, m_uDevH = 720;
+    uint32_t m_uDevW = 1280, m_uDevH = 720;   // size-ok (the window, until the first resize)
     uint8_t  m_u8Node = 0, m_u8NodeFilter = 0;
     uint32_t m_uLastDrawCalls = 0;
     size_t   m_nLastQuadCount = 0;

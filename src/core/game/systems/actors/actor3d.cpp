@@ -51,6 +51,8 @@ std::unique_ptr<cActor3D> cActor3D::f_Make(const sActorDef& l_oDef, cActorModels
     l_oB.m_spModel = l_oModels.f_Get(l_oDef.m_strModel);
     if (!l_oB.m_spModel) return nullptr;
     l_oB.m_vClips = f_Bind(l_oModels.f_Get(l_oDef.m_strClips).get(), *l_oB.m_spModel, l_oDef.m_strClips);
+    if (!l_oDef.m_strMoreClips.empty())
+        for (gltf::sAnimation& l_oA : f_Bind(l_oModels.f_Get(l_oDef.m_strMoreClips).get(), *l_oB.m_spModel, l_oDef.m_strMoreClips)) l_oB.m_vClips.push_back(std::move(l_oA));
     l_oB.m_oPose.f_Bind(l_oB.m_spModel.get());
     for (const sActorAttach& l_oT : l_oDef.m_vAttach) {
         sPart l_oP;
@@ -488,6 +490,8 @@ void cActor3D::f_Draw(cIRenderer* l_pRen, const glm::vec4& l_v4Tint, int l_iFogK
         l_oW.m_fRim = m_oDef.m_fRim;
         l_oW.m_fSoft = m_oDef.m_fSoft;
         l_oW.m_fShine = m_oDef.m_fShine;
+        l_oW.m_fSkin = m_oDef.m_fSkin;
+        l_oW.m_fWet = m_oDef.m_fWet;
         l_pRen->f_DrawWorldModel(l_oW);
     };
     l_fnDraw(m_oBody.m_spModel, m_oBody.m_oPose, m_mat4Place, m_oDef.m_iSmooth);

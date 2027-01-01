@@ -5,10 +5,13 @@
 // each in the Continue list, and reading one back to resume a run.
 //
 // Layout:
-//   desktop:  save/slot1.json, save/slot2.json, ...   (relative to the game's CWD)
-//   browser:  /save/slot1.json, ...                   (Emscripten IDBFS, persisted to IndexedDB
+//   desktop:  save/slot1/, save/slot2/, ...   a folder each, a file per category (save_parts.h, save_store.h;
+//                                             docs/gameplay/55), relative to the game's CWD
+//   browser:  /save/slot1/, ...                       (Emscripten IDBFS, persisted to IndexedDB
 //                                                      by flushSaveDir(); see src/game/src/main_sdl.cpp)
 #pragma once
+#include "save_parts.h"
+#include "save_store.h"
 #include "save_system.h"
 #include <string>
 
@@ -24,17 +27,18 @@ bool f_EnsureSaveDir(const std::string& l_strSaveDir);
 // off an async IDBFS sync (see jsSyncfs), so a page reload does not lose the save.
 void f_FlushSaveDir();
 
-// "<saveDir>/slot<N>.json" — also accepts a full path (used by tests).
-std::string f_SlotPath(const std::string& l_strSaveDir, int l_iSlot);
+// "<saveDir>/slot<N>"
+std::string f_SlotFolder(const std::string& l_strSaveDir, int l_iSlot);
 // Local timestamp, "YYYY-MM-DD HH:MM:SS" (used for the Continue row's "saved" column).
 std::string f_NowStamp();
 
 bool f_SlotExists(const std::string& l_strSaveDir, int l_iSlot);
 bool f_DeleteSlot(const std::string& l_strSaveDir, int l_iSlot);
 
-// The slot file's own format version (its header: savedAt, playTimeSec, meta, run). Raised only when that header
-// changes; the meta / run parts carry their own schemaVersion.
-constexpr int g_iSlotSaveVersion = 1;
+// Saves of an older format (the one-file slotN.json, a folder below g_iSlotSaveVersion): not read and not kept until the
+// game's release (docs/gameplay/55 §5). The title tells the player and deletes them on OK.
+bool f_HasOldSaves(const std::string& l_strSaveDir, int l_iSlotCount);
+void f_DeleteOldSaves(const std::string& l_strSaveDir, int l_iSlotCount);
 
 // What the Continue page shows for one slot.
 struct sSlotSummary {
@@ -53,7 +57,8 @@ struct sSlotSummary {
 
 bool f_WriteSlotSave(const std::string& l_strSaveDir, int l_iSlot,
                    const sMetaSaveData& l_oMeta, const sRunSaveData& l_oRun,
-                   int l_iPlayTimeSec, const std::string& l_strSavedAt, const std::string& l_strStageName);
+                   int l_iPlayTimeSec, const std::string& l_strSavedAt, const std::string& l_strStageName,
+                   const sTowerOf& l_oTowerOf = {}, cSaveStore* l_pStore = nullptr);   // l_pStore: one kept between saves reads less
 // How a slot was read (readSlotSave's optional report).
 struct sSlotLoadInfo {
     bool m_bFromBackup = false;   // the slot file was damaged; its backup was loaded

@@ -2,6 +2,7 @@
 #include "game_session.h"
 
 #include "battle_stage.h"
+#include "battle_stage/stage_models.h"
 #include "bgfx_host.h"
 #include "bgfx_renderer.h"
 #include "downloads.h"
@@ -126,6 +127,10 @@ bool cGameSession::f_Start(const sSessionOptions& l_oOpts, std::string& l_strErr
     m_upGame = std::make_unique<cGame>();
     if (l_oOpts.m_fUiScale != 1.0f) m_upGame->f_SetUiScale(l_oOpts.m_fUiScale);
     m_upGame->f_SetPhone(l_oOpts.m_bPhone);
+    const sVideoMemory& l_oCard = m_oVideoMemory.f_Read();
+    toms::gfx::g_bStrongCard = f_StrongCard(l_oCard);
+    std::fprintf(stderr, "[gfx] the card: %llu MB of its own%s: %s\n", (unsigned long long)(l_oCard.m_u64Own >> 20), l_oCard.m_bShared ? ", shares the RAM" : "",
+                 toms::gfx::g_bStrongCard ? "strong, the realistic look by itself" : "the realistic look only by hand");
     if (!m_upGame->f_LoadAssets(m_strAssetDir)) {   // creates the renderer: `new Renderer()` = BgfxRenderer
         l_strError = "Game::loadAssets failed for\n  " + m_strAssetDir + "\nSee the console / log/toms.log for the file that failed.";
         m_pRenderer = dynamic_cast<cBgfxRenderer*>(m_upGame->f_Renderer());
@@ -152,6 +157,9 @@ bool cGameSession::f_Start(const sSessionOptions& l_oOpts, std::string& l_strErr
     m_upGame->f_SetShowVersion(l_oOpts.m_bShowVersion);
     m_upGame->f_SetBattle3DAllowed(l_oOpts.m_bBattle3D);
     m_bBattle3DWait = l_oOpts.m_bBattle3DWait;
+    m_spStageModels = std::make_shared<cStageModels>();
+    m_oMemoryKeeper.f_SetRules(m_upGame->f_MemoryRules());
+    m_iMemoryLimitMb = l_oOpts.m_iVramLimitMb;
     m_upGame->f_SetActors3D(l_oOpts.m_bBattle3D, l_oOpts.m_bBattle3DWait);
     // The 3D scene behind the title: the sea, or a model; without either the title is plain.
     bool l_bOcean = l_oOpts.m_strTitleScene == "ocean";
@@ -270,6 +278,7 @@ void cGameSession::f_Stop() {
     m_upTownStage.reset();
     if (m_upWalkStage) m_upWalkStage->f_Shutdown();
     m_upWalkStage.reset();
+    m_spStageModels.reset();   // (the figures on the card, while bgfx is up)
     if (m_upUi) m_upUi->f_Shutdown();
     if (m_upRml) m_upRml->f_Shutdown();
     m_upUi.reset();

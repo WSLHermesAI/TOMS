@@ -1,0 +1,27 @@
+{
+  "_comment": "A boss's ultimate hidden from behind the rocks, each one breaking (docs/gameplay/57_DODGE_GAMES.md): the Hivebear's; the clicks run him to the middle one, the left one, the right one.",
+  "scene": "battle",
+  "battle3d": true,
+  "actors3d": true,
+  "battle": {
+    "command": "wait",
+    "enemy": "hivebear",
+    "hp": 9999,
+    "moves": [
+      "ult_hivebear"
+    ]
+  },
+  "test": {
+    "frames": 1500,
+    "clicks": "362:426@420,227:426@640,814:426@810"
+  },
+  "expect": {
+    "actors3d": true,
+    "battleEvents": {
+      "dodgeGame": 1,
+      "dodgeWave": 2,
+      "foeIntro": 1,
+      "dodge": 1
+    }
+  }
+}

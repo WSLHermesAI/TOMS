@@ -16,6 +16,7 @@
 #include "play_names.h"
 #include "play_type.h"
 #include "render_iface.h"
+#include "screen_size.h"
 #include "special_moves.h"
 #include "text_keys.h"
 #include "touch_play.h"
@@ -219,7 +220,7 @@ void toms::cTouchPlayUi::f_Recall(const cTouchPlay& l_oP, sPen& l_oPen) const {
 
 // a skill's commands (22 §3): the row on a bar at the top centre, the one due big over the hero
 void toms::cTouchPlayUi::f_Chain(const cTouchPlay& l_oP, sPen& l_oPen) const {
-    const float l_fW = m_pRen ? (float)m_pRen->f_Width() : 1024.0f;
+    const float l_fW = toms::f_ScreenSize(m_pRen).x;
     const int l_iN = l_oP.f_Points(), l_iNow = l_oP.f_Index();
     const float l_fCell = std::min(54.0f, (l_fW - 120.0f) / (float)std::max(1, l_iN)), l_fBarY = 150.0f;   // under the fight's title and the monsters' HP
     const float l_fX0 = l_fW * 0.5f - l_fCell * (float)(l_iN - 1) * 0.5f;

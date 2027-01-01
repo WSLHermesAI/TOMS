@@ -1,5 +1,5 @@
 /* controls.rcss -- Settings > Controls (controls.rml), over the title and the player menu. Design space 1024x768. */
-body { z-index: 55; }
+body { z-index: 65; }   /* over the title (60), which opens it too; under an ending (70) */
 
 #panel { position: absolute; left: 50%; margin-left: -430px; top: 34px; bottom: 34px; width: 860px; word-break: break-word; }
 #title { position: absolute; left: 30px; top: 20px; font-size: 30px; color: #f9e9b1; }

@@ -92,6 +92,7 @@ void toms::cGameUi::f_NewGame(int l_iSlot) {
     } else {
         // Prefer a free slot; when every slot is taken, reuse slot 1 rather than refusing to
         // start (the Continue page still lists all of them, so nothing is silently destroyed).
+        f_WaitSaved();
         int l_iFree = toms::f_FirstEmptySlot(toms::f_DefaultSaveDir(), m_oTitle.f_SlotCount());
         m_oSave.m_iActiveSlot = (l_iFree > 0) ? l_iFree : 1;
     }

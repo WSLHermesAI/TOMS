@@ -137,6 +137,7 @@ void cGame::f_CheckProgress(toms::sScenarioReport& l_oRep) const {
     }
     if (m_oScenario.m_jScenarioExpect.contains(toms::field::g_pszSlots) && m_oScenario.m_jScenarioExpect[toms::field::g_pszSlots].is_object())   // slot -> has a save
         for (const auto& [l_strSlot, l_jHas] : m_oScenario.m_jScenarioExpect[toms::field::g_pszSlots].items()) {
+            m_oUi.f_WaitSaved();
             const bool l_bHas = toms::f_SlotExists(toms::f_DefaultSaveDir(), std::atoi(l_strSlot.c_str()));
             if (l_jHas.is_boolean() && l_bHas != l_jHas.get<bool>())
                 l_oRep.f_Fail("slot " + l_strSlot + (l_bHas ? " has a save" : " has no save") + ", expected the other");

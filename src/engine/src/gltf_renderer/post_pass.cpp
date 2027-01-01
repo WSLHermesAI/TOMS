@@ -29,6 +29,9 @@ void cPostPass::f_Init() {
     m_oUParams = bgfx::createUniform("u_postParams", bgfx::UniformType::Vec4);
     m_oUGrade = bgfx::createUniform("u_postGrade", bgfx::UniformType::Vec4);
     m_oUTint = bgfx::createUniform("u_postTint", bgfx::UniformType::Vec4);
+    m_oSShafts = bgfx::createUniform("s_shafts", bgfx::UniformType::Sampler);
+    m_oULens = bgfx::createUniform("u_postLens", bgfx::UniformType::Vec4);
+    m_oUTexel = bgfx::createUniform("u_postTexel", bgfx::UniformType::Vec4);
     static const uint32_t l_uBlack = 0xff000000u;
     m_oBlack = bgfx::createTexture2D(1, 1, false, 1, bgfx::TextureFormat::RGBA8, BGFX_SAMPLER_UVW_CLAMP, bgfx::copy(&l_uBlack, 4));
     m_oLayout.begin()   // (what vs_sprite reads)
@@ -62,7 +65,7 @@ void cPostPass::f_Shutdown() {
         if (bgfx::isValid(*l_pP)) bgfx::destroy(*l_pP);
         *l_pP = BGFX_INVALID_HANDLE;
     }
-    for (bgfx::UniformHandle* l_pU : {&m_oSTex, &m_oSGlow, &m_oUParams, &m_oUGrade, &m_oUTint, &m_oSShade, &m_oUShadeView, &m_oUShadeMore}) {
+    for (bgfx::UniformHandle* l_pU : {&m_oSTex, &m_oSGlow, &m_oUParams, &m_oUGrade, &m_oUTint, &m_oSShade, &m_oUShadeView, &m_oUShadeMore, &m_oSShafts, &m_oULens, &m_oUTexel}) {
         if (bgfx::isValid(*l_pU)) bgfx::destroy(*l_pU);
         *l_pU = BGFX_INVALID_HANDLE;
     }
@@ -153,7 +156,7 @@ int cPostPass::f_Shade(uint16_t l_u16First, bgfx::TextureHandle l_oScene, uint32
 }
 
 int cPostPass::f_Submit(uint16_t l_u16First, bgfx::TextureHandle l_oScene, uint32_t l_uW, uint32_t l_uH, uint32_t l_uScreenW, uint32_t l_uScreenH,
-                        const cGltfRenderer::sFinish& l_oF, const glm::mat4& l_mat4Proj, bool l_bSrgbOut) {
+                        const cGltfRenderer::sFinish& l_oF, const glm::mat4& l_mat4Proj, bool l_bSrgbOut, bgfx::TextureHandle l_oShafts) {
     int l_iDraws = f_Shade(l_u16First, l_oScene, l_uW, l_uH, l_oF, l_mat4Proj);
     const bool l_bShade = l_iDraws > 0;
     const uint32_t l_uClamp = BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP;
@@ -182,6 +185,12 @@ int cPostPass::f_Submit(uint16_t l_u16First, bgfx::TextureHandle l_oScene, uint3
     bgfx::setUniform(m_oUParams, &l_v4P);
     bgfx::setUniform(m_oUGrade, &l_v4Grade);
     bgfx::setUniform(m_oUTint, &l_v4Tint);
+    const bool l_bShafts = bgfx::isValid(l_oShafts);
+    const glm::vec4 l_v4Lens(l_oF.m_fSharpTo, std::max(l_oF.m_fSoftFrom, l_oF.m_fSharpTo + 0.01f), l_oF.m_fSoft, l_bShafts ? 1.0f : 0.0f);
+    const glm::vec4 l_v4Texel(1.0f / (float)l_uW, 1.0f / (float)l_uH, 2.0f / (float)l_uW, 2.0f / (float)l_uH);
+    bgfx::setUniform(m_oULens, &l_v4Lens);
+    bgfx::setUniform(m_oUTexel, &l_v4Texel);
+    bgfx::setTexture(3, m_oSShafts, l_bShafts ? l_oShafts : m_oBlack, l_uClamp);
     bgfx::setTexture(0, m_oSTex, l_oScene, l_uClamp);
     bgfx::setTexture(1, m_oSGlow, l_bGlow ? m_arrSteps[0].m_oTex : m_oBlack, l_uClamp);
     bgfx::setTexture(2, m_oSShade, l_bShade ? m_arrShade[0].m_oTex : m_oBlack, l_uClamp);

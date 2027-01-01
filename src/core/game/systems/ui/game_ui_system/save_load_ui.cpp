@@ -31,6 +31,7 @@ void toms::cGameUi::f_OpenSaveLoad(int l_iMode) {
     m_oMenuState.m_bSaveLoadConfirm = false;
     m_oMenuState.m_vSaveLoadSlots.clear();
     const std::string l_strDir = toms::f_DefaultSaveDir();
+    f_WaitSaved();
     for (int l_iI = 1; l_iI <= m_oTitle.f_SlotCount(); l_iI++) m_oMenuState.m_vSaveLoadSlots.push_back(toms::f_SummarizeSlot(l_strDir, l_iI));
     m_oMenuState.m_iSaveLoadSel = std::max(0, std::min(m_oSave.m_iActiveSlot - 1, (int)m_oMenuState.m_vSaveLoadSlots.size() - 1));
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
@@ -61,6 +62,7 @@ void toms::cGameUi::f_SaveLoadAnswer(bool l_bYes) {
     if (!l_bYes) { m_oAudio.f_Play(toms::key::g_pszSfxCloseUi); return; }
     const int l_iSlot = m_oMenuState.m_iSaveLoadSel + 1;
     if (m_oMenuState.m_iSaveLoadMode == 2) {   // Debug: the slot's save and its backup deleted (docs/engine/26 §4.5)
+        f_WaitSaved();
         toms::f_DeleteSlot(toms::f_DefaultSaveDir(), l_iSlot);
         m_oMenuState.m_vSaveLoadSlots[m_oMenuState.m_iSaveLoadSel] = toms::f_SummarizeSlot(toms::f_DefaultSaveDir(), l_iSlot);
         f_RefreshSlots();   // the title's Continue list
@@ -73,6 +75,7 @@ void toms::cGameUi::f_SaveLoadAnswer(bool l_bYes) {
         m_oSave.m_iActiveSlot = l_iSlot;
         m_oSave.m_bSlotReadOnly = false;   // the Save tab never offers a newer game's slot (saveLoadAsk)
         f_SaveCurrentRun();
+        f_WaitSaved();   // its card is read again below
         m_oMenuState.m_vSaveLoadSlots[m_oMenuState.m_iSaveLoadSel] = toms::f_SummarizeSlot(toms::f_DefaultSaveDir(), l_iSlot);
         m_oShop.m_strToastMsg = f_TrParam(m_oLocale.f_Tr(toms::SAVELOAD_TEXT::g_pszSaved), toms::field::g_pszSlot, std::to_string(l_iSlot));
         m_oShop.m_iToastTimer = 1600;

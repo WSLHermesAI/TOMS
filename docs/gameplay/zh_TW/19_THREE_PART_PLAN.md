@@ -117,7 +117,7 @@
 **新遊戲教學（2026-11-06 已做，早於 B6）：** 武師的試玩戰鬥現在是對苔蛙（`thicketoad`）的教學，
 設定在 `battle.json` 的 `tutorial`，文字在 `text.json` 的 `tutorial.*`。每一步的文字顯示在上方的框內，等玩家做到才繼續：
 **可選的武器與各自的玩法說明來自 `data/weapon_trial.json`**（擁有者，2026-11-27：「可選的武器清單要來自檔案，不要寫死；每把武器都要有像魔法杖那樣
-教怎麼用的說明」）：試煉提供的武器與順序（弓、劍、法杖、憶刃、長弓），各有選項（`label`）、武師介紹時的一句（`about`，他的節點 `{weapons}`）與玩法
+教怎麼用的說明」）：試煉提供的武器與順序（2027-01-01 起由易到難：魔杖簡單、雙短刀普通、弓難，選項上寫出難度；其他武器 `offered: false`），各有選項（`label`）、武師介紹時的一句（`about`，他的節點 `{weapons}`）與玩法
 （`howTo`）。`weapon_master.json` 中的 `{"weaponTrial": true}` 會變成檔案中每把武器一個「試試…」選項。第一步寫「攻擊苔蛙！{play}」：`{play}` 是武器的
 `howTo`，否則是 `tutorial.play_<操作>`（text.json），否則是戰鬥中的簡短提示。在檔案加一行就能把武器加進試煉，不用改程式。測試：
 `scenario.tutorial_staff`、`scenario.tutorial_long_bow`（預期 `tutorialHowTo`）、`unit.weapon_play_test`（每把列出的武器都存在，且有中英文字）。

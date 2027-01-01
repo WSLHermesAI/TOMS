@@ -114,7 +114,10 @@ int main() {
         const sWeaponPlayTable l_oWp = f_LoadWeaponPlay("data/weapon_play.json");
         const nlohmann::json l_jList = l_jT.is_object() ? l_jT.value("weapons", nlohmann::json::array()) : nlohmann::json::array();
         int l_iOffered = 0;
-        for (const auto& l_jW : l_jList) l_iOffered += l_jW.value("offered", true) ? 1 : 0;
+        std::string l_strOrder;
+        for (const auto& l_jW : l_jList) if (l_jW.value("offered", true)) { l_iOffered++; l_strOrder += l_jW.value("id", std::string()) + " "; }
+        CHECK(l_strOrder == "wand twin_daggers bow ", "from easy to hard (the owner, 2027-01-01)");
+        CHECK(std::fabs(l_oWp.f_Get("wand").m_fAtkScale - 0.7f) < 1e-4f && std::fabs(l_oWp.f_Get("twin_daggers").m_fAtkScale - 0.8f) < 1e-4f && l_oWp.f_Get("bow").m_fAtkScale == 1.0f, "the easy weapons hit less hard: atkScale");
         CHECK(l_iOffered >= 3, "the trial offers the bow, the wand and the twin daggers");
         std::ifstream l_oS("data/store.json");   // the owner, 2026-12-19: a weapon the store builds from a material is not a start weapon
         const nlohmann::json l_jStore = nlohmann::json::parse(l_oS, nullptr, false);

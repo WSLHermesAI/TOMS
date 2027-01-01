@@ -12,7 +12,7 @@ namespace toms::next {
 class cPostPass {
 public:
     static constexpr int m_iMaxSteps = cGltfRenderer::m_iGlowSteps;                 // the glow's pictures
-    static constexpr uint16_t m_u16Views = uint16_t(3 + 2 * m_iMaxSteps);           // the contact shading and its two blurs, down, up, the finish
+    static constexpr uint16_t m_u16Views = uint16_t(4 + 2 * m_iMaxSteps);           // the contact shading and its two blurs, down, up, the light in the air (rich_pass.h), the finish
     static_assert(m_u16Views == cGltfRenderer::m_u16FinishViews);
 
     void f_Init();
@@ -20,9 +20,10 @@ public:
     bool f_Supported() const { return m_bSupported; }   // an RGBA16F picture can be drawn into, blended and read here
     int f_Samples(int l_iWanted) const { return m_bSamples ? l_iWanted : 0; }   // smooth edges in such a picture
 
-    // l_oScene: the scene's picture (w x h, packHdr's light, farIn's distances); l_mat4Proj: its camera's; the screen: l_uScreenW x l_uScreenH. Returns the draws made.
+    // l_oScene: the scene's picture (w x h, packHdr's light, farIn's distances); l_mat4Proj: its camera's; the screen: l_uScreenW x l_uScreenH;
+    // l_oShafts: the light in the air (half its size), or invalid. Returns the draws made.
     int f_Submit(uint16_t l_u16First, bgfx::TextureHandle l_oScene, uint32_t l_uW, uint32_t l_uH, uint32_t l_uScreenW, uint32_t l_uScreenH,
-                 const cGltfRenderer::sFinish& l_oF, const glm::mat4& l_mat4Proj, bool l_bSrgbOut);
+                 const cGltfRenderer::sFinish& l_oF, const glm::mat4& l_mat4Proj, bool l_bSrgbOut, bgfx::TextureHandle l_oShafts);
     void f_ReleaseGlow();
     void f_ReleaseShade();
 
@@ -43,7 +44,7 @@ private:
     bgfx::ProgramHandle m_oShade = BGFX_INVALID_HANDLE, m_oShadeBlur = BGFX_INVALID_HANDLE;
     bgfx::UniformHandle m_oSShade = BGFX_INVALID_HANDLE, m_oUShadeView = BGFX_INVALID_HANDLE, m_oUShadeMore = BGFX_INVALID_HANDLE;
     bgfx::UniformHandle m_oSTex = BGFX_INVALID_HANDLE, m_oSGlow = BGFX_INVALID_HANDLE, m_oUParams = BGFX_INVALID_HANDLE, m_oUGrade = BGFX_INVALID_HANDLE,
-                        m_oUTint = BGFX_INVALID_HANDLE;
+                        m_oUTint = BGFX_INVALID_HANDLE, m_oSShafts = BGFX_INVALID_HANDLE, m_oULens = BGFX_INVALID_HANDLE, m_oUTexel = BGFX_INVALID_HANDLE;
     bgfx::TextureHandle m_oBlack = BGFX_INVALID_HANDLE;   // the glow when there is none
     bgfx::VertexLayout m_oLayout;
 };

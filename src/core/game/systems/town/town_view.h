@@ -77,6 +77,8 @@ public:
 
     const glm::vec2& f_HeroAt() const { return m_v2Hero; }
     void f_LookAgain() { if (m_bOpen) f_Grow(false); }   // a house finished just now stands at once
+    // the plot of this door while its house is a ruin (docs/gameplay/53 §1): nothing of it opens, wherever it is asked for. Null: open
+    const nlohmann::json* f_RuinOf(const std::string& l_strAct) const;
     const cTownPlan& f_Plan() const { return m_oPlan; }
     const cTownCrowd& f_Crowd() const { return m_oCrowd; }
     int f_GrownAt() const { return m_iGrownAt; }   // the number of rescued people it last grew at

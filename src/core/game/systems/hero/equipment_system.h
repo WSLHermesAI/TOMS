@@ -31,6 +31,7 @@ struct sEquipmentDefinition {
     // ("str", "dex", ...). Read for the player menu's Status tab; no battle rule uses them yet.
     std::map<std::string, int> m_mapStats;
     sPowerBarParams m_oBar;              // baseline geometry by default (PowerBarParams{})
+    int m_iDefendSeconds = 0;           // the Defend command's guard lasts this much longer (defend_stance.h)
     float m_fMaxMult = 2.0f;            // attack power ceiling -- meaningful for weapons only
     // Talent id (talent slot only) -- a small string switched on by the talent*() functions
     // below, not a scripting hook, matching this project's `action`/`kind` enum convention.
@@ -69,6 +70,9 @@ sPowerBarParams f_EffectiveDefenseBar(const sEquippedSet& l_oEq, const std::map<
 // The equipped weapon's maxMult (attack power ceiling), or 2.0 (baseline) if none equipped,
 // with the equipped talent's ceiling bonus applied if it has one (e.g. Berserker +15%).
 float f_EffectiveMaxMult(const sEquippedSet& l_oEq, const std::map<std::string, sEquipmentDefinition>& l_mapDefs);
+
+// The seconds what he wears adds to the Defend command's guard, all three slots together
+int f_EquippedDefendSeconds(const sEquippedSet& l_oEq, const std::map<std::string, sEquipmentDefinition>& l_mapDefs);
 
 // Talent effects (docs/design/MAIN_BATTLE_SCENE_DESIGN.md §4.2/§4.3) -- small, explicit functions rather
 // than a scripting hook. Each returns a neutral/no-op value for any talentId it doesn't

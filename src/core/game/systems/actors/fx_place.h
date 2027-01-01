@@ -14,10 +14,14 @@ struct sFxPlace {
     glm::vec3 m_v3Offset{0.0f};
     float m_fScale = 1.0f, m_fTurn = 0.0f;   // degrees, on the screen
     float m_fMetresPerPx = 0.01f;      // the effect's pixels
+    bool m_bKeepSize = false;          // 100 px are a metre whatever the camera does (else: as big on the screen as it was made)
+    bool m_bUltimate = false;          // an effect of ultimates.particle, not of battle.particle
+    bool m_bFlat = false;              // it lies on the ground: its x is the world's, its y toward +Z
 };
 
 // The effect's pixels in the world: an upright plane facing the camera of this view-projection, at the place. It stands nearer the
-// camera and as much smaller: it looks the same, and neither the body it is on nor the ground under it cuts it.
+// camera and as much smaller: it looks the same, and neither the body it is on nor the ground under it cuts it. A flat one lies there,
+// a little nearer too, under the feet.
 glm::mat4 f_FxPlaceMatrix(const glm::mat4& l_mat4ViewProj, const sFxPlace& l_oP);
 
 }  // namespace toms

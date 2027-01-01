@@ -62,7 +62,7 @@ void f_TestFiles(const cActorBook& l_oBook, toms::cActorModels& l_oModels) {
     for (const std::string& l_strName : l_oBook.f_Names()) {
         const sActorDef& l_oD = *l_oBook.f_Find(l_strName);
         l_setModels.insert({l_oD.m_strModel, l_oD.m_oShot.m_strModel});
-        l_setClips.insert(l_oD.m_strClips);
+        l_setClips.insert({l_oD.m_strClips, l_oD.m_strMoreClips});
         for (const toms::sActorAttach& l_oT : l_oD.m_vAttach) { l_setModels.insert(l_oT.m_strModel); l_setClips.insert(l_oT.m_strClips); }
     }
     for (const std::string& l_strF : l_setModels) {
@@ -76,7 +76,7 @@ void f_TestFiles(const cActorBook& l_oBook, toms::cActorModels& l_oModels) {
         CHECK(l_spM && l_spM->f_VertexCount() == 0 && !l_spM->m_vAnimations.empty(), l_strF + ": animations, with no model in them");
         for (const std::string& l_strName : l_oBook.f_Names()) {
             const sActorDef& l_oD = *l_oBook.f_Find(l_strName);
-            if (l_oD.m_strClips != l_strF || !l_spM || !l_oModels.f_Get(l_oD.m_strModel)) continue;
+            if ((l_oD.m_strClips != l_strF && l_oD.m_strMoreClips != l_strF) || !l_spM || !l_oModels.f_Get(l_oD.m_strModel)) continue;
             std::vector<std::string> l_vMissing;
             CHECK(!toms::gltf::f_ClipsFor(*l_spM, *l_oModels.f_Get(l_oD.m_strModel), &l_vMissing).empty() && l_vMissing.empty(), l_strName + ": its model has every bone its clips move");
         }

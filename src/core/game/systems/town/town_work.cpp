@@ -149,6 +149,7 @@ void cTownWork::f_Claim(const sTownQuest& l_oQ) {
     m_oBus.f_Publish(sAnnounce{m_oLocale.f_Tr(WORK_TEXT::g_pszDoneTitle), l_strLine});
     if (!l_oQ.m_strWeapon.empty()) m_oBus.f_Publish(sWeaponBuildAsked{l_oQ.m_strWeapon});   // its material into the bag, with its own dialog
     m_oBus.f_Publish(sProgressChanged{});
+    m_oBus.f_Publish(sSaveAsked{});   // a reward is kept at once
     f_MakeRows();
 }
 
@@ -547,6 +548,15 @@ void cTownWork::f_FillQuest(const sTownQuest& l_oQ, sUiWorkRow& l_oOut) const {
             break;
         }
     }
+}
+
+std::string cTownWork::f_RuinText(const std::string& l_strPlace, const std::string& l_strQuest) const {
+    const auto l_itQ = std::find_if(m_oBook.f_Quests().begin(), m_oBook.f_Quests().end(), [&](const sTownQuest& l_oQ) { return l_oQ.m_strId == l_strQuest; });
+    if (l_itQ == m_oBook.f_Quests().end()) return l_strPlace;
+    std::string l_strOut = f_TrParam(f_TrParam(m_oLocale.f_Tr(WORK_TEXT::g_pszRuinBody), field::g_pszName, l_strPlace), field::g_pszQuest, m_oLocale.f_Field(l_itQ->m_jTitle));
+    const sTownBond* l_pWho = m_oBonds.f_Of(l_itQ->m_strRescued);
+    if (l_pWho && !m_oBonds.f_Home(*l_pWho)) l_strOut += "\n" + f_TrParam(m_oLocale.f_Tr(WORK_TEXT::g_pszNeedRescued), field::g_pszName, m_oLocale.f_Tr(l_pWho->m_strNameKey.c_str()));
+    return l_strOut;
 }
 
 void cTownWork::f_Build(sUiWork& l_oOut) const {

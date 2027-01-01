@@ -275,6 +275,30 @@ size_t cResourceManager::f_ReleaseUnused() {
     return l_nFreed;
 }
 
+size_t cResourceManager::f_ReleaseIdle(double l_dNowS, double l_dIdleS) {
+    for (auto& [l_strK, l_oE] : m_mapCache) {
+        l_oE.m_bHeld = l_oE.m_spRes.use_count() > 1;
+        if (l_oE.m_bHeld || l_oE.m_u64SeenUse != l_oE.m_u64LastUse) l_oE.m_dUsedS = l_dNowS;
+        l_oE.m_u64SeenUse = l_oE.m_u64LastUse;
+    }
+    size_t l_nFreed = 0;
+    for (bool l_bAgain = true; l_bAgain;) {
+        l_bAgain = false;
+        for (auto l_itIt = m_mapCache.begin(); l_itIt != m_mapCache.end();) {
+            const sEntry& l_oE = l_itIt->second;
+            // (held when it began, free now: one of those just freed held it, an atlas its textures)
+            if (!l_oE.m_bProvided && l_oE.m_spRes->f_Ok() && l_oE.m_spRes.use_count() == 1 && (l_oE.m_bHeld || l_dNowS - l_oE.m_dUsedS >= l_dIdleS)) {
+                l_nFreed += l_oE.m_spRes->f_Bytes();
+                l_itIt = m_mapCache.erase(l_itIt);
+                l_bAgain = true;
+            } else {
+                ++l_itIt;
+            }
+        }
+    }
+    return l_nFreed;
+}
+
 void cResourceManager::f_Trim() {
     while (f_UnusedBytes() > m_nBudget) {
         auto l_itOldest = m_mapCache.end();

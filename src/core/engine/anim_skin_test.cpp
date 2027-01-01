@@ -2,6 +2,7 @@
 // docs/engine/16_MESH_ANIMATION.md): the skin in the .anim file (version 3 only when used), a mesh at rest lying exactly where
 // the sprite's quad does, a turning bone moving the vertices near it and not the far ones, the automatic weights, and
 // the fallbacks (no mesh, a rotated region: the quad). No GPU: a renderer that records quads and meshes.
+#include "canvas.h"
 #include "anim_player.h"
 
 #include <cmath>
@@ -24,8 +25,8 @@ struct sRecorder : cIRenderer {
     void f_DrawSprite(const sQuad&) override { m_vOrder.push_back('q'); }
     void f_DrawMesh(const sMesh& l_oM) override { m_vOrder.push_back('m'); m_vLastMesh.assign(l_oM.m_pVertices, l_oM.m_pVertices + l_oM.m_uVertexCount); }
     void end() override {}
-    uint32_t f_Width() const override { return 1024; }
-    uint32_t f_Height() const override { return 768; }
+    uint32_t f_Width() const override { return toms::sCanvas{}.m_uW; }
+    uint32_t f_Height() const override { return toms::sCanvas{}.m_uH; }
 };
 
 // A 100 x 100 page; "bar" is 8 x 32 at (10, 10), pivot at the bottom centre. Its mesh: a column of 4 cells, 8 px each.

@@ -1,0 +1,8 @@
+{
+  "_comment": "A monster that regenerates (docs/gameplay/34 §2.5): hurt by the bow, it heals as its turn ends, once a turn.",
+  "scene": "battle",
+  "player": { "hp": 9999, "lv": 40, "equip": ["bow"] },
+  "battle": { "command": "attack", "enemy": "slime", "hp": 9999, "atk": 130, "atk_interval_ms": 1500, "traits": ["regen"] },
+  "test": { "frames": 420, "keys": "enter@40,enter@61,enter@81,enter@102" },
+  "expect": { "battleEvents": { "trait": 1 } }
+}

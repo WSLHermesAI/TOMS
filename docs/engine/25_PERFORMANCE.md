@@ -10,7 +10,7 @@ and triangles, live on screen; and when it runs slower than 30 fps for a whole s
 
 | | |
 |---|---|
-| **F4** | on every screen, the title too: the **Performance** window (ImGui): fps and frame time over the last second (red under 30 fps), the GPU's time, draw calls, triangles, compute calls, the last 300 frames as a graph, each section's average and worst (Update, Render, Frame), the counters, the GPU's time per view, **Dump now**, and the switch for the automatic dump |
+| **F4** | on every screen, the title too: the **Performance** window (ImGui): fps and frame time over the last second (red under 30 fps), the GPU's time, draw calls, triangles, compute calls, the **VRAM used / total** (§2), the **RAM** the same way ([33](33_MEMORY.md)), the last 300 frames as a graph, each section's average and worst (Update, Render, Frame), the counters, the GPU's time per view, **Dump now**, and the switch for the automatic dump |
 | **The automatic dump** | when fewer than 30 frames ended in a whole second (or one frame took more than a second), after the first 3 s: `log/perf_dumps/perf_<date>_<time>_<n>.txt` beside `log/toms.log` (in `log/`, which git ignores), and a line on the console naming the cause (the two costliest sections, `frame.present` left out: "render.game + render.walk3d"). Then none for 30 s, and none until the game runs at speed again; a slowdown with a cause already dumped this run is not dumped again (the console says so) |
 | **Settings > Performance checker: on / off** | the same window without a keyboard (a phone, the web on a phone): the in-game menu, System, Settings, its last row; the window's ✕ closes it too |
 | **Ctrl +** / **Ctrl −** | the F4 window's text a step (10%) larger / smaller, 50% to 300% (the `=`/`+` and `-` keys, or the keypad's); the window grows with it; also its **A−** / **A+** buttons |
@@ -48,6 +48,12 @@ the frame's GPU time, and each view's GPU and CPU time (bgfx's profiler, on whil
 dump is armed). The views are named: `clear`, `game`, `ui`, `top`, `imgui`, `3d shadow` / `3d opaque` / `3d blended`
 (the title's, the battle's or the floor's 3D scene), `capture`, `layer`. The frame's GPU time includes the wait for
 vsync; the views' times are the work itself.
+
+**The graphics card's memory** (2027-01-01; `cVideoMemory`, `src/engine/src/video_memory.h`, read twice a second): what this
+game uses of it, the card's total, and bgfx's own count of its textures and the pictures it draws into. The line is red
+above 85% of what Windows lets the game use at that moment (other programs make that smaller than the total). On Windows
+the numbers are the system's (DXGI), for every maker's card; a card built into the processor shows the RAM it may share
+as its total. Elsewhere bgfx gives them with Vulkan only; the web says "not known here" and shows the textures. Also in a dump.
 
 ## 3. Adding a measurement
 

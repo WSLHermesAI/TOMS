@@ -266,6 +266,11 @@ int main() {   // (run in assets/)
     };
     CHECK(l_fnClinic("none")["model"] == "ruin_low" && l_fnClinic(key_prefix::g_pszQuestOn)["model"] == "site" && l_fnClinic(key_prefix::g_pszQuestDone)["model"] == "clinic", "a ruin, a building site, the house");
 
+    const auto l_fnRuin = [&](const char* l_pszAct, const std::string& l_strDone) { return cTownWorkBook::f_RuinOf(l_jTown, l_pszAct, [&](const std::string& l_s) { return l_s == key_prefix::g_pszQuestDone + l_strDone; }); };
+    CHECK(l_fnRuin("main_shop", "") && (*l_fnRuin("main_shop", ""))["build"] == "rebuild_shop" && l_fnRuin("main_smith", "") && l_fnRuin("main_village", ""), "at the start the shop, the smithy and the village house are ruins: closed");
+    CHECK(!l_fnRuin("main_shop", "rebuild_shop") && l_fnRuin("main_smith", "rebuild_shop"), "the shop built: it opens, the smithy does not");
+    CHECK(!l_fnRuin("main_quests", "") && !l_fnRuin("main_climb", "") && !l_fnRuin("work_job_chop", ""), "the board, the tower and the jobs are never closed: they build the rest");
+
     // ---- a developer's button: all open and paid, nothing written down as reached
     const auto l_fnLocked = [&] { return std::count_if(l_oB.f_Quests().begin(), l_oB.f_Quests().end(), [&](const sTownQuest& l_oQ) { return l_oB.f_State(l_oQ) == eQuestState::Locked; }); };
     const int l_iWasOpen = l_oB.f_LevelsOpen(l_oFruit), l_iWasPaid = l_oB.f_PaidLeft(), l_iWasLocked = (int)l_fnLocked();

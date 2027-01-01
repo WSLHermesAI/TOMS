@@ -78,6 +78,8 @@ enum class eTitleAction {
     // "Download the song?" answered Yes: the caller downloads and plays it. No (or Esc): nothing.
     DownloadSong,
     DismissSong,
+    // The saves are of an older format and lost (docs/gameplay/55 §5), OK pressed: the caller deletes them.
+    ClearOldSaves,
 };
 
 class cTitleScreen {
@@ -179,7 +181,10 @@ public:
     void f_AskSong() { m_bConfirmSong = m_bConfirmSongYes = true; }
     bool f_SongConfirmOpen() const { return m_bConfirmSong; }
     bool f_SongConfirmYesSelected() const { return m_bConfirmSongYes; }
-    bool f_AnyConfirmOpen() const { return m_bConfirmSong || m_bConfirmNewGame || m_bConfirmLanguage || m_bConfirmQuality || m_bAskFirst; }
+    // ---- "The save format changed: all saves are lost" (docs/gameplay/55 §5): one button, nothing else until it is pressed ----
+    void f_TellOldSaves() { m_bOldSaves = true; }
+    bool f_OldSavesOpen() const { return m_bOldSaves; }
+    bool f_AnyConfirmOpen() const { return m_bOldSaves || m_bConfirmSong || m_bConfirmNewGame || m_bConfirmLanguage || m_bConfirmQuality || m_bAskFirst; }
 
 private:
     bool m_bOpen = false;
@@ -217,6 +222,7 @@ private:
     bool m_bConfirmQualityYes = true;
     void f_CloseQualityConfirm() { m_bConfirmQuality = false; m_iConfirmQualityRow = 0; m_bConfirmQualityYes = true; }
 
+    bool m_bOldSaves = false;
     bool m_bSongRow = false, m_bConfirmSong = false, m_bConfirmSongYes = true;
 
     int m_iGfxCount = 0;

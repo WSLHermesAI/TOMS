@@ -2,6 +2,7 @@
 // one object per file, shared dependencies, failures cached once, the memory budget, stamps, reloading in place,
 // textures freed with their last holder and never through a renderer that is gone. Runs in assets/ (tests/CMakeLists.txt),
 // on the shipped atlases and clips plus copies in a temp folder (for the reload checks). No GPU: a counting renderer.
+#include "canvas.h"
 #include "resource.h"
 #include "resource_types.h"
 #include "vfs.h"
@@ -28,8 +29,8 @@ public:
     void begin() override {}
     void f_DrawSprite(const sQuad&) override {}
     void end() override {}
-    uint32_t f_Width() const override { return 1024; }
-    uint32_t f_Height() const override { return 768; }
+    uint32_t f_Width() const override { return toms::sCanvas{}.m_uW; }
+    uint32_t f_Height() const override { return toms::sCanvas{}.m_uH; }
 };
 
 namespace fs = std::filesystem;

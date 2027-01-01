@@ -1,0 +1,14 @@
+{
+  "_comment": "A monster with thorns (docs/gameplay/34 §2.5): the sword's whole attack (its cuts and its last blow) hurts the hero once, though the monster never strikes.",
+  "scene": "battle",
+  "player": { "attrs": { "dex": 10 }, "equip": ["sword"] },
+  "battle": {
+    "command": "attack", "enemy": "slime", "hp": 9999, "atk": 200, "atk_interval_ms": 60000, "play": "weapon", "traits": ["thorns"],
+    "rules": { "plays": { "dexWayDeg": 100, "dexWayMaxDeg": 180 } }
+  },
+  "test": {
+    "frames": 330,
+    "drags": "300:500:380:420:4@40,300:500:380:420:4@76,300:500:380:420:4@112,300:500:380:420:4@148,300:500:380:420:4@184,300:500:380:420:4@220,300:500:380:420:4@256"
+  },
+  "expect": { "battleEvents": { "combo": 1, "trait": 1 } }
+}

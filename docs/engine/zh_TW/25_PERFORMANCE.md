@@ -9,7 +9,7 @@
 
 | | |
 |---|---|
-| **F4** | 任何畫面皆可，包括標題：**Performance** 視窗（ImGui）：最近一秒的 fps 與每格時間（低於 30 fps 顯示紅色）、GPU 時間、draw call、三角形、compute 呼叫、最近 300 格的時間圖、每個區段的平均與最大值（Update、Render、Frame）、計數器、各 view 的 GPU 時間、**Dump now** 按鈕，以及自動紀錄的開關 |
+| **F4** | 任何畫面皆可，包括標題：**Performance** 視窗（ImGui）：最近一秒的 fps 與每格時間（低於 30 fps 顯示紅色）、GPU 時間、draw call、三角形、compute 呼叫、**VRAM 已用 / 總量**（§2）、**RAM** 同樣顯示（[33](33_MEMORY.md)）、最近 300 格的時間圖、每個區段的平均與最大值（Update、Render、Frame）、計數器、各 view 的 GPU 時間、**Dump now** 按鈕，以及自動紀錄的開關 |
 | **自動紀錄** | 一整秒內結束的畫面少於 30 格（或單一格超過一秒）時，在開始 3 秒後：寫出 `log/perf_dumps/perf_<日期>_<時間>_<n>.txt`（與 `log/toms.log` 同在 git 忽略的 `log/` 資料夾），並在主控台印一行說明原因（最花時間的兩個區段，不算 `frame.present`：「render.game + render.walk3d」）。之後 30 秒內不再寫，且要等遊戲恢復速度；本次執行已寫過同一原因的變慢不再寫（主控台會說明） |
 | **設定 > 效能檢查：開 / 關** | 沒有鍵盤時開同一個視窗（手機、手機上的網頁）：遊戲選單、系統、設定的最後一行；視窗的 ✕ 也能關閉 |
 | **Ctrl +** / **Ctrl −** | F4 視窗的文字放大 / 縮小一級（10%），50% 到 300%（`=`/`+` 與 `-` 鍵，或數字鍵盤的）；視窗隨之變大；也可按視窗裡的 **A−** / **A+** |
@@ -44,6 +44,10 @@
 GPU 與 CPU 時間（bgfx profiler，在 F4 視窗開啟或自動紀錄啟用時開啟）。view 有名稱：`clear`、`game`、`ui`、`top`、`imgui`、
 `3d shadow` / `3d opaque` / `3d blended`（標題、戰鬥或樓層的 3D 場景）、`capture`、`layer`。整格的 GPU 時間包含等待 vsync；
 各 view 的時間才是實際工作。
+
+**顯示卡記憶體**（2027-01-01；`cVideoMemory`，`src/engine/src/video_memory.h`，每秒讀兩次）：本遊戲用了多少、顯示卡的總量，以及 bgfx 自己統計的貼圖與繪製目標大小。
+超過 Windows 當下允許遊戲使用量的 85% 時，這一行變紅（其他程式也在用時，可用量會小於總量）。在 Windows 上，數字來自系統（DXGI），各廠牌都適用；
+內建於處理器的顯示晶片，總量是它可共用的 RAM。其他平台只有 Vulkan 有這些數字；網頁版顯示 "not known here" 與貼圖大小。自動紀錄檔裡也有這一行。
 
 ## 3. 加入量測
 

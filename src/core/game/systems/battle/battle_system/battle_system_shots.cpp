@@ -2,6 +2,7 @@
 // which commands are a shot and at whom, when it is over, and the shot laid over the stage's own view.
 #include "battle_system.h"
 
+#include "dodge_game.h"
 #include "attack_moment.h"
 #include "battle_state.h"
 #include "battle_tuning.h"
@@ -41,6 +42,7 @@ void toms::cBattleSystem::f_StepCloseup(int l_iDtMs) {
     if (m_oBView.m_bBattle3DOn && m_oCs.m_bActive && !m_oCs.m_bWinPending) {
         const toms::eCommandPage l_eP = m_oCommands.f_Page();
         if (f_MomentOn()) { if (m_oAttackMoment.f_State().m_iPhase < 2) l_iFoe = m_oAttackMoment.f_State().m_iFoe; }
+        else if (f_DodgeOn()) { if (!m_upDodge->f_Hiding()) l_iFoe = m_upDodge->f_Foe(); }
         else if (m_oCommands.f_Choosing() && (l_eP == toms::eCommandPage::Target || l_eP == toms::eCommandPage::Attack)) {
             l_iFoe = l_eP == toms::eCommandPage::Target ? m_oCommands.f_Foe() : m_oCs.m_iTarget;
             l_v2At = m_oCloseup.f_BesideMenu(m_pRen && m_pRen->f_Height() > m_pRen->f_Width());
@@ -68,7 +70,7 @@ void toms::cBattleSystem::f_StepShots(int l_iDtMs) {
     } else if (m_oShots.f_On()) {
         const bool l_bActing = m_oCs.m_bActive && !m_oCs.m_bWinPending && m_oCommands.f_Turn() == toms::eHeroTurn::Act;
         const bool l_bLanding = m_oCs.m_iAttackPauseMs > 0 || m_oCs.m_iHitStopMs > 0 || m_oCs.m_iSlowMs > 0 || m_oBView.m_iBlowInMs > 0;
-        if (f_MomentOn() || m_oCs.m_iIntroFoeFire >= 0 || m_oCs.m_iTravelMs > 0) m_oShots.f_Release(true);   // a monster attacks: the camera is its
+        if (f_MomentOn() || f_DodgeOn() || m_oCs.m_iIntroFoeFire >= 0 || m_oCs.m_iTravelMs > 0) m_oShots.f_Release(true);   // a monster attacks: the camera is its
         else if (!l_bActing && !l_bLanding) m_oShots.f_Release();
         // his move goes on at another monster (the first one fell)
         else if (l_bActing && m_oCs.m_oSkill.m_bOn && m_oShots.f_Targets().size() == 1 && m_oCs.m_iTarget != m_oShots.f_Targets()[0]) m_oShots.f_Turn({m_oCs.m_iTarget});

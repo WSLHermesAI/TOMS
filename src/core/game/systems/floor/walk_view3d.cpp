@@ -19,8 +19,10 @@
 #include "hero_mover.h"
 #include "localization.h"
 #include "mini_map.h"
+#include "names/real_names.h"
 #include "overlays.h"
 #include "player.h"
+#include "real_look.h"
 #include "render_iface.h"
 #include "res_keys.h"
 #include "run_away.h"
@@ -154,11 +156,12 @@ const nlohmann::json& toms::cWalkView3D::f_Walk3DStage() const {
             const char l_cC = m_oSt.f_At(l_iX, l_iY);
             l_strWalls += l_cC == '#' || l_cC == 'U' || l_cC == 'D' ? l_cC : '.';   // walls, and the stairs' steps
         }
+    const bool l_bReal = toms::gfx::f_Resolve(m_oSettings.m_arrGfx.data(), m_bPhone).m_bRealArt;   // (docs/engine/34)
     // what the row is made of: the same as the last frame's, the same row (no json made, no text)
-    const std::string l_strFor = m_oSt.m_strId + '|' + std::to_string(m_oSt.m_iWidth) + '|' + l_strLook + '|' + (m_oWalk.m_bFirstPerson ? '1' : '0') + (m_oSt.m_bSmoothWalls ? 's' : m_oS3.m_bInstancedWalls ? 'i' : 'm') + '|' + l_strWalls;
+    const std::string l_strFor = m_oSt.m_strId + '|' + std::to_string(m_oSt.m_iWidth) + '|' + l_strLook + '|' + (m_oWalk.m_bFirstPerson ? '1' : '0') + (l_bReal ? 'R' : 'P') + (m_oSt.m_bSmoothWalls ? 's' : m_oS3.m_bInstancedWalls ? 'i' : 'm') + '|' + l_strWalls;
     if (l_strFor == m_oWalk.m_strWalk3DStageFor) return m_oWalk.m_jWalk3DStage;
     const auto l_itLook = m_oS3.m_mapLooks.find(l_strLook);
-    nlohmann::json l_jRow = l_itLook != m_oS3.m_mapLooks.end() ? l_itLook->second : nlohmann::json::object();
+    nlohmann::json l_jRow = toms::f_RealRow(l_itLook != m_oS3.m_mapLooks.end() ? l_itLook->second : nlohmann::json::object(), l_bReal);
     std::vector<std::string> l_vWalls;
     for (int l_iY = 0; l_iY < m_oSt.m_iHeight; l_iY++) l_vWalls.push_back(l_strWalls.substr((size_t)(l_iY * m_oSt.m_iWidth), (size_t)m_oSt.m_iWidth));
     // the floor as a prop: its walls cast the sun's shadows (a "ground" casts none)
@@ -170,6 +173,8 @@ const nlohmann::json& toms::cWalkView3D::f_Walk3DStage() const {
     nlohmann::json l_jScenery = nlohmann::json::array();   // its pools and steps go into the floor, its small things and the sea beside it
     f_BuildScenery(l_vWalls, l_strLook);
     m_upScenery->f_AddToRow(l_jFloor, l_jScenery);
+    m_oWalk.m_strThingsKit = l_jRow.value(toms::field::g_pszKit, m_upScenery->f_Model());   // the item boxes and the nooks' figures too
+    toms::f_RealScenery(l_jRow, l_jFloor, l_jScenery, m_upScenery->f_Flat());
     l_jRow[toms::field::g_pszProps] = nlohmann::json::array({{{toms::field::g_pszFloor, l_jFloor}, {toms::field::g_pszAt, {0, 0, 0}}}});
     for (nlohmann::json& l_jP : l_jScenery) l_jRow[toms::field::g_pszProps].push_back(std::move(l_jP));
     if (!m_oS3.m_strShadow.empty() && m_oS3.m_fSpriteShadow > 0.0f) l_jRow[toms::field::g_pszShadow] = m_oS3.m_strShadow;
@@ -217,7 +222,8 @@ std::string toms::cWalkView3D::f_GfxRowText(int l_iOption) const {
             case g_iStairLights: return g_arrStairLights[l_iC] == 0 ? l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszGfxNone) : std::to_string(g_arrStairLights[l_iC]);
             case g_iFrameRate: return l_iC == 0 ? l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszGfxScreen) : std::to_string(g_arrFrameRate[l_iC]);
             case g_iFog: return l_oL.f_Tr(l_iC == 0 ? toms::SETTINGS_TEXT::g_pszGfxSmooth : toms::SETTINGS_TEXT::g_pszGfxSimple);
-            case g_iShadows: case g_iHdr: case g_iHaze: case g_iShade: return l_oL.f_Tr(l_iC == 0 ? toms::SYSTEM_TEXT::g_pszOn : toms::SYSTEM_TEXT::g_pszOff);
+            case g_iShadows: case g_iHdr: case g_iHaze: case g_iShade:
+            case g_iRealArt: case g_iReflections: case g_iShafts: return l_oL.f_Tr(l_iC == 0 ? toms::SYSTEM_TEXT::g_pszOn : toms::SYSTEM_TEXT::g_pszOff);
             case g_iSunShadows: return l_oL.f_Tr(l_iC == 0 ? toms::SETTINGS_TEXT::g_pszGfxSharp : toms::SETTINGS_TEXT::g_pszGfxSimple);
             case g_iEdges: return g_arrEdges[l_iC] == 0 ? l_oL.f_Tr(toms::SYSTEM_TEXT::g_pszOff) : std::to_string(g_arrEdges[l_iC]) + "x";
             case g_iGlow: return l_oL.f_Tr(l_iC == 0 ? toms::SETTINGS_TEXT::g_pszGfxFull : l_iC == 1 ? toms::SETTINGS_TEXT::g_pszGfxHalf : toms::SYSTEM_TEXT::g_pszOff);
@@ -234,6 +240,7 @@ std::string toms::cWalkView3D::f_GfxRowText(int l_iOption) const {
                                                       toms::SETTINGS_TEXT::g_pszGfxSmoothEdges,
                                                       toms::SETTINGS_TEXT::g_pszGfxHdr, toms::SETTINGS_TEXT::g_pszGfxGlow, toms::SETTINGS_TEXT::g_pszGfxHaze,
                                                       toms::SETTINGS_TEXT::g_pszGfxContact, toms::SETTINGS_TEXT::g_pszGfxSunShadows, toms::SETTINGS_TEXT::g_pszGfxGrass,
+                                                      toms::SETTINGS_TEXT::g_pszGfxRealArt, toms::SETTINGS_TEXT::g_pszGfxReflections, toms::SETTINGS_TEXT::g_pszGfxLightShafts,
                                                       toms::SETTINGS_TEXT::g_pszGfxTextSize};
     const int l_iAuto = l_iOption == g_iTextSize ? f_DefaultText(m_bPhone, m_iScreenShort) : f_Choice(l_iOption, -1, m_bPhone);
     const int l_iChosen = m_oSettings.m_arrGfx[(size_t)l_iOption];

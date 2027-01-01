@@ -101,6 +101,7 @@ types of magic has 5 levels ... magic attack effect from player attack monster a
 **每個目標**受到的傷害再乘上它對該屬性的抗性（`enemies.json` `"magic"` `"resist"`，沒寫就是 1）× (1 − INT 抵擋)。
 
 - **INT 抵擋：** INT 超過 10 的部分每點減 1 %，最多 60 %（`magic.json` `"intGuard"`）。
+- **INT 低的怕魔法**（負責人，2027-01-01）：低於 10 的部分每點多受 5 %（`"lowPer"`），所以 INT 0 是 ×1.5。沒寫 `"int"` 的怪物是一般值（10）。這些是皮厚的怪物，武器難打、咒文好打（`tools/make_magic.py` `LOW_INT`）：thorn_boar、cave_troll、lava_golem、ore_golem、ice_golem、mammoth、minotaur、armored_ogre（0）；stone_lizard、salamander、cinder_beetle、yeti（3）；horn_beetle、rock_crab、fire_drake、chimera（4）；mole_miner、skeleton、mummy（5）。×1.2 以上的，主角選指令時會標「怕魔法」。
 - **抗性為 0：** 顯示「無效」。
 - **總倍率 ≥ 1.2：** 顯示「弱點！」。
 - **總倍率 ≤ 0.6：** 顯示「抵抗」。

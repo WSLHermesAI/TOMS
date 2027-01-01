@@ -137,6 +137,17 @@ int main() {
         std::filesystem::remove_all(l_strDir, l_oEc);
     }
 
+    // ---------------------------------------------------------------- saves of an older format (docs/gameplay/55 §5)
+    {
+        cTitleScreen l_oT;
+        l_oT.f_Open();
+        l_oT.f_TellOldSaves();
+        CHECK(l_oT.f_ClickRow(0) == eTitleAction::None && l_oT.f_Cancel() == eTitleAction::None && l_oT.f_OldSavesOpen(), "nothing but OK answers the lost saves' dialog");
+        CHECK(l_oT.f_AnswerConfirm(false) == eTitleAction::None && l_oT.f_MoveVertical(1) == eTitleAction::None && l_oT.f_MenuSelection() == 0, "no other answer, no other row");
+        CHECK(l_oT.f_Activate() == eTitleAction::ClearOldSaves && !l_oT.f_AnyConfirmOpen(), "OK: the caller deletes them");
+        CHECK(l_oT.f_Activate() == eTitleAction::NewGame, "then the title goes on as ever");
+    }
+
     // ---------------------------------------------------------------- title state machine
     {
         cTitleScreen l_oT;

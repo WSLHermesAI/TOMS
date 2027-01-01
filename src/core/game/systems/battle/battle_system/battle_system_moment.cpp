@@ -1,5 +1,6 @@
 // battle_system_moment.cpp -- game_moment.cpp's code, part of cBattleSystem (see battle_system.h).
 #include "battle_system.h"
+#include "screen_size.h"
 #include "tower_names.h"
 
 #include "Audio.h"
@@ -11,6 +12,7 @@
 #include "field_keys.h"   // toms::field: every data field by its constant
 #include "game_content.h"
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
+#include "actor_cast.h"
 #include "game_settings.h"
 #include "localization.h"
 #include "render_iface.h"
@@ -27,6 +29,7 @@ void toms::cBattleSystem::f_SetUpAttackMoment(const nlohmann::json& l_jBattle) {
     m_oAttackMoment.f_LoadRules(l_jBattle.value(toms::field::g_pszAttackMoment, nlohmann::json::object()));
     f_SetUpCommands();   // (the command menu: battle_system_commands.cpp)
     m_oPlaces.f_SetRows(l_jBattle.value(toms::field::g_pszStages3d, nlohmann::json::array()));
+    m_oPlaces.f_SetReal([this] { return m_oCast.f_Real(); });   // (docs/engine/34)
     m_oMusic.f_SetRules(l_jBattle.value(toms::field::g_pszMusic, nlohmann::json::object()));
     m_oVoice.f_SetRules(l_jBattle.value(toms::field::g_pszHeroVoice, nlohmann::json::object()));
     m_oMemory.f_SetRules(toms::f_MemoryRulesFromJson(l_jBattle.value(toms::field::g_pszMemory, nlohmann::json())));
@@ -115,8 +118,9 @@ void toms::cBattleSystem::f_MomentUi(toms::sUiBattle& l_oB) const {
     if (!m_oAttackMoment.f_On()) return;
     toms::sMomentUiFrame l_oF;
     l_oF.m_v4FoeBox = f_FighterBox(m_oAttackMoment.f_State().m_iFoe);
-    l_oF.m_fWidth = m_pRen ? (float)m_pRen->f_Width() : 1024.0f;
-    l_oF.m_fHeight = m_pRen ? (float)m_pRen->f_Height() : 768.0f;
+    const glm::vec2 l_v2Screen = toms::f_ScreenSize(m_pRen);
+    l_oF.m_fWidth = l_v2Screen.x;
+    l_oF.m_fHeight = l_v2Screen.y;
     l_oF.m_fnTr = [this](const char* l_pszKey) { return m_oLocale.f_Tr(l_pszKey); };
     m_oAttackMoment.f_BuildUi(l_oF, l_oB);
 }

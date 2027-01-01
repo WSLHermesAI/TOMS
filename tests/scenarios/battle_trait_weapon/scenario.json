@@ -1,0 +1,14 @@
+{
+  "_comment": "A monster that resists melee (docs/gameplay/17 §10): the whole sword attack is told to be resisted, once.",
+  "scene": "battle",
+  "player": { "attrs": { "dex": 10 }, "equip": ["sword"] },
+  "battle": {
+    "command": "attack", "enemy": "slime", "hp": 9999, "atk_interval_ms": 60000, "play": "weapon", "weaponResist": { "melee": 0.5 },
+    "rules": { "plays": { "dexWayDeg": 100, "dexWayMaxDeg": 180 } }
+  },
+  "test": {
+    "frames": 330,
+    "drags": "300:500:380:420:4@40,300:500:380:420:4@76,300:500:380:420:4@112,300:500:380:420:4@148,300:500:380:420:4@184,300:500:380:420:4@220,300:500:380:420:4@256"
+  },
+  "expect": { "battleEvents": { "combo": 1, "weaponMul": 1 } }
+}

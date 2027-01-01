@@ -27,6 +27,12 @@
 #include "env_common.sh"
 #include "finish_common.sh"
 #include "haze_common.sh"
+#if !TOMS_LITE
+#include "leaf_common.sh"
+#endif
+#if TOMS_RICH
+#include "mirror_common.sh"
+#endif
 
 SAMPLER2D(s_baseColor, 0);
 SAMPLER2D(s_metalRough, 1);
@@ -67,6 +73,12 @@ uniform vec4 u_fogMap;           // the seen map: uv = (x, z) * xy + zw (a texel
 uniform vec4 u_fogKind;          // x: 0 a model, 1 a sprite like the floor, 2 a sprite only in sight; y: 1 cheap (a value a tile);
                                  // z: 1 the see-through pass (GltfRenderer::f_DrawSeeThrough), w: its alpha
 uniform vec4 u_seeThrough;       // xyz: the point to see (the hero), w: the radius round the eye-to-it line (<= 0: off)
+
+#if TOMS_RICH   // (docs/engine/34_REALISTIC_ART.md R4, R5)
+uniform vec4 u_surface;          // 1 wet ground: the water's height (world metres), its picture's relief (metres), how wet the rest is;
+                                 // 2 water: how deep where its vertex colour's red is 1 (metres), its waves, its bed's repeats a metre; 3 skin: light under it, its wet coat, -
+uniform vec4 u_surfaceColor;     // the water's colour where it is deep, the seconds
+#endif
 
 #define PI 3.14159265
 
@@ -275,6 +287,10 @@ vec3 shadeLight(vec4 lp, vec4 ld, vec4 lc, vec4 ls, vec3 worldPos, vec3 Ng, vec3
         if (firstShadow > 1.5) firstShadow = lit;
     }
 #endif
+#if !TOMS_LITE
+    if (lp.w < 0.5) lit *= leafAt(worldPos, L);
+    if (lp.w < 0.5 && firstShadow <= 1.5) firstShadow = lit;
+#endif
     return directLight(L, lc.rgb * (att * lit), N, V, diffuse, f0, f90, a);
 }
 
@@ -332,8 +348,117 @@ vec3 aces(vec3 x)
     return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
 }
 
+#if TOMS_RICH
+// The light all round a place: the environment picture's, or the plain sky and ground.
+vec3 lightAround(vec3 N)
+{
+    if (u_envParams.x < 0.5) return hemisphere(N);
+    vec3 n = envDir(N);
+    vec3 sum = u_envSH[0].rgb * 0.282095
+             + (u_envSH[1].rgb * n.y + u_envSH[2].rgb * n.z + u_envSH[3].rgb * n.x) * 0.488603
+             + (u_envSH[4].rgb * (n.x * n.y) + u_envSH[5].rgb * (n.y * n.z) + u_envSH[7].rgb * (n.x * n.z)) * 1.092548
+             + u_envSH[6].rgb * (0.315392 * (3.0 * n.z * n.z - 1.0)) + u_envSH[8].rgb * (0.546274 * (n.x * n.x - n.y * n.y));
+    return max(sum, vec3_splat(0.0)) * u_envParams.w;
+}
+
+// What is seen in a smooth place: the scene where the last picture shows it, else the sky.
+vec3 reflectionAt(vec3 at, vec3 dir, float rough, vec2 pixel)
+{
+    vec3 up = normalize(vec3(dir.x, max(dir.y, 0.02), dir.z));
+    vec3 sky = (u_envParams.x > 0.5 ? envSample(up, rough * u_envParams.y) : environment(up, rough)) * u_lightCount.y;
+    vec4 m = mirrored(at, up, rough, pixel);
+    return mix(sky, m.rgb, m.a);
+}
+
+// Two moving pictures of waves over each other: the slope (x, z).
+vec2 wavesAt(vec2 xz, float seconds)
+{
+    vec2 a = texture2D(s_normalMap, xz * 0.43 + vec2(0.021, 0.013) * seconds).xy * 2.0 - 1.0;
+    vec2 b = texture2D(s_normalMap, vec2(xz.y, -xz.x) * 0.71 + vec2(-0.017, 0.026) * seconds).xy * 2.0 - 1.0;
+    return a + vec2(-b.y, b.x);
+}
+
+// The net of light the waves throw on the bed.
+float netOfLight(vec2 p, float seconds)
+{
+    vec2 i = p;
+    float c = 1.0;
+    for (int n = 0; n < 4; n++)
+    {
+        float t = seconds * 0.55 * (1.0 - 3.5 / float(n + 1)) + 23.0;
+        i = p + vec2(cos(t - i.x) + sin(t + i.y), sin(t - i.y) + cos(t + i.x));
+        c += 1.0 / length(vec2(1.25 / sin(i.x + t), 1.25 / cos(i.y + t)));
+    }
+    c = 1.17 - pow(c / 4.0, 1.4);
+    return clamp(pow(abs(c), 8.0), 0.0, 1.5);
+}
+
+// Clear water over a bed (its base picture): bent, tinted by its depth, the sky and the scene in it. Its vertex colour: r its depth
+// (0..1), g how near the shore.
+vec3 waterAt(vec3 at, vec3 V, vec4 kinds, vec2 pixel)
+{
+    float seconds = u_surfaceColor.w;
+    vec2 slope = wavesAt(at.xz, seconds) * u_surface.z;
+    vec3 N = normalize(vec3(-slope.x, 1.0, -slope.y));
+    float deep = kinds.r * u_surface.y;
+    vec3 down = refract(-V, N, 0.75);
+    vec2 bed = at.xz + down.xz / max(-down.y, 0.3) * deep;
+    vec3 ground = texture2D(s_baseColor, bed * u_surface.w).rgb;
+    float firstShadow = 2.0;
+    vec3 sun = vec3_splat(0.0), shine = vec3_splat(0.0), within = vec3_splat(0.0);   // within: what the water itself sends back (it comes from all round: a shadow on it is soft)
+    vec3 up = vec3(0.0, 1.0, 0.0);
+    if (u_lightCount.x > 0.5)
+    {
+        shine = shadeLight(u_lightPos[0], u_lightDirs[0], u_lightColors[0], u_lightSpot[0], at, up, N, V, vec3_splat(0.0), vec3_splat(0.02), vec3_splat(1.0), 0.008, firstShadow);
+        shine = min(shine, u_lightColors[0].rgb * 0.016);   // (a sparkle, not a hole in the picture)
+        sun = u_lightColors[0].rgb * (min(firstShadow, 1.0) * clamp(-u_lightDirs[0].y, 0.0, 1.0) / PI);
+        within = u_lightColors[0].rgb * ((0.45 + 0.55 * min(firstShadow, 1.0)) * clamp(-u_lightDirs[0].y, 0.0, 1.0) / PI);
+    }
+    for (int k = 1; k < 4; k++)
+        if (float(k) < u_lightCount.x)
+        {
+            vec3 to = u_lightPos[k].xyz - at;
+            float d2 = max(dot(to, to), 0.01);
+            vec3 L = to * inversesqrt(d2);
+            shine += directLight(L, u_lightColors[k].rgb / d2, N, V, vec3_splat(0.0), vec3_splat(0.02), vec3_splat(1.0), 0.01);
+        }
+    vec3 around = lightAround(up) * u_lightCount.y;
+    float net = netOfLight(bed * 5.5 + slope * 2.0, seconds) * smoothstep(0.0, 0.25, kinds.r);
+    vec3 thrown = max(sun, within * 0.55);   // (the net is there in the shade too, fainter)
+    vec3 lit = ground * (sun * 0.5 + thrown * (3.4 * net) + around);
+    vec3 takes = -log(max(u_surfaceColor.rgb, vec3_splat(0.02))) * 2.6;
+    vec3 through = exp(-takes * deep * (1.0 + 1.0 / max(-down.y, 0.3)));
+    vec3 color = lit * through + u_surfaceColor.rgb * (within * 0.75 + thrown * (1.5 * net) + around) * (vec3_splat(1.0) - through) * 0.42;
+    float facing = clamp(dot(N, V), 0.0, 1.0);
+    float F = 0.02 + 0.98 * pow(1.0 - facing, 5.0);
+    color = mix(color, reflectionAt(at, reflect(-V, N), 0.02, pixel), F);
+    // a thin bright line where it touches the shore, broken by the waves
+    float foam = smoothstep(0.78, 1.0, kinds.g + (slope.x + slope.y) * 0.9) * 0.10;
+    return mix(color, sun + around, foam) + shine;
+}
+#endif
+
 void main()
 {
+#if TOMS_RICH
+    if (u_surface.x > 1.5 && u_surface.x < 2.5)
+    {
+        vec3 w = waterAt(v_worldPos, normalize(u_camPos.xyz - v_worldPos), v_color0, gl_FragCoord.xy);
+        if (u_haze.x > 0.0)
+        {
+            vec4 haze = hazeTo(u_camPos.xyz, v_worldPos);
+            w = mix(w, haze.rgb, haze.a);
+        }
+        w *= u_camPos.w;
+        vec2 inFog = u_fog.w > 0.0 ? fogAt(v_worldPos) : vec2(1.0, 1.0);
+        if (u_groundColor.w < -0.5) w = acesCurve(w);   // (the fog's colours are the screen's: there and back)
+        else if (u_groundColor.w > 0.5) w = aces(w);
+        vec3 c = fogged(max(w, vec3_splat(0.0)), 1.0, inFog).rgb;
+        if (u_groundColor.w < -0.5) c = packHdr(acesBack(c));
+        gl_FragColor = vec4(u_skyColor.w > 0.5 ? pow(abs(c), vec3_splat(1.0 / 2.2)) : c, u_groundColor.w < -1.5 ? farIn(length(v_worldPos - u_camPos.xyz)) : 1.0);
+        return;
+    }
+#endif
     // Base colour.
     vec4 base = u_baseColor * v_color0;
     float paved = 0.0;
@@ -407,6 +532,23 @@ void main()
         rough *= mr.g;
         metallic *= mr.b;
     }
+#if TOMS_RICH
+    // Wet ground: its picture's blue is how high each place is, and water stands in the low ones
+    bool wet = u_surface.x > 0.5 && u_surface.x < 1.5;
+    float pool = 0.0;
+    if (wet)
+    {
+        float high = metallic / max(u_pbr.x, 0.01);
+        metallic = 0.0;
+        float under = u_surface.y - (v_worldPos.y + (high - 0.5) * u_surface.z);   // the water over it, metres
+        pool = smoothstep(-0.003, 0.004, under);
+        float damp = max(u_surface.w, smoothstep(-0.05, 0.0, under));
+        base.rgb *= mix(1.0, 0.42, damp);
+        rough = mix(rough, max(rough * 0.78, 0.34), damp);
+        base.rgb *= mix(vec3_splat(1.0), exp(-vec3(9.0, 14.0, 22.0) * max(under, 0.0)), pool);
+        rough = mix(rough, 0.03, pool);
+    }
+#endif
     if (ground) rough = mix(rough, 0.80, paved);   // worn stone shines a little; grass and earth do not
     rough = clamp(rough, 0.04, 1.0);
     float a = rough * rough;
@@ -445,6 +587,15 @@ void main()
         tn.xy *= ground ? u_pbr.z * paved : u_pbr.z;
         N = normalize(T * tn.x + B * tn.y + N * tn.z);
     }
+#if TOMS_RICH
+    if (wet && pool > 0.0)   // the water's own face: level, hardly moving
+    {
+        float seconds = u_surfaceColor.w;
+        vec2 p = v_worldPos.xz * 9.0;
+        vec2 slope = vec2(sin(p.x + seconds * 1.3 + sin(p.y * 1.7)), sin(p.y * 1.2 - seconds * 1.1 + sin(p.x * 1.4))) * 0.006;
+        N = normalize(mix(N, normalize(vec3(slope.x, 1.0, slope.y)), pool));
+    }
+#endif
 
     float transmission = u_matParams.y;
     vec3 diffuse = base.rgb * (1.0 - metallic) * (1.0 - transmission);   // glass: light goes through
@@ -522,7 +673,41 @@ void main()
         reflected += u_rim.rgb * (u_uvRotation.w * ((above + strip) * (1.0 - 0.6 * rough) + 0.20 * smoothstep(-0.7, 0.9, R.y)));
     }
 #endif
+#if TOMS_RICH
+    if (wet)   // (the light is x the ambient below: the picture's own is whole already)
+        reflected = mix(reflected, reflectionAt(v_worldPos, R, rough, gl_FragCoord.xy) / max(u_lightCount.y, 0.01), smoothstep(0.55, 0.3, rough));
+    vec3 coat = vec3_splat(0.0);
+    if (u_surface.x > 2.5)
+    {
+        // Light goes into skin and comes out redder a little way off: past the edge of the shadow, and through thin parts from behind
+        vec3 toSun = -u_lightDirs[0].xyz;
+        float open = min(firstShadow, 1.0), onto = dot(N, toSun);
+        float round = clamp((onto + 0.45) / 1.45, 0.0, 1.0);
+        vec3 under = vec3(1.0, 0.42, 0.24) * sqrt(max(base.rgb, vec3_splat(0.0)));
+        vec3 deepLight = under * (u_lightColors[0].rgb / PI) * (max(round * round - max(onto, 0.0), 0.0) * (0.35 + 0.65 * open)
+                       + 0.55 * open * pow(clamp(dot(V, -normalize(toSun + Ng * 0.35)), 0.0, 1.0), 4.0) * (1.0 - clamp(dot(Ng, V), 0.0, 1.0)));
+        color += deepLight * u_surface.y * (1.0 - metallic);
+        // The wet coat over it, smoother than the skin
+        vec3 Nc = normalize(mix(N, Ng, 0.35));
+        float facing = clamp(abs(dot(Nc, V)), 1e-4, 1.0);
+        float F = 0.03 + 0.97 * pow(1.0 - facing, 5.0);
+        vec3 Rc = reflect(-V, Nc);
+        coat = (u_envParams.x > 0.5 ? envSample(Rc, 0.22 * u_envParams.y) : environment(Rc, 0.22)) * (F * 0.8);
+        vec3 none = vec3_splat(0.0);
+        color += directLight(toSun, u_lightColors[0].rgb * open, Nc, V, none, vec3_splat(0.03), vec3_splat(1.0), 0.045) * u_surface.z;
+        for (int k = 1; k < 4; k++)
+            if (float(k) < u_lightCount.x && u_lightPos[k].w > 0.5)
+            {
+                vec3 to = u_lightPos[k].xyz - v_worldPos;
+                float d2 = max(dot(to, to), 0.01);
+                color += directLight(to * inversesqrt(d2), u_lightColors[k].rgb / d2, Nc, V, none, vec3_splat(0.03), vec3_splat(1.0), 0.045) * u_surface.z;
+            }
+    }
+#endif
     vec3 ambient = diffuse * irradiance + envBRDF(f0, f90, rough, NoV) * reflected;
+#if TOMS_RICH
+    ambient += coat * u_surface.z * step(2.5, u_surface.x);
+#endif
     float ao = 1.0;
     if (u_texSet.w > 0.5) ao = mix(1.0, texture2D(s_occlusion, uvFor(v_texcoord0, u_texSet.w)).r, u_pbr.w);
     color += ambient * u_lightCount.y * ao;

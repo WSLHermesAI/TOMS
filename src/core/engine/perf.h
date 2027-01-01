@@ -87,11 +87,31 @@ inline constexpr const char g_pszLayer[]    = "layer";
 
 // What the GPU did in a frame (bgfx::getStats; the host fills it).
 struct sGpuView { std::string m_strName; uint16_t m_u16Id = 0; double m_dGpuMs = 0, m_dCpuMs = 0; };
+// The graphics card's memory, in bytes (video_memory.h in src/engine; 0: not known).
+struct sGpuMemory { uint64_t m_u64Used = 0, m_u64Budget = 0, m_u64Total = 0, m_u64Textures = 0; };
+
+// "VRAM used 812 MB / 12.0 GB (7%)   textures 640 MB" (kept short: it must fit the F4 window)
+inline std::string f_MemoryText(const sGpuMemory& l_oM, const char* l_pszName = "VRAM") {
+    const auto l_fnSize = [](uint64_t l_u64Bytes) {
+        char l_pszOne[32];
+        const double l_dMb = (double)l_u64Bytes / (1024.0 * 1024.0);
+        if (l_dMb >= 1024.0) std::snprintf(l_pszOne, sizeof l_pszOne, "%.1f GB", l_dMb / 1024.0);
+        else std::snprintf(l_pszOne, sizeof l_pszOne, "%.0f MB", l_dMb);
+        return std::string(l_pszOne);
+    };
+    std::string l_strOut = std::string(l_pszName) + " used / total: not known here";
+    if (l_oM.m_u64Used > 0 && l_oM.m_u64Total > 0)
+        l_strOut = std::string(l_pszName) + " used " + l_fnSize(l_oM.m_u64Used) + " / " + l_fnSize(l_oM.m_u64Total) + " (" +
+                   std::to_string((int)(100.0 * (double)l_oM.m_u64Used / (double)l_oM.m_u64Total + 0.5)) + "%)";
+    return l_oM.m_u64Textures > 0 ? l_strOut + "   textures " + l_fnSize(l_oM.m_u64Textures) : l_strOut;
+}
+
 struct sGpuFrame {
     double m_dGpuMs = 0;            // the whole frame on the GPU (0: not measured)
     uint32_t m_uDrawCalls = 0;      // every submit of the frame
     uint64_t m_u64Triangles = 0;    // triangle lists and strips
     uint32_t m_uComputeCalls = 0;
+    sGpuMemory m_oMemory, m_oRam;   // the card's, and the computer's (the same numbers, no textures)
     std::vector<sGpuView> m_vViews;  // per view (only while the GPU profiler is on: the F4 window, or a dump armed)
 };
 
@@ -243,6 +263,8 @@ public:
         if (!l_vFrames.empty())
             std::fprintf(l_pF, "the last %.1f s: %zu frames, %.1f fps, %.1f ms average, worst %.1f ms\n\n", l_dSeconds, l_vFrames.size(),
                          l_dSum > 0 ? 1000.0 * (double)l_vFrames.size() / l_dSum : 0.0, l_dSum / (double)l_vFrames.size(), l_dWorst);
+        if (!l_vFrames.empty()) std::fprintf(l_pF, "%s\n%s\n\n", f_MemoryText(l_vFrames.back()->m_oGpu.m_oMemory).c_str(),
+                                              f_MemoryText(l_vFrames.back()->m_oGpu.m_oRam, "RAM").c_str());
         std::fprintf(l_pF, "== sections (CPU ms a frame; they nest: render.particles is inside render.game) ==\n");
         std::fprintf(l_pF, "%-26s %9s %9s %8s\n", "section", "avg ms", "max ms", "calls");
         for (const sSectionSummary& l_oS : f_Summarize(l_vFrames))

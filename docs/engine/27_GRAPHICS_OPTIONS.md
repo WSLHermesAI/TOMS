@@ -7,7 +7,7 @@ now only consider WebGPU, no more WebGL". The owner also chose: the web build us
 
 ## 1. The options
 
-Settings > **Graphics details**: fourteen rows on the in-game Settings page (System > Settings) and on the title's Settings
+Settings > **Graphics details**: seventeen rows on the in-game Settings page (System > Settings) and on the title's Settings
 page, both under the **Graphics quality** rows (§1.2), which set them all at once. Activating a row moves to the next
 choice and saves it at once (`settings.json` `"graphics"`). The choices go round: **Auto → the first → … → the last → Auto**.
 "Auto" is the device's default. Its row shows the value in use, for example "3D resolution: Auto (720)".
@@ -27,6 +27,7 @@ choice and saves it at once (`settings.json` `"graphics"`). The choices go round
 | Contact shading (`contactShade`) | On, Off | On; **Off** on the web | **Off** | Soft shade where things meet, only where the stage's `"finish"` has `contactShade` (the 3D town, [gameplay/39](../gameplay/39_TOWN_3D.md) §9.8). Needs film light. |
 | Sun shadows (`sunShadows`) | Sharp, Simple | Sharp; **Simple** on the web | **Simple** | Sharp: 3 shadow pictures, near to far, where the stage has `"shadowAreas": 3` (the 3D town). Simple: one. Needs Shadows on. |
 | Grass (`grass`) | Thick, Thin, Few, None | Thick; **Thin** on the web | **Few** | How much of a stage's meadow is drawn (its prop `"terrain"` `"meadow"`: the 3D town, [gameplay/39](../gameplay/39_TOWN_3D.md) §9.9), and how thick its woods are (§9.10). |
+| Realistic look (`realArt`), Reflections (`reflections`), Light in the air (`lightShafts`) | On, Off | On; **Off** on a weak card (under 3.5 GB of its own memory, or built into the processor) and on the web | **Off** | The places and figures that have a realistic version, wet ground and water that mirror the scene, leaf shade and light shafts ([34](34_REALISTIC_ART.md) §8). The last two need film light. On the web and a phone they stay off whatever is chosen: the files are not there. |
 | Text size (`textSize`) | Normal, Large, Extra large (x1, x1.15, x1.3) | Normal; **Large** when the screen's short side is under 768 | **Extra large** | The size of the text on every game screen (2026-12-26, [gameplay/12](../gameplay/12_UI_LAYOUT.md) §4.3). The 3D views do not change. |
 
 These sit beside the older rows. "3D battle: full / light" (light: no shadows and no point lights; "off" went with the 2D battle, 2026-12-28) still applies on
@@ -52,6 +53,7 @@ It stands on the title's Settings, in the game's Settings, and is the question b
 | Haze | on | on | on | " |
 | Contact shading | on | off | off | " |
 | Grass | thick | thin | few | " |
+| Realistic look, reflections, light in the air | on (off on a weak card) | off | off | " |
 | 3D battle | full | full | light | full |
 | The web's download ([32](32_SMALLER_DOWNLOADS.md) §7) | `full`: the PC's models | `high` | `small` | `small` on a phone, else `high` |
 

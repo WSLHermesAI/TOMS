@@ -2,6 +2,7 @@
 #include "monster_tuner.h"
 #include "field_keys.h"   // toms::field
 #include "imgui_scale.h"
+#include "magic_book.h"   // g_iPlainInt
 
 #include <imgui.h>
 #include <algorithm>
@@ -58,6 +59,7 @@ std::vector<std::string> f_Split(const std::string& l_strText, const std::string
 double f_Default(const std::string& l_strF) {
     if (l_strF == field::g_pszAtkIntervalMs) return 4000.0;   // (sEnemyInst's default)
     if (l_strF.rfind(g_strResistDot, 0) == 0) return 1.0;      // no resistance: full damage
+    if (l_strF == g_strMagicInt) return g_iPlainInt;
     return 0.0;
 }
 }  // namespace
@@ -75,7 +77,7 @@ tTuneValues cMonsterTuner::f_ValuesOf(const nlohmann::json& l_jM, const std::vec
         l_mapV[l_strF] = l_jM.is_object() && l_jM.contains(l_strF) && l_jM[l_strF].is_number() ? l_jM[l_strF].get<double>() : f_Default(l_strF);
     }
     const nlohmann::json l_jMagic = l_jM.is_object() ? l_jM.value(field::g_pszMagic, nlohmann::json::object()) : nlohmann::json::object();
-    l_mapV[g_strMagicInt] = l_jMagic.is_object() ? l_jMagic.value(field::g_pszInt, 0.0) : 0.0;
+    l_mapV[g_strMagicInt] = l_jMagic.is_object() ? l_jMagic.value(field::g_pszInt, (double)g_iPlainInt) : (double)g_iPlainInt;
     const nlohmann::json l_jRes = l_jMagic.is_object() ? l_jMagic.value(field::g_pszResist, nlohmann::json::object()) : nlohmann::json::object();
     for (const std::string& l_strE : l_vElements)
         l_mapV[g_strResistDot + l_strE] = l_jRes.is_object() && l_jRes.contains(l_strE) && l_jRes[l_strE].is_number() ? l_jRes[l_strE].get<double>() : 1.0;

@@ -80,6 +80,7 @@ public:
     void f_Pointer(int l_iPhase, float l_fX, float l_fY);              // 0 pressed, 1 moved, 2 let go; on the job's field
 
     void f_NoteDefeat();                                               // a monster beaten in the tower: the quests that ask for it
+    std::string f_RuinText(const std::string& l_strPlace, const std::string& l_strQuest) const;   // why this place is closed: the quest that builds it, and who must be rescued first
     std::string f_News();                                              // the houses that can be built since the last time, told once; "": none
 
     void f_Build(sUiWork& l_oOut) const;

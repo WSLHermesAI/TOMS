@@ -181,6 +181,62 @@ Tried with 42 auto-play climbs to F35 (7 profiles, 6 seeds) on the old HP and 42
   (2 of 6 beginners) and it ends 1 of the 6 lost ones. The rock crab on F15 now ends the most, 3.
 - **Not covered:** F36–F70 (auto-play ends at F35), and low-floor monsters met again higher up: a bat on F22 still falls in one attack. On F16–F20 76 % of the fights end in one attack.
 
+### 2.4 Early blows, slow giants, and who fears magic (2027-01-01)
+
+The owner: Defend felt useless and the first monsters hit too softly; some monsters should wait longer but hit harder, and some should have high DEF but fear magic.
+
+| Change | Which | Values |
+|---|---|---|
+| Hit harder | the 19 monsters first met on F01–F06 | ATK in `model.json` `"variety"` `"earlyAtk"` (bat 9 → 31, pixie 45 → 59) |
+| Slow but heavy | bear_cub, mole_miner, cave_troll, lava_golem, cinder_beetle, yeti, mammoth, minotaur, armored_ogre | `"slow"`: `atk_interval_ms` 5500 (bear_cub 6500) in place of 4000, each blow ×1.5, and, except bear_cub, HP for about 5 attacks |
+| Fears magic | 19 monsters with high DEF | INT below 10 ([33](33_MAGIC.md) §4) |
+| Defend | the command | 10–20 s, no gauge point ([41](41_BATTLE_COMMANDS.md) §3) |
+
+- **The HP is part of it:** with only a longer wait, the slow ones from F16 on fell in one or two attacks and never struck.
+- **Marks:** while the hero chooses, a monster's name and card say "Slow, heavy blows" and "Fears magic".
+- **Tools:** `tools/balance/apply_variety.py` writes the ATK, HP and intervals and logs them. `apply_dq3_curve.py` keeps them.
+
+**Simulated climbs of F01–F35** (climbs that reached an ending; seeds 1–10 and 1–24):
+
+| Profile | Before | After | After, with Defend |
+|---|---|---|---|
+| average_70 | 8 of 10 | 9 of 10 | not run |
+| beginner_50 | 11 of 24 | 5 of 24 | 7 of 24 |
+
+- expert_90 reached an ending in 4 of 4 climbs with a harder version of these numbers (blows ×1.8).
+- The beginner profile is clearly harder now: 5 of its 24 climbs end on F04–F08.
+- The simulation plays floors up to F35. The slow monsters above it (lava_golem and later) are set from the level table and not simulated.
+- Tried and dropped: blows ×1.8, and zombie and skull_knight as slow ones (met too often). Beginners finished 3 of 24 then.
+
+### 2.5 The monsters' specials (2027-01-01)
+
+The owner: "make monsters have some special so user has to make different strategy to defeat the monster". Before, 67 of the 122 monsters only struck, and from F16 on most fell in about two attacks, before they ever acted.
+
+| Special | What it does | How to beat it | Who |
+|---|---|---|---|
+| **Thorns** `thorns` | Each attack with a close weapon hurts the hero too: 40 % of the monster's plain blow. It never takes his last HP | A spell, a bow, a staff or wand, an ultimate; or Defend first (half) | thorn_boar, crystal_spider, flame_spirit, crystal_serpent |
+| **Regenerates** `regen` | Heals 12 % of its HP after each of its turns | Poison stops it; or finish it fast | gem_slime, magma_slime, ice_slime, chimera |
+| **Rages when hurt** `rage` | From half its HP on, its ATK ×1.5 | Defend then, or keep an ultimate for the last half | horn_beetle, ember_wolf, frost_wolf, hellhound |
+| **Hard shell** `shell` | A weapon's hits do half until the shell cracks | A spell, an ultimate, a perfect guard or a break cracks it for the rest of the fight | rock_crab, stone_lizard, skull_knight, ore_golem, ice_golem, demon_guard |
+| **Drains life** `drain` | Heals by the damage it does | Guard: less damage, less healing; a dodge gives it nothing | vampire_bat, ghoul, ice_wraith, dark_knight |
+
+- **What the player sees:** the special's name under the monster's name and on its card while he chooses; the first time a kind is met (each time the game is started), a line under the title says how to beat it; words and numbers as each special acts.
+- **HP:** the ones from F17 on that fell too fast have HP for about 4 or 5 attacks (gem_slime 85 → 260). The vampire bat keeps its 141 (Q274), and rock_crab, skull_knight and demon_guard keep theirs: the shell makes them last.
+- **Data:** the numbers in `battle.json` `"traits"`; who has one in `enemies.json` `"traits"`, written by `apply_variety.py` from `model.json` `"variety"` `"traits"`. A battle setup may give its own `"traits"`.
+- **Code:** `cFoeTraits` (`systems/battle/foe_traits.h`) works out the numbers; `battle_system_traits.cpp` says when each acts.
+
+**Simulated climbs of F01–F35:**
+
+| Profile | Before | With the specials |
+|---|---|---|
+| average_70 | 20 of 24 reach an ending | 20 of 24 |
+| beginner_50 | 7 of 36, half get to about F22 | 3 of 36, half get to about F25 |
+
+- The simulated player does not know the answers (it never picks a spell to crack a shell), so a player who reads the tip does better than this.
+- It climbs with the bow, so these runs do not show what thorns do to a sword.
+- The specials above F35 are set from the level table and not simulated.
+- Tried and dropped: more HP for thorn_boar, horn_beetle and stone_lizard, and a shell that lets 40 % through. Beginners reached an ending in 2 of 24 then.
+
 ## 3. Auto-play in the game (phase B, built 2026-12-13)
 
 `toms::cAutoPilot` (`src/core/game/systems/auto/auto_pilot.h`) is its own object: no drawing, no game inside it. The game
@@ -213,6 +269,7 @@ same fields. A run writes the settings it used into its result.
 | `retries` | failed tries at each limit before the next | 5 |
 | `itemUse` | `never`; `lowHp` (a potion under `hpBelow`, in a fight too, and one before a fight it makes safe, Q196); `always` (the same) | lowHp |
 | `hpBelow` | `lowHp`'s line, a share of max HP | 0.35 |
+| `defendAt` | Defend when a blow would take this share of max HP; 0 never (§3.3) | 0 |
 | `useUltimate` | the ultimate, whenever its gauge is full (Q197) | true |
 | `useSpells` | a spell on a monster weak to it, or when HP is low, if it does more than an attack (Q197) | true |
 | `openGates` | gates an event opens count as open: their key is given when it steps into one (Q188) | false |
@@ -274,7 +331,7 @@ Every command is rolled with `success` at the floor's value. The battle system c
 | A move's play (a monster's special guard) | all its steps, or a third |
 | The victory screen | Enter |
 
-It does not choose Defend or a card's power.
+It chooses Defend only when the profile's `defendAt` is set (0, the default: never): a monster's blow would take that share of his max HP, no guard lasts, and the monsters will stand more than two attacks. It never uses a card's power.
 
 ### 3.4 Stopping
 

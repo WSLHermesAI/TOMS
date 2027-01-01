@@ -1,0 +1,15 @@
+{
+  "_comment": "The shop is a ruin until its quest is done (docs/gameplay/53 §1; the owner, 2027-01-01): its button opens no store, a dialog names the quest.",
+  "scene": "main",
+  "player": {
+    "gold": 500
+  },
+  "test": {
+    "frames": 40,
+    "acts": "main_shop@10"
+  },
+  "expect": {
+    "scene": "notice",
+    "gold": 500
+  }
+}

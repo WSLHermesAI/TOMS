@@ -17,7 +17,10 @@ struct sStageInfo { std::string m_strId; std::string m_strName; int m_iIndex = 0
                                                     // "stage_01" -- the game loads by stem, so matching needs both)
 
 // Q7: an OK popup ("Stairs unlocked: the stairs on floor 3 ..."), queued
-struct sNotice { std::string m_strTitle, m_strBody; };
+struct sNotice {
+    std::string m_strTitle, m_strBody;
+    std::string m_strYes, m_strOk;   // a question: its yes button (cGame::f_ConfirmNotice), and the other's own words; empty: OK alone
+};
 
 struct sTravelState {
     // S3.5 (c): what the footer says while the run is on a floor -- the floor's own intro line, which

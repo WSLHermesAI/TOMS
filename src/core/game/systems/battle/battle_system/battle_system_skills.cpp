@@ -26,6 +26,7 @@
 #include "render_iface.h"
 #include "res_keys.h"
 #include "save_system.h"
+#include "screen_size.h"
 #include "special_moves.h"
 #include "text_keys.h"
 #include "touch_play.h"
@@ -72,7 +73,8 @@ glm::vec2 toms::cBattleSystem::f_SkillCentre() const {
 glm::vec2 toms::cBattleSystem::f_SkillShapeCentre(const toms::sSpecialMove& l_oD) const {
     const glm::vec4 l_v4Hero = f_FighterBox(-1);
     const float l_fR = l_oD.m_oPlay.m_fSize * 0.5f + 6.0f;
-    const float l_fW = m_pRen ? (float)m_pRen->f_Width() : 1024.0f, l_fH = m_pRen ? (float)m_pRen->f_Height() : 768.0f;
+    const glm::vec2 l_v2Screen = toms::f_ScreenSize(m_pRen);
+    const float l_fW = l_v2Screen.x, l_fH = l_v2Screen.y;
     if (l_oD.m_oPlay.m_strAround == toms::around::g_pszCenter)   // the middle of the screen (the bow's Cyclone Volley, the owner, 2026-11-25)
         return {l_fW * 0.5f, std::clamp(l_fH * 0.45f, l_fR, std::max(l_fR, l_fH - l_fR))};
     if (l_oD.m_oPlay.m_strAround == "monster" && !m_oCs.m_vFoes.empty()) {   // on the monster aimed at (the staff's Star Seal, 2026-11-23)

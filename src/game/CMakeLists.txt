@@ -17,6 +17,7 @@ add_library(toms_core STATIC
     ${L_GAME}/core/map_objects.cpp ${L_GAME}/core/map_objects/map_kinds.cpp ${L_GAME}/core/map_objects/map_builder.cpp   # the floor's things, a class per kind (docs/engine/12 §4.10)
     ${L_GAME}/audio/Audio.cpp
     ${L_GAME}/save/save_system.cpp ${L_GAME}/save/save_slots.cpp ${L_GAME}/save/game_settings.cpp
+    ${L_GAME}/save/save_parts.cpp ${L_GAME}/save/save_store.cpp ${L_GAME}/save/save_writer.cpp   # a folder per slot, a file per category (docs/gameplay/55)
     ${L_GAME}/ui/localization.cpp ${L_GAME}/ui/title_screen.cpp
     ${L_GAME}/systems/story/mission_system.cpp ${L_GAME}/systems/hero/equipment_system.cpp
     ${L_GAME}/systems/hero/skill_system.cpp ${L_GAME}/systems/hero/forge_system.cpp ${L_GAME}/systems/tower/hub_system.cpp
@@ -35,12 +36,14 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/battle/attack_moment.cpp   # a monster attack's beat, its own object (docs/gameplay/27 §2)
     ${L_GAME}/systems/battle/magic_book.cpp   # the magic: elements, spells, MP, resistances, its own object (docs/gameplay/33)
     ${L_GAME}/systems/battle/battle_commands.cpp   # the command menu: whose turn, its pages (docs/gameplay/41)
+    ${L_GAME}/systems/battle/defend_stance.cpp   # the Defend command's guard: how long it lasts (docs/gameplay/41 §3)
+    ${L_GAME}/systems/battle/foe_traits.cpp ${L_GAME}/systems/battle/battle_system/battle_system_traits.cpp   # the monsters' specials (docs/gameplay/34 §2.5)
     ${L_GAME}/systems/battle/foe_closeup.cpp   # the camera close on one monster (docs/gameplay/41 §5b)
     ${L_GAME}/systems/battle/battle_shots.cpp   # the camera behind the hero while he shoots (docs/gameplay/41 §5)
     ${L_GAME}/systems/battle/battle_system/battle_system_shots.cpp
     ${L_GAME}/systems/battle/hero_approach.cpp   # a close weapon jumps to its monster (docs/gameplay/41 §4)
     ${L_GAME}/systems/battle/blow_queue.cpp      # a hit shows as it touches (docs/gameplay/42 §6.1)
-    ${L_GAME}/systems/battle/battle_places.cpp ${L_GAME}/systems/battle/battle_music.cpp ${L_GAME}/systems/battle/hero_voice.cpp ${L_GAME}/systems/tower/climb_start.cpp ${L_GAME}/systems/battle/battle_materials.cpp ${L_GAME}/systems/battle/boss_show.cpp   # where a fight is, what it sounds like (docs/gameplay/42 §4, §9)
+    ${L_GAME}/systems/battle/battle_places.cpp ${L_GAME}/systems/battle/battle_music.cpp ${L_GAME}/systems/battle/hero_voice.cpp ${L_GAME}/systems/tower/climb_start.cpp ${L_GAME}/systems/battle/battle_materials.cpp ${L_GAME}/systems/battle/boss_show.cpp ${L_GAME}/systems/battle/ultimate_show.cpp ${L_GAME}/systems/battle/battle_system/battle_system_ultimate.cpp ${L_GAME}/systems/battle/dodge_game.cpp ${L_GAME}/systems/battle/dodge_game_ui.cpp ${L_GAME}/systems/battle/battle_system/battle_system_dodge.cpp   # where a fight is, what it sounds like (docs/gameplay/42 §4, §9)
     ${L_GAME}/systems/battle/battle_system/battle_system_scene.cpp ${L_GAME}/systems/battle/battle_system/battle_system_boss.cpp
     ${L_GAME}/systems/battle/battle_system/battle_system_approach.cpp
     ${L_GAME}/systems/battle/battle_system/battle_system_blow.cpp
@@ -97,6 +100,7 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/auto/run_states.cpp   # a run's saved states, where a replay's jump starts (34 §6.7)
     ${L_GAME}/core/game_auto.cpp   # the game feeds auto-play and carries out its commands
     ${L_GAME}/core/game_parts.cpp   # makes the systems cGame holds by pointer
+    ${L_GAME}/core/game_memory.cpp   # what it lets go of, the dialog when memory is full (docs/engine/33)
     ${L_GAME}/core/game_calls.cpp   # the calls cGame hands to them
     ${L_GAME}/core/game_states.cpp   # a saved state made and restored, and checked (34 §6.7)
     ${L_GAME}/systems/story/story_system/story_missions.cpp
@@ -109,7 +113,7 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/floor/walk_view3d/walk_view3d_fog.cpp
     ${L_GAME}/systems/floor/walk_view3d/walk_view3d_objects.cpp
     ${L_GAME}/systems/floor/walk_view3d/walk_view3d_scenery.cpp
-    ${L_GAME}/systems/floor/floor_scenery.cpp ${L_GAME}/systems/floor/floor_props.cpp ${L_GAME}/core/map_objects/monster_mood.cpp   # pools, nooks, item boxes, moods (docs/gameplay/44)
+    ${L_GAME}/systems/floor/floor_scenery.cpp ${L_GAME}/systems/floor/floor_props.cpp ${L_GAME}/systems/art/real_look.cpp ${L_GAME}/systems/floor/wall_growth.cpp ${L_GAME}/core/map_objects/monster_mood.cpp   # pools, nooks, item boxes, moods (docs/gameplay/44)
     ${L_GAME}/systems/floor/floor_rules_behaviors.cpp
     ${L_GAME}/systems/floor/floor_rules_scenario.cpp
     ${L_GAME}/systems/floor/floor_rules_chests.cpp   # the locked chests a boss reveals (data/chests.json, Q32)
@@ -162,8 +166,9 @@ add_library(toms_game_host STATIC src/game_session.h
             src/game_session/session_keys.cpp src/game_session/session_controls.cpp src/game_session/session_pointer.cpp src/game_session/session_render.cpp
             src/game_ui.h src/game_ui.cpp src/game_ui/ui_model.h src/game_ui/ui_model_battle.cpp src/game_ui/ui_model_menus.cpp
             src/title_scene.h src/title_scene.cpp
-            src/battle_stage.h src/battle_stage.cpp src/battle_stage/stage_scenery.cpp src/floor_mesh.h src/floor_mesh.cpp src/floor_shore.h src/floor_shore.cpp
-            src/floor_glb.h src/floor_glb.cpp src/floor_relief.h src/floor_relief.cpp
+            src/battle_stage.h src/battle_stage.cpp src/battle_stage/stage_scenery.cpp
+            src/battle_stage/stage_models.h src/battle_stage/stage_models.cpp src/game_session/session_memory.cpp src/floor_mesh.h src/floor_mesh.cpp src/floor_shore.h src/floor_shore.cpp
+            src/floor_glb.h src/floor_glb.cpp src/floor_relief.h src/floor_relief.cpp src/floor_boards.h src/floor_boards.cpp src/battle_stage/stage_look.h src/battle_stage/stage_look.cpp
             src/ground_mesh.h src/ground_mesh.cpp src/grass_field.h src/grass_field.cpp
             src/tree_field.h src/tree_field.cpp)
 toms_target_defaults(toms_game_host)

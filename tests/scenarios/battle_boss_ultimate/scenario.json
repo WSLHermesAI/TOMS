@@ -1,0 +1,21 @@
+{
+  "_comment": "A boss opens the fight with an ultimate of its own (docs/gameplay/56_BOSS_ULTIMATES.md; assets/data/boss_ultimates.json): the Hivebear's, in the 3D fight, after its introduction: the name, the camera's shots, its clip and effects, then the fight goes on. The test fails when it does not come, or comes twice at once.",
+  "scene": "battle",
+  "battle3d": true,
+  "actors3d": true,
+  "battle": {
+    "command": "wait",
+    "enemy": "hivebear",
+    "hp": 9999
+  },
+  "test": {
+    "frames": 1500
+  },
+  "expect": {
+    "actors3d": true,
+    "battleEvents": {
+      "bossIntro": 1,
+      "foeIntro": 1
+    }
+  }
+}

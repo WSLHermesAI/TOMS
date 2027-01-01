@@ -68,6 +68,8 @@ bool cMainScreenNode::f_Event(const std::string& l_strName, int l_iArg, const sM
         return true;
     }
     const sTowerStory* l_pSt = f_Story(*l_oF.m_pRules);
+    const bool l_bPlace = l_strName == ui::g_pszMainShop || l_strName == ui::g_pszMainVillage || (l_strName == ui::g_pszMainSmith && l_oF.m_bSmithOn);
+    if (l_bPlace && l_oF.m_fnRuin && l_oF.m_fnRuin(l_strName)) { f_Act(eMainAction::Ruin, nullptr, -1, l_strName); return true; }   // not built yet
     if (l_strName == ui::g_pszMainSmith) {   // the smith's panel (docs/gameplay/30): once the blacksmith is rescued
         if (l_oF.m_bSmithOn) { m_ePanel = eMainPanel::Smith; f_Act(eMainAction::Sound, key::g_pszSfxConfirmClick); }
         else { f_Act(eMainAction::Notice, TOWER_TEXT::g_pszSmithLocked, -1, std::string(), 2500); f_Act(eMainAction::Sound, key::g_pszSfxDeny); }

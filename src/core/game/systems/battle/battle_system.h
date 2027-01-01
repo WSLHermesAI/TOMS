@@ -13,6 +13,8 @@
 #include "battle_music.h"       // toms::cBattleMusic: the track for the place, the boss and how far the fight is
 #include "battle_places.h"      // toms::cBattlePlaces: where the fight takes place
 #include "battle_shots.h"
+#include "defend_stance.h"
+#include "foe_traits.h"
 #include "foe_closeup.h"
 #include "key_finger.h"
 #include "blow_queue.h"         // toms::cBlowQueue: a hit shows as it touches
@@ -91,7 +93,8 @@ struct sBattleSystemData {
 class cBattleSystem : private sBattleSystemData {
 public:
     using sData = sBattleSystemData;
-    explicit cBattleSystem(const sData& l_oD) : sBattleSystemData(l_oD) {}
+    explicit cBattleSystem(const sData& l_oD);
+    ~cBattleSystem();
 
     void f_StartCombat(const sEnemyInst& l_oE);   // alone
     void f_StartCombat(const sEnemyInst& l_oE, const std::vector<sEnemyInst>& l_vParty);
@@ -114,6 +117,7 @@ public:
     void f_SetUpCommands();
     toms::cBattleCommands& f_Commands() { return m_oCommands; }
     const toms::cBattleCommands& f_Commands() const { return m_oCommands; }
+    const toms::cDefendStance& f_Defend() const { return m_oDefend; }
     bool f_ShotShown() const;           // the camera is behind the hero, his targets in the middle of the picture
     bool f_HeroAtFoe() const;           // a close weapon's jump (docs/gameplay/41 §4; battle_system_approach.cpp): he stands in front of the monster
     bool f_HeroAtHome() const;
@@ -220,6 +224,12 @@ public:
     uint32_t f_RollSeed() const;
     uint32_t f_RollFights() const;
     toms::cBossShow& f_BossShow() { return m_oBossShow; }
+    void f_SetUpUltimates(const nlohmann::json& l_jFile);   // data/boss_ultimates.json, once
+    void f_SetUpDodge(const nlohmann::json& l_jFile);       // ...its games
+    bool f_DodgeOn() const;                                 // one is played now: everything else waits
+    void f_DodgeUi(toms::sUiBattle& l_oB) const;
+    bool f_UltimateShown() const;                           // one is on the screen: the battle's own screen makes way
+    const toms::cUltimateShow& f_Ultimate() const { return *m_upUltimate; }
     void f_SetRollFights(uint32_t l_uN);
     std::mt19937& f_DamageRng();
     // Nothing shown (a replay's jump, an offscreen auto-play run; docs/gameplay/34 §6.7): what only draws is not kept up (the
@@ -284,7 +294,15 @@ public:
     toms::sHitRoll f_RollHeroHit(int l_iFoe);
     toms::sHitRoll f_RollFoeHit(int l_iFoe, int l_iAtk);
     int f_MetalCap(int l_iFoe, int l_iDmg, bool l_bCrit);
-    int f_MemoryHit(int l_iFoe, int l_iDmg) const;   // a remembered monster that knows this move already takes less (memory_echo.h)
+    // The monsters' specials (foe_traits.h; docs/gameplay/34 §2.5; battle_system_traits.cpp)
+    int f_ShellHit(int l_iFoe, int l_iDmg);          // the hero's hit: its resistance to the weapon, its whole shell (a skill or a spell cracks it)
+    float f_WeaponMul(int l_iFoe) const;             // what the weapon in hand does to it (docs/gameplay/17 §10)
+    void f_CrackShell(int l_iFoe);
+    void f_RageCheck(int l_iFoe);
+    void f_AfterWeaponAttack(int l_iFoe, int l_iDealt, bool l_bUltimate);   // its thorns; the word about its shell
+    void f_FoeHeals(int l_iFoe, int l_iHp, const char* l_pszTrait);         // regen, drain
+    void f_TraitTip();                               // how to beat it, the first time its kind is met
+    int f_MemoryHit(int l_iFoe, int l_iDmg);   // its whole shell (f_ShellHit); a remembered monster that knows this move already takes less (memory_echo.h)
     void f_NoteCommand(const toms::sCommandChoice& l_oC);
     void f_StepEchoes();                             // their starlight, once the fight stands
     void f_PopHitRoll(const toms::sHitRoll& l_oRoll, int l_iWho);
@@ -350,6 +368,9 @@ public:
     int f_BattleFloorNumber() const;
     void f_StartLoseMoment();
     std::string f_EndClip() const;
+    bool f_PartWon() const;      // one fight of a sequence won, more to come: no victory pose, he goes back to his spot and waits
+    bool f_HeroClipOn() const;   // his attack, miss, hurt, landing or jump back is still playing
+    void f_StepPartWon();        // ...home, idle and the fallen down: on to the next fight
     void f_PlayAnswerClip();
     const toms::sComboTier* f_ComboTier() const;
     void f_ComboWord();
@@ -458,6 +479,33 @@ public:
     void f_PoisonHero(int l_iFoe, const toms::sSpellDef& l_oS);
     // A monster's special attack (a powered move, feelFx "specialAttack"): its introduction before it lands (22 §4.2).
     void f_StartFoeIntro(int l_iFoe);
+    // a boss's ultimate (docs/gameplay/56; ultimate_show.h; battle_system_ultimate.cpp): its own animation, effects and camera
+    void f_ReadyUltimates();                                 // a fight starts: its effects' file, when a monster here has one
+    bool f_StartUltimate(int l_iFoe);                        // false: its move has none, the plain introduction
+    void f_StepUltimate(int l_iDtMs);
+    void f_OnUltimateCue(const toms::sUltimateCue& l_oC);
+    void f_ApplyUltimate(sBattle3DCamera& l_oC, const glm::vec2& l_v2Device, const glm::vec4& l_v4Canvas) const;
+    void f_UltimateLight(std::vector<sBattle3DLight>& l_vOut) const;
+    void f_PlayUltimateCue(const toms::sUltimateCue& l_oC, int l_iFoe, float l_fScale);
+    // ...and the small game it is dodged by (docs/gameplay/57; dodge_game.h; battle_system_dodge.cpp)
+    bool f_StartDodge(int l_iFoe);                           // false: its move has none, the lit cells
+    void f_ReadyDodge();
+    void f_StepDodge(int l_iDtMs);
+    void f_OnDodge(toms::eDodgeEvent l_eE, int l_iN);
+    void f_EndDodge();
+    void f_DodgeStruck();                                    // the ultimate hit: the rock he stood behind breaks
+    glm::vec3 f_DodgeLaneAt(float l_fAlong, float l_fFront) const;
+    glm::vec3 f_DodgeStep() const;                           // how far from his spot he has run
+    bool f_DodgeRuns(float& l_fYaw) const;
+    void f_DodgeWaveFx(int l_iFoe, bool l_bLands);
+    void f_BreakRockFx(int l_iRock);
+    void f_DrawRockPieces(toms::cActor3D& l_oRock, const glm::vec3& l_v3At, int l_iMs);
+    glm::vec3 f_StrikeFeet() const;                          // where an ultimate strikes: him, or the rock before him
+    void f_DrawDodgeRocks();
+    void f_DodgeShadows(std::vector<glm::vec4>& l_vOut) const;
+    void f_ApplyDodge(sBattle3DCamera& l_oC, const glm::vec2& l_v2Device, const glm::vec4& l_v4Canvas) const;
+    std::string f_UltimateOf(int l_iFoe) const;              // the first of its moves that is one; "": none
+    bool f_UltimateDue(int l_iFoe);                          // it is badly hurt and has not done it since: now, once
     void f_BossOpener(int l_iFoe);
     // a monster attack's beat (docs/gameplay/27 §2; game_moment.cpp)
     bool f_UseAttackMoment(int l_iFoe) const;
@@ -530,9 +578,11 @@ private:
     void f_ApplyShot(sBattle3DCamera& l_oC, const glm::vec2& l_v2Tan, const glm::vec3& l_v3Sway) const;
     void f_UseBattleItem(const std::string& l_strId);
     void f_StartDefend();
-    float f_DefendValue(const char* l_pszField, float l_fDefault) const;   // battle.json "commands" "defend"; 1 when not defending
 
     toms::cBattleCommands m_oCommands;
+    toms::cDefendStance m_oDefend;            // the Defend command's guard, while it lasts
+    toms::cFoeTraits m_oTraits;               // the monsters' specials
+    std::vector<std::string> m_vTipped;       // ... the kinds whose tip was shown since the game started
     toms::cBattleShots m_oShots;
     toms::cFoeCloseup m_oCloseup;
     toms::cKeyFinger m_oFinger;
@@ -543,6 +593,13 @@ private:
     toms::cHeroVoice m_oVoice;
     toms::cBattleMaterials m_oMaterials;
     toms::cBossShow m_oBossShow;
+    std::unique_ptr<toms::cUltimateShow> m_upUltimate;
+    std::unique_ptr<toms::cDodgeGame> m_upDodge;              // how an ultimate is dodged
+    std::vector<std::unique_ptr<toms::cActor3D>> m_vDodgeRocks;
+    int m_iDodgeChargeMs = 0;
+    int m_iDodgeTook = -1;                    // the rock that takes the wave shown now
+    std::shared_ptr<toms::res::cParticleRes> m_spUltimateFx;   // its effects, held while a monster here has one
+    bool m_bUltimateLands = false;            // the hit being resolved is an ultimate's: its looks are its own
     toms::cMemoryGuard m_oMemory;             // what the remembered monsters have seen of him
     toms::cBattleFriend m_oFriend;          // who climbs along with the hero (docs/gameplay/49 §6.4)
     bool m_bEchoLit = false;

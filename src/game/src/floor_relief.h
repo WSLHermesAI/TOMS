@@ -22,6 +22,15 @@ struct sLiquid {
 };
 inline constexpr const char g_pszLiquidMaterial[] = "liquid";   // the material whose picture moves
 
+// A floor built of wooden boards (floor_boards.h): their pictures beside stage3d, m_iPlanks planks one over the other in them
+struct sBoardLook {
+    bool m_bOn = false;
+    std::string m_strColorFile, m_strNormalFile, m_strRoughFile;
+    int m_iPlanks = 1, m_iAcross = 6;        // m_iAcross: boards a tile
+    int m_iMossy = 0;                        // the last so many of the planks are overgrown: for damp places
+    float m_fPlankLong = 2.0f;               // metres the picture covers along them
+};
+
 struct sFloorRelief {
     bool m_bOn = false;
     std::vector<std::string> m_vLevels, m_vTints, m_vTall;   // a letter a tile (floor_scenery.h)
@@ -30,6 +39,7 @@ struct sFloorRelief {
     float m_fShoreDrop = 0.0f;                               // > 0: no walls; the ground's smooth edge drops so deep into the sea (floor_shore.h)
     glm::vec3 m_v3Ground{1.0f}, m_v3Wall{1.0f};
     sLiquid m_oLiquid;
+    sBoardLook m_oBoards;
 };
 sLiquid f_ReadLiquid(const nlohmann::json& l_jL);
 sFloorRelief f_ReadRelief(const nlohmann::json& l_jR);      // anything but an object: off

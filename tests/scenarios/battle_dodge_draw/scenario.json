@@ -1,0 +1,9 @@
+{
+  "_comment": "A boss's ultimate dodged by tracing a five-pointed star, a corner a key press (docs/gameplay/57_DODGE_GAMES.md): the Astrowl's.",
+  "scene": "battle",
+  "battle3d": true,
+  "actors3d": true,
+  "battle": { "command": "wait", "enemy": "astrowl", "hp": 9999, "moves": ["ult_astrowl"] },
+  "test": { "frames": 1500, "keys": "enter@560,enter@580,enter@600,enter@620,enter@640" },
+  "expect": { "actors3d": true, "battleEvents": { "dodgeGame": 1, "foeIntro": 1, "dodge": 1 } }
+}

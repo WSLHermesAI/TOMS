@@ -56,6 +56,7 @@ struct sComboTier { int m_iFrom = 1; std::string m_strClip, m_strFx, m_strFeel; 
 
 struct sWeaponPlay {
     std::string m_strId;                       // an items.json weapon id, "unarmed", or "default"
+    float m_fAtkScale = 1.0f;                // "atkScale": times the hero's whole ATK while he holds it (0.7: 30 % less)
     std::vector<sMissBackRule> m_vMissBack;   // sorted by lv
     int m_iMissWaitMs = 0;                   // after a miss, the wait before the next tap counts (the sword's "put back")
     int m_iMissFail = 2;                     // this many misses in a row fail the attack
@@ -83,6 +84,7 @@ struct sWeaponPlay {
     float m_fAnswerShare = 0.5f;               // a play whose answers hit at once: they deal this share of the attack, its end the rest
     float m_fComboDamage = 0.0f;               // each answer in a row is worth this much more than the first (0.5: 1, 1.5, 2 ...); their sum stays the same
     std::string m_strAround = "hero";          // where its play shows: "hero" (over his head), "between" (him and the monster), "monster" (round it), "center" (the screen's middle: the staff, 2026-11-27)
+    std::string m_strKind = "melee";          // "kind": melee, ranged or magic: what a monster may resist (docs/gameplay/17 §10)
     std::string m_strApproach = "jump";        // how he attacks (docs/gameplay/41): "shoot" from his place, the camera behind him; "jump": close to it
     std::vector<sComboTier> m_vComboTiers;      // sorted by from; empty: the plain attack clip
     bool m_bComboKeep = false;                 // the count goes on from attack to attack until a miss (the bow: one arrow an attack)

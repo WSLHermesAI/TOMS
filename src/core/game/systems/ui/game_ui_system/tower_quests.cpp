@@ -21,10 +21,7 @@ std::vector<toms::sWorkTower> toms::cGameUi::f_TowerQuests() const {
     const std::vector<sLogEntry> l_vLog = f_EventLog(true);
     auto l_fnStoryOf = [&](const std::string& l_strEvent) -> size_t {   // by its folder; else the first story's
         const auto l_itD = m_oData.m_mapEventDefs.find(l_strEvent);
-        if (l_itD != m_oData.m_mapEventDefs.end())
-            for (size_t l_nS = 0; l_nS < l_vStories.size(); l_nS++)
-                for (const std::string& l_strF : l_vStories[l_nS].m_vEventFolders) if (l_itD->second.m_strFolder.rfind(l_strF, 0) == 0) return l_nS;
-        return 0;
+        return l_itD != m_oData.m_mapEventDefs.end() ? f_StoryOfEventFolder(l_vStories, l_itD->second.m_strFolder) : 0;
     };
     for (size_t l_nS = 0; l_nS < l_vStories.size(); l_nS++) {
         sWorkTower l_oT;

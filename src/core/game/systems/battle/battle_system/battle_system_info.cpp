@@ -36,7 +36,7 @@ std::string toms::cBattleSystem::f_BattlePace() const { return toms::f_PaceName(
 bool toms::cBattleSystem::f_BattleCellsOn() const { return m_oCs.m_bActive && m_oCs.m_bCellsOn; }
 
 bool toms::cBattleSystem::f_BattleCellsVisible() const {
-    return f_BattleCellsOn() && m_oCs.m_bCellsShown && m_oCs.m_iCellsIdleMs < m_oCellRules.m_iHideAfterMs + m_oCellRules.m_iPopMs;
+    return f_BattleCellsOn() && m_oCs.m_bCellsShown && !f_UltimateShown() && m_oCs.m_iCellsIdleMs < m_oCellRules.m_iHideAfterMs + m_oCellRules.m_iPopMs;
 }
 
 bool toms::cBattleSystem::f_CellIntroOn() const { return m_oCs.m_iTravelMs > 0 || m_oCs.m_iRevealMs > 0 || m_oCs.m_iCellIntroMs > 0 || m_oCs.m_iBossIntroMs > 0 || m_oCs.m_iBossIntroFoe >= 0 || m_oCs.m_iIntroFoeFire >= 0 || m_oCs.m_iPhaseOwner >= 0; }

@@ -1,5 +1,6 @@
 // magic_book.cpp -- see magic_book.h.
 #include "magic_book.h"
+#include "guard_names.h"
 
 #include "field_keys.h"   // toms::field: every data field by its constant
 #include "game_names.h"
@@ -42,6 +43,7 @@ void cMagicBook::f_Load(const nlohmann::json& l_jJ) {
     const nlohmann::json l_jInt = l_jJ.value(f::g_pszIntGuard, nlohmann::json::object());
     m_oRules.m_iIntFrom = l_jInt.value(f::g_pszFrom, m_oRules.m_iIntFrom);
     m_oRules.m_fIntPer = std::max(0.0f, l_jInt.value(f::g_pszPer, m_oRules.m_fIntPer));
+    m_oRules.m_fIntLowPer = std::max(0.0f, l_jInt.value(f::g_pszLowPer, m_oRules.m_fIntLowPer));
     m_oRules.m_fIntMax = std::clamp(l_jInt.value(f::g_pszMax, m_oRules.m_fIntMax), 0.0f, 1.0f);
     const nlohmann::json l_jPoison = l_jJ.value(f::g_pszPoison, nlohmann::json::object());
     m_oRules.m_iPoisonTickMs = std::max(100, l_jPoison.value(f::g_pszTickMs, m_oRules.m_iPoisonTickMs));
@@ -138,8 +140,13 @@ int cMagicBook::f_HeroRaw(const sSpellDef& l_oS, float l_fRoll, float l_fPowerPc
 float cMagicBook::f_ResistMul(const sMagicResist& l_oR, const std::string& l_strElement) const {
     const auto l_itM = l_oR.m_mapMul.find(l_strElement);
     const float l_fElement = l_itM == l_oR.m_mapMul.end() ? 1.0f : std::max(0.0f, l_itM->second);
-    const float l_fGuard = std::clamp((float)(l_oR.m_iInt - m_oRules.m_iIntFrom) * m_oRules.m_fIntPer, 0.0f, m_oRules.m_fIntMax);
-    return l_fElement * (1.0f - l_fGuard);
+    return l_fElement * f_IntMul(l_oR.m_iInt);
+}
+
+float cMagicBook::f_IntMul(int l_iInt) const {
+    const int l_iOver = l_iInt - m_oRules.m_iIntFrom;
+    if (l_iOver < 0) return 1.0f + (float)-l_iOver * m_oRules.m_fIntLowPer;
+    return 1.0f - std::min((float)l_iOver * m_oRules.m_fIntPer, m_oRules.m_fIntMax);
 }
 
 int cMagicBook::f_VsTarget(int l_iRaw, const sMagicResist& l_oR, const std::string& l_strElement) const {
@@ -162,7 +169,7 @@ sMagicResist f_MagicResistFromJson(const nlohmann::json& l_jMagic) {
     const nlohmann::json l_jRes = l_jMagic.value(toms::field::g_pszResist, nlohmann::json::object());
     for (auto l_oIt = l_jRes.begin(); l_oIt != l_jRes.end(); ++l_oIt)
         if (l_oIt.value().is_number()) l_oR.m_mapMul[l_oIt.key()] = std::max(0.0f, l_oIt.value().get<float>());
-    l_oR.m_iInt = std::max(0, l_jMagic.value(toms::field::g_pszInt, 0));
+    l_oR.m_iInt = std::max(0, l_jMagic.value(toms::field::g_pszInt, g_iPlainInt));
     return l_oR;
 }
 

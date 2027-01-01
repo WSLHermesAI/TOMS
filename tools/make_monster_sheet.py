@@ -118,8 +118,9 @@ def f_Magic(l_jE):
     l_jM = l_jE.get('magic') or {}
     l_jRes = l_jM.get('resist', {})
     l_jG = MAGIC.get('intGuard', {})
-    l_iInt = l_jM.get('int', 0) or 0
-    l_iCut = round(100 * min(l_jG.get('max', 0.6), max(0, l_iInt - l_jG.get('from', 10)) * l_jG.get('per', 0.01)))
+    l_iInt = l_jM.get('int', l_jG.get('from', 10))   # (none given: a plain one)
+    l_iOver = l_iInt - l_jG.get('from', 10)
+    l_iCut = round(100 * (min(l_jG.get('max', 0.6), l_iOver * l_jG.get('per', 0.01)) if l_iOver >= 0 else l_iOver * l_jG.get('lowPer', 0)))   # below 0: it takes more
     l_vSpells = []
     for l_jS in l_jM.get('spells', []):
         l_jD = SPELL_BY_FOE_MOVE.get(l_jS.get('id'), {})
@@ -169,6 +170,8 @@ def f_Monster(l_strId):
     l_vFlags = [l_s for l_s in ('big', 'intro', 'guardsStairs', 'draft') if l_jE.get(l_s)]
     if l_jE.get('behavior'):
         l_vFlags.append('behavior:' + l_jE['behavior'])
+    l_vFlags += ['%s x%g' % l_oKv for l_oKv in l_jE.get('weaponResist', {}).items()]   # docs/gameplay/17 §10.1
+    l_vFlags += ['special: ' + l_strT for l_strT in l_jE.get('traits', [])]   # docs/gameplay/34 §2.5
     l_vDrops = []
     for l_jD in l_jE.get('drops', []):
         l_jI = ITEMS.get(l_jD.get('item', ''), {})

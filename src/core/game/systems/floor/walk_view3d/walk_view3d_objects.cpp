@@ -334,6 +334,7 @@ bool toms::cWalkView3D::f_Walk3DScreenToTile(float l_fPx, float l_fPy, int& l_iT
 void toms::cWalkView3D::f_LoadFightersAhead() {
     const std::string l_strFor = m_oSt.m_strId + "|" + m_oGear.f_Equipped().m_strWeaponId + (m_oCast.f_On() ? "|3d" : "");
     if (l_strFor == m_strFightersFor) return;
+    if (m_strFightersFor.compare(0, m_oSt.m_strId.size() + 1, m_oSt.m_strId + "|") != 0) m_oCast.f_ForgetScene();   // another floor: its own files are kept (docs/engine/33)
     m_strFightersFor = l_strFor;
     m_oCast.f_Ahead(m_oCast.f_Hero(m_oGear.f_Equipped().m_strWeaponId, false));
     for (const sEntity& l_oE : m_oSt.m_vEntities) {

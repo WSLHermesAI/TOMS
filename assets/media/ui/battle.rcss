@@ -239,6 +239,9 @@ body { z-index: 30; }
 #banner-text { font-size: 64px; line-height: 96px; color: #ffd54a; font-effect: outline(3px #3a2a00); white-space: nowrap; }
 #banner.line { height: 70px; }
 #banner.line #banner-text { font-size: 28px; line-height: 70px; color: #ff9a7a; font-effect: outline(2px #300000); }
+/* how to beat a monster with a special, the first time its kind is met: wrapped, under the title, never over the fighters */
+#banner.tip { top: 62px; left: 110px; right: 110px; height: auto; padding: 5px 14px; }
+#banner.tip #banner-text { font-size: 21dp; line-height: 27dp; color: #ffe9a8; font-effect: outline(2px #1a1208); white-space: normal; }
 #banner.ultimate { background-color: #ffd54a; }
 #banner.ultimate #banner-text { font-size: 40px; color: #2a1d00; font-effect: none; }
 
@@ -383,6 +386,7 @@ body.moment #play, body.moment .fhead, body.moment #chain, body.moment #crit, bo
     #tutorial.low { left: 50%; top: 10px; bottom: auto; margin-left: -360px; width: 720px; font-size: 26px; }
     .foe.n1 { margin-left: -190px; top: 110px; }
     #banner { top: 440px; }
+    #banner.tip { top: 290px; left: 30px; right: 30px; }
     .panel { top: auto; width: 170px; }
     #guard { right: 16px; top: auto; bottom: 24px; height: 120px; }
     #guard-bar { right: 16px; top: auto; bottom: 24px; width: 170px; }
@@ -421,6 +425,7 @@ body.moment #play, body.moment .fhead, body.moment #chain, body.moment #crit, bo
     #skill-prompt { top: 800px; }
     #cells { top: 850px; }
     #banner { top: 640px; }
+    #banner.tip { top: 290px; left: 30px; right: 30px; }
 }
 
 /* ---- last, over every layout above (the owner, 2026-11-12: the target line, the long HP bars, and everything mixed on
@@ -437,6 +442,8 @@ body.moment #play, body.moment .fhead, body.moment #chain, body.moment #crit, bo
 .fhead .fname { position: absolute; left: 0; width: 220px; top: 24px; font-size: 19dp; line-height: 22dp; color: #ffffff;
                 white-space: nowrap; font-effect: outline(2px #000000); }
 .fhead .fhpnum { font-size: 17dp; color: #dcdcdc; }
+/* while he chooses: what there is to know of it ("slow, heavy blows", "fears magic") */
+.fhead .ftraits { position: absolute; left: 10px; width: 200px; top: 60px; font-size: 17dp; line-height: 20dp; color: #ffd860; white-space: normal; font-effect: outline(2px #000000); }
 .fhead .fhp { position: absolute; left: 50%; margin-left: -55px; top: 52px; width: 110px; height: 6px; border-radius: 3px;
               background-color: #000000b0; }
 .fhead .fhp .fill-bar { border-radius: 3px; }
@@ -511,6 +518,13 @@ body.moment #play, body.moment .fhead, body.moment #chain, body.moment #crit, bo
 .tp.mtimeback { background-color: #0c0c1ed0; border-width: 1px; border-color: #ffd27a90; }
 .tp.mtime  { background-color: #ffb03a; }
 .tp.mtime.now { background-color: #ff4a30; }
+/* the games that dodge an ultimate (docs/gameplay/57) */
+.tp.dtext  { font-size: 30px; line-height: 46px; color: #ffe066; background-color: #0c0c1eb0; font-effect: outline(3px #3a2400); text-align: center; white-space: nowrap; }
+.tp.dcount { font-size: 42px; line-height: 54px; color: #ffffff; font-effect: outline(4px #10204a); text-align: center; }
+.tp.dnum   { border-width: 3px; border-color: #ffd86a; background-color: #1a1430e0; font-size: 26px; line-height: 44px; }
+.tp.dnum.next { border-color: #ffffff; background-color: #ff8a1ef0; line-height: 52px; }
+.tp.dnum.done { border-color: #b8ffe8; background-color: #2fbf95e0; }
+.tp.dline  { background-color: #7dffc8; }
 .tp.mshapeedge { background-color: #0c0c1ed8; }
 .tp.mshape { background-color: #ffd86a; }
 .tp.mshape.bad { background-color: #ff5a48; }
@@ -531,6 +545,11 @@ body.moment #play, body.moment .fhead, body.moment #chain, body.moment #crit, bo
            border-radius: 10px; font-size: 21dp; color: #ffffff; }
 .mb-back:hover { background-color: #5e6480; }
 body.moment #player-mp, body.moment #player-mp-text { visibility: hidden; }
+/* the Defend command's guard: a shield-blue strip over the HP, running out */
+#guard-left { position: absolute; left: 24px; top: 580px; width: 200px; height: 30px; background-color: #0c1028d0; border: 2px #7fb4ff; border-radius: 8px; overflow: hidden; }
+.gl-fill { position: absolute; left: 0; top: 0; height: 30px; background-color: #2f6fd0; }
+.gl-text { position: absolute; left: 0; top: 0; width: 200px; height: 30px; line-height: 30px; text-align: center; font-size: 20dp; color: #ffffff; font-effect: outline(2px #00000080); }
+@media (orientation: portrait) { #guard-left { left: 270px; top: auto; bottom: 104px; } }
 @media (orientation: portrait) {
     #player-mp { left: 270px; top: auto; bottom: 60px; width: 280px; }
     #player-mp-text { left: 440px; top: auto; bottom: 38px; }
@@ -547,11 +566,12 @@ body.moment #player-mp, body.moment #player-mp-text { visibility: hidden; }
             background-color: #0c1028f0; border: 3px #7fb4ff; border-radius: 14px; }
 #cmd-list.pick { width: 340px; }
 .fhead.away { visibility: hidden; }
-.foe-card { display: block; position: relative; margin-top: 10px; height: 70px; background-color: #26306a; border: 3px #26306a; border-radius: 10px; }
+.foe-card { display: block; position: relative; margin-top: 10px; height: 92px; background-color: #26306a; border: 3px #26306a; border-radius: 10px; }
 .foe-card:hover { background-color: #3a48a0; }
 .foe-card.on { background-color: #3a48a0; border-color: #ffd860; }
 .fc-name { position: absolute; left: 14px; top: 8px; width: 200px; height: 32px; line-height: 32px; overflow: hidden; white-space: nowrap; text-align: left; font-size: 23px; color: #ffffff; }
 .fc-hp { position: absolute; right: 14px; top: 8px; height: 32px; line-height: 32px; font-size: 19dp; color: #c8d6ff; }
+.fc-traits { position: absolute; left: 14px; top: 42px; height: 26px; line-height: 26px; font-size: 18dp; color: #ffd860; white-space: nowrap; }
 .fc-bar { position: absolute; left: 14px; right: 14px; bottom: 9px; height: 12px; background-color: #0c1028; border-radius: 6px; }
 .fc-fill { height: 12px; background-color: #e8574a; border-radius: 6px; }
 .mb-pick { display: block; margin-top: 14px; height: 54px; line-height: 54px; text-align: center; background-color: #b8862c; border-radius: 10px; font-size: 24px; color: #ffffff; }

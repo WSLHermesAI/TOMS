@@ -5,6 +5,7 @@
 #include "arena_state.h"
 #include "battle_system.h"
 
+#include "dodge_game.h"
 #include "Audio.h"
 #include "attack_moment.h"
 #include "battle_rules.h"
@@ -32,6 +33,7 @@
 #include "scenario_state.h"
 #include "skill_picker.h"
 #include "special_moves.h"
+#include "trait_names.h"
 #include "text_keys.h"
 #include "tower_names.h"
 #include "ui_names.h"
@@ -48,13 +50,6 @@
 
 using namespace toms::game_detail;
 
-namespace {
-// battle.json "commands" "defend"
-nlohmann::json f_DefendRules(const nlohmann::json& l_jBattle) {
-    return l_jBattle.value(toms::field::g_pszCommands, nlohmann::json::object()).value(toms::field::g_pszDefend, nlohmann::json::object());
-}
-}  // namespace
-
 // Once, with the battle's rules (f_SetUpAttackMoment): where the menu's rows come from, and who answers it
 void toms::cBattleSystem::f_SetUpCommands() {
     m_oCommands.f_SetSource([this](toms::eCommandPage l_eP, const std::string& l_strElement) { return f_CommandRows(l_eP, l_strElement); },
@@ -64,6 +59,8 @@ void toms::cBattleSystem::f_SetUpCommands() {
                                 return l_vStanding;
                             });
     const nlohmann::json l_jC = m_oTuning.m_jBattleJson.value(toms::field::g_pszCommands, nlohmann::json::object());
+    m_oDefend.f_SetRules(toms::f_DefendRulesFromJson(l_jC.value(toms::field::g_pszDefend, nlohmann::json::object())));
+    m_oTraits.f_SetRules(toms::f_TraitRulesFromJson(m_oTuning.m_jBattleJson.value(toms::field::g_pszTraits, nlohmann::json::object())));
     m_oShots.f_SetRules(toms::f_ShotRulesFromJson(l_jC.value(toms::field::g_pszShoot, nlohmann::json::object())),
                         toms::f_ShotRulesFromJson(l_jC.value(toms::field::g_pszJump, nlohmann::json::object()).value(toms::field::g_pszCamera, nlohmann::json::object())));
     m_oCloseup.f_SetRules(toms::f_CloseupRulesFromJson(l_jC.value(toms::field::g_pszCloseup, nlohmann::json::object())));
@@ -75,8 +72,9 @@ void toms::cBattleSystem::f_SetUpCommands() {
 
 // The hero may choose: recovered, nothing playing, and no monster about to strike (one whose time is up strikes first)
 bool toms::cBattleSystem::f_HeroReady() const {
-    if (!m_oCs.m_bActive || m_oCs.m_bWinPending || m_oCs.m_oSkill.m_bOn || m_oCs.m_oAtkBar.m_bCooling || m_oCs.m_bDefending || m_oApproach.f_On() || !m_oBView.m_bBattleBoxesKnown) return false;
+    if (!m_oCs.m_bActive || m_oCs.m_bWinPending || m_oCs.m_oSkill.m_bOn || m_oCs.m_oAtkBar.m_bCooling || m_oApproach.f_On() || !m_oBView.m_bBattleBoxesKnown) return false;
     if (m_oBView.m_bBattle3DComing && !m_oBView.m_bBattle3DOn) return false;   // the 3D stage still loading: nothing to see yet, no camera to move
+    if (f_DodgeOn() || m_upDodge->f_Away()) return false;   // (or he is still running back)
     if (f_CellIntroOn() || f_HeroDown() || f_MomentOn() || f_AttackRunning() || m_oCs.m_iIntroFoeFire >= 0 || m_oCs.m_iAttackPauseMs > 0 || f_FoeReadyToFire()) return false;
     if (const toms::sTutorialStep* l_pStep = f_TutorialStepNow(); l_pStep && l_pStep->m_bHold) return true;
     for (size_t l_nI = 0; l_nI < m_oCs.m_vFoes.size(); l_nI++) {
@@ -100,7 +98,8 @@ void toms::cBattleSystem::f_NoteCommand(const toms::sCommandChoice& l_oC) {
     }
 }
 
-int toms::cBattleSystem::f_MemoryHit(int l_iFoe, int l_iDmg) const {
+int toms::cBattleSystem::f_MemoryHit(int l_iFoe, int l_iDmg) {
+    l_iDmg = f_ShellHit(l_iFoe, l_iDmg);
     return l_iFoe >= 0 && l_iFoe < (int)m_oCs.m_vFoes.size() && m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_bEcho ? m_oMemory.f_Damage(l_iDmg) : l_iDmg;
 }
 
@@ -112,13 +111,9 @@ void toms::cBattleSystem::f_StepEchoes() {
         if (m_oCs.m_vFoes[(size_t)l_iI].m_oEnemy.m_bEcho && !m_oCs.m_vFoes[(size_t)l_iI].f_Down() && f_ActorOf(l_iI)) f_StartGroundFx(toms::battle_fx::g_pszEchoStars, l_iI);
 }
 
-// Each frame of the fight's own time: the menu opens when the hero is ready; Defend ends with a monster's attack, or in time
+// Each frame of the fight's own time: the menu opens when the hero is ready; a guard runs out
 void toms::cBattleSystem::f_StepCommands(int l_iDtMs) {
-    if (m_oCs.m_bDefending) {
-        m_oCs.m_iDefendMs += l_iDtMs;
-        const toms::sTutorialStep* l_pStep = f_TutorialStepNow();   // (a lesson whose monster waits: nothing would come)
-        if (m_oCs.m_iDefendMs >= f_DefendRules(m_oTuning.m_jBattleJson).value(toms::field::g_pszMaxMs, 8000) || (l_pStep && l_pStep->m_bHold)) m_oCs.m_bDefending = false;
-    }
+    if (!m_oCommands.f_Choosing()) m_oDefend.f_Update(l_iDtMs);   // (not while he chooses: no monster attacks then)
     if (m_bWaiting) {   // chosen: it starts when he is there and the camera is still, so nothing moves under the finger
         if ((m_oApproach.f_On() && !m_oApproach.f_There()) || (m_oShots.f_On() && !m_oShots.f_Still())) return;
         m_bWaiting = false;
@@ -189,6 +184,7 @@ std::vector<toms::sCommandRow> toms::cBattleSystem::f_MainRows() const {
     l_vR[0].m_eOpens = toms::eCommandPage::Attack;
     l_vR[1].m_strLabel = m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszCmdDefend);
     l_vR[1].m_eDo = toms::eHeroCommand::Defend;
+    if (m_oDefend.f_On()) l_vR[1].m_strWhy = f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszCmdWhyDefend), toms::field::g_pszN, std::to_string(m_oDefend.f_SecondsLeft()));
     l_vR[2].m_strLabel = m_oLocale.f_Tr(toms::MAGIC_TEXT::g_pszButton);
     l_vR[2].m_bOpens = true;
     l_vR[2].m_eOpens = toms::eCommandPage::Elements;
@@ -388,18 +384,12 @@ void toms::cBattleSystem::f_UseBattleItem(const std::string& l_strId) {
     f_EndTurn();
 }
 
-// Defend (Q260): until the next monster's attack is over, its hits do less, the perfect guard is easier, and the gauge fills
-// a little; the monsters' bars run faster meanwhile, so nobody waits long for the blow. battle.json "commands" "defend"
+// Defend (the owner, 2027-01-01): for some seconds, more with the right equipment, the monsters' hits do less and a perfect
+// guard is easier, while he goes on choosing and attacking. No point on the ultimate's gauge. battle.json "commands" "defend"
 void toms::cBattleSystem::f_StartDefend() {
-    m_oCs.m_bDefending = true;
-    m_oCs.m_iDefendMs = 0;
-    m_oCs.m_iSuperCharge = std::min(m_oRun.f_SuperMax(), m_oCs.m_iSuperCharge + f_DefendRules(m_oTuning.m_jBattleJson).value(toms::field::g_pszGauge, 1));
+    m_oDefend.f_Start(toms::f_EquippedDefendSeconds(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs));
     f_PlayerLook(toms::state::g_pszParry);
     f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszCmdDefend), -1, toms::pop_style::g_pszBlock);
-    f_BattleEvent(toms::battle_event::g_pszDefend, -1, -1);
+    f_BattleEvent(toms::battle_event::g_pszDefend, -1, -1, m_oDefend.f_WholeSeconds());
     f_EndTurn();
-}
-
-float toms::cBattleSystem::f_DefendValue(const char* l_pszField, float l_fDefault) const {
-    return m_oCs.m_bDefending ? f_DefendRules(m_oTuning.m_jBattleJson).value(l_pszField, l_fDefault) : 1.0f;
 }

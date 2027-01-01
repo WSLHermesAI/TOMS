@@ -10,7 +10,7 @@
 namespace toms {
 
 // A potion when low; the ultimate when its gauge is full; a spell on a weakness, or any when low, if it does more than an
-// attack; else Attack on the target
+// attack; Defend against a hard hitter that will stand a while (the profile's "defendAt"); else Attack on the target
 sAutoCmd cAutoPilot::f_PickCommand(const sAutoView& l_oV) {
     const sAutoBattle& l_oB = l_oV.m_oBattle;
     sAutoCmd l_oC;
@@ -26,6 +26,9 @@ sAutoCmd cAutoPilot::f_PickCommand(const sAutoView& l_oV) {
         return l_oC;
     }
     if (m_oP.m_bUltimate && l_oB.m_bUltimateReady) { l_oC.m_eDo = eAutoBattleDo::Ultimate; return l_oC; }
+    const auto l_fnDefends = [&] {
+        return m_oP.m_fDefendAt > 0.0f && l_oB.m_bCanDefend && (float)l_oB.m_iFoeHit >= m_oP.m_fDefendAt * (float)l_oB.m_iHeroMaxHp && l_oB.m_iFoesHp > 2 * l_oB.m_iHitDamage;
+    };
     if (m_oP.m_bSpells) {
         const sAutoSpell* l_pBest = nullptr;
         for (const sAutoSpell& l_oS : l_oB.m_vSpells)
@@ -37,7 +40,7 @@ sAutoCmd cAutoPilot::f_PickCommand(const sAutoView& l_oV) {
             return l_oC;
         }
     }
-    l_oC.m_eDo = eAutoBattleDo::Attack;
+    l_oC.m_eDo = l_fnDefends() ? eAutoBattleDo::Defend : eAutoBattleDo::Attack;
     return l_oC;
 }
 

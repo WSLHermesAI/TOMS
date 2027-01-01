@@ -5,6 +5,8 @@
 // Each option is a choice index into its own list, or -1 = "auto": the device's default (a phone's or a desktop's).
 // The settings file keeps only the options the player chose (GameSettings::m_arrGfx).
 #pragma once
+#include "canvas.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -16,6 +18,11 @@ inline constexpr bool g_bWeb = true;     // the browser: some effects start smal
 #else
 inline constexpr bool g_bWeb = false;
 #endif
+
+// Whether the graphics card is strong enough for the realistic look by itself: the host says it once, before the game's first
+// picture (video_memory.h f_StrongCard). Measured 2027-01-01 at 1920 x 1080: 2.6 ms a picture on an RTX 4070, about 100 ms on a
+// card built into the processor. On a weak one Auto and High leave it off; the player can still switch it on by hand.
+inline bool g_bStrongCard = true;
 
 enum eOption : int {
     g_iRes3D = 0,     // the 3D view's resolution: its short side (the screen's, 1080, 720, 540)
@@ -31,6 +38,9 @@ enum eOption : int {
     g_iShade,         // the contact shading where things meet: on / off (needs the bright light)
     g_iSunShadows,    // the sun's shadows: sharp (three areas) / simple (one); needs the shadows
     g_iGrass,         // the meadow's grass: thick, thin, few, none (docs/gameplay/39 §9.9; the town)
+    g_iRealArt,       // the realistic look where a place or a fighter has one: on / off (docs/engine/34; the PC's only)
+    g_iReflections,   // wet ground and water show the scene: on / off (needs the bright light)
+    g_iShafts,        // the light in the air, fires' glow: on / off (needs the bright light)
     g_iTextSize,      // the UI's text: normal, large, extra large (docs/gameplay/12 §4.3)
     g_iCount
 };
@@ -50,7 +60,8 @@ inline int f_ChoiceCount(int l_iOption) {
         case g_iFrameRate: return 3;
         case g_iEdges: return 3;
         case g_iTextSize: case g_iGlow: return 3;
-        case g_iLighting: case g_iFog: case g_iShadows: case g_iHdr: case g_iHaze: case g_iShade: case g_iSunShadows: return 2;   // 0 full / smooth / on, 1 simple / off
+        case g_iLighting: case g_iFog: case g_iShadows: case g_iHdr: case g_iHaze: case g_iShade: case g_iSunShadows:
+        case g_iRealArt: case g_iReflections: case g_iShafts: return 2;   // 0 full / smooth / on, 1 simple / off
         default: return 1;
     }
 }
@@ -71,6 +82,7 @@ inline int f_DefaultChoice(int l_iOption, bool l_bPhone, bool l_bWeb = g_bWeb) {
         case g_iShade: return l_bPhone || l_bWeb ? 1 : 0;      // (docs/gameplay/39 §9.3: the web may switch it on)
         case g_iSunShadows: return l_bPhone || l_bWeb ? 1 : 0;
         case g_iGrass: return l_bPhone ? 2 : l_bWeb ? 1 : 0;
+        case g_iRealArt: case g_iReflections: case g_iShafts: return l_bPhone || l_bWeb || !g_bStrongCard ? 1 : 0;
         case g_iTextSize: return l_bPhone ? 2 : 0;   // (a small window too: f_DefaultText)
         default: return 0;
     }
@@ -98,6 +110,7 @@ inline int f_LevelChoice(int l_iLevel, int l_iOption, bool l_bPhone) {
             case g_iShade: return 1;                       // no contact shading
             case g_iSunShadows: return 1;                  // simple: one area
             case g_iGrass: return 2;                       // few
+            case g_iRealArt: case g_iReflections: case g_iShafts: return 1;   // (its files are the PC's)
             default: return 0;                             // full light, smooth fog, bright light, haze
         }
     }
@@ -111,6 +124,7 @@ inline int f_LevelChoice(int l_iLevel, int l_iOption, bool l_bPhone) {
         case g_iShade: return 1;         // no contact shading
         case g_iSunShadows: return 1;    // simple
         case g_iGrass: return 1;         // thin
+        case g_iRealArt: case g_iReflections: case g_iShafts: return 1;
         default: return 0;               // full light, three lamps, smooth fog, shadows, bright light, haze
     }
 }
@@ -139,7 +153,7 @@ inline bool f_PcLevelToPhone(int* l_pChosen, int l_iBattle3D) {
 
 // The text's default also follows the picture's size: the UI is laid out 768 high, so under that its letters have fewer
 // pixels than they were made for (a 1280 x 720 window) and are drawn larger.
-inline int f_DefaultText(bool l_bPhone, int l_iScreenShort) { return l_bPhone ? 2 : l_iScreenShort < 768 ? 1 : 0; }
+inline int f_DefaultText(bool l_bPhone, int l_iScreenShort) { return l_bPhone ? 2 : l_iScreenShort < (int)g_uShortSide ? 1 : 0; }
 inline float f_TextScale(int l_iChosen, bool l_bPhone, int l_iScreenShort) {
     return g_arrTextScale[l_iChosen >= 0 && l_iChosen < 3 ? l_iChosen : f_DefaultText(l_bPhone, l_iScreenShort)];
 }
@@ -170,6 +184,7 @@ struct sResolved {
     bool m_bShade = true;        // the contact shading
     bool m_bSunAreas = true;     // the sun's shadow in three areas
     float m_fGrass = 1.0f;       // how much of the meadow
+    bool m_bRealArt = false, m_bReflections = false, m_bShafts = false;
 };
 
 inline sResolved f_Resolve(const int* l_pChosen, bool l_bPhone, bool l_bWeb = g_bWeb) {
@@ -188,6 +203,10 @@ inline sResolved f_Resolve(const int* l_pChosen, bool l_bPhone, bool l_bWeb = g_
     l_oR.m_bShade = l_oR.m_bHdr && l_fnC(g_iShade) == 0;
     l_oR.m_bSunAreas = l_oR.m_bShadows && l_fnC(g_iSunShadows) == 0;
     l_oR.m_fGrass = g_arrGrass[l_fnC(g_iGrass)];
+    const bool l_bPc = !l_bPhone && !l_bWeb;   // (elsewhere its files are not there, whatever was chosen)
+    l_oR.m_bRealArt = l_bPc && l_fnC(g_iRealArt) == 0;
+    l_oR.m_bReflections = l_bPc && l_oR.m_bHdr && l_fnC(g_iReflections) == 0;
+    l_oR.m_bShafts = l_bPc && l_oR.m_bHdr && l_fnC(g_iShafts) == 0;
     return l_oR;
 }
 

@@ -24,7 +24,9 @@
 #include "stage.h"
 #include "save_slots.h"
 #include "save_state.h"
+#include "save_names.h"
 #include "save_system.h"
+#include "save_writer.h"
 #include "shop_state.h"
 #include "sprite_sheet.h"
 #include "story_signals.h"
@@ -32,6 +34,7 @@
 #include "text_keys.h"   // toms::<GROUP>_TEXT: every line of text by its key
 #include "title_screen.h"
 #include "title_song.h"
+#include "tower_run.h"
 #include "tower_state.h"
 #include "travel_state.h"
 #include "ui_signals.h"
@@ -44,6 +47,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <ctime>
+#include <map>
 #include <string>
 #include <utility>
 #include <vector>
@@ -99,22 +103,48 @@ toms::sRunSaveData toms::cGameUi::f_RunSaveFromState() const {
 
 void toms::cGameUi::f_SaveCurrentRun() {
     if (m_oSave.m_iActiveSlot <= 0) return;          // no slot chosen yet (title still up at boot)
-    if (m_oSave.m_bSlotReadOnly) { m_oSave.m_bSaveDirty = false; return; }   // a newer game's save: never written over
-    if (m_oSt.m_bTest) { m_oSave.m_bSaveDirty = false; return; }              // on the debug page's maze (docs/gameplay/38): the run stays as it was
+    if (m_oSave.m_bSlotReadOnly) { m_oSave.m_oClock.f_Clean(); return; }   // a newer game's save: never written over
+    if (m_oSt.m_bTest) { m_oSave.m_oClock.f_Clean(); return; }              // on the debug page's maze (docs/gameplay/38): the run stays as it was
     f_EnsureStageListLoaded();
-    const std::string l_strDir = toms::f_DefaultSaveDir();
-    if (toms::f_WriteSlotSave(l_strDir, m_oSave.m_iActiveSlot, m_oMeta, f_RunSaveFromState(), m_oSave.m_iPlayTimeSec,
-                            toms::f_NowStamp(), m_oSt.m_iDungeon > 0 ? m_oSt.m_strName : f_StageDisplayName(m_strCurStage))) {
-        m_oSave.m_bSaveDirty = false;
-    }
+    // each tower's floors and events have their own files (docs/gameplay/55 §2): which tower each is of, as copies for the writer
+    const std::vector<toms::sTowerStory>& l_vStories = m_oData.m_oTowerRules.m_vStories;
+    std::map<std::string, std::string> l_mapTower, l_mapEvent;
+    for (const auto& [l_strId, l_oDef] : m_oData.m_mapEventDefs)
+        if (const size_t l_nS = toms::f_StoryOfEventFolder(l_vStories, l_oDef.m_strFolder)) l_mapEvent[l_strId] = l_vStories[l_nS].m_strId;   // (the first story's: none needed)
+    toms::sTowerOf l_oTowerOf;
+    l_oTowerOf.m_fnEvent = [l_mapEvent](const std::string& l_strEvent) -> std::string {
+        const auto l_it = l_mapEvent.find(l_strEvent);
+        return l_it != l_mapEvent.end() ? l_it->second : std::string();
+    };
+    l_oTowerOf.m_fnData = [l_vCopy = l_vStories](const std::string& l_strName) -> std::string {
+        return l_vCopy.empty() ? std::string() : l_vCopy[toms::f_StoryOfData(l_vCopy, l_strName)].m_strId;
+    };
+    for (const toms::sTowerStory& l_oS : l_vStories)
+        for (const toms::sTowerChapter& l_oC : l_oS.m_vChapters)
+            for (const std::string& l_strF : l_oC.m_vFloors) l_mapTower[l_strF] = l_oS.m_strId;
+    l_oTowerOf.m_fnFloor = [l_mapTower](const std::string& l_strFloor) -> std::string {
+        if (toms::cDungeonRun::f_FloorOf(l_strFloor) > 0) return toms::tower_id::g_pszDungeon;
+        const auto l_it = l_mapTower.find(l_strFloor);
+        return l_it != l_mapTower.end() ? l_it->second : std::string();
+    };
+    toms::sSaveJob l_oJob{toms::f_DefaultSaveDir(), m_oSave.m_iActiveSlot, m_oMeta, f_RunSaveFromState(), m_oSave.m_iPlayTimeSec, toms::f_NowStamp(),
+                          m_oSt.m_iDungeon > 0 ? m_oSt.m_strName : f_StageDisplayName(m_strCurStage),
+                          std::move(l_oTowerOf)};
+    m_upWriter->f_Ask(std::move(l_oJob));
+    m_oSave.m_oClock.f_Clean();
     if (m_oTitle.f_IsOpen()) f_RefreshSlots();
 }
 
+void toms::cGameUi::f_WaitSaved() const { m_upWriter->f_Wait(); }
+bool toms::cGameUi::f_SaveFailed() { return m_upWriter->f_TakeFailed(); }
+
 void toms::cGameUi::f_RefreshSlots() {
+    f_WaitSaved();
     std::vector<toms::sSlotSummary> l_vV;
     const std::string l_strDir = toms::f_DefaultSaveDir();
     for (int l_iI = 1; l_iI <= m_oTitle.f_SlotCount(); l_iI++) l_vV.push_back(toms::f_SummarizeSlot(l_strDir, l_iI));
     m_oTitle.f_SetSummaries(std::move(l_vV));
+    if (m_oTitle.f_IsOpen() && toms::f_HasOldSaves(l_strDir, toms::cTitleScreen::m_iMaxSlots)) m_oTitle.f_TellOldSaves();
 }
 
 void toms::cGameUi::f_ApplyLanguage() {
@@ -212,6 +242,7 @@ bool toms::cGameUi::f_ContinueFromSlot(int l_iSlot) {
     toms::sRunSaveData l_oR;
     int l_iPlaySec = 0;
     toms::sSlotLoadInfo l_oInfo;
+    f_WaitSaved();
     if (!toms::f_ReadSlotSave(toms::f_DefaultSaveDir(), l_iSlot, l_oM, l_oR, &l_iPlaySec, nullptr, &l_oInfo)) {
         // Deliberately silent: the Continue row already reads "[空]/[Empty]" and the page shows
         // "no saves yet -- start a new game first", and the toast path draws with ImGui's
@@ -249,6 +280,10 @@ void toms::cGameUi::f_HandleTitleAction(toms::eTitleAction l_eA) {
         case toms::eTitleAction::PressSong:           if (m_oSong.f_Press()) m_oTitle.f_AskSong(); break;   // docs/gameplay/52
         case toms::eTitleAction::DownloadSong:        m_oSong.f_Download(); break;
         case toms::eTitleAction::OpenControls:        m_oControlsScreen.f_Open(); break;
+        case toms::eTitleAction::ClearOldSaves:       // told, OK pressed (docs/gameplay/55 §5)
+            toms::f_DeleteOldSaves(toms::f_DefaultSaveDir(), toms::cTitleScreen::m_iMaxSlots);
+            f_RefreshSlots();
+            break;
         // The confirm dialogs are drawn and answered by the title itself; these are informational.
         case toms::eTitleAction::AskNewGameInSlot:
         case toms::eTitleAction::DismissNewGameConfirm:

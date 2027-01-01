@@ -61,7 +61,7 @@ bool cGame::f_ScenarioScene(const nlohmann::json& l_jSc, std::string& l_strError
     } else if (l_strS == "store") {   // name-ok
         m_oShop.m_bStoreUnlocked = true;
         m_oShop.m_bStoreUnlockDlg = false;
-        m_oUi.f_OpenStore();
+        m_oUi.f_OpenStore(/*anyway=*/true);
     } else if (l_strS == "menu") {
         return f_ScenarioMenu(l_jSc, l_strError);
     } else if (l_strS == "saveLoad") {

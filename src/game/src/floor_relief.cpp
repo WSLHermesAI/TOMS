@@ -2,8 +2,10 @@
 #include "floor_relief.h"
 
 #include "field_keys.h"    // toms::field: every data field by its constant
+#include "floor_boards.h"
 #include "floor_shore.h"
 #include "gltf_model.h"
+#include "names/real_names.h"
 
 #include <glm/gtc/matrix_transform.hpp>
 #include <json.hpp>
@@ -101,6 +103,17 @@ sFloorRelief f_ReadRelief(const nlohmann::json& l_jR) {
     l_oR.m_v3Ground = f_ReadVec3(l_jR, toms::field::g_pszGround, l_oR.m_v3Ground);
     l_oR.m_v3Wall = f_ReadVec3(l_jR, toms::field::g_pszWall, l_oR.m_v3Wall);
     if (const auto l_itL = l_jR.find(toms::field::g_pszLiquid); l_itL != l_jR.end()) l_oR.m_oLiquid = f_ReadLiquid(*l_itL);
+    if (const auto l_itB = l_jR.find(toms::field::g_pszBoards); l_itB != l_jR.end() && l_itB->is_object()) {
+        sBoardLook& l_oB = l_oR.m_oBoards;
+        l_oB.m_strColorFile = l_itB->value(toms::field::g_pszColor, std::string());
+        l_oB.m_strNormalFile = l_itB->value(toms::field::g_pszNormal, std::string());
+        l_oB.m_strRoughFile = l_itB->value(toms::field::g_pszRoughFile, std::string());
+        l_oB.m_iPlanks = std::max(1, l_itB->value(toms::field::g_pszPlanks, l_oB.m_iPlanks));
+        l_oB.m_iMossy = std::clamp(l_itB->value(toms::field::g_pszMossy, 0), 0, l_oB.m_iPlanks - 1);
+        l_oB.m_iAcross = std::clamp(l_itB->value(toms::field::g_pszAcross, l_oB.m_iAcross), 1, 20);
+        l_oB.m_fPlankLong = std::max(0.1f, l_itB->value(toms::field::g_pszPlankLong, l_oB.m_fPlankLong));
+        l_oB.m_bOn = !l_oB.m_strColorFile.empty() && !l_oB.m_strNormalFile.empty() && !l_oB.m_strRoughFile.empty();
+    }
     return l_oR;
 }
 
@@ -108,6 +121,13 @@ void f_AddRelief(const std::vector<std::string>& l_vWalls, const sFloorRelief& l
     const int l_iH = (int)l_vWalls.size();
     int l_iW = 0;
     for (const std::string& l_strRow : l_vWalls) l_iW = std::max(l_iW, (int)l_strRow.size());
+    if (l_oR.m_oBoards.m_bOn && !l_bSmoothWalls) {   // (docs/engine/34: all of it in boards, but the water)
+        for (int l_iZ = 0; l_iZ < l_iH; l_iZ++)
+            for (int l_iX = 0; l_iX < l_iW; l_iX++)
+                if (l_oR.m_oLiquid.m_bOn && f_At(l_vWalls, l_iX, l_iZ, '#') != '#' && f_At(l_oR.m_vLevels, l_iX, l_iZ, '.') == 'p') f_PoolTile(l_oR, l_iX, l_iZ, l_oOut.m_oLiquid);
+        f_AddBoards(l_vWalls, l_oR, l_fWallHeight, {l_oOut.m_oGround, l_oOut.m_oSide});
+        return;
+    }
     static const int l_arrWay[4][2] = {{0, -1}, {0, 1}, {-1, 0}, {1, 0}};
     auto l_fnWall = [&](int l_iX, int l_iZ) { return f_At(l_vWalls, l_iX, l_iZ, '#') == '#'; };
     auto l_fnPool = [&](int l_iX, int l_iZ) { return l_oR.m_oLiquid.m_bOn && f_At(l_oR.m_vLevels, l_iX, l_iZ, '.') == 'p'; };

@@ -360,6 +360,7 @@ enough for the count's cost to matter: pointers are copied when things load, not
 today, so freeing a floor's art when the player leaves it would save nothing and cost a reload when they come back.
 Instead:
 - a resource nobody holds **stays cached** (the floor you just left is still loaded);
+- since 2027-01-01, where the graphics card's numbers are known, [33_MEMORY.md](33_MEMORY.md) decides instead (5 minutes, another scene, 85 % full); this budget is for the others:
 - only when the unused resources together pass the **budget** (`setBudget`, 64 MB by default) are the least recently
   asked for freed, until they fit again. A web or phone build can set a smaller budget;
 - `releaseUnused()` frees everything unused at once (for a low-memory warning);

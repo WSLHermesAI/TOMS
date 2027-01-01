@@ -15,6 +15,13 @@
 
 ## ▶ Next Step
 
+**A realistic look for two examples, boss ultimates with dodge games, a Defend that lasts, monsters with specials, save folders, memory rules** (2027-01-01; [DAILY_2027-01-01.md](DAILY_2027-01-01.md)):
+- **Realistic look** (docs/engine/34 §8): F01 and every wooden floor, the burning village, the Thicketoad. Windows with a strong graphics card only. The rest (R7) waits for the owner's word.
+- **Battle** (docs/gameplay/56, 57, 41 §3, 34 §2.4–2.5, 33 §4): an ultimate for every boss, three games to dodge it, Defend for 10–20 s, slow heavy monsters, fear of magic, five specials. Beginners find it harder in simulated climbs.
+- **Saves** (docs/gameplay/55): a folder per slot, written in the background; old saves are lost until a converter is made before the release. **Memory** (docs/engine/33): unused things are let go by rules.
+- Windows, changed-only: 23 of 651 passed; most of the others are switched off. Not played through by a person. **Not online**: the web is still version 53.
+- **Next:** the owner judges the two examples and plays the ultimates, the dodge games and Defend, and decides about 3D monsters on the floors.
+
 **The town's jobs each play differently, and hunting** (2026-12-31, late; [DAILY_2026-12-31.md](DAILY_2026-12-31.md)):
 - **Jobs** (docs/gameplay/50 §2–2.4): digging ore is fast tapping on rocks that overheat, with powder kegs; carrying water is much easier; chopping's levels changed places; hunting is new, with six animals.
 - Windows, changed-only: 90 of 628 passed; 315 more selected ones are switched off and were not run. Not played by a person. **Not online**: the web is still version 53.

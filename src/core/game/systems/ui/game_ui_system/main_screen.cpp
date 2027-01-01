@@ -16,6 +16,10 @@
 #include "shop_state.h"
 #include "story_system.h"
 #include "town_view.h"
+#include "event_bus.h"
+#include "game_events.h"
+#include "res_keys.h"
+#include "work_names.h"
 #include "town_work.h"
 #include "text_keys.h"   // toms::<GROUP>_TEXT: every line of text by its key
 #include "time_text.h"   // toms::f_MinSec
@@ -56,6 +60,7 @@ toms::sMainFrame toms::cGameUi::f_MainFrame() const {
     l_oF.m_fnOpen = [this](const toms::sTowerChapter& l_oC) { return m_oStory.f_ChapterOpen(l_oC); };
     l_oF.m_fnChapterName = [this](const toms::sTowerChapter& l_oC) { return m_oStory.f_ChapterName(l_oC); };
     l_oF.m_fnStart = [this](const toms::sTowerChapter& l_oC) { return m_oStory.f_ClimbChoice(l_oC); };
+    l_oF.m_fnRuin = [this](const std::string& l_strAct) { return m_oTown.f_RuinOf(l_strAct) != nullptr; };
     l_oF.m_bSmithOn = m_oStory.f_SmithOpen();
     l_oF.m_bShopOn = m_oShop.m_bStoreUnlocked;
     l_oF.m_iDungeonBest = m_oDungeon.f_Best();
@@ -75,6 +80,22 @@ toms::sMainFrame toms::cGameUi::f_MainFrame() const {
     return l_oF;
 }
 
+bool toms::cGameUi::f_SayRuin(const std::string& l_strAct) {
+    const nlohmann::json* l_pPlot = m_oTown.f_RuinOf(l_strAct);
+    if (!l_pPlot) return false;
+    m_oAudio.f_Play(toms::key::g_pszSfxDeny);
+    m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::WORK_TEXT::g_pszRuinTitle),
+                                     m_oWork.f_RuinText(m_oLocale.f_Tr(l_pPlot->value(toms::field::g_pszName, std::string()).c_str()), l_pPlot->value(toms::field::g_pszBuildQuest, std::string()))});
+    return true;
+}
+
+void toms::cGameUi::f_OpenSmith() {
+    const bool l_bOpen = m_oStory.f_SmithOpen();
+    if (l_bOpen && f_SayRuin(toms::ui::g_pszMainSmith)) return;
+    if (m_oOverlays.f_MainOpen() && l_bOpen) { m_oMain.f_ShowPanel(toms::eMainPanel::Smith); m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); }
+    else m_vNotifications.push_back({m_oLocale.f_Tr(l_bOpen ? toms::TOWER_TEXT::g_pszSmithGoMain : toms::TOWER_TEXT::g_pszSmithLocked), 2500});
+}
+
 void toms::cGameUi::f_OnMainAction(const toms::sMainAction& l_oA) {
     switch (l_oA.m_eKind) {
         case toms::eMainAction::StartClimb: m_oStory.f_StartClimb(l_oA.m_strId, 0, l_oA.m_iIndex == 1); break;
@@ -92,6 +113,7 @@ void toms::cGameUi::f_OnMainAction(const toms::sMainAction& l_oA) {
             break;
         }
         case toms::eMainAction::Notice: if (l_oA.m_pszKey) m_vNotifications.push_back({m_oLocale.f_Tr(l_oA.m_pszKey), l_oA.m_iMs}); break;
+        case toms::eMainAction::Ruin:   f_SayRuin(l_oA.m_strId); break;
         case toms::eMainAction::Sound:  if (l_oA.m_pszKey) m_oAudio.f_Play(l_oA.m_pszKey); break;
     }
 }

@@ -1,5 +1,6 @@
 #include "field_keys.h"    // toms::field: every data field by its constant
 #include "equipment_system.h"
+#include "guard_names.h"
 
 namespace toms {
 
@@ -30,6 +31,7 @@ nlohmann::json f_ToJson(const sEquipmentDefinition& l_oD) {
     };
     l_jJ[toms::field::g_pszTalent] = l_oD.m_strTalent;
     l_jJ[toms::field::g_pszActives] = l_oD.m_vActives;
+    if (l_oD.m_iDefendSeconds != 0) l_jJ[toms::field::g_pszDefendSeconds] = l_oD.m_iDefendSeconds;
     return l_jJ;
 }
 
@@ -60,6 +62,7 @@ sEquipmentDefinition f_EquipmentFromJson(const nlohmann::json& l_jJ) {
         l_oD.m_oBar.m_fRedOuter = l_jB.value(toms::field::g_pszRedOuter, l_oD.m_oBar.m_fRedOuter);
         l_oD.m_fMaxMult = l_jB.value(toms::field::g_pszMaxMult, l_oD.m_fMaxMult);
     }
+    l_oD.m_iDefendSeconds = l_jJ.value(toms::field::g_pszDefendSeconds, 0);
     l_oD.m_strTalent = l_jJ.value(toms::field::g_pszTalent, std::string());
     l_oD.m_vActives = l_jJ.value(toms::field::g_pszActives, std::vector<std::string>{});
     return l_oD;
@@ -105,6 +108,13 @@ float f_EffectiveMaxMult(const sEquippedSet& l_oEq, const std::map<std::string, 
     float l_fMaxMult = 2.0f;
     if (const auto* l_pW = f_FindEquipped(l_oEq.m_strWeaponId, l_mapDefs)) l_fMaxMult = l_pW->m_fMaxMult;
     return l_fMaxMult + f_TalentMaxMultBonus(l_oEq.m_strTalentId);
+}
+
+int f_EquippedDefendSeconds(const sEquippedSet& l_oEq, const std::map<std::string, sEquipmentDefinition>& l_mapDefs) {
+    int l_iSum = 0;
+    for (const std::string& l_strId : {l_oEq.m_strWeaponId, l_oEq.m_strArmorId, l_oEq.m_strTalentId})
+        if (const auto* l_pD = f_FindEquipped(l_strId, l_mapDefs)) l_iSum += l_pD->m_iDefendSeconds;
+    return l_iSum;
 }
 
 float f_TalentRampTimeMultiplier(const std::string& l_strTalentId) {

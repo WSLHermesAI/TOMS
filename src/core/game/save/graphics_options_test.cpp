@@ -50,6 +50,23 @@ int main() {
     CHECK(l_oPc.m_fGrass == 1.0f && l_oWeb.m_fGrass == g_arrGrass[1] && l_oWebPhone.m_fGrass == g_arrGrass[2], "grass: thick, on the web thin, on a phone few");
     CHECK(f_Next(g_iGrass, 3) == -1, "no grass -> auto");
 
+    // The realistic look (docs/engine/34): the PC's at High or Auto; never on the web or a phone, whatever is chosen.
+    CHECK(l_oPc.m_bRealArt && l_oPc.m_bReflections && l_oPc.m_bShafts, "a PC: the realistic look, reflections, light in the air");
+    int l_arrReal[g_iCount];
+    std::fill(std::begin(l_arrReal), std::end(l_arrReal), 0);
+    CHECK(!f_Resolve(l_arrReal, false, true).m_bRealArt && !f_Resolve(l_arrReal, true, false).m_bRealArt, "chosen on the web or a phone: still off");
+    CHECK(f_LevelChoice(g_iLevelHigh, g_iRealArt, false) == 0 && f_LevelChoice(g_iLevelMedium, g_iRealArt, false) == 1 && f_LevelChoice(g_iLevelLow, g_iRealArt, false) == 1, "High only");
+    l_arrReal[g_iHdr] = 1;
+    CHECK(f_Resolve(l_arrReal, false, false).m_bRealArt && !f_Resolve(l_arrReal, false, false).m_bReflections && !f_Resolve(l_arrReal, false, false).m_bShafts, "no reflections or shafts without the bright light");
+
+    g_bStrongCard = false;
+    const sResolved l_oWeak = f_Resolve(nullptr, false, false);
+    CHECK(!l_oWeak.m_bRealArt && !l_oWeak.m_bReflections && !l_oWeak.m_bShafts && l_oWeak.m_bHdr && l_oWeak.m_iEdgeSamples == 4, "a weak card: Auto is as before the realistic look");
+    CHECK(f_LevelChoice(g_iLevelHigh, g_iRealArt, false) == 1, "a weak card: High leaves it off too");
+    l_arrReal[g_iHdr] = 0;
+    CHECK(f_Resolve(l_arrReal, false, false).m_bRealArt, "a weak card: chosen by hand, on");
+    g_bStrongCard = true;
+
     // Settings > Graphics quality: a level sets every option but the text's size.
     for (const bool l_bPhone : {false, true}) for (int l_iL = 0; l_iL < g_iLevelCount; ++l_iL) {
         int l_arrL[g_iCount];

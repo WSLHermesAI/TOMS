@@ -33,6 +33,7 @@ struct sActorDef;
 struct sFxPlace;
 class cActor3D;
 class cActorCast;
+struct sKeepRules;   // engine/memory_keeper.h
 namespace fx { class cEffectInstance; }
 class cAttackMoment;
 class cControlsScreen;
@@ -40,6 +41,10 @@ class cControls;
 class cBattleNode;
 class cBattleCommands;
 class cBattleSystem;
+class cUltimateShow;
+class cDodgeGame;
+enum class eDodgeEvent;
+struct sUltimateCue;
 class cCombatSystem;
 class cDungeonRun;
 class cEventBus;

@@ -1,6 +1,7 @@
 // battle_system_play.cpp -- the weapon's play (touch_play.h): its area, the pointer, what each answer does, part of cBattleSystem (battle_system.h).
 #include "battle_system.h"
 
+#include "dodge_game.h"
 #include "Audio.h"
 #include "attack_moment.h"
 #include "battle_party.h"
@@ -25,6 +26,7 @@
 #include "res_keys.h"
 #include "save_slots.h"
 #include "scenario_state.h"
+#include "screen_size.h"
 #include "special_moves.h"
 #include "text_keys.h"
 #include "touch_play.h"
@@ -52,7 +54,8 @@ glm::vec4 toms::cBattleSystem::f_TouchArea() const {
     // please show on player's head"): one area for every play -- the bow's target, the sword's prompts
     // (TouchPlay::promptAt: the area's bottom middle), the staff's circles, a mash -- centred over the hero, its bottom a
     // quarter of his height over his box (his painted head reaches about a fifth above it: his face stays clear); kept on the screen. The monsters' names and HP sit on their own heads.
-    const float l_fW = m_pRen ? (float)m_pRen->f_Width() : 1024.0f, l_fH = m_pRen ? (float)m_pRen->f_Height() : 768.0f;
+    const glm::vec2 l_v2Screen = toms::f_ScreenSize(m_pRen);
+    const float l_fW = l_v2Screen.x, l_fH = l_v2Screen.y;
     const float l_fMargin = 12.0f, l_fTop = 8.0f;
     const bool l_bBar = f_BattlePlayType() == toms::ePlayType::eHINT_BAR && !m_oCs.m_oSkill.m_bOn;   // (room for a row of hints)
     const float l_fAreaW = std::min(l_bBar ? 600.0f : 420.0f, l_fW - 2.0f * l_fMargin), l_fAreaH = l_fH > l_fW ? 160.0f : 120.0f;   // portrait: a little taller
@@ -175,6 +178,7 @@ void toms::cBattleSystem::f_ArmTouchPlay(bool l_bUltimate, int l_iPoints) {
 }
 
 void toms::cBattleSystem::f_BattlePointer(int l_iPhase, float l_fX, float l_fY) {
+    if (f_DodgeOn()) { m_oBView.m_bTouchHeld = false; m_upDodge->f_Pointer(l_iPhase, l_fX, l_fY); return; }
     if (f_MomentOn()) { m_oBView.m_bTouchHeld = false; m_oAttackMoment.f_Pointer(l_iPhase, l_fX, l_fY); return; }   // a monster attack's beat: the finger answers it, no attack (27 §2.2)
     if (m_oCs.m_iIntroFoeFire >= 0) { m_oBView.m_bTouchHeld = false; return; }   // a monster is about to attack: no attack now (the owner, 2026-11-27)
     if (l_iPhase == 0) f_SkipBossIntro();

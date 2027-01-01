@@ -210,7 +210,7 @@ std::string toms::cBattleSystem::f_FoeAttackKind(int l_iFoe, const toms::sMoveDe
 
 // A 3D monster's beat clip lands with the hit itself (0), or starts just before its blow; the rest: a flight, or the lunge's time
 int toms::cBattleSystem::f_FoeContactMs(int l_iFoe, const toms::sMoveDef& l_oMove) const {
-    if (m_bNoVisuals) return 0;
+    if (m_bNoVisuals || m_bUltimateLands) return 0;
     const nlohmann::json l_jAll = f_FeelFx().value(toms::field::g_pszFoeAttack, nlohmann::json::object());
     const bool l_bBeat = f_ActorOf(l_iFoe) && m_oAttackMoment.f_State().m_iFoe == l_iFoe;
     if (m_oTuning.m_oMagic.f_ForFoeMove(l_oMove.m_strId)) return m_oTuning.m_iHitNumberDelayMs;
@@ -227,6 +227,7 @@ bool toms::cBattleSystem::f_FoeStrikes(int l_iFoe) const {
 }
 
 void toms::cBattleSystem::f_FoeAttackFx(int l_iFoe, const toms::sMoveDef& l_oMove, bool l_bReaches) {
+    if (m_bUltimateLands) return;   // (its show's)
     if (const toms::sSpellDef* l_pS = m_oTuning.m_oMagic.f_ForFoeMove(l_oMove.m_strId)) { f_FoeSpellFx(l_iFoe, *l_pS, l_bReaches); return; }   // its spell's own looks (33 §6)
     const nlohmann::json l_jAll = f_FeelFx().value(toms::field::g_pszFoeAttack, nlohmann::json::object());
     std::string l_strKind = f_FoeAttackKind(l_iFoe, l_oMove);

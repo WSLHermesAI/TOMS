@@ -8,6 +8,7 @@
 
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 
 namespace toms::gltf {
 
@@ -115,6 +116,12 @@ void f_DecodeImage(const cgltf_image& l_oSrc, const std::string& l_strBaseDir, s
         std::string l_strKtx, l_strWhy;
         if (!f_UnpackTexture(l_vBytes.data(), l_vBytes.size(), l_strKtx, &l_strWhy)) { l_vWarnings.push_back(l_strWhy); return; }
         l_oOut.m_vGpuFile.assign(l_strKtx.begin(), l_strKtx.end());
+        return;
+    }
+    static constexpr uint8_t l_arrKtx[8] = {0xAB, 'K', 'T', 'X', ' ', '1', '1', 0xBB};   // a .ktx: the same, as a file (tools/stage3d/pack_surfaces.py)
+    if (l_vBytes.size() > 64 && std::memcmp(l_vBytes.data(), l_arrKtx, 8) == 0) {
+        l_oOut.m_vGpuFile.assign(l_vBytes.begin(), l_vBytes.end());
+        if (l_oSrc.uri) l_oOut.m_strFile = std::filesystem::path(l_strBaseDir + "/" + l_oSrc.uri).lexically_normal().generic_string();
         return;
     }
     int l_iW = 0, l_iH = 0;

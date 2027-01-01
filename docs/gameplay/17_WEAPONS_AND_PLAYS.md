@@ -249,6 +249,58 @@ DEX adds tolerance to every play (a sketch, all in data):
 - Event bosses may resist all three by 50 %.
 - So the player may leave some monsters for later, and gets through by switching weapons and gear (Q67).
 
+### 10.1 Built: high floors only (2027-01-01)
+
+The owner: "only high floors monster have weapon resistances". This replaces "From floor 7" and the shares above. High floors: monsters first met from **F20** on (the owner's number).
+
+| Kind | Weapons |
+|---|---|
+| melee | swords, daggers, hammer, bare hands |
+| ranged | bow, long bow |
+| magic | staff, wand (spells go by element, [33](33_MAGIC.md) §4) |
+
+| Monster | Floor | Resists | Weak to (×1.3) |
+|---|---|---|---|
+| cave_troll | F20 | – | magic |
+| glow_worm | F23 | melee ×0.5 | ranged |
+| zombie | F24 | ranged ×0.5 | melee |
+| bone_archer | F26 | ranged ×0.5 | melee |
+| ghost_maiden | F29 | melee ×0.5 | magic |
+| shadow_assassin | F31 | ranged ×0.5 | melee |
+| banshee | F32 | magic ×0.5 | ranged |
+| lich | F34 | magic ×0.5 | melee |
+| salamander | F36 | ranged ×0.5 | melee |
+| fire_imp | F38 | melee ×0.5 | ranged |
+| ash_wraith | F44 | melee ×0.5 | magic |
+| phoenix_chick | F45 | melee ×0.5 | ranged |
+| fire_drake | F46 | ranged ×0.5 | magic |
+| gargoyle | F48 | ranged ×0.5 | melee |
+| penguin_knight | F52 | ranged ×0.5 | magic |
+| frost_fairy | F53 | magic ×0.5 | ranged |
+| blizzard_owl | F57 | melee ×0.5 | ranged |
+| dark_mage | F61 | magic ×0.5 | melee |
+| demon_general | F69 | ranged ×0.7 | melee |
+| lava_golem, armored_ogre | F40, F68 | – | magic |
+| mammoth | F60 | – | melee |
+| minotaur | F66 | – | ranged |
+
+- **Who resists:** mostly monsters that fall in about two attacks; demon_general, with far more HP, resists less (×0.7). The slow giants only have a weakness. A monster with a special ([34](34_AUTO_PLAY_AND_BALANCE.md) §2.5) has neither: one that regenerates could not be beaten with half the damage. No boss has any.
+- **What the player sees:** marks by the name and on the card from the first fight, like the other marks (this replaces the card rule above and Q66); a line under the title the first time a kind is met; "Resist" or "Weak" over the monster at each weapon attack.
+- **Weapons change between fights** (Q67). Switch icons in battle and the merchant's unlock are not built.
+- **Ultimates** count as the weapon that makes them.
+- **Data:** `weapon_play.json` `"kind"`; `enemies.json` `"weaponResist"`, written by `tools/balance/apply_variety.py` from `model.json`. Code: `sWeaponResist` (`foe_traits.h`).
+- **The common ones have none:** skeleton and wraith are met on a dozen floors.
+
+**Simulated climbs of F01–F35** (the simulated player only uses the bow):
+
+| Profile | Before | With the resistances |
+|---|---|---|
+| average_70 | 20 of 24 reach F35 | 21 of 24 |
+| beginner_50 | 3 of 36 | 7 of 36 |
+
+- The differences are within luck. A fight against a monster that resists the bow takes 4–5 actions in place of 3.
+- F36 and above are not simulated: the climbs end at F35.
+
 ## 11. The difficulty curve
 
 | Stage | Target |
@@ -256,7 +308,7 @@ DEX adds tolerance to every play (a sketch, all in data):
 | Floors 1–2 | a monster falls in **3–5 hits** |
 | From floor 3 | more HP and a slightly faster attack: about **one monster hit per player attack** |
 | Chapter 5 | more DEF, HP and ATK: the player **must guard**; guarding stops their attack; they should have **5-hit combos** by then and choose between trading HP and guarding |
-| From floor 7 | three monster kinds with 50 % resistances (§10) |
+| From F20 | some monsters with a weapon resistance or weakness (§10.1) |
 | After the chapter 1 boss | weapon buying opens |
 | Later | 20–80 % of monsters with resistances or weaknesses; event bosses resisting everything by 50 % |
 
@@ -303,7 +355,7 @@ The battle editor's growth calculator (13 §4.3) and its test setups are the too
 | W2 | The play type enum and data (§4); swipe tiers; DEX |
 | W3 | The new ultimates (§5); the sword's tick |
 | W4 | Weapon types and level abilities (§3), with their item text (I6) |
-| W5 | Resistances, weapon switching, the merchant unlock (§10) |
+| W5 | Resistances (built 2027-01-01, §10.1), weapon switching, the merchant unlock (§10) |
 | W6 | The talk bar (§9) |
 | W7 | Bow ammo and volleys (§7); staff charges and signs (§8) |
 | W8 | Mastery and its 5 moves; epic and legendary quests (§6) |

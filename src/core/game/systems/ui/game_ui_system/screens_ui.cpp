@@ -19,6 +19,7 @@
 #include "render_iface.h"
 #include "run_state.h"
 #include "save_system.h"
+#include "screen_size.h"
 #include "shop_state.h"
 #include "stair_links.h"   // f_FillText
 #include "store_build.h"
@@ -87,7 +88,8 @@ void toms::cScreensUi::f_Hud(toms::sUiHud& l_oH) const {
 
 // Name plates over bosses and roamers: over the head of its sprite standing on the 3D floor.
 void toms::cScreensUi::f_NamePlates(toms::sUiHud& l_oH) const {
-    const float l_fScreenW = m_pRen ? (float)m_pRen->f_Width() : 1024.0f, l_fScreenH = m_pRen ? (float)m_pRen->f_Height() : 768.0f;
+    const glm::vec2 l_v2Screen = toms::f_ScreenSize(m_pRen);
+    const float l_fScreenW = l_v2Screen.x, l_fScreenH = l_v2Screen.y;
     for (const auto& l_oE : m_oSt.m_vEntities) {
         if (!m_oWalk.m_bWalk3DOn || l_oE.m_bConsumed || !(l_oE.m_oFp.f_BossTier() || l_oE.m_bRoamer)) continue;
         if (m_oWalkView.f_FogSight(l_oE.m_iX + l_oE.m_oFp.m_iW * 0.5f, l_oE.m_iY + l_oE.m_oFp.m_iH * 0.5f) < 0.5f) continue;   // in the fog (docs/gameplay/28)
@@ -171,7 +173,7 @@ void toms::cScreensUi::f_Dialogue(toms::sUiDialogue& l_oD) const {
     l_oD.m_fScale = m_fUiScale;
     // The box spans the canvas width minus 40 px a side and scales about its bottom centre; scaled up (phones) it is
     // narrowed first, so it keeps that width on screen instead of running off both edges.
-    const float l_fCw = m_pRen ? (float)m_pRen->f_Width() : 1024.0f;
+    const float l_fCw = toms::f_ScreenSize(m_pRen).x;
     l_oD.m_fSide = (l_fCw - (l_fCw - 80.0f) / std::max(1.0f, m_fUiScale)) * 0.5f;
     l_oD.m_strSpeaker = m_oDlg.m_strDlgSpeaker;
     if (m_oDlg.m_jDlgData.contains(toms::field::g_pszNodes) && m_oDlg.m_jDlgData[toms::field::g_pszNodes].contains(m_oDlg.m_strDlgNode) && m_oDlg.m_jDlgData[toms::field::g_pszNodes][m_oDlg.m_strDlgNode].contains(toms::field::g_pszText))

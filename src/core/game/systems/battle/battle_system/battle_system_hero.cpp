@@ -1,6 +1,7 @@
 // battle_system_hero.cpp -- game_combat_hero.cpp's code, part of cBattleSystem (see battle_system.h).
 #include "battle_system.h"
 
+#include "dodge_game.h"
 #include "Audio.h"
 #include "attack_moment.h"
 #include "battle_cells.h"
@@ -171,7 +172,7 @@ void toms::cBattleSystem::f_ResolveDefenseTap() {
 // Battle v3 (docs/gameplay/07 phase 1): the first tap starts the combo with the charge built so far; the next taps hit the
 // points. The combo's end (all hit, the sweeps run out, or two misses) resolves the attack.
 void toms::cBattleSystem::f_BattleTapAttack() {
-    if (f_CellIntroOn() || f_HeroDown()) return;   // (knocked down: nothing until he is up)
+    if (f_CellIntroOn() || f_DodgeOn() || f_HeroDown()) return;   // (knocked down: nothing until he is up)
     if (!m_oCs.m_bActive || m_oCs.m_bWinPending || (m_oCs.m_ePace == toms::ePace::Cooldown && m_oCs.m_oAtkBar.m_bCooling)) return;
     if (m_oCommands.f_Turn() != toms::eHeroTurn::Act || m_bWaiting) return;   // (Attack chosen in the menu: docs/gameplay/41)
     if (f_BattlePlayType() != toms::ePlayType::eTRACK) return;   // the weapon's own play: by touch (battlePointer)
@@ -323,6 +324,7 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
         if (!l_strMove.empty() && m_oLocale.f_Has(l_strMove)) f_PopWord(m_oLocale.f_Tr(l_strMove), l_iT, toms::pop_style::g_pszMove + l_strTier);
     });
     f_DamageFoe(l_iT, l_iDmg);
+    f_AfterWeaponAttack(l_iT, l_iDealt + l_iDmg, l_bUlt);
     const std::string l_strCombo = f_TrParam(f_TrParam(m_oLocale.f_Tr(l_oR.m_bFailed ? toms::BATTLE_TEXT::g_pszComboFail : toms::BATTLE_TEXT::g_pszComboHits), toms::field::g_pszHits,
                                               std::to_string(l_oR.m_iHits)), "n", std::to_string(l_oR.m_iPoints));
     std::string l_strHitText = f_TrParam(m_oLocale.f_Tr(l_bGuardedHit ? toms::BATTLE_TEXT::g_pszGuarding : toms::BATTLE_TEXT::g_pszHit), toms::field::g_pszDmg, std::to_string(l_iDmg));
@@ -368,7 +370,7 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
 }
 
 void toms::cBattleSystem::f_BattleMoveToCell(int l_iCell) {
-    if (f_CellIntroOn()) return;
+    if (f_CellIntroOn() || f_DodgeOn()) return;
     if (!f_BattleCellsOn() || m_oCs.m_bWinPending || m_oCs.m_oSkill.m_bOn) return;
     if (l_iCell < 0 || l_iCell >= m_oCs.m_iCellCols * m_oCs.m_iCellRows || l_iCell == m_oCs.m_iHeroCell) return;
     m_oCs.m_iHeroCell = l_iCell;
@@ -379,7 +381,8 @@ void toms::cBattleSystem::f_BattleMoveToCell(int l_iCell) {
 void toms::cBattleSystem::f_BattleStepCell(int l_iDx, int l_iDy) { f_BattleMoveToCell(toms::f_CellStep(m_oCs.m_iHeroCell, l_iDx, l_iDy, m_oCs.m_iCellCols, m_oCs.m_iCellRows)); }
 
 void toms::cBattleSystem::f_BattleTapDefense() {
-    if (f_MomentOn()) { m_oAttackMoment.f_Guard((int)std::lround((float)m_oTuning.m_oGuard.m_iParryMs * f_DefendValue(toms::field::g_pszParry, 1.5f))); return; }   // a monster attack's beat: the guard answers it (docs/gameplay/27 §2.3)
+    if (f_DodgeOn()) { m_upDodge->f_Press(); return; }
+    if (f_MomentOn()) { m_oAttackMoment.f_Guard((int)std::lround((float)m_oTuning.m_oGuard.m_iParryMs * m_oDefend.f_ParryMul())); return; }   // a monster attack's beat: the guard answers it (docs/gameplay/27 §2.3)
     if (f_CellIntroOn()) return;
     if (!m_oCs.m_bActive || m_oCs.m_bWinPending || m_oCs.m_oSkill.m_bOn) return;
     if (m_oTuning.m_oGuard.m_strMode == toms::guard_mode::g_pszWarn) {   // only while an "!" shows over a monster (16 §4.2); it stops the player's attack

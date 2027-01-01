@@ -314,6 +314,7 @@ void f_RegisterScreenTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszTitle, &sUiNotice::m_strTitle);
         l_oS.RegisterMember(toms::ui::g_pszBody, &sUiNotice::m_strBody);
         l_oS.RegisterMember(toms::ui::g_pszOk, &sUiNotice::m_strOk);
+        l_oS.RegisterMember(toms::ui::g_pszYesLabel, &sUiNotice::m_strYesLabel);
     }
     if (auto l_oS = l_oC.RegisterStruct<sUiStairs>()) {
         l_oS.RegisterMember(toms::ui::g_pszVisible, &sUiStairs::m_bVisible);

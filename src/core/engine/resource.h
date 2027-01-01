@@ -152,6 +152,9 @@ public:
     void f_SetBudget(size_t l_nBytes);
     size_t f_Budget() const { return m_nBudget; }
     size_t f_ReleaseUnused();                                 // frees every unused resource now; returns the bytes freed
+    // What nobody held or asked for during the last l_dIdleS seconds, and what only that held; the bytes freed. Call it about once a second
+    // (memory_keeper.h; docs/engine/33_MEMORY.md): use is seen when it runs. A file that could not be read stays known as such.
+    size_t f_ReleaseIdle(double l_dNowS, double l_dIdleS);
     size_t f_TotalBytes() const;
     size_t f_UnusedBytes() const;
 
@@ -207,6 +210,9 @@ private:
         std::shared_ptr<cResource> m_spRes;
         int m_iStamp = 0;
         uint64_t m_u64LastUse = 0;
+        uint64_t m_u64SeenUse = 0;   // m_u64LastUse at the last f_ReleaseIdle
+        double m_dUsedS = 0.0;       // when f_ReleaseIdle last saw it used
+        bool m_bHeld = false;        // ... and held, this time
         sFileStamp m_oFile;
         bool m_bProvided = false;   // provide(): never freed, never reloaded
     };

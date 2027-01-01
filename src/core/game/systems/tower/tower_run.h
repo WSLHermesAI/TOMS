@@ -64,6 +64,7 @@ struct sTowerStory {
     bool m_bChallenge = false;           // its chapters are challenges (no story)
     bool m_bDeveloperOpen = false;       // open at once in a developer's run (docs/gameplay/49 Q313)
     std::vector<std::string> m_vEventFolders;   // whose events are its own: data/events folders beginning so (the rest: the first story's)
+    std::vector<std::string> m_vDataNames;      // its flags, variables and choices begin so (the rest: the first story's): which save file (docs/gameplay/55)
     std::vector<sTowerChapter> m_vChapters;
 };
 
@@ -96,6 +97,10 @@ sTowerRunRules f_TowerRunFromJson(const nlohmann::json& l_jJ);
 int f_ClimbScore(const sClimbStats& l_oS, const sTowerRunRules& l_oR);
 const sRankRule* f_RankFor(int l_iScore, const sTowerRunRules& l_oR);   // null: no ranks
 const sTowerChapter* f_FindChapter(const sTowerRunRules& l_oR, const std::string& l_strId, const sTowerStory** l_ppStory = nullptr);
+
+// Whose an event is, by its folder of data/events; whose a flag, variable or choice is, by its name. An index of m_vStories; else 0, the first
+size_t f_StoryOfEventFolder(const std::vector<sTowerStory>& l_vStories, const std::string& l_strFolder);
+size_t f_StoryOfData(const std::vector<sTowerStory>& l_vStories, const std::string& l_strName);
 
 // The chapter a floor belongs to by its own "list" (null: a story file's floor, a maze)
 const sTowerChapter* f_ChapterOfFloor(const sTowerRunRules& l_oR, const std::string& l_strFloor, const sTowerStory** l_ppStory = nullptr);

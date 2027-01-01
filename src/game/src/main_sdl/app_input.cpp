@@ -107,13 +107,21 @@ void f_AppInput(sApp& l_oApp, int& l_iPw, int& l_iPh) {
             if (l_oApp.m_iFrameNo >= l_oP.m_iFrame && l_oApp.m_iFrameNo < l_oP.m_iFrame + 2) l_oIn.m_arrDown[(size_t)l_oP.m_eKey] = true;
     }
     f_ReadTilt(l_oApp, l_oIn);
+    const auto l_oVp = cBgfxRenderer::f_ComputeAspectFitViewport((uint32_t)l_iPw, (uint32_t)l_iPh, cBgfxRenderer::m_uDesignW, cBgfxRenderer::m_uDesignH);
+    auto l_fnPointAt = [&](float l_fX, float l_fY) {   // a design point of a script, in the window
+        l_oIn.m_fMouseX = l_oVp.m_fX + l_fX * l_oVp.m_fWidth / (float)cBgfxRenderer::m_uDesignW;
+        l_oIn.m_fMouseY = l_oVp.m_fY + l_fY * l_oVp.m_fHeight / (float)cBgfxRenderer::m_uDesignH;
+    };
+    auto l_fnOnCanvas = [&](float l_fX, float l_fY) {   // off the canvas: written for another one, so the test fails
+        if (l_fX >= 0.0f && l_fY >= 0.0f && l_fX <= (float)cBgfxRenderer::m_uDesignW && l_fY <= (float)cBgfxRenderer::m_uDesignH) return;
+        std::fprintf(stderr, "[scenario] the point %g:%g is off the canvas %ux%u\n", l_fX, l_fY, cBgfxRenderer::m_uDesignW, cBgfxRenderer::m_uDesignH);
+        if (l_oArgs.m_bScenarioTest) l_oApp.m_iExitCode = 3;
+    };
     for (const auto& l_oC : l_oArgs.m_vClicks) {                      // scripted clicks (tests)
         const int l_iD = l_oApp.m_iFrameNo - l_oC.m_iFrame;                 // hover 2 frames, press 2, release, stay
         if (l_iD < -2 || l_iD > 4) continue;
-        const auto l_oVp = cBgfxRenderer::f_ComputeAspectFitViewport((uint32_t)l_iPw, (uint32_t)l_iPh,
-                                                               cBgfxRenderer::m_uDesignW, cBgfxRenderer::m_uDesignH);
-        l_oIn.m_fMouseX = l_oVp.m_fX + l_oC.m_fX * l_oVp.m_fWidth / (float)cBgfxRenderer::m_uDesignW;
-        l_oIn.m_fMouseY = l_oVp.m_fY + l_oC.m_fY * l_oVp.m_fHeight / (float)cBgfxRenderer::m_uDesignH;
+        if (l_iD == 0) l_fnOnCanvas(l_oC.m_fX, l_oC.m_fY);
+        l_fnPointAt(l_oC.m_fX, l_oC.m_fY);
         l_oIn.m_bMouseLeft = (l_iD == 0 || l_iD == 1);
         l_oIn.m_bHasMouse = true;
     }
@@ -122,23 +130,18 @@ void f_AppInput(sApp& l_oApp, int& l_iPw, int& l_iPh) {
         const int l_iF = l_oApp.m_iFrameNo - l_oD.m_iFrame, l_iN = std::max(1, l_oD.m_iFrames);
         if (l_iF < -2 || l_iF > l_iN + 1) continue;
         const float l_fK = std::clamp((float)l_iF / (float)l_iN, 0.0f, 1.0f);
-        const auto l_oVp = cBgfxRenderer::f_ComputeAspectFitViewport((uint32_t)l_iPw, (uint32_t)l_iPh,
-                                                               cBgfxRenderer::m_uDesignW, cBgfxRenderer::m_uDesignH);
         const float l_fAng = l_oD.m_fY1 * 6.2831853f * l_fK;   // a circle: this far round (screen y down: + is clockwise)
         const float l_fPx = l_oD.m_bCircle ? l_oD.m_fX0 + l_oD.m_fX1 * std::cos(l_fAng) : l_oD.m_fX0 + (l_oD.m_fX1 - l_oD.m_fX0) * l_fK;
         const float l_fPy = l_oD.m_bCircle ? l_oD.m_fY0 + l_oD.m_fX1 * std::sin(l_fAng) : l_oD.m_fY0 + (l_oD.m_fY1 - l_oD.m_fY0) * l_fK;
-        l_oIn.m_fMouseX = l_oVp.m_fX + l_fPx * l_oVp.m_fWidth / (float)cBgfxRenderer::m_uDesignW;
-        l_oIn.m_fMouseY = l_oVp.m_fY + l_fPy * l_oVp.m_fHeight / (float)cBgfxRenderer::m_uDesignH;
+        if (l_iF == 0) l_fnOnCanvas(l_oD.m_fX0, l_oD.m_fY0);
+        l_fnPointAt(l_fPx, l_fPy);
         l_oIn.m_bMouseLeft = l_iF >= 0 && l_iF <= l_iN;
         l_oIn.m_bHasMouse = true;
     }
     for (const auto& l_oW : l_oArgs.m_vWheels) {                      // scripted wheel (tests): hover 2 frames, then turn it
         const int l_iD = l_oApp.m_iFrameNo - l_oW.m_iFrame;
         if (l_iD < -2 || l_iD > 0) continue;
-        const auto l_oVp = cBgfxRenderer::f_ComputeAspectFitViewport((uint32_t)l_iPw, (uint32_t)l_iPh,
-                                                               cBgfxRenderer::m_uDesignW, cBgfxRenderer::m_uDesignH);
-        l_oIn.m_fMouseX = l_oVp.m_fX + l_oW.m_fX * l_oVp.m_fWidth / (float)cBgfxRenderer::m_uDesignW;
-        l_oIn.m_fMouseY = l_oVp.m_fY + l_oW.m_fY * l_oVp.m_fHeight / (float)cBgfxRenderer::m_uDesignH;
+        l_fnPointAt(l_oW.m_fX, l_oW.m_fY);
         l_oIn.m_bHasMouse = true;
         if (l_iD == 0) l_oIn.m_fWheel = l_oW.m_fDelta;
     }

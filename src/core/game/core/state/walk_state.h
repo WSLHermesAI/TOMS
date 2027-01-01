@@ -29,7 +29,7 @@ struct sWalkState {
     glm::vec3 m_v3Walk3DLook{0.0f};                      // where the camera looks now (easing toward the hero)
     std::string m_strWalk3DFloor;                        // the floor it looked at (another floor: no easing)
     mutable nlohmann::json m_jWalk3DStage;               // f_Walk3DStage's row, its key, and what it was made for
-    mutable std::string m_strWalk3DStageKey, m_strWalk3DStageFor;
+    mutable std::string m_strWalk3DStageKey, m_strWalk3DStageFor, m_strThingsKit;   // m_strThingsKit: the model its boxes and small things come from
     int m_iSceneLoadingMs = -1;                          // the next scene is still loading: after a moment a circle turns (-1: not)
     std::map<std::string, double> m_mapCageLift;         // a cage just opened: when (m_dIdleClockMs), its bars rise away
 

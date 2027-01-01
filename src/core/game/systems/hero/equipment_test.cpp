@@ -63,7 +63,7 @@ int main() {
         l_oHammer.m_oBar = { 10.0f, 140.0f, 2.6f, 25.0f, 40.0f, 75.0f }; l_oHammer.m_fMaxMult = 2.6f;
         l_mapDefs["hammer"] = l_oHammer;
 
-        sEquipmentDefinition l_oPlate; l_oPlate.m_strId = "plate"; l_oPlate.m_iStatDef = 5;
+        sEquipmentDefinition l_oPlate; l_oPlate.m_strId = "plate"; l_oPlate.m_iStatDef = 5; l_oPlate.m_iDefendSeconds = 5;
         l_oPlate.m_oBar = { 12.0f, 150.0f, 2.2f, 24.0f, 38.0f, 68.0f };
         l_mapDefs["plate"] = l_oPlate;
 
@@ -71,9 +71,14 @@ int main() {
         l_mapDefs["focus"] = l_oFocus;
         sEquipmentDefinition l_oBerserker; l_oBerserker.m_strId = "berserker"; l_oBerserker.m_eSlot = eEquipmentSlot::Talent; l_oBerserker.m_strTalent = "berserker";
         l_mapDefs["berserker"] = l_oBerserker;
-        sEquipmentDefinition l_oGuardian; l_oGuardian.m_strId = "guardian"; l_oGuardian.m_eSlot = eEquipmentSlot::Talent; l_oGuardian.m_strTalent = "guardian";
+        sEquipmentDefinition l_oGuardian; l_oGuardian.m_strId = "guardian"; l_oGuardian.m_eSlot = eEquipmentSlot::Talent; l_oGuardian.m_strTalent = "guardian"; l_oGuardian.m_iDefendSeconds = 3;
         l_mapDefs["guardian"] = l_oGuardian;
     }
+
+    // The Defend command's guard: what all three slots add
+    CHECK(f_EquippedDefendSeconds(sEquippedSet{"hammer", "plate", "guardian"}, l_mapDefs) == 8, "the plate's and the ring's seconds add up");
+    CHECK(f_EquippedDefendSeconds(sEquippedSet{"", "nothing", ""}, l_mapDefs) == 0, "nothing worn adds nothing");
+    CHECK(f_EquipmentFromJson(f_ToJson(l_mapDefs["plate"])).m_iDefendSeconds == 5, "round-trip: the guard's seconds");
 
     // 4. applyEquipmentStats: nothing equipped contributes 0; equipping hammer+plate adds
     //    exactly their stat bonuses on top of whatever base stats the caller already computed.

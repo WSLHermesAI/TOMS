@@ -176,20 +176,15 @@ void cGame::f_Update(int l_iDtMs) {
         }
     }
     // Title phase: the run's clock only advances while actually playing, and a changed run is
-    // flushed to its slot on a throttle (see kAutosaveIntervalMs) rather than on every event --
-    // one atomic write per few seconds instead of one per pickup.
+    // written to its slot once it has been quiet for a while (save_clock.h, data/save.json) rather than on every event.
     if (m_oTitle.f_IsOpen()) {
-        if (m_oSave.m_bSaveDirty && !m_oTitle.f_RunInProgress()) m_oSave.m_bSaveDirty = false;   // nothing to save yet
+        if (!m_oTitle.f_RunInProgress()) m_oSave.m_oClock.f_Clean();   // nothing to save yet
     } else {
         m_oSave.m_iPlayTimeMs += l_iDtMs;   // a frame is far under a second: the rest is kept for the next one
         m_oSave.m_iPlayTimeSec += m_oSave.m_iPlayTimeMs / 1000;
         m_oSave.m_iPlayTimeMs %= 1000;
-        if (m_oSave.m_bSaveDirty) {
-            m_oSave.m_iSaveFlushMs += l_iDtMs;
-            if (m_oSave.m_iSaveFlushMs >= m_iAutosaveIntervalMs) { m_oSave.m_iSaveFlushMs = 0; m_oUi.f_SaveCurrentRun(); }
-        } else {
-            m_oSave.m_iSaveFlushMs = 0;
-        }
+        if (m_oUi.f_SaveFailed()) m_oSave.m_oClock.f_Changed();   // still to do
+        if (m_oSave.m_oClock.f_Tick(l_iDtMs)) m_oUi.f_SaveCurrentRun();
     }
     // Battle System v2: both bars auto-move continuously and independently, and the enemy fires
     // on its own fixed real-time clock -- none of this waits on player input, so it all just ticks

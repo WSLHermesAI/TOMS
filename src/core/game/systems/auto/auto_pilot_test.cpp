@@ -175,6 +175,14 @@ int main() {
             CHECK(l_fnPick().m_strItem == "thunder_1", "low, no potion: its strongest spell");
             l_oA.f_MutableProfile().m_bSpells = false;
             CHECK(l_fnPick().m_eDo == eAutoBattleDo::Attack, "spells switched off: Attack");
+            l_oV.m_oBattle.m_bCanDefend = true; l_oV.m_oBattle.m_iFoeHit = 30; l_oV.m_oBattle.m_iFoesHp = 200;
+            CHECK(l_fnPick().m_eDo == eAutoBattleDo::Attack, "defendAt 0: it never defends");
+            l_oA.f_MutableProfile().m_fDefendAt = 0.25f;
+            CHECK(l_fnPick().m_eDo == eAutoBattleDo::Defend, "a hit of 30 % of his HP coming: Defend");
+            l_oV.m_oBattle.m_bCanDefend = false;
+            CHECK(l_fnPick().m_eDo == eAutoBattleDo::Attack, "the guard still lasts: Attack under it");
+            l_oV.m_oBattle.m_bCanDefend = true; l_oV.m_oBattle.m_iFoesHp = 20;
+            CHECK(l_fnPick().m_eDo == eAutoBattleDo::Attack, "it falls in an attack or two: no guard");
             l_oV.m_oBattle.m_iHeroHp = 100;
         }
         l_oV.m_oBattle.m_bMomentAnswer = true;

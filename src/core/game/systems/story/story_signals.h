@@ -8,6 +8,7 @@ namespace toms {
 
 // The story's signals on the game's bus (game_events.h): what it asks of the screens and the game; the game answers each.
 struct sStoreAsked {};                         // open the store
+struct sSmithAsked {};                         // open the smith's panel
 struct sWeaponBuildAsked { std::string m_strWeapon; };   // the store can build this weapon now (its material: store_build.h)
 struct sInGameMenuCloseAsked {};               // close the pause menu
 struct sCinematicAsked { std::string m_strScene, m_strTalk; };   // play this scene; where it cannot be shown, this talk (docs/gameplay/48)

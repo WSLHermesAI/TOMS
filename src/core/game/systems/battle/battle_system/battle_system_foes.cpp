@@ -30,6 +30,7 @@
 #include "story_controller.h"
 #include "safe_timer.h"
 #include "text_keys.h"   // toms::<GROUP>_TEXT: every line of text by its key
+#include "trait_names.h"
 
 #include <json.hpp>
 
@@ -84,12 +85,16 @@ void toms::cBattleSystem::f_ChooseFoeMove(int l_iFoe) {
     // the moves it cannot pay for (its MP: the owner, 2026-11-25) are left out of the roll; each move's "chance" shares the rest
     std::vector<bool> l_vAllowed;
     for (const toms::sMoveChoice& l_oC : l_oF.m_oEnemy.m_vMoves) l_vAllowed.push_back((float)f_FoeMoveMp(l_iFoe, l_oC.m_strId) <= l_oF.m_fMp + 0.001f);
-    l_oF.m_strMove = toms::f_PickMove(l_oF.m_oEnemy.m_vMoves, l_fRoll, &l_vAllowed);
+    // the same special is not done twice running (the owner, 2027-01-01: "招式太固定")
+    for (size_t l_nI = 0; l_nI < l_vAllowed.size(); l_nI++)
+        if (const std::string& l_strId = l_oF.m_oEnemy.m_vMoves[l_nI].m_strId; l_strId == l_oF.m_strMove && !m_oTuning.m_oMoves.f_Get(l_strId).m_strShape.empty()) l_vAllowed[l_nI] = false;
+    l_oF.m_strMove = f_UltimateDue(l_iFoe) ? f_UltimateOf(l_iFoe) : toms::f_PickMove(l_oF.m_oEnemy.m_vMoves, l_fRoll, &l_vAllowed);
     if (const toms::sTutorialStep* l_pStep = f_TutorialStepNow(); l_pStep && !l_pStep->m_strMove.empty()) l_oF.m_strMove = l_pStep->m_strMove;
     l_oF.m_fMp = std::max(0.0f, l_oF.m_fMp - (float)f_FoeMoveMp(l_iFoe, l_oF.m_strMove));   // paid now (the tutorial's lesson too, down to 0)
     l_oF.m_uDanger = 0u;
     l_oF.m_iPowerMs = 0;
     l_oF.m_bPowered = false;
+    l_oF.m_fDodgeShare = -1.0f;
     l_oF.m_bOpener = false;
     const toms::sMoveDef& l_oM = m_oTuning.m_oMoves.f_Get(l_oF.m_strMove);
     l_oF.m_iMoveMs = f_FoeMoveMs(l_oF, l_oM);
@@ -97,6 +102,7 @@ void toms::cBattleSystem::f_ChooseFoeMove(int l_iFoe) {
 }
 
 void toms::cBattleSystem::f_StepFoes(int l_iDtMs) {
+    if (f_DodgeOn()) return;   // an ultimate on its way is being dodged: no monster does anything else (docs/gameplay/57)
     for (size_t l_nI = 0; l_nI < m_oCs.m_vFoes.size() && m_oCs.m_bActive; l_nI++) {
         const int l_iFoe = (int)l_nI;
         {
@@ -114,8 +120,7 @@ void toms::cBattleSystem::f_StepFoes(int l_iDtMs) {
         toms::sFoeContext l_oCtx;
         l_oCtx.m_bComboRunning = f_AttackRunning();
         l_oCtx.m_bMoveIsJabs = m_oTuning.m_oMoves.f_Get(l_oF.m_strMove).m_eKind == toms::eMoveKind::Jabs;
-        // (Defend: the monsters' bars run faster until one attacks)
-        const toms::eFoeStep l_eStep = m_oCombat.f_StepFoe(l_oF, (int)std::lround((float)l_iDtMs * f_DefendValue(toms::field::g_pszClock, 3.0f)), l_oCtx);
+        const toms::eFoeStep l_eStep = m_oCombat.f_StepFoe(l_oF, l_iDtMs, l_oCtx);
         // the command menu (docs/gameplay/41): no monster attacks before the hero's command is finished, and then each once
         const bool l_bHeld = f_FoesHeld() || l_oF.m_bStruck;
         if (l_eStep == toms::eFoeStep::Stunned || l_eStep == toms::eFoeStep::StunOver) {
@@ -137,14 +142,18 @@ void toms::cBattleSystem::f_StepFoes(int l_iDtMs) {
                 // Its clock counts on to full meanwhile (the owner, 2026-12-08: "it should keep reduce time"); full, it waits
                 // for the attack (f_FoeFire), then shows its warning and strikes right after it
             } else if (l_bWarnDue) {
-                const bool l_bLate = l_oF.m_iClockMs >= l_oF.m_iMoveMs;   // its time ran out in the hero's attack
-                l_oF.m_uDanger = toms::f_PickDanger(m_oCellRules, l_oMv.m_strShape, m_oCs.m_iHeroCell, std::uniform_real_distribution<float>(0.0f, 1.0f)(m_oMoveRng), m_oCs.m_iCellCols, m_oCs.m_iCellRows);
-                f_BattleEvent(toms::battle_event::g_pszDanger, l_iFoe, -1, (int)l_oF.m_uDanger, l_oMv.m_strShape);
-                const bool l_bIntro = !m_oCs.m_bCellIntroStarted;
-                if (l_bIntro) f_StartCellIntro(l_iFoe);   // the fight's first: a moment of its own
-                f_Battle3DDangerShot(l_iFoe, l_bIntro);
-                f_StartFoePower(l_iFoe, l_bIntro);
-                if (l_bLate) continue;   // its warning first (the cells, the power-up: the time to dodge), then it strikes at once
+                if (l_oF.m_fDodgeShare >= 0.0f || f_StartDodge(l_iFoe)) {   // a boss's ultimate: a small game in the place of the cells (docs/gameplay/57)
+                    if (f_DodgeOn()) return;
+                } else {
+                    const bool l_bLate = l_oF.m_iClockMs >= l_oF.m_iMoveMs;   // its time ran out in the hero's attack
+                    l_oF.m_uDanger = toms::f_PickDanger(m_oCellRules, l_oMv.m_strShape, m_oCs.m_iHeroCell, std::uniform_real_distribution<float>(0.0f, 1.0f)(m_oMoveRng), m_oCs.m_iCellCols, m_oCs.m_iCellRows);
+                    f_BattleEvent(toms::battle_event::g_pszDanger, l_iFoe, -1, (int)l_oF.m_uDanger, l_oMv.m_strShape);
+                    const bool l_bIntro = !m_oCs.m_bCellIntroStarted;
+                    if (l_bIntro) f_StartCellIntro(l_iFoe);   // the fight's first: a moment of its own
+                    f_Battle3DDangerShot(l_iFoe, l_bIntro);
+                    f_StartFoePower(l_iFoe, l_bIntro);
+                    if (l_bLate) continue;   // its warning first (the cells, the power-up: the time to dodge), then it strikes at once
+                }
             }
         }
         // held with no beat of its own to show the attack (the lessons): it keeps the time of its "!", so it can be guarded
@@ -192,8 +201,10 @@ void toms::cBattleSystem::f_StunFoe(int l_iFoe, int l_iMs, float l_fDamage, bool
     l_oF.m_iStaggerMs = std::max(l_oF.m_iStaggerMs, l_iMs);
     l_oF.m_fStaggerDamage = std::max(l_oF.m_fStaggerDamage, l_fDamage);
     l_oF.m_bBroken = l_oF.m_bBroken || l_bBroken;
+    if (l_bBroken) f_CrackShell(l_iFoe);
     l_oF.m_iPowerMs = 0;          // stunned: its power-up is lost (it powers up again when its danger lights again)
     l_oF.m_bPowered = false;
+    l_oF.m_fDodgeShare = -1.0f;
     f_BattleEvent(l_bBroken ? toms::battle_event::g_pszBreak : toms::battle_event::g_pszStagger, l_iFoe, -1, l_iMs);
     m_oBlows.f_With(l_iFoe, [this, l_iFoe, l_bBroken] {   // (seen as the blow that did it lands)
         f_FoeLook(l_iFoe, l_bBroken ? toms::state::g_pszBroken : toms::state::g_pszParry);
@@ -214,6 +225,7 @@ void toms::cBattleSystem::f_DamageFoe(int l_iFoe, int l_iDmg) {
     l_oC.m_fHpPctBefore = l_fBefore;
     l_oC.m_fHpPctAfter = 100.0f * (float)std::max(0, m_oCs.m_vFoes[(size_t)l_iFoe].m_iHp) / l_fMaxHp;
     f_RunFoeEvents(l_iFoe, l_oC);
+    f_RageCheck(l_iFoe);
     if (m_oCs.m_bActive && m_oCs.m_vFoes[(size_t)l_iFoe].m_iHp <= 0) {   // its last words, or a heal that stands it up again
         toms::sEventCheck l_oD;
         l_oD.m_strOn = "falls";
@@ -272,6 +284,7 @@ void toms::cBattleSystem::f_RunFoeActions(int l_iFoe, const nlohmann::json& l_jA
                 l_oF.m_fAtkMul = l_oF.m_fDefMul = l_oF.m_fIntervalMul = 1.0f;
                 l_oF.m_fBreakGauge = 0.0f;
                 l_oF.m_iClockMs = 0;
+                l_oF.m_bShellCracked = l_oF.m_bRaging = false;
                 f_ChooseFoeMove(l_iFoe);
                 if (l_iFoe < (int)m_oBView.m_vFoeRigs.size()) m_oBView.m_vFoeRigs[(size_t)l_iFoe].m_strState.clear();   // the new monster's clips
                 f_FoeLook(l_iFoe, toms::state::g_pszTransform);
@@ -396,7 +409,10 @@ void toms::cBattleSystem::f_ResolveEnemyClockFire(int l_iFoe) {
     const toms::sMoveDef& l_oM = m_oTuning.m_oMoves.f_Get(l_oF.m_strMove);   // its move, shown as its intent (docs/gameplay/13 §6.1, 6.2)
     // a hit with a danger shape reaches only its cells: a hero standing clear takes nothing (docs/gameplay/19 §2.1)
     bool l_bClear = false;
-    if (!l_oM.m_strShape.empty() && l_oF.m_iVolleyHit == 0) {
+    if (l_oF.m_fDodgeShare >= 0.0f) {   // its game was played: what it left
+        l_bClear = l_oF.m_fDodgeShare <= 0.0f;
+        f_DodgeStruck();
+    } else if (!l_oM.m_strShape.empty() && l_oF.m_iVolleyHit == 0) {
         const uint32_t l_uDanger = l_oF.m_uDanger ? l_oF.m_uDanger
                                                  : toms::f_PickDanger(m_oCellRules, l_oM.m_strShape, m_oCs.m_iHeroCell, 0.0f, m_oCs.m_iCellCols, m_oCs.m_iCellRows);
         l_bClear = l_uDanger != 0u && !(l_uDanger & (1u << m_oCs.m_iHeroCell));
@@ -416,8 +432,11 @@ void toms::cBattleSystem::f_ResolveEnemyClockFire(int l_iFoe) {
     }
     const bool l_bAttack = l_oM.m_eKind != toms::eMoveKind::Guard;
     auto l_fnAfterMove = [this, l_iFoe, l_bAttack] {   // the next move, then its "attacks" events
-        if (l_bAttack) m_oCs.m_bDefending = false;   // (Defend holds for one attack)
         if (!m_oCs.m_bActive) return;
+        {   // its turn is over: it heals, unless poisoned
+            const sCombatState::sFoe& l_oMe = m_oCs.m_vFoes[(size_t)l_iFoe];
+            f_FoeHeals(l_iFoe, m_oTraits.f_Regen(l_oMe.m_oEnemy.m_uTraits, l_oMe.m_iHp, l_oMe.m_oEnemy.m_iHp, l_oMe.m_pPoison != nullptr), toms::foe_trait::g_pszRegen);
+        }
         f_ChooseFoeMove(l_iFoe);
         toms::sEventCheck l_oC;
         l_oC.m_strOn = "attacks";
@@ -459,7 +478,7 @@ void toms::cBattleSystem::f_ResolveEnemyClockFire(int l_iFoe) {
         m_oCs.m_iGuardAtMs = -1;
     } else if (m_oTuning.m_oGuard.m_strMode == toms::guard_mode::g_pszTiming || m_oTuning.m_oGuard.m_strMode == toms::guard_mode::g_pszWarn) {   // one button: just before the hit (15 §3.2), or while its "!" shows (16 §4.2)
         toms::sGuardSettings l_oGuard = m_oTuning.m_oGuard;   // (Defend: a perfect guard is easier)
-        const float l_fEasier = f_DefendValue(toms::field::g_pszParry, 1.5f);
+        const float l_fEasier = m_oDefend.f_ParryMul();
         l_oGuard.m_iParryMs = (int)std::lround((float)l_oGuard.m_iParryMs * l_fEasier);
         l_oGuard.m_fParryShare = std::min(1.0f, l_oGuard.m_fParryShare * l_fEasier);
         const int l_iSince = m_oCs.m_iGuardAtMs < 0 ? -1 : m_oCs.m_iClockMs - m_oCs.m_iGuardAtMs;
@@ -473,6 +492,7 @@ void toms::cBattleSystem::f_ResolveEnemyClockFire(int l_iFoe) {
         else if (l_eGt == toms::eGuardTiming::Block) { f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordBlock), -1, toms::pop_style::g_pszBlock); f_FeelMoment(toms::moment::g_pszBlock); }
         else if (l_eGt == toms::eGuardTiming::Early) f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordEarly), -1, toms::pop_style::g_pszEarly);
     }
+    if (l_bGuarded && l_bParried) f_CrackShell(l_iFoe);   // a perfect guard cracks it
     if (l_oM.m_eKind == toms::eMoveKind::Heavy && l_bGuarded && l_bParried) {
         // a perfect guard parries a heavy blow: no damage, it staggers and takes more (13 §6.2)
         f_BattleEvent(toms::battle_event::g_pszParry, -1, l_iFoe, (int)std::lround(l_fPower));
@@ -494,7 +514,8 @@ void toms::cBattleSystem::f_ResolveEnemyClockFire(int l_iFoe) {
     const int l_iHits = l_bVolley ? 1 : l_oM.m_eKind == toms::eMoveKind::Jabs ? l_oM.m_iHits : 1;
     for (int l_iK = 0; l_iK < l_iHits; l_iK++) l_iDmg += toms::f_ComputeDefenseDamage(l_iIncoming, l_fPower, l_fFloorMitigation);
     if (m_oCs.m_fMomentDamage < 1.0f) l_iDmg = (int)std::lround((float)l_iDmg * std::max(0.0f, m_oCs.m_fMomentDamage));   // a beat's waves: those not dodged
-    if (m_oCs.m_bDefending) l_iDmg = (int)std::lround((float)l_iDmg * f_DefendValue(toms::field::g_pszDamage, 0.5f));
+    if (l_oF.m_fDodgeShare >= 0.0f) l_iDmg = (int)std::lround((float)l_iDmg * l_oF.m_fDodgeShare);
+    l_iDmg = m_oDefend.f_Damage(l_iDmg);
     if (l_oF.m_fGuardShare >= 0.0f) {   // the special guard play's result: what was done takes that much off (16 §4.3)
         l_iDmg = (int)std::lround((float)l_iDmg * (1.0f - std::clamp(l_oF.m_fGuardShare, 0.0f, 1.0f)));
         l_bGuarded = l_oF.m_fGuardShare > 0.0f;
@@ -510,6 +531,7 @@ void toms::cBattleSystem::f_ResolveEnemyClockFire(int l_iFoe) {
     m_oCs.m_iPlayerHP -= l_iDmg;
     if (f_TutorialStepNow()) m_oCs.m_iPlayerHP = std::max(1, m_oCs.m_iPlayerHP);   // nobody falls in the tutorial
     m_oCs.m_iDamageTaken += l_iDmg;
+    f_FoeHeals(l_iFoe, m_oTraits.f_Drain(l_oF.m_oEnemy.m_uTraits, l_oF.m_iHp, l_oF.m_oEnemy.m_iHp, l_iDmg), toms::foe_trait::g_pszDrain);
     const int l_iContact = f_FoeContactMs(l_iFoe, l_oM);   // the freeze, the shake, the number: all as it touches him (docs/gameplay/42 §6.1)
     if (l_iDmg > 0) {
         const char* l_pszFeel = l_oM.m_eKind == toms::eMoveKind::Heavy || l_oM.m_eKind == toms::eMoveKind::Spell ? toms::moment::g_pszHeavyHurt : toms::moment::g_pszHurt;
@@ -579,43 +601,16 @@ void toms::cBattleSystem::f_StartFoePower(int l_iFoe, bool l_bIntro) {
     f_PlayFoeSound(l_iFoe, l_jS.value(toms::field::g_pszPowerSound, std::string(toms::key::g_pszSfxMonsterPower)));
 }
 
-// A monster's special attack, its power-up done (the dodge): its introduction (the owner, 2026-11-20: the same rundown as
-// the hero's ultimates, docs/gameplay/22 §4.2). The fight waits; the camera low and close on it, brought to the middle;
-// the boss banner from the left: "必殺技！" and the attack's name typed in; its power pose, a burst, the boss sting.
-// battle.json feelFx "specialAttack" "intro": ms, zoom, pan, label, fx, sound, off. Then it lands (f_BattleFrame).
-void toms::cBattleSystem::f_StartFoeIntro(int l_iFoe) {
-    const nlohmann::json l_jI = f_FeelFx().value(toms::field::g_pszSpecialAttack, nlohmann::json::object()).value(toms::field::g_pszIntro, nlohmann::json::object());
-    const sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)l_iFoe];
-    const toms::sMoveDef& l_oM = m_oTuning.m_oMoves.f_Get(l_oF.m_strMove);
-    const int l_iMs = std::max(300, l_jI.value(toms::field::g_pszMs, 1700));
-    m_oCs.m_iIntroFoeFire = l_iFoe;
-    m_oCs.m_iIntroOwner = l_iFoe;
-    if (!m_oCs.m_oSkill.m_bOn) { m_oCs.m_oTouch.f_CancelHold(); m_oBView.m_bTouchHeld = false; }   // the player cannot attack now (the owner, 2026-11-27)
-    m_oCs.m_iHeroIntroMs = m_oCs.m_iHeroIntroMsMax = l_iMs;
-    m_oCs.m_strHeroIntroLabel = l_jI.value(toms::field::g_pszLabel, std::string(toms::BATTLE_TEXT::g_pszFoeSpecialLabel));
-    m_oCs.m_strIntroName = !l_oM.m_strText.empty() && m_oLocale.f_Has(l_oM.m_strText) ? m_oLocale.f_Tr(l_oM.m_strText) : l_oF.m_oEnemy.m_strName;
-    f_BattleEvent(toms::battle_event::g_pszFoeIntro, l_iFoe, -1, l_iMs, l_oF.m_strMove);
-    f_FoeLook(l_iFoe, toms::state::g_pszPower);
-    f_PlayBattleFx(l_jI.value(toms::field::g_pszFx, std::string("monster_power")), l_iFoe);
-    f_PlayFoeSound(l_iFoe, l_jI.value(toms::field::g_pszSound, std::string(toms::key::g_pszSfxBossIntro)));
-    const bool l_bReduced = m_oSettings.m_bReduceEffects;
-    const float l_fZoom = l_jI.value(toms::field::g_pszZoom, 1.45f);
-    m_oCs.m_fCamZoom = l_bReduced ? 1.0f + (l_fZoom - 1.0f) * 0.4f : std::max(1.01f, l_fZoom);
-    m_oCs.m_iCamMs = m_oCs.m_iCamMsMax = l_iMs;
-    m_oCs.m_iCamOn = l_iFoe;
-    m_oCs.m_strCamMove = "low";
-    m_oCs.m_fCamDeg = l_jI.value(toms::field::g_pszDeg, 12.0f);
-    m_oCs.m_fCamPan = std::clamp(l_jI.value(toms::field::g_pszPan, 0.85f), 0.0f, 1.0f);
-}
-
 void toms::cBattleSystem::f_UnleashFoePower(int l_iFoe) {
     sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)l_iFoe];
     l_oF.m_bPowered = false;
     l_oF.m_iPowerMs = 0;
     const nlohmann::json l_jS = f_FeelFx().value(toms::field::g_pszSpecialAttack, nlohmann::json::object());
     f_BattleEvent(toms::battle_event::g_pszUnleash, l_iFoe, -1);
-    f_PlayBattleFx(l_jS.value(toms::field::g_pszUnleashFx, std::string("monster_unleash")), l_iFoe);
-    f_PlayFoeSound(l_iFoe, l_jS.value(toms::field::g_pszShout, std::string(toms::key::g_pszSfxMonsterRoar)));
+    if (!m_bUltimateLands) {   // (an ultimate has its own)
+        f_PlayBattleFx(l_jS.value(toms::field::g_pszUnleashFx, std::string("monster_unleash")), l_iFoe);
+        f_PlayFoeSound(l_iFoe, l_jS.value(toms::field::g_pszShout, std::string(toms::key::g_pszSfxMonsterRoar)));
+    }
     f_PlayFoeVoice(l_iFoe, toms::foe_voice::g_pszRoar);
     if (!m_oSettings.m_bReduceEffects) {
         m_oCs.m_fShakePx = std::max(m_oCs.m_fShakePx, l_jS.value(toms::field::g_pszShakePx, 16.0f));

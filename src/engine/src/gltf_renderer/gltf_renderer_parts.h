@@ -3,10 +3,14 @@
 #pragma once
 #include "gltf_renderer.h"
 #include "post_pass.h"
+#include "rich_pass.h"
 
 #include <bgfx/bgfx.h>
 
 #include <algorithm>
+#include <map>
+#include <memory>
+#include <string>
 #include <vector>
 
 namespace toms::next {
@@ -46,6 +50,15 @@ template <class F> void f_EachMeshNode(const gltf::sModel& l_oModel, size_t l_nM
     }
 }
 
+// A picture file several models name (gltf::sImage::m_strFile): on the GPU once, gone with the last of them
+struct sSharedTexture {
+    bgfx::TextureHandle m_oTex = BGFX_INVALID_HANDLE;
+    sSharedTexture() = default;
+    sSharedTexture(const sSharedTexture&) = delete;
+    sSharedTexture& operator=(const sSharedTexture&) = delete;
+    ~sSharedTexture() { if (bgfx::isValid(m_oTex)) bgfx::destroy(m_oTex); }
+};
+
 struct cGltfRenderer::sGpuModel {
     struct sPrim {
         bgfx::VertexBufferHandle m_oVb = BGFX_INVALID_HANDLE;
@@ -60,6 +73,7 @@ struct cGltfRenderer::sGpuModel {
     const gltf::sModel* m_pModel = nullptr;
     std::vector<std::vector<sPrim>> m_vMeshes;
     std::vector<bgfx::TextureHandle> m_vTextures;
+    std::vector<std::shared_ptr<sSharedTexture>> m_vShared;   // those of m_vTextures other models use too (borrowed from here)
     std::vector<bool> m_vBorrowed;                    // a texture it does not own (f_DrawSprites'): not destroyed here
 
     ~sGpuModel() {
@@ -83,8 +97,11 @@ struct cGltfRenderer::sAnimTextureGpu {
 };
 
 struct cGltfRenderer::sImpl {
+    std::map<std::string, std::weak_ptr<sSharedTexture>> m_mapShared;   // by file and how it is read
     bgfx::ProgramHandle m_oMesh = BGFX_INVALID_HANDLE, m_oMeshInst = BGFX_INVALID_HANDLE, m_oLine = BGFX_INVALID_HANDLE;
     bgfx::ProgramHandle m_oMeshLite = BGFX_INVALID_HANDLE, m_oMeshLiteInst = BGFX_INVALID_HANDLE;       // sFrame::m_bLiteShader
+    bgfx::ProgramHandle m_oMeshRich = BGFX_INVALID_HANDLE, m_oMeshRichInst = BGFX_INVALID_HANDLE;       // wet ground, water, skin (fs_mesh_rich.sc)
+    bgfx::UniformHandle m_oUSurface = BGFX_INVALID_HANDLE, m_oUSurfaceColor = BGFX_INVALID_HANDLE;
     bgfx::ProgramHandle m_oMeshAnimTex = BGFX_INVALID_HANDLE, m_oShadowAnimTex = BGFX_INVALID_HANDLE;   // crowds
     // Image-based lighting: the prefiltered cubemap (or a black 1 x 1 one, so the sampler is always bound), its
     // diffuse terms, and the background (one screen triangle).
@@ -145,6 +162,9 @@ struct cGltfRenderer::sImpl {
     void f_ReleaseTarget();
     bool f_EnsureTarget(uint32_t l_uW, uint32_t l_uH, bool l_bSrgb, int l_iSamples, bool l_bHdr);
     cPostPass m_oPost;                          // the finishing pass
+    cRichPass m_oRich;                          // reflections, leaves, the light in the air
+    bool f_BindSurface(const gltf::sMaterial& l_oMat);   // one drawn by fs_mesh_rich.sc: its settings; false: it is not
+    void f_BindLights();                        // the lights and their shadow maps
     bool m_bHdr = false;                        // this frame goes through it: the shaders write bright light (packHdr)
     float f_ToneMode() const { return m_bHdr ? -1.0f : m_oFrame.m_bTonemap ? 1.0f : 0.0f; }   // u_groundColor.w
     float f_ToneMode(bool l_bBlend) const { return m_bHdr && !l_bBlend ? -2.0f : f_ToneMode(); }   // (the opaque: their distance too)

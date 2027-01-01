@@ -200,6 +200,13 @@ RULES = [
     # web
     (['web/*', 'tools/web_smoke_test.mjs', 'tools/build_web.cmd', 'tools/serve_web*'], is_web, 'the web page: web tests'),
     (['tools/web/*'], is_web, 'the web package (pack_webp.py: the atlas pages as WebP): web tests'),
+    # the realistic look (docs/engine/34): its data and options; its pictures come with the 3D floor's and the village fight's tests
+    (['src/core/game/systems/art/real_look*', 'src/core/game/core/names/real_names.h', 'src/core/game/systems/floor/wall_growth*', 'src/game/src/floor_boards.*', 'src/game/src/battle_stage/stage_look.*'],
+     named('unit.real_look_test', 'unit.wall_growth_test', 'unit.battle_places_test', 'scenario.walk_3d', 'scenario.battle_3d', 'scenario.floor_boxes'),
+     'the realistic look (docs/engine/34): its unit tests, a floor and a fight in 3D'),
+    (['tools/battle3d/make_real_places.py', 'tools/battle3d/paint_real_places.py'], named('scenario.battle_3d'), "the realistic village's tools: a fight in it"),
+    (['src/engine/src/gltf_renderer/rich_pass.*', 'src/engine/src/gltf_renderer/leaf_mask.*', 'src/engine/shaders/fs_keep.sc', 'src/engine/shaders/fs_shafts.sc', 'src/engine/shaders/fs_finish.sc', 'src/engine/shaders/leaf_common.sh', 'src/engine/shaders/mirror_common.sh'],
+     named('scenario.walk_3d', 'scenario.battle_3d'), 'wet ground, water, leaf shade, light in the air: a floor and a fight in 3D'),
     # glTF
     (['src/core/engine/gltf*', 'src/engine/src/gltf*', 'src/engine/shaders/*mesh*', 'src/engine/shaders/fs_shadow.sc',
       'tools/gltf_viewer/*'], GLTF, 'glTF: its unit tests and screenshots'),
@@ -336,15 +343,30 @@ RULES = [
       'src/core/game/systems/ui/game_ui_system/battle_ui_controls*', 'tests/scenarios/skill_pick_*/*', 'tests/scenarios/battle_command_*/*'],
      named('unit.skill_picker_test', 'unit.battle_commands_test', 'scenario.skill_pick_*', 'scenario.battle_command_*', 'scenario.magic_cast_thunder'),
      "the battle's command menu (docs/gameplay/41; battle_commands.h, skill_picker.h): its unit tests, the monsters held while it is open, a move, a spell, a potion, Defend"),
+    (['src/core/game/systems/battle/defend_stance*', 'src/core/game/core/names/guard_names.h', 'src/core/game/systems/hero/equipment_system*', 'tests/scenarios/battle_defend_*/*'],
+     named('unit.defend_stance_test', 'unit.equipment_test', 'scenario.battle_defend_*'),
+     "the Defend command's guard (defend_stance.h; docs/gameplay/41 §3): how long it lasts, with equipment, attacking under it"),
+    (['src/core/game/systems/battle/foe_traits*', 'src/core/game/core/names/trait_names.h', 'src/core/game/systems/battle/battle_system/battle_system_traits*', 'tests/scenarios/battle_trait_*/*'],
+     named('unit.foe_traits_test', 'scenario.battle_trait_*'),
+     "the monsters' specials (foe_traits.h; docs/gameplay/34 §2.5): its unit test, and each special in a fight"),
     (['src/core/game/systems/battle/foe_closeup*', 'src/core/game/systems/battle/battle_system/battle_system_3d*',
       'src/core/game/systems/battle/battle_system/battle_system_moment*', 'src/core/game/systems/battle/battle_commands*', 'assets/media/ui/battle.rml', 'assets/media/ui/battle.rcss'],
      named('unit.foe_closeup_test', 'scenario.battle_command_cards', 'scenario.battle_moment_dodge'),
      "the camera close to the monster chosen or attacking, and the monsters' cards (foe_closeup.h; docs/gameplay/41 §5b): its unit test, a card touched, an attack dodged"),
     (['src/core/game/systems/ui/controls*', 'src/core/game/systems/plays/key_finger*', 'src/core/game/systems/battle/battle_system/battle_system_finger*',
       'src/game/src/game_session/session_controls.cpp', 'src/game/src/game_session/session_keys.cpp', 'src/game/src/main_sdl/app_gamepad.cpp', 'src/game/src/main_sdl/app_input.cpp',
-      'assets/data/keymap.json', 'assets/media/ui/controls.*', 'tests/scenarios/controls_menu/*', 'tests/scenarios/battle_gamepad/*'],
-     named('unit.controls_test', 'unit.key_finger_test', 'unit.fp_pad_test', 'scenario.controls_menu', 'scenario.battle_gamepad', 'scenario.walk_numpad', 'scenario.walk_pad_hold'),
+      'assets/data/keymap.json', 'assets/media/ui/controls.*', 'tests/scenarios/controls_menu/*', 'tests/scenarios/controls_from_title/*', 'tests/scenarios/battle_gamepad/*'],
+     named('unit.controls_test', 'unit.key_finger_test', 'unit.fp_pad_test', 'scenario.controls_menu', 'scenario.controls_from_title', 'scenario.battle_gamepad', 'scenario.walk_numpad', 'scenario.walk_pad_hold'),
      "the keys, the gamepad and the Controls screen (controls.h, controls_screen.h, key_finger.h; docs/gameplay/46): their unit tests, a key changed and saved, a fight with a gamepad"),
+    (['src/core/game/systems/battle/dodge_game*', 'src/core/game/systems/battle/battle_system/battle_system_dodge*', 'src/core/game/core/names/dodge_names.h',
+      'tools/model3d/make_cover_rocks.py', 'assets/media/actors3d/prop_cover_rock_*', 'assets/data/boss_ultimates.json', 'tests/scenarios/battle_dodge_*/*'],
+     named('unit.dodge_game_test', 'scenario.battle_dodge_mash', 'scenario.battle_dodge_draw', 'scenario.battle_dodge_hide'),
+     "the games that dodge an ultimate (docs/gameplay/57; dodge_game.h): tapping, drawing, hiding behind rocks, each played in a fight"),
+    (['src/core/game/systems/battle/ultimate_show*', 'src/core/game/systems/battle/battle_system/battle_system_ultimate*', 'src/core/game/core/names/ultimate_names.h',
+      'assets/data/boss_ultimates.json', 'assets/media/fx/ultimates.particle', 'assets/media/atlas/ultimate.*', 'art_raw/atlas/ultimate.atlasproj', 'assets/media/actors3d/boss_ult_clips.glb',
+      'tools/battle3d/ultimates.py', 'tools/battle3d/make_ultimate_fx.py', 'tools/atlas/make_ultimate_sprites.py', 'tools/model3d/ultimate_poses.py', 'tests/scenarios/battle_boss_ultimate/*'],
+     named('unit.ultimate_show_test', 'unit.actor3d_test', 'scenario.battle_boss_ultimate', 'scenario.battle_floor_boss', 'scenario.battle_special_down'),
+     "the bosses' own ultimates (docs/gameplay/56; ultimate_show.h): each one's clip, effects and camera, a boss opening with its own, a special attack after its dodge"),
     (['src/core/game/systems/battle/hero_approach*', 'src/core/game/systems/battle/battle_system/battle_system_approach*', 'tests/scenarios/battle_jump_*/*'],
      named('unit.hero_approach_test', 'scenario.battle_jump_*', 'scenario.battle_play_slice'),
      "a close weapon jumps to its monster (docs/gameplay/41 §4; hero_approach.h): its unit test, there and back, its ultimate, without the 3D stage"),
@@ -468,6 +490,13 @@ RULES = [
      named('unit.inventory_objects_test', 'scenario.menu_items', 'scenario.menu_status', 'scenario.menu_gear', 'scenario.store_buy',
            'scenario.battle_weapon_exp', 'scenario.smith_upgrade'),
      "items, stats, weapon levels, gear: objects of their own (item_book.h, player_stats.h, weapon_levels.h, owned_gear.h): their unit test and scenarios"),
+    (['src/core/game/save/save_*', 'src/core/game/core/names/save_names.h', 'src/core/game/core/state/save_state.h', 'assets/data/save.json', 'tests/scenarios/save_*/*'],
+     named('unit.save_store_test', 'unit.save_test', 'unit.title_screen_test', 'scenario.save_*', 'scenario.title*'),
+     'the save folders (docs/gameplay/55): a power cut at every step, the writer, when it writes, the slots on the title'),
+    (['src/core/engine/memory_keeper*', 'src/core/game/core/game_memory.cpp', 'src/core/game/core/names/memory_names.h', 'assets/data/memory.json',
+      'src/game/src/game_session/session_memory.cpp', 'src/engine/src/system_memory.*', 'src/engine/src/video_memory.*'],
+     named('unit.memory_keeper_test', 'unit.resource_test', 'unit.actor3d_test', 'scenario.main_town', 'scenario.battle_boss_3d'),
+     'unused things let go, by time, scene and how full the memory is (docs/engine/33): its unit test, the two caches, the town and a 3D fight'),
     (['src/core/engine/perf_window*', 'src/core/engine/perf.h'],
      named('unit.perf_window_test'),
      "the performance checker's window (F4), its own object (perf_window.h; docs/engine/25): its unit test"),
@@ -511,6 +540,7 @@ RULES = [
      'text_keys.h, made from text.json (docs/project/12 §7): it is up to date, and the code uses it'),
     (['tools/gdd/*', 'docs/gdd/*'], named('data.gdd_up_to_date', 'unit.damage_formula_test'),
      'the game design wiki (docs/gdd/, tools/gdd/make_gdd.py): it is what the data gives, and its damage examples are the game\'s'),
+    (['tools/naming/check_design_size.py'], named('lint.design_size'), 'no design resolution written in the code (docs/gameplay/12 §2.1): its check'),
     (['tools/naming/*'], None, 'the C++ naming renamer (docs/project/12 §6): no test; the build checks what it renamed'),
     (['art_raw/*'], ATLAS, 'raw art (sprite PNGs): the atlas checks'),
     (['assets/media/atlas/*'], any_of(ATLAS, is_game_smoke_d3d11), 'atlas files: atlas checks + game screenshots'),
@@ -633,6 +663,8 @@ def select(files, tests, since):
 
     names = {t['name'] for t in tests}
     for f in files:
+        if f.startswith(('src/', 'tools/', 'tests/')) and f.endswith(('.cpp', '.h', '.cmake', 'CMakeLists.txt')):   # (docs/gameplay/12 §2.1)
+            take(named('lint.design_size'), f + ': no design resolution written in the code')
         # a scenario folder (tests/scenarios/<name>/...): just that scenario; the shared files and the runner: all of them
         if f.startswith('tests/scenarios/'):
             parts = f.split('/')

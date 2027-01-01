@@ -11,6 +11,7 @@
 #include "owned_gear.h"
 #include "render_iface.h"
 #include "res_keys.h"
+#include "screen_size.h"
 #include "text_keys.h"
 #include "town_labels.h"
 #include "town_names.h"
@@ -110,6 +111,8 @@ bool cTownView::f_Event(const std::string& l_strName, int l_iArg) {
     return false;
 }
 
+const nlohmann::json* cTownView::f_RuinOf(const std::string& l_strAct) const { return f_Has() && !f_Locked() ? cTownWorkBook::f_RuinOf(m_jWhole, l_strAct, m_fnFlag) : nullptr; }
+
 void cTownView::f_FillUi(sUiMain& l_oM) const {
     l_oM.m_bTownHas = f_Has();
     l_oM.m_bTownLocked = f_Locked();
@@ -132,7 +135,8 @@ void cTownView::f_FillUi(sUiMain& l_oM) const {
         if (l_oP.m_strName.empty() || !f_ToScreen(f_OnHero() ? glm::vec3(glm::mix(l_oP.m_v2Door.x, l_oP.m_v2At.x, 0.25f), 3.1f, glm::mix(l_oP.m_v2Door.y, l_oP.m_v2At.y, 0.25f)) : glm::vec3(l_oP.m_v2At.x, l_oP.m_fHeight + 0.4f, l_oP.m_v2At.y), l_v2At)) continue;   // (near: over its door)
         if (f_OnHero() && glm::length(l_oP.m_v2Door - m_v2Hero) > 20.0f) continue;
         if (!l_oLabels.f_Sign(l_v2At) && f_OnHero()) continue;   // (on the whole town every place keeps its sign: it is a button)
-        l_oM.m_vTownSigns.push_back({m_oLocale.f_Tr(l_oP.m_strName.c_str()), l_v2At.x, l_v2At.y, (int)l_nI, false});
+        const std::string l_strName = m_oLocale.f_Tr(l_oP.m_strName.c_str());
+        l_oM.m_vTownSigns.push_back({l_oP.m_bBuilt ? l_strName : game_detail::f_TrParam(m_oLocale.f_Tr(WORK_TEXT::g_pszRuinSign), field::g_pszName, l_strName), l_v2At.x, l_v2At.y, (int)l_nI, false});
     }
     glm::vec2 l_v2At;
     if ((!f_OnHero() || !m_oHero3D.f_On()) && f_ToScreen(glm::vec3(m_v2Hero.x, m_fHeroHeight + 0.3f, m_v2Hero.y), l_v2At) && l_oLabels.f_Mark(l_v2At)) l_oM.m_vTownSigns.push_back({m_oLocale.f_Tr(TOWER_TEXT::g_pszTownYou), l_v2At.x, l_v2At.y, -1, true});
@@ -342,7 +346,7 @@ const nlohmann::json& cTownView::f_StageNow() const {
 }
 
 sWalk3DCamera cTownView::f_Camera(float l_fDtSeconds) {
-    const float l_fAspect = m_v2Device.y > 0.0f ? m_v2Device.x / m_v2Device.y : m_pRen ? (float)m_pRen->f_Width() / (float)m_pRen->f_Height() : 1.6f;
+    const float l_fAspect = m_v2Device.y > 0.0f ? m_v2Device.x / m_v2Device.y : toms::f_ScreenSize(m_pRen).x / toms::f_ScreenSize(m_pRen).y;
     m_oCamera.f_Update(l_fDtSeconds, m_oPlan, m_v2Hero, m_v2Way, l_fAspect);
     return m_oCamera.f_View();
 }

@@ -110,6 +110,7 @@ void toms::cStorySystem::f_RescueNpc(const std::string& l_strNpc, const std::str
     m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszProgressTitle), toms::f_FillText(m_oLocale.f_Tr(l_strTextKey.empty() ? std::string(toms::VILLAGE_TEXT::g_pszRescued) : l_strTextKey), {{toms::field::g_pszName, l_strName}})});
     f_MissionProgress(toms::mission::g_pszFlag, toms::key_prefix::g_pszHome + l_strNpc);
     m_oBus.f_Publish(toms::sProgressChanged{});
+    m_oBus.f_Publish(sSaveAsked{});
 }
 
 // Milestone 8: grants the reward and flips Completed -> Claimed. Strictly gated on the tracker
@@ -132,6 +133,7 @@ void toms::cStorySystem::f_ClaimMission(const std::string& l_strId) {
     l_itTrackerIt->second.m_eState = toms::eMissionState::Claimed;
     m_oBus.f_Publish(toms::sAnnounce{m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszProgressTitle), toms::f_FillText(m_oLocale.f_Tr(toms::MISSION_TEXT::g_pszClaimed), {{toms::field::g_pszTitle, f_MissionTitle(l_strId)}})});
     m_oBus.f_Publish(toms::sProgressChanged{});
+    m_oBus.f_Publish(sSaveAsked{});   // a reward is kept at once
 }
 
 // Subscribes mission-progress handlers to the global EventBus once (called from loadAssets).

@@ -15,14 +15,18 @@
 
 namespace toms {
 
+// The only place these numbers are written (the owner, 2027-01-01; docs/gameplay/12 §2.1, lint.design_size). Code that needs
+// the size of the screen it draws on asks the renderer (screen_size.h: f_ScreenSize), never a number.
+constexpr uint32_t g_uShortSide = 768, g_uMinLongSide = 1024, g_uMaxLongSide = 2048;
+
 struct sCanvas {
-    uint32_t m_uW = 1024, m_uH = 768;
+    uint32_t m_uW = g_uMinLongSide, m_uH = g_uShortSide;   // the default canvas: what the scripted tests run on
     bool f_Portrait() const { return m_uH > m_uW; }
     bool operator==(const sCanvas& l_oO) const { return m_uW == l_oO.m_uW && m_uH == l_oO.m_uH; }
     bool operator!=(const sCanvas& l_oO) const { return !(*this == l_oO); }
 };
 
-constexpr uint32_t g_uShortSide = 768, g_uMinLongSide = 1024, g_uMaxLongSide = 2048;
+constexpr sCanvas g_oReplayCanvas{1280, 720};   // an auto-play run and its replay: always the same (docs/gameplay/34 §4)
 
 inline sCanvas f_CanvasFor(uint32_t l_uDeviceW, uint32_t l_uDeviceH) {
     sCanvas l_oC;

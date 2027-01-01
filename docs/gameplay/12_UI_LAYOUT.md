@@ -35,7 +35,7 @@ Everything is laid out on a canvas of design pixels and scaled to the screen ([c
 (`RmlUi::setDesignSize`: the documents lay out again and match their `@media` rules again) and the game
 (`Game::canvasChanged`: the camera fits the new canvas at once) all follow it.
 
-`--design=WxH` pins a canvas (letterboxed); the screenshot tests pin 1024 × 768, so their reference images stay valid.
+`--design=WxH` pins a canvas (letterboxed); `--design=default` pins the default one, as the screenshot tests do, so their reference images stay valid.
 `--window=WxH` sets the desktop window's size (e.g. `--window=540x1200` to see a portrait phone); `--resize=FRAME:WxH`
 resizes it at that frame. Checked 2026-10-25: a battle started at 1280 x 720 and turned to 540 x 1200 at frame 48
 switches to the portrait layout in the same fight (and back), the fighters and the track's hint moving with it.
@@ -47,6 +47,25 @@ Web: the page's "rotate your device" hint for portrait phones is gone (`src/game
 lays itself out for portrait instead.
 
 `uiScale` (bigger UI objects on small screens, the web build on phones) stays as it was, on top of the canvas.
+
+### 2.1 No design resolution in the code (2027-01-01)
+
+The owner: "if any code has design resolution it should not hard code, it should get from a variable". The canvas changes with
+the screen, so a number written for it is right on one screen only. The numbers stand in `canvas.h` and nowhere else.
+
+| What is needed | Use |
+|---|---|
+| the size of the screen now | `toms::f_ScreenSize(renderer)` ([screen_size.h](../../src/core/engine/screen_size.h)) |
+| the default canvas (before the start, in a unit test) | `toms::sCanvas{}`, `toms::g_fDefaultW` / `g_fDefaultH` |
+| an auto-play run's or a replay's | `toms::g_oReplayCanvas` |
+| the short side the UI is made for | `toms::g_uShortSide` |
+| a script of the tests | `--design=default` |
+
+- **A scenario run with `--scenario-test` is always on the default canvas**, by hand or as a test, whatever the window. Before, the
+  test's script pinned it and a hand run followed the window, so clicks measured in one missed in the other. `--design=WxH` still wins.
+- **A scripted click, or the start of a drag, off the canvas fails the scenario** and says so: it was written for another canvas.
+- `lint.design_size` (`tools/naming/check_design_size.py`) fails on such a number in `src/`, `tools/` and the tests' scripts. A number
+  that is something else (a window's first size) carries `// size-ok`.
 
 ## 3. The map
 

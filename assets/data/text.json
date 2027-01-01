@@ -1043,6 +1043,190 @@
       "ko": "MP가 이미 가득하다",
       "es": "El MP ya está lleno"
     },
+    "battle.cmd_why_defend": {
+      "zh_TW": "防守還在持續：剩 {n} 秒",
+      "en": "Still guarding: {n} s left",
+      "zh_CN": "防守还在持续：剩 {n} 秒",
+      "ja": "防御はまだ続いている：残り{n}秒",
+      "ko": "아직 방어 중: {n}초 남음",
+      "es": "Aún en guardia: quedan {n} s"
+    },
+    "battle.defend_left": {
+      "zh_TW": "防守 {n} 秒",
+      "en": "Guard {n} s",
+      "zh_CN": "防守 {n} 秒",
+      "ja": "防御 {n}秒",
+      "ko": "방어 {n}초",
+      "es": "Guardia {n} s"
+    },
+    "battle.trait_slow": {
+      "zh_TW": "慢而重",
+      "en": "Slow, heavy blows",
+      "zh_CN": "慢而重",
+      "ja": "遅いが重い",
+      "ko": "느리지만 강함",
+      "es": "Lento y fuerte"
+    },
+    "battle.trait_magic": {
+      "zh_TW": "怕魔法",
+      "en": "Fears magic",
+      "zh_CN": "怕魔法",
+      "ja": "魔法に弱い",
+      "ko": "마법에 약함",
+      "es": "Teme la magia"
+    },
+    "battle.trait_shell": {
+      "zh_TW": "硬殼",
+      "en": "Hard shell",
+      "zh_CN": "硬壳",
+      "ja": "硬い殻",
+      "ko": "단단한 껍질",
+      "es": "Caparazón duro"
+    },
+    "battle.trait_thorns": {
+      "zh_TW": "帶刺",
+      "en": "Thorns",
+      "zh_CN": "带刺",
+      "ja": "トゲ",
+      "ko": "가시",
+      "es": "Espinas"
+    },
+    "battle.trait_regen": {
+      "zh_TW": "會再生",
+      "en": "Regenerates",
+      "zh_CN": "会再生",
+      "ja": "再生する",
+      "ko": "재생",
+      "es": "Se regenera"
+    },
+    "battle.trait_rage": {
+      "zh_TW": "受傷會狂怒",
+      "en": "Rages when hurt",
+      "zh_CN": "受伤会狂怒",
+      "ja": "傷つくと怒る",
+      "ko": "다치면 격노",
+      "es": "Se enfurece herido"
+    },
+    "battle.trait_drain": {
+      "zh_TW": "吸血",
+      "en": "Drains life",
+      "zh_CN": "吸血",
+      "ja": "吸血",
+      "ko": "흡혈",
+      "es": "Roba vida"
+    },
+    "battle.trait_shell_cracked": {
+      "zh_TW": "硬殼碎了！",
+      "en": "Shell cracked!",
+      "zh_CN": "硬壳碎了！",
+      "ja": "殻が割れた！",
+      "ko": "껍질이 깨졌다!",
+      "es": "¡Caparazón roto!"
+    },
+    "battle.trait_raging": {
+      "zh_TW": "狂怒！",
+      "en": "Enraged!",
+      "zh_CN": "狂怒！",
+      "ja": "激怒！",
+      "ko": "격노!",
+      "es": "¡Furioso!"
+    },
+    "battle.trait_shell_tip": {
+      "zh_TW": "武器打不太動。用魔法、絕招或完美格擋敲碎硬殼！",
+      "en": "Weapons barely hurt it. Crack the shell with a spell, an ultimate or a perfect guard!",
+      "zh_CN": "武器打不太动。用魔法、绝招或完美格挡敲碎硬壳！",
+      "ja": "武器はほとんど効かない。魔法、必殺技、完璧な防御で殻を割ろう！",
+      "ko": "무기가 잘 안 통한다. 마법, 필살기, 완벽한 방어로 껍질을 깨자!",
+      "es": "Las armas apenas le hacen daño. ¡Rómpelo con magia, un ataque definitivo o una guardia perfecta!"
+    },
+    "battle.trait_thorns_tip": {
+      "zh_TW": "靠近打它會被刺傷。用魔法、弓或法杖遠攻，或先防守！",
+      "en": "Striking it up close hurts you. Use a spell, a bow or a staff, or Defend first!",
+      "zh_CN": "靠近打它会被刺伤。用魔法、弓或法杖远攻，或先防守！",
+      "ja": "近づいて攻撃すると傷つく。魔法・弓・杖を使うか、先に防御しよう！",
+      "ko": "가까이서 치면 다친다. 마법, 활, 지팡이를 쓰거나 먼저 방어하자!",
+      "es": "Golpearlo de cerca te hiere. ¡Usa magia, arco o bastón, o defiéndete antes!"
+    },
+    "battle.trait_regen_tip": {
+      "zh_TW": "每次行動後會回血。讓它中毒，或用絕招一口氣打倒！",
+      "en": "It heals after each of its turns. Poison it, or finish it fast with an ultimate!",
+      "zh_CN": "每次行动后会回血。让它中毒，或用绝招一口气打倒！",
+      "ja": "行動するたびに回復する。毒にするか、必殺技で一気に倒そう！",
+      "ko": "행동할 때마다 회복한다. 중독시키거나 필살기로 단숨에 쓰러뜨리자!",
+      "es": "Se cura tras cada turno. ¡Envenénalo o acábalo rápido con un ataque definitivo!"
+    },
+    "battle.trait_rage_tip": {
+      "zh_TW": "血量剩一半就會狂怒，攻擊更痛。那時先防守，或留絕招解決它！",
+      "en": "At half its HP it rages and hits harder. Defend then, or save your ultimate for it!",
+      "zh_CN": "血量剩一半就会狂怒，攻击更痛。那时先防守，或留绝招解决它！",
+      "ja": "HPが半分になると怒って攻撃が強くなる。防御するか、必殺技を残しておこう！",
+      "ko": "HP가 절반이 되면 격노해 더 아프다. 그때 방어하거나 필살기를 아껴 두자!",
+      "es": "Con media vida se enfurece y pega más fuerte. ¡Defiéndete entonces o guarda tu ataque definitivo!"
+    },
+    "battle.trait_drain_tip": {
+      "zh_TW": "它傷到你就會回血。抓準格擋，不讓它得手！",
+      "en": "It heals by the damage it does to you. Guard well and it gets nothing!",
+      "zh_CN": "它伤到你就会回血。抓准格挡，不让它得手！",
+      "ja": "与えたダメージの分だけ回復する。しっかり防御しよう！",
+      "ko": "입힌 피해만큼 회복한다. 잘 막아서 회복하지 못하게 하자!",
+      "es": "Se cura con el daño que te hace. ¡Bloquea bien y no ganará nada!"
+    },
+    "battle.resist_melee": {
+      "zh_TW": "抗近戰",
+      "en": "Resists melee",
+      "zh_CN": "抗近战",
+      "ja": "近接に強い",
+      "ko": "근접에 강함",
+      "es": "Resiste cuerpo a cuerpo"
+    },
+    "battle.resist_ranged": {
+      "zh_TW": "抗弓箭",
+      "en": "Resists bows",
+      "zh_CN": "抗弓箭",
+      "ja": "弓に強い",
+      "ko": "활에 강함",
+      "es": "Resiste arcos"
+    },
+    "battle.resist_magic": {
+      "zh_TW": "抗杖類",
+      "en": "Resists staffs",
+      "zh_CN": "抗杖类",
+      "ja": "杖に強い",
+      "ko": "지팡이에 강함",
+      "es": "Resiste bastones"
+    },
+    "battle.weak_melee": {
+      "zh_TW": "怕近戰",
+      "en": "Weak to melee",
+      "zh_CN": "怕近战",
+      "ja": "近接に弱い",
+      "ko": "근접에 약함",
+      "es": "Débil cuerpo a cuerpo"
+    },
+    "battle.weak_ranged": {
+      "zh_TW": "怕弓箭",
+      "en": "Weak to bows",
+      "zh_CN": "怕弓箭",
+      "ja": "弓に弱い",
+      "ko": "활에 약함",
+      "es": "Débil a arcos"
+    },
+    "battle.weak_magic": {
+      "zh_TW": "怕杖類",
+      "en": "Weak to staffs",
+      "zh_CN": "怕杖类",
+      "ja": "杖に弱い",
+      "ko": "지팡이에 약함",
+      "es": "Débil a bastones"
+    },
+    "battle.resist_tip": {
+      "zh_TW": "戰鬥結束後可以換武器",
+      "en": "You can change weapons after the fight",
+      "zh_CN": "战斗结束后可以换武器",
+      "ja": "戦闘の後で武器を変えられる",
+      "ko": "전투가 끝나면 무기를 바꿀 수 있다",
+      "es": "Puedes cambiar de arma tras el combate"
+    },
     "battle.cmd_why_used": {
       "zh_TW": "這個能力現在不能用",
       "en": "This power cannot be used now",
@@ -2187,6 +2371,30 @@
       "ko": "풀: {x}",
       "es": "Hierba: {x}"
     },
+    "settings.gfx_real_art": {
+      "zh_TW": "寫實畫面：{x}",
+      "en": "Realistic look: {x}",
+      "zh_CN": "写实画面：{x}",
+      "ja": "リアルな見た目：{x}",
+      "ko": "사실적인 화면: {x}",
+      "es": "Aspecto realista: {x}"
+    },
+    "settings.gfx_reflections": {
+      "zh_TW": "水面與濕地倒影：{x}",
+      "en": "Reflections: {x}",
+      "zh_CN": "水面与湿地倒影：{x}",
+      "ja": "水面の映り込み：{x}",
+      "ko": "물과 젖은 땅의 반사: {x}",
+      "es": "Reflejos: {x}"
+    },
+    "settings.gfx_light_shafts": {
+      "zh_TW": "空氣光束：{x}",
+      "en": "Light in the air: {x}",
+      "zh_CN": "空气光束：{x}",
+      "ja": "空気中の光の筋：{x}",
+      "ko": "공기 속 빛줄기: {x}",
+      "es": "Rayos de luz: {x}"
+    },
     "settings.gfx_thick": {
       "zh_TW": "茂密",
       "en": "Thick",
@@ -2354,6 +2562,42 @@
     "battle.cell_hint": {
       "zh_TW": "點格子移動，避開紅色",
       "en": "Tap a cell to move. Stay out of the red"
+    },
+    "battle.dodge_mash": {
+      "zh_TW": "快速連點，撐起護盾！",
+      "en": "Tap fast! Raise the shield!"
+    },
+    "battle.dodge_draw": {
+      "zh_TW": "照順序描出圖形，破解魔法！",
+      "en": "Trace the sign to break the spell!"
+    },
+    "battle.dodge_hide": {
+      "zh_TW": "躲到岩石後面！（點岩石或按左右）",
+      "en": "Hide behind a rock! (tap it, or left / right)"
+    },
+    "battle.dodge_hide_next": {
+      "zh_TW": "岩石碎了！換一塊！",
+      "en": "It broke! To another rock!"
+    },
+    "battle.dodge_hide_hit": {
+      "zh_TW": "被打中了！快躲到岩石後面！",
+      "en": "Hit! Get behind a rock!"
+    },
+    "battle.dodge_hide_last": {
+      "zh_TW": "大絕招來了！快躲好！",
+      "en": "The big one is coming! Hide!"
+    },
+    "battle.dodge_won": {
+      "zh_TW": "成功避開！",
+      "en": "Safe!"
+    },
+    "battle.dodge_part": {
+      "zh_TW": "只擋下一部分……",
+      "en": "Only partly blocked..."
+    },
+    "battle.dodge_lost": {
+      "zh_TW": "沒能避開！",
+      "en": "Not in time!"
     },
     "battle.moment_guard": {
       "zh_TW": "防禦！",
@@ -2990,6 +3234,37 @@
     "battle.intent.hexwhisker_masque": { "zh_TW": "謊言假面", "en": "Liar's Masque", "zh_CN": "谎言假面", "ja": "嘘つきの仮面", "ko": "거짓의 가면", "es": "Máscara del mentiroso" },
     "battle.intent.cragmaul_quake": { "zh_TW": "崩岩震擊", "en": "Rockfall Quake", "zh_CN": "崩岩震击", "ja": "崩岩震撃", "ko": "붕암 진격", "es": "Terremoto de rocas" },
     "battle.intent.hoardmaw_avalanche": { "zh_TW": "金幣雪崩", "en": "Gold Avalanche", "zh_CN": "金币雪崩", "ja": "金貨なだれ", "ko": "금화 눈사태", "es": "Avalancha de oro" },
+    "battle.intent.ult_golem": { "zh_TW": "千斤崩岩拳", "en": "Thousand-Stone Fist" },
+    "battle.intent.ult_demonlord": { "zh_TW": "魔王降臨・紅蓮漩渦", "en": "Demon Lord's Crimson Maelstrom" },
+    "battle.intent.ult_hivebear": { "zh_TW": "萬蜂狂襲", "en": "Ten Thousand Stings" },
+    "battle.intent.ult_fungolem": { "zh_TW": "孢子大爆發", "en": "Great Spore Burst" },
+    "battle.intent.ult_cragtortle": { "zh_TW": "水晶龜甲旋", "en": "Crystal Shell Cyclone" },
+    "battle.intent.ult_buried_colossus": { "zh_TW": "地心崛起", "en": "Rise from the Deep Earth" },
+    "battle.intent.ult_grimoox": { "zh_TW": "禁書朗誦", "en": "Reading of the Forbidden Book" },
+    "battle.intent.ult_grimoox_warden": { "zh_TW": "終章・藏書閣衝鋒", "en": "Final Chapter: The Archive Charge" },
+    "battle.intent.ult_gravewarden": { "zh_TW": "引魂冥火", "en": "Soulfire of the Grave" },
+    "battle.intent.ult_hearthound": { "zh_TW": "爐心烈焰撲", "en": "Hearthfire Pounce" },
+    "battle.intent.ult_sphinxie": { "zh_TW": "終極謎題", "en": "The Last Riddle" },
+    "battle.intent.ult_glacibear": { "zh_TW": "極寒裂爪", "en": "Claws of the Deep Winter" },
+    "battle.intent.ult_astrowl": { "zh_TW": "星河傾瀉", "en": "The Stars Come Down" },
+    "battle.intent.ult_chronoknight": { "zh_TW": "停時一刺", "en": "The Thrust Between Seconds" },
+    "battle.intent.ult_grey_mask": { "zh_TW": "灰影謝幕", "en": "The Grey Curtain Call" },
+    "battle.intent.ult_slime_king": { "zh_TW": "王者大壓扁", "en": "The King's Great Squash" },
+    "battle.intent.ult_bat_matron": { "zh_TW": "血月蝠群", "en": "Swarm of the Blood Moon" },
+    "battle.intent.ult_skeleton_scholar": { "zh_TW": "最後一堂課", "en": "The Last Lecture" },
+    "battle.intent.ult_wraith_choir": { "zh_TW": "亡靈大合唱", "en": "Chorus of the Departed" },
+    "battle.intent.ult_twin_golem": { "zh_TW": "冰火雙生崩", "en": "Twin Crash of Fire and Ice" },
+    "battle.intent.ult_traitor_captain": { "zh_TW": "背誓十字斬", "en": "Oathbreaker's Cross" },
+    "battle.intent.ult_bell_warden": { "zh_TW": "喪鐘迴響", "en": "The Knell That Echoes" },
+    "battle.intent.ult_inner_qingxiao": { "zh_TW": "心魔・一閃青霄", "en": "Inner Demon: Qingxiao's Flash" },
+    "battle.intent.ult_masked_cutpurse": { "zh_TW": "千面賭局", "en": "Gamble of a Thousand Faces" },
+    "battle.intent.ult_dune_seer": { "zh_TW": "流沙之眼", "en": "Eye of the Quicksand" },
+    "battle.intent.ult_night_mirage": { "zh_TW": "夜蜃雙影殺", "en": "Twin Shadows of the Night" },
+    "battle.intent.ult_tithemaw": { "zh_TW": "什一吞金口", "en": "The Maw That Takes Its Tithe" },
+    "battle.intent.ult_rustjaw": { "zh_TW": "鏽齒絞碎機", "en": "Rusted Jaws, Grinding" },
+    "battle.intent.ult_usurper_maul": { "zh_TW": "篡王隕落", "en": "The Usurper's Fall" },
+    "battle.intent.ult_young_vorkath": { "zh_TW": "少年雷誓", "en": "Oath of Young Lightning" },
+    "battle.intent.ult_hollow_true": { "zh_TW": "空洞擁抱", "en": "Embrace of the Hollow" },
     "battle.intent.boss_fan": {
       "zh_TW": "橫掃（大範圍）",
       "en": "Sweep (wide)",
@@ -6754,6 +7029,14 @@
       "ko": "무겁고 강력하지만 차지 속도가 느립니다. 판정 구간이 넓어 실수를 허용하는 폭이 큽니다.",
       "es": "Pesado y poderoso; carga lentamente pero tiene una franja de acierto amplia y gran margen de error."
     },
+    "item.defend_seconds": {
+      "zh_TW": "防守時間 +{n} 秒。",
+      "en": "Defend lasts {n} s longer.",
+      "zh_CN": "防守时间 +{n} 秒。",
+      "ja": "防御の時間 +{n}秒。",
+      "ko": "방어 시간 +{n}초.",
+      "es": "Defender dura {n} s más."
+    },
     "item.cloth_robe.name": {
       "zh_TW": "布衣長袍",
       "en": "Cloth Robe",
@@ -8006,6 +8289,22 @@
       "ja": "新しいバージョン",
       "ko": "최신 버전",
       "es": "Versión más nueva"
+    },
+    "save.old_title": {
+      "zh_TW": "存檔格式已改變",
+      "en": "The save format has changed",
+      "zh_CN": "存档格式已改变",
+      "ja": "セーブ形式が変わりました",
+      "ko": "저장 형식이 바뀌었습니다",
+      "es": "El formato de guardado ha cambiado"
+    },
+    "save.old_body": {
+      "zh_TW": "遊戲仍在開發中，舊的存檔無法再使用，所有存檔都會刪除。請重新開始遊戲。設定會保留。",
+      "en": "The game is still being made. Old saves can no longer be used, and all of them will be deleted. Please start a new game. Your settings are kept.",
+      "zh_CN": "游戏仍在开发中，旧的存档无法再使用，所有存档都会删除。请重新开始游戏。设置会保留。",
+      "ja": "ゲームは開発中です。古いセーブは使えなくなり、すべて削除されます。最初から始めてください。設定はそのまま残ります。",
+      "ko": "게임은 아직 개발 중입니다. 이전 저장 파일은 더 이상 사용할 수 없어 모두 삭제됩니다. 새 게임을 시작해 주세요. 설정은 유지됩니다.",
+      "es": "El juego sigue en desarrollo. Las partidas antiguas ya no sirven y se borrarán todas. Empieza una partida nueva. Los ajustes se conservan."
     },
     "save.restored": {
       "zh_TW": "存檔損毀，已改用上一次的備份。",
@@ -10703,6 +11002,16 @@
     "work.trial_beaten": { "zh_TW": "打倒怪物 +10", "en": "Monsters beaten +10" },
     "work.trial_beaten_desc": { "zh_TW": "接了的任務馬上算進度（這一項會存檔）。", "en": "Counts for the quests taken (this one is saved)." },
     "work.trial_add": { "zh_TW": "加 10", "en": "Add 10" },
+    "memory.video_title": { "zh_TW": "顯示卡記憶體不足", "en": "Not enough video memory" },
+    "memory.ram_title": { "zh_TW": "電腦記憶體不足", "en": "Not enough memory" },
+    "memory.body": { "zh_TW": "進度已經存檔。\n要調低畫質，讓遊戲順暢一點嗎？", "en": "Your progress is saved.\nLower the graphics quality so the game runs well?" },
+    "memory.body_lowest": { "zh_TW": "進度已經存檔。\n畫質已經是最低，請關閉其他程式。", "en": "Your progress is saved.\nThe graphics quality is the lowest already: please close other programs." },
+    "memory.lower": { "zh_TW": "調低畫質 (Enter)", "en": "Lower quality (Enter)" },
+    "memory.continue": { "zh_TW": "繼續 (Esc)", "en": "Continue (Esc)" },
+    "memory.lowered": { "zh_TW": "畫質：{name}", "en": "Graphics quality: {name}" },
+    "work.ruin_title": { "zh_TW": "還沒蓋好", "en": "Still a ruin" },
+    "work.ruin_body": { "zh_TW": "「{name}」被毀了，要蓋好才能使用。\n到城鎮的布告欄完成「{quest}」。", "en": "{name}: destroyed. It can be used once it is built again.\nFinish \"{quest}\" from the town's notice board." },
+    "work.ruin_sign": { "zh_TW": "{name}（損毀）", "en": "{name} (ruined)" },
     "store.town_need_status": { "zh_TW": "需「{name}」", "en": "First: {name}" },
     "store.town_need_title": { "zh_TW": "還沒有賣", "en": "Not sold yet" },
     "store.town_need_body": { "zh_TW": "「{name}」要等村子重建後才買得到。\n到城鎮的布告欄完成「{quest}」。", "en": "The {name} is sold once the village stands again.\nFinish \"{quest}\" from the town's notice board." },

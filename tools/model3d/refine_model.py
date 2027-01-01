@@ -39,6 +39,8 @@ JOBS = {
             'face': [HERO / 'face_grown_a_1.png', 0.0, 0.41, 0.20]},
     **{n: {'full': 'boss_' + n, 'light': 'boss_%s_14000' % n, 'rigged': 'boss_%s_rigged' % n, 'picture': PICTURES / ('%s_%d.png' % (n, CHOSEN.get(n, 1))),
            'triangles': 20000} for n in BOSSES},
+    # the realistic Thicketoad (docs/engine/34): a copy of today's model is its start, and today's stays as it is
+    'thicketoad_real': {'full': 'toad_arms', 'light': 'toad_real_3000', 'rigged': 'toad_real_rigged', 'picture': MODELS.parent / 'real' / 'toad' / 'real_1.png', 'triangles': 50000},
 }
 SIDES = ('back', 'left', 'right')
 # whose sides take the picture's colours by histogram: what the front teaches corner by corner went wrong there (white fur yellow, gold purple)

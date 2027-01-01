@@ -10,6 +10,7 @@
 
 #include <functional>
 #include <memory>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -28,11 +29,13 @@ public:
     void f_SetStory(std::function<std::string()> l_fnStory) { m_fnStory = std::move(l_fnStory); }   // the story he is in (tower_run.json's id)
     void f_SetFriend(std::function<const sTowerFriend*()> l_fnFriend) { m_fnFriend = std::move(l_fnFriend); }
     const sTowerFriend* f_Friend() const { return f_On() && m_fnFriend ? m_fnFriend() : nullptr; }   // who climbs along now (null: nobody)
+    void f_SetReal(std::function<bool()> l_fnReal) { m_fnReal = std::move(l_fnReal); }   // Settings > Graphics > Realistic look (docs/engine/34)
+    bool f_Real() const { return m_fnReal && m_fnReal(); }
     bool f_On() const { return m_bAllowed; }
 
     const cActorBook& f_Book() const { return m_oBook; }
-    const sActorDef* f_Hero(const std::string& l_strWeapon, bool l_bWalk) const { return f_On() ? m_oBook.f_Find(m_oBook.f_Hero(l_strWeapon, l_bWalk, m_fnStory ? m_fnStory() : std::string())) : nullptr; }
-    const sActorDef* f_Monster(const std::string& l_strMonster) const { return f_On() ? m_oBook.f_Find(m_oBook.f_Monster(l_strMonster, m_fnHeroWeapon ? m_fnHeroWeapon() : std::string())) : nullptr; }
+    const sActorDef* f_Hero(const std::string& l_strWeapon, bool l_bWalk) const { return f_On() ? m_oBook.f_Find(m_oBook.f_Hero(l_strWeapon, l_bWalk, m_fnStory ? m_fnStory() : std::string()), f_Real()) : nullptr; }
+    const sActorDef* f_Monster(const std::string& l_strMonster) const { return f_On() ? m_oBook.f_Find(m_oBook.f_Monster(l_strMonster, m_fnHeroWeapon ? m_fnHeroWeapon() : std::string()), f_Real()) : nullptr; }
     bool f_Ready(const sActorDef* l_pDef) { return l_pDef && m_oModels.f_Ready(l_pDef->f_Files()); }   // (starts loading them)
     bool f_Coming(const sActorDef* l_pDef);               // its files are still being read (neither there nor failed)
     void f_RetryFailed() { m_oModels.f_RetryFailed(); }   // the web: files that were not here yet have arrived
@@ -40,14 +43,19 @@ public:
     // single-threaded web build has several short pauses in a talk or a walk instead of a long one as the fight opens.
     void f_Ahead(const sActorDef* l_pDef);
     void f_StepAhead();
+    // The files asked for ahead are the scene's own: kept however long its fights wait, until another scene (docs/engine/33_MEMORY.md)
+    void f_ForgetScene() { m_setScene.clear(); }
+    int f_ReleaseIdle(double l_dNowS, double l_dIdleS) { return m_oModels.f_ReleaseIdle(l_dNowS, l_dIdleS, m_setScene); }
     std::unique_ptr<cActor3D> f_Make(const sActorDef& l_oDef);
 
 private:
     cActorBook m_oBook;
     std::function<std::string()> m_fnHeroWeapon, m_fnStory;
     std::function<const sTowerFriend*()> m_fnFriend;
+    std::function<bool()> m_fnReal;
     cActorModels m_oModels;
     std::vector<std::string> m_vAhead;   // the files still to read ahead
+    std::set<std::string> m_setScene;    // every file asked for ahead since f_ForgetScene
     bool m_bAllowed = false;
 };
 

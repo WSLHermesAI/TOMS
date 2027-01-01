@@ -8,6 +8,9 @@
 #include "game_names.h"   // toms::walk_action::g_iCount
 #include "canvas.h"   // toms::Canvas -- the design canvas for the screen
 #include "imgui_bgfx.h"
+#include "memory_keeper.h"  // toms::cMemoryKeeper -- when unused things are let go (docs/engine/33)
+#include "system_memory.h"
+#include "video_memory.h"   // toms::next::cVideoMemory -- the graphics card's memory
 #include "perf_window.h"   // toms::perf::cPerfWindow -- the performance checker's window (F4)
 
 #include <glm/glm.hpp>
@@ -94,6 +97,7 @@ struct sSessionOptions {
     // normal play on the desktop; off in scripted runs (their reference pictures) unless --battle-3d=on.
     bool m_bBattle3D = false;
     bool m_bBattle3DWait = false;   // load the stage before going on (scripted runs: their pictures never wait on the disk)
+    int m_iVramLimitMb = 0;         // --vram-limit: the graphics card treated as if it had only this much (0: as it is)
     // Read changed art, clips and effects again while running (Game::setHotReload, docs/engine/12_RESOURCE_MANAGER.md §4.6).
     bool m_bHotReload = false;
     // --stream-test=<folder> (desktop): play as the web does, from the core only, the other files "downloaded" from a
@@ -110,6 +114,7 @@ struct sSessionOptions {
 
 class cTitleScene;
 class cBattleStage;
+class cStageModels;
 
 class cGameSession {
 public:
@@ -217,6 +222,17 @@ private:
     // The performance checker's window (F4; docs/engine/25): its own object, made once with the session; drawn when the
     // game's setting shows it, handed the profiler each frame; its ✕ turns the setting off (set in f_Start).
     toms::perf::cPerfWindow m_oPerfWindow;
+    // Memory (session_memory.cpp; docs/engine/33): what is used, and what is no longer used let go
+    cVideoMemory m_oVideoMemory;
+    sSystemMemory m_oRam;
+    double m_dRamNextS = 0.0;
+    int m_iMemoryLimitMb = 0;             // sSessionOptions::m_iVramLimitMb
+    toms::cMemoryKeeper m_oMemoryKeeper;
+    std::shared_ptr<cStageModels> m_spStageModels;   // the 3D models on the card, the three stages' together
+    bool m_bSceneComing = false;          // the scene's 3D place is still loading
+    void f_StepMemory(toms::perf::sGpuFrame& l_oGpu);
+    std::string f_MemoryScene() const;
+    std::unique_ptr<cBattleStage> f_MakeStage() const;
     void f_NameViews();                   // bgfx view names, for the GPU's per-view times
 public:
     // The host, after bgfx::frame(): the frame's GPU numbers to the performance checker (docs/engine/25).

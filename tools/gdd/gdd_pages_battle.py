@@ -29,14 +29,14 @@ def f_Battle(d, w):
               '主角在前方，有 HP 和 MP；右下角是一排四個指令，打開的清單在它們左邊。'),
              ('The menu disappears when the action starts. As a monster strikes, the GUARD button shows in its place.',
               '行動開始時選單消失。怪物出手時，那裡出現「防禦」按鈕。'),
-             ('Owned weapons show as switch icons.', '擁有的武器顯示為切換圖示。')])
+             ('Weapons are changed between fights, not in one.', '武器在戰鬥之間更換，戰鬥中不能換。')])
     b += h2('commands', 'The four commands', '四個指令')
     C = B['commands']
     df = C['defend']
     b += table([('Command', '指令'), ('Asks', '要選'), ('Does', '效果')], [
         [T('Attack', '攻擊'), T('a monster; with the gauge full, first a normal attack or an ultimate', '一隻怪物；絕招量表滿時，先選普通攻擊或絕招'), T('the weapon\'s play', '武器的操作')],
-        [T('Defend', '防守'), T('nothing', '不用選'), T('until the next monster attack is over (%g s at most): its damage ×%s, the time for a parry ×%s, +%s on the ultimate gauge; the monsters\' bars run ×%g as fast' % (df['maxMs'] / 1000, df['damage'], df['parry'], df['gauge'], df['clock']),
-                                                  '直到下一次怪物攻擊結束（最多 %g 秒）：傷害 ×%s、招架時間 ×%s、絕招量表 +%s；怪物的力量條以 ×%g 的速度累積' % (df['maxMs'] / 1000, df['damage'], df['parry'], df['gauge'], df['clock']))],
+        [T('Defend', '防守'), T('nothing', '不用選'), T('a guard for %g s, longer with the right equipment (%g s at most), while the hero goes on attacking: the damage he takes ×%s, the time for a parry ×%s; it cannot be chosen again until it is over' % (df['seconds'], df['maxSeconds'], df['damage'], df['parry']),
+                                                  '防守持續 %g 秒，合適的裝備可以更久（最多 %g 秒），期間主角照常攻擊：受到的傷害 ×%s、招架時間 ×%s；結束前不能再選' % (df['seconds'], df['maxSeconds'], df['damage'], df['parry']))],
         [T('Magic', '魔法'), T('element, spell, then a monster (a spell on all skips this)', '元素、魔法，再選怪物（打全體的不用選）'), T('draw the sign, then the spell; see <a href="magic.html">Magic</a>', '畫出符號，然後施放；見<a href="magic.html">魔法</a>')],
         [T('Item', '道具'), T('a potion in the bag', '背包裡的藥水'), T('restores HP or MP; it uses the turn', '恢復 HP 或 MP；會用掉這一回合')]])
     b += ul([('A gold arrow marks the target. With one monster left there is nothing to choose.', '金色箭頭標出目標。只剩一隻怪物時不用選。'),
@@ -156,7 +156,7 @@ def f_Damage(d, w):
     R = d.battle['damageFormula']
     toc = [('pipe', 'The pipeline', '流程'), ('roll', '1–4: the roll', '1–4：擲骰'), ('bar', '5: the power bar', '5：力量條'),
            ('play', '6: the play', '6：操作'), ('mult', '7: the multipliers', '7：倍率'), ('foe', 'A monster\'s hit', '怪物的攻擊'),
-           ('spell', 'Spells', '魔法'), ('ex', 'Worked examples', '計算範例'), ('code', 'Where it is', '程式位置')]
+           ('spell', 'Spells', '魔法'), ('traits', 'The specials', '特性'), ('weapon-resist', 'Weapon resistances', '武器抗性'), ('ex', 'Worked examples', '計算範例'), ('code', 'Where it is', '程式位置')]
     b = h2('pipe', 'The pipeline', '流程')
     b += p('One hit, the hero\'s on a monster, goes through these steps in order (Dragon Quest style, the owner\'s choice of '
            '2026-12-08). The same roll serves a monster\'s hit on the hero.',
@@ -227,11 +227,26 @@ def f_Damage(d, w):
     mg = d.magic
     b += formula('hero:    random(power range) x (1 + INT magicPower %%) x share of the sign drawn, split over its bolts\n'
                  'target:  x its resistance for the element x (1 - INT guard)\n'
-                 'INT guard: %s%% a point of INT above %s, at most %d%%\n'
+                 'INT guard: %s%% a point of INT above %s, at most %d%%; below it every spell does %d%% more a point (no INT given: %s)\n'
                  'weak at resistance >= %s, resisted at <= %s, 0 = no effect' % (
-                     100 * mg['intGuard']['per'], mg['intGuard']['from'], 100 * mg['intGuard']['max'], mg['weakAt'], mg['resistAt']))
+                     100 * mg['intGuard']['per'], mg['intGuard']['from'], 100 * mg['intGuard']['max'], round(100 * mg['intGuard']['lowPer']), mg['intGuard']['from'], mg['weakAt'], mg['resistAt']))
     b += p('A spell does not use ATK, the weapon or DEF. See <a href="magic.html">Magic</a>.',
            '魔法不使用攻擊力、武器或防禦。見<a href="magic.html">魔法</a>。')
+    t = d.battle['traits']
+    b += h2('traits', 'The monsters\' specials', '怪物的特性')
+    b += table([('Special', '特性'), ('Does', '效果'), ('How to beat it', '怎麼打')], [
+        [T('Thorns', '帶刺'), T('a close weapon\'s attack costs the hero %g %% of its plain blow' % (100 * t['thorns']['share']), '近身武器攻擊時，主角受到牠普通一擊的 %g %%' % (100 * t['thorns']['share'])), T('a spell, a shooting weapon, an ultimate, or Defend first', '魔法、射擊武器、絕招，或先防守')],
+        [T('Regenerates', '會再生'), T('heals %g %% of its HP after each of its turns' % (100 * t['regen']['share']), '每次行動後恢復 %g %% HP' % (100 * t['regen']['share'])), T('poison it, or end it fast', '讓牠中毒，或快速打倒')],
+        [T('Rages when hurt', '受傷會狂怒'), T('from %g %% HP on, ATK ×%g' % (100 * t['rage']['below'], t['rage']['atk']), 'HP 剩 %g %% 起，攻擊 ×%g' % (100 * t['rage']['below'], t['rage']['atk'])), T('Defend then, or keep an ultimate', '那時防守，或留著絕招')],
+        [T('Hard shell', '硬殼'), T('weapon hits ×%g until it cracks' % t['shell']['damage'], '敲碎前武器傷害 ×%g' % t['shell']['damage']), T('a spell, an ultimate, a perfect guard or a break cracks it', '魔法、絕招、完美格擋或破防會敲碎')],
+        [T('Drains life', '吸血'), T('heals by the damage it does ×%g' % t['drain']['share'], '恢復造成傷害的 ×%g' % t['drain']['share']), T('guard or dodge', '格擋或閃避')]])
+    b += h2('weapon-resist', 'Weapon resistances (high floors)', '武器抗性（高樓層）')
+    b += p('Some monsters of the high floors take less from one kind of weapon and more from another: melee (swords, daggers, hammer), ranged (bows), magic (staff, wand). Spells go by element instead.',
+           '高樓層的部分怪物對某類武器受傷較少、對另一類較多：近戰（劍、短刀、戰鎚）、遠攻（弓）、魔法（法杖、魔杖）。魔法看元素。')
+    k = {'melee': ('melee', '近戰'), 'ranged': ('ranged', '遠攻'), 'magic': ('magic', '魔法')}
+    b += table([('Monster', '怪物'), ('A weapon does', '武器傷害')], [
+        [T(e['name'].get('en', i), e['name'].get('zh_TW', i)), T(', '.join('%s ×%g' % (k[w][0], x) for w, x in e['weaponResist'].items()), '、'.join('%s ×%g' % (k[w][1], x) for w, x in e['weaponResist'].items()))]
+        for i, e in d.enemies.items() if isinstance(e, dict) and e.get('weaponResist')])
     b += h2('ex', 'Worked examples', '計算範例')
     rows = []
     for e in f_DamageExamples(d):

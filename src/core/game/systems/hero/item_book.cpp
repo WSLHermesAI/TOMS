@@ -2,7 +2,10 @@
 #include "item_book.h"
 
 #include "field_keys.h"   // toms::field
+#include "game_helpers.h"   // f_TrParam
 #include "game_names.h"   // toms::item_type, toms::key_prefix
+#include "guard_names.h"
+#include "text_keys.h"
 
 namespace toms {
 
@@ -61,7 +64,10 @@ std::string cItemBook::f_Name(const std::string& l_strId, const cLocale& l_oLoca
 std::string cItemBook::f_Desc(const std::string& l_strId, const cLocale& l_oLocale) const {
     const nlohmann::json* l_pD = f_Def(l_strId);
     if (!l_pD || !l_pD->contains(field::g_pszDesc)) return "";
-    return f_Text((*l_pD)[field::g_pszDesc], l_oLocale);
+    std::string l_strOut = f_Text((*l_pD)[field::g_pszDesc], l_oLocale);
+    if (const int l_iGuard = l_pD->value(field::g_pszDefendSeconds, 0); l_iGuard > 0)   // what it adds to Defend (docs/gameplay/41 §3)
+        l_strOut += " " + game_detail::f_TrParam(l_oLocale.f_Tr(ITEM_TEXT::g_pszDefendSeconds), field::g_pszN, std::to_string(l_iGuard));
+    return l_strOut;
 }
 
 sStatChange cItemBook::f_StatChange(const nlohmann::json& l_jStats, const std::vector<std::string>& l_vAttrIds) {

@@ -1,0 +1,111 @@
+ultimate.png
+size: 1007, 977
+format: RGBA8888
+filter: Linear, Linear
+repeat: none
+bat
+  bounds: 720, 785, 56, 32
+  offsets: 0, 14, 56, 56
+bee
+  bounds: 323, 928, 52, 38
+  offsets: 2, 10, 56, 56
+bolt
+  bounds: 963, 589, 43, 192
+  offsets: 3, 0, 48, 192
+card
+  bounds: 595, 845, 44, 56
+  offsets: 6, 0, 56, 56
+coin
+  bounds: 325, 868, 56, 56
+column
+  bounds: 838, 785, 44, 191
+  offsets: 2, 0, 48, 192
+crack
+  bounds: 1, 785, 160, 158
+  offsets: 0, 2, 160, 160
+fangs
+  bounds: 329, 785, 144, 79
+  offsets: 0, 14, 144, 96
+feather
+  bounds: 445, 868, 27, 56
+  offsets: 15, 0, 56, 56
+gear
+  bounds: 385, 868, 56, 56
+leaf
+  bounds: 285, 895, 34, 56
+  offsets: 11, 0, 56, 56
+mask
+  bounds: 660, 785, 56, 53
+  offsets: 0, 0, 56, 56
+note
+  bounds: 540, 845, 51, 56
+  offsets: 0, 0, 56, 56
+page
+  bounds: 476, 885, 48, 56
+  offsets: 4, 0, 56, 56
+petal
+  bounds: 285, 835, 36, 56
+  offsets: 10, 0, 56, 56
+rays
+  bounds: 165, 835, 116, 128
+  offsets: 6, 0, 128, 128
+rock
+  bounds: 780, 785, 54, 55
+  offsets: 2, 1, 56, 56
+shard
+  bounds: 716, 842, 27, 56
+  offsets: 14, 0, 56, 56
+sign_bell
+  bounds: 1, 1, 192, 192
+sign_chart
+  bounds: 197, 1, 192, 192
+sign_clock
+  bounds: 393, 1, 192, 192
+sign_coin
+  bounds: 589, 1, 192, 192
+sign_cross
+  bounds: 785, 1, 192, 192
+sign_crown
+  bounds: 1, 197, 192, 192
+sign_eye
+  bounds: 197, 197, 192, 192
+sign_flower
+  bounds: 393, 197, 192, 192
+sign_gear
+  bounds: 589, 197, 192, 192
+sign_hex
+  bounds: 785, 589, 174, 192
+  offsets: 9, 0, 192, 192
+sign_mask
+  bounds: 785, 197, 192, 192
+sign_moon
+  bounds: 1, 393, 192, 192
+sign_mouth
+  bounds: 197, 393, 192, 192
+sign_note
+  bounds: 393, 393, 192, 192
+sign_rune
+  bounds: 589, 393, 192, 192
+sign_skull
+  bounds: 785, 393, 192, 192
+sign_snow
+  bounds: 1, 589, 192, 192
+sign_star
+  bounds: 197, 589, 192, 192
+sign_sun
+  bounds: 393, 589, 192, 192
+sign_twin
+  bounds: 589, 589, 192, 192
+skull
+  bounds: 660, 842, 52, 56
+  offsets: 2, 0, 56, 56
+slash
+  bounds: 165, 785, 160, 46
+  offsets: 0, 0, 160, 48
+snow
+  bounds: 540, 785, 56, 56
+spore
+  bounds: 600, 785, 56, 56
+thorn
+  bounds: 477, 785, 59, 96
+  offsets: 18, 0, 96, 96

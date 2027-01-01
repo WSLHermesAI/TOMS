@@ -103,6 +103,7 @@ The signs are in `gesture.cpp`:
 **Each target** takes that × its resistance for the element (`enemies.json` `"magic"` `"resist"`, 1 when not given) × (1 − its INT guard).
 
 - **INT guard:** INT above 10 takes 1 % off a point, at most 60 % (`magic.json` `"intGuard"`).
+- **Low INT fears magic** (the owner, 2027-01-01): each point below 10 adds 5 % (`"lowPer"`), so INT 0 takes ×1.5. A monster with no `"int"` has a plain one (10). These are the thick hides, hard for a weapon and easy for a spell (`tools/make_magic.py` `LOW_INT`): thorn_boar, cave_troll, lava_golem, ore_golem, ice_golem, mammoth, minotaur, armored_ogre (0); stone_lizard, salamander, cinder_beetle, yeti (3); horn_beetle, rock_crab, fire_drake, chimera (4); mole_miner, skeleton, mummy (5). From ×1.2 they are marked "Fears magic" while the hero chooses.
 - **Resistance 0:** "無效" (no effect).
 - **Resistance at or above 1.2 overall:** "弱點！" (weak).
 - **Resistance at or below 0.6:** "抵抗" (resisted).

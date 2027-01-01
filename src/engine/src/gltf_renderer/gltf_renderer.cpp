@@ -106,6 +106,8 @@ bool cGltfRenderer::f_Init() {
     l_oR.m_oMeshInst = f_CreateEmbeddedProgram(eShaderProgram::MeshInstanced);
     l_oR.m_oMeshLite = f_CreateEmbeddedProgram(eShaderProgram::MeshLite);
     l_oR.m_oMeshLiteInst = f_CreateEmbeddedProgram(eShaderProgram::MeshLiteInstanced);
+    l_oR.m_oMeshRich = f_CreateEmbeddedProgram(eShaderProgram::MeshRich);
+    l_oR.m_oMeshRichInst = f_CreateEmbeddedProgram(eShaderProgram::MeshRichInstanced);
     l_oR.m_oLine = f_CreateEmbeddedProgram(eShaderProgram::Line);
     l_oR.m_oShadow = f_CreateEmbeddedProgram(eShaderProgram::MeshShadow);
     l_oR.m_oShadowInst = f_CreateEmbeddedProgram(eShaderProgram::MeshShadowInstanced);
@@ -114,6 +116,9 @@ bool cGltfRenderer::f_Init() {
     l_oR.m_oSky = f_CreateEmbeddedProgram(eShaderProgram::Sky);
     l_oR.m_oCopy = f_CreateEmbeddedProgram(eShaderProgram::Layer);   // the smaller picture stretched onto the screen
     l_oR.m_oPost.f_Init();
+    l_oR.m_oRich.f_Init();
+    l_oR.m_oUSurface = bgfx::createUniform("u_surface", bgfx::UniformType::Vec4);
+    l_oR.m_oUSurfaceColor = bgfx::createUniform("u_surfaceColor", bgfx::UniformType::Vec4);
     l_oR.m_oSCopy = bgfx::createUniform("s_tex", bgfx::UniformType::Sampler);
     l_oR.m_oUCopyMode = bgfx::createUniform("u_layerMode", bgfx::UniformType::Vec4);
     l_oR.m_oCopyLay.begin()   // (BgfxRenderer's sprite layout: what vs_sprite reads)
@@ -221,8 +226,9 @@ void cGltfRenderer::f_Shutdown() {
     l_oR.f_ReleaseAtlas();
     l_oR.f_ReleaseTarget();
     l_oR.m_oPost.f_Shutdown();
+    l_oR.m_oRich.f_Shutdown();
     f_ClearEnvironment();
-    for (bgfx::ProgramHandle l_oP : {l_oR.m_oMesh, l_oR.m_oMeshInst, l_oR.m_oMeshLite, l_oR.m_oMeshLiteInst, l_oR.m_oLine, l_oR.m_oShadow, l_oR.m_oShadowInst, l_oR.m_oMeshAnimTex, l_oR.m_oShadowAnimTex, l_oR.m_oSky,
+    for (bgfx::ProgramHandle l_oP : {l_oR.m_oMesh, l_oR.m_oMeshInst, l_oR.m_oMeshLite, l_oR.m_oMeshLiteInst, l_oR.m_oMeshRich, l_oR.m_oMeshRichInst, l_oR.m_oLine, l_oR.m_oShadow, l_oR.m_oShadowInst, l_oR.m_oMeshAnimTex, l_oR.m_oShadowAnimTex, l_oR.m_oSky,
                                      l_oR.m_oCopy})
         if (bgfx::isValid(l_oP)) bgfx::destroy(l_oP);
     l_oR.m_oCopy = BGFX_INVALID_HANDLE;
@@ -236,7 +242,7 @@ void cGltfRenderer::f_Shutdown() {
                                   l_oR.m_oUShadowMtx, l_oR.m_oUShadowRect, l_oR.m_oSAnimTex, l_oR.m_oSSpecular, l_oR.m_oSSpecularColor, l_oR.m_oUSpecular, l_oR.m_oSEnv,
                                   l_oR.m_oUEnvParams, l_oR.m_oUEnvSH, l_oR.m_oUEnvSky, l_oR.m_oUSkyMtx, l_oR.m_oSFogSeen, l_oR.m_oUFog, l_oR.m_oUFogColor,
                                   l_oR.m_oUFogMap, l_oR.m_oUFogKind, l_oR.m_oUSeeThrough, l_oR.m_oUHaze, l_oR.m_oUHazeColor, l_oR.m_oUHazeSun,
-                                  l_oR.m_oUHazeSunColor, l_oR.m_oUSunAreas})
+                                  l_oR.m_oUHazeSunColor, l_oR.m_oUSunAreas, l_oR.m_oUSurface, l_oR.m_oUSurfaceColor})
         bgfx::destroy(l_oU);
     for (bgfx::TextureHandle* l_pT : {&l_oR.m_oFogSeen, &l_oR.m_oFogNone}) {
         if (bgfx::isValid(*l_pT)) bgfx::destroy(*l_pT);

@@ -89,6 +89,7 @@ void cTitleScreen::f_SetRunInProgress(bool l_bV) { m_bRunInProgress = l_bV; }
 
 eTitleAction cTitleScreen::f_MoveVertical(int l_iDelta) {
     if (l_iDelta == 0) return eTitleAction::None;
+    if (m_bOldSaves) return eTitleAction::None;
     // Confirm dialogs are 2-button prompts: any direction toggles which answer is armed. (The first download's has three.)
     if (m_bAskFirst) { m_iFirstRow = ((m_iFirstRow + l_iDelta) % m_iFirstRows + m_iFirstRows) % m_iFirstRows; return eTitleAction::None; }
     if (m_bConfirmNewGame) { m_bConfirmYes = !m_bConfirmYes; return eTitleAction::None; }
@@ -118,7 +119,7 @@ eTitleAction cTitleScreen::f_MoveVertical(int l_iDelta) {
 }
 
 eTitleAction cTitleScreen::f_MoveHorizontal(int l_iDelta) {
-    if (l_iDelta == 0) return eTitleAction::None;
+    if (l_iDelta == 0 || m_bOldSaves) return eTitleAction::None;
     if (m_bAskFirst) return f_MoveVertical(l_iDelta);
     if (m_bConfirmNewGame) { m_bConfirmYes = !m_bConfirmYes; return eTitleAction::None; }
     if (m_bConfirmLanguage) { m_bConfirmLangYes = !m_bConfirmLangYes; return eTitleAction::None; }
@@ -139,6 +140,7 @@ eTitleAction cTitleScreen::f_StartRun(eTitleAction l_eA) {
 
 eTitleAction cTitleScreen::f_Activate() {
     // Confirm dialogs first: they are the topmost thing on screen.
+    if (m_bOldSaves) { m_bOldSaves = false; return eTitleAction::ClearOldSaves; }
     if (m_bAskFirst) {
         m_bAskFirst = m_bQualityUnchosen = false;
         m_iQualityRow = m_iFirstRow;
@@ -221,6 +223,7 @@ eTitleAction cTitleScreen::f_Activate() {
 }
 
 eTitleAction cTitleScreen::f_Cancel() {
+    if (m_bOldSaves) return eTitleAction::None;   // only OK deletes them
     if (m_bAskFirst) { m_bAskFirst = false; return eTitleAction::DismissFirstQuality; }
     if (m_bConfirmNewGame) { f_CloseConfirm(); return eTitleAction::DismissNewGameConfirm; }
     if (m_bConfirmLanguage) { f_CloseLanguageConfirm(); return eTitleAction::DismissLanguageConfirm; }
@@ -271,6 +274,7 @@ eTitleAction cTitleScreen::f_AnswerFirstQuality(int l_iRow) {
 }
 
 eTitleAction cTitleScreen::f_AnswerConfirm(bool l_bYes) {
+    if (m_bOldSaves) return l_bYes ? f_Activate() : eTitleAction::None;
     if (m_bAskFirst) { m_iFirstRow = l_bYes ? 0 : 1; return f_Activate(); }
     if (m_bConfirmNewGame) { m_bConfirmYes = l_bYes; return f_Activate(); }
     if (m_bConfirmLanguage) { m_bConfirmLangYes = l_bYes; return f_Activate(); }

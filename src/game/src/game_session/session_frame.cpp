@@ -110,6 +110,7 @@ void cGameSession::f_EndPerfFrame() {
     l_oGpu.m_uDrawCalls = l_oS.m_uDrawCalls;
     l_oGpu.m_uComputeCalls = l_oS.m_uComputeCalls;
     l_oGpu.m_u64Triangles = l_oS.m_u64Triangles;
+    f_StepMemory(l_oGpu);   // how much is used; what is no longer used let go (session_memory.cpp)
     for (const sBgfxViewStats& l_oV : l_oS.m_vViews) l_oGpu.m_vViews.push_back({l_oV.m_pszName ? l_oV.m_pszName : "", l_oV.m_u16Id, l_oV.m_dGpuMs, l_oV.m_dCpuMs});
     l_oP.f_EndFrame(l_oGpu);
     if (const std::string l_strFreeze = l_oP.f_FreezeText(); !l_strFreeze.empty()) TOMS_LOG_WARN("freeze: {}", l_strFreeze);

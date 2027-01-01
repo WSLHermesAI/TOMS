@@ -2,6 +2,7 @@
 #include "ui_model.h"
 
 #include "field_keys.h"
+#include "guard_names.h"
 #include "ui_names.h"   // toms::ui: the names the .rml / .rcss files use
 #include "ui_state.h"
 
@@ -160,6 +161,7 @@ void f_RegisterBattleTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszHpText, &sUiFoe::m_strHpText);
         l_oS.RegisterMember(toms::ui::g_pszName, &sUiFoe::m_strName);
         l_oS.RegisterMember(toms::ui::g_pszHpLine, &sUiFoe::m_strHpLine);
+        l_oS.RegisterMember(toms::ui::g_pszTraits, &sUiFoe::m_strTraits);
         l_oS.RegisterMember(toms::ui::g_pszTarget, &sUiFoe::m_bTarget);
         l_oS.RegisterMember(toms::ui::g_pszDown, &sUiFoe::m_bDown);
         l_oS.RegisterMember(toms::ui::g_pszAway, &sUiFoe::m_bAway);
@@ -203,6 +205,8 @@ void f_RegisterBattleTypes(Rml::DataModelConstructor& l_oC) {
         l_oS.RegisterMember(toms::ui::g_pszPlayerMpPct, &sUiBattle::m_fPlayerMpPct);
         l_oS.RegisterMember(toms::ui::g_pszPlayerMpText, &sUiBattle::m_strPlayerMpText);
         l_oS.RegisterMember(toms::ui::g_pszMagicShown, &sUiBattle::m_bMagicShown);
+        l_oS.RegisterMember(toms::ui::g_pszDefendText, &sUiBattle::m_strDefendText);
+        l_oS.RegisterMember(toms::ui::g_pszDefendPct, &sUiBattle::m_fDefendPct);
         l_oS.RegisterMember(toms::ui::g_pszCmdShown, &sUiBattle::m_bCmdShown);
         l_oS.RegisterMember(toms::ui::g_pszCmdMain, &sUiBattle::m_vCmdMain);
         l_oS.RegisterMember(toms::ui::g_pszCmdList, &sUiBattle::m_bCmdList);

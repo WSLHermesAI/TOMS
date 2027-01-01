@@ -2,6 +2,7 @@
 #pragma once
 
 namespace toms::field {   // data/weapon_play.json (with field_keys.h's)
+inline constexpr const char g_pszAtkScale[]    = "atkScale";      // a weapon: times the hero's whole ATK while he holds it
 inline constexpr const char g_pszHintBar[]     = "hintBar";       // a weapon: its bar's timing: leadMs, stepMs, windowMs, perfectMs, tapShare
 inline constexpr const char g_pszLeadMs[]      = "leadMs";
 inline constexpr const char g_pszWindowMs[]    = "windowMs";

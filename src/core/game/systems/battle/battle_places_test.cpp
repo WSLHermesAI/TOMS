@@ -28,6 +28,18 @@ int main() {
     const nlohmann::json& l_jS = *l_oP.f_Pick("", 1, "storm");
     CHECK(l_jS["exposure"] == 0.25 && l_jS["light"]["intensity"] == 9 && l_jS["light"]["ambient"] == 0.3, "its base's fields under its own");
     CHECK(l_jS["props"].size() == 2 && !l_jS.contains("moreProps") && !l_jS.contains("looks") && !l_jS.contains("from"), "the base's things and its own; where the base is used stays the base's");
+    // the realistic look (docs/engine/34): a row's "real" fields, and a boss's place made from it; its own fields stay on top
+    bool l_bReal = false;
+    l_oP.f_SetReal([&] { return l_bReal; });
+    l_oP.f_SetRows(nlohmann::json::parse(R"([
+        {"id": "village", "looks": ["wood"], "exposure": 0.5, "light": {"intensity": 4}, "real": {"exposure": 0.7, "sky": "real.jpg"}},
+        {"id": "bossVillage", "base": "village", "light": {"intensity": 9}}])"));
+    const nlohmann::json l_jToday = *l_oP.f_Pick("wood", 1, "");
+    CHECK(l_jToday["exposure"] == 0.5 && !l_jToday.contains("sky") && !l_jToday.contains("real"), "off: the row as it was");
+    l_bReal = true;
+    CHECK((*l_oP.f_Pick("wood", 1, ""))["exposure"] == 0.7 && (*l_oP.f_Pick("wood", 1, ""))["sky"] == "real.jpg", "on: its realistic fields");
+    const nlohmann::json& l_jBoss = *l_oP.f_Pick("", 1, "bossVillage");
+    CHECK(l_jBoss["sky"] == "real.jpg" && l_jBoss["light"]["intensity"] == 9, "a place made from it has them too, under its own");
     if (g_iFail == 0) std::printf("battle_places_test: ok\n");
     return g_iFail ? 1 : 0;
 }

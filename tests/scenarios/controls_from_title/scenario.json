@@ -1,0 +1,6 @@
+{
+  "_comment": "Title > Settings > Controls (docs/gameplay/46): the Controls screen lies over the title, which covered it once (the owner, 2027-01-01). The map's keyboard cell is clicked where the title's own rows are, and C pressed: the click must reach the cell, so the map's key is C and Status takes M. (Settings opens on the language in use, the second row in English: two up to the last row, Controls.)",
+  "scene": "title",
+  "test": {"frames": 70, "acts": "title_row:2@10", "keys": "up@18,up@22,enter@28,c@54", "clicks": "522:661@44"},
+  "expect": {"controls": {"map": ["c"], "status": ["m"]}}
+}

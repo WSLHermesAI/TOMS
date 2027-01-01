@@ -63,6 +63,7 @@ toms_shared_pch(toms_fx)
 add_library(toms_engine STATIC
     ${E}/node.cpp ${E}/job_system.cpp ${E}/condition.cpp ${E}/entity_status.cpp ${E}/encounter.cpp ${E}/power_bar.cpp
     ${E}/safe_timer.cpp ${E}/tween.cpp ${E}/timed_hits.cpp   # docs/gameplay/07_GAMEPLAY_PLAN.md phase 0
+    ${E}/memory_keeper.cpp  # when unused things are let go (docs/engine/33)
     ${E}/perf_window.cpp    # the performance checker's window (F4), its own object (docs/engine/25)
     ${E}/singletons.cpp     # releaseSingletons() at the end of main (docs/engine/15_LEAK_CHECK.md)
     ${E}/gltf_anim_texture.cpp ${E}/gltf_pick.cpp ${E}/gltf_clip_import.cpp ${E}/ocean_sim.cpp

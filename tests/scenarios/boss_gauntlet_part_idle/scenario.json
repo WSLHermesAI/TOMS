@@ -1,0 +1,26 @@
+{
+  "_comment": "One fight of a sequence won with the sword (docs/gameplay/25; the owner, 2027-01-01): the hero jumps back to his spot and goes on idle, no victory pose; the second fight follows, he is at home in it.",
+  "scene": "battle",
+  "battle3d": true,
+  "player": {
+    "equip": [
+      "sword"
+    ],
+    "atk": 999
+  },
+  "battle": {
+    "enemy": "hivebear",
+    "gauntlet": [
+      "bat",
+      "slime"
+    ],
+    "play": "weapon"
+  },
+  "test": {
+    "frames": 700,
+    "acts": "battle_cmd:0@200,battle_cmd_row:0@206"
+  },
+  "expect": {
+    "heroAt": "atHome"
+  }
+}

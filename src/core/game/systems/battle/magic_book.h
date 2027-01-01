@@ -54,10 +54,12 @@ struct sSpellDef {
     sSpellFx m_oFx;
 };
 
-// A monster's magic (enemies.json "magic"): its resistance to each element (a multiplier, 1 when not given) and its INT.
+// A monster's magic (enemies.json "magic"): its resistance to each element (a multiplier, 1 when not given) and its INT (not
+// given: a plain one, which changes nothing).
+inline constexpr int g_iPlainInt = 10;
 struct sMagicResist {
     std::map<std::string, float> m_mapMul;
-    int m_iInt = 0;
+    int m_iInt = g_iPlainInt;
 };
 
 struct sMagicRules {
@@ -65,8 +67,9 @@ struct sMagicRules {
     int m_iWalkSteps = 10, m_iWalkMp = 1;          // walking gives back walkMp every walkSteps steps ...
     std::vector<std::string> m_vWalkWeapons;       // ... only with one of these weapons equipped (empty: any; Q181a: staff, wand)
     bool m_bLevelUpRefill = true;                  // a level up fills the MP
-    int m_iIntFrom = 10;                           // INT above this ...
+    int m_iIntFrom = g_iPlainInt;                  // INT above this ...
     float m_fIntPer = 0.01f, m_fIntMax = 0.6f;     // ... takes this much off any spell for each point, at most this
+    float m_fIntLowPer = 0.05f;                    // INT below it: this much more from any spell for each point (it fears magic)
     int m_iPoisonTickMs = 1000;                    // a poison tick
     float m_fBossPoisonMul = 0.4f, m_fHeroPoisonMul = 0.5f;   // poison on a boss / on the hero: this much of the rate
     float m_fWeakAt = 1.2f, m_fResistAt = 0.6f;    // the words over the target: "Weak!" from this multiplier, "Resisted" up to this
@@ -94,6 +97,7 @@ public:
     // The hero's spell before the target: its power range at roll (0..1), more by powerPct (INT's "magicPower", %)
     int f_HeroRaw(const sSpellDef& l_oS, float l_fRoll, float l_fPowerPct) const;
     // A target's multiplier for an element: its resistance, times what its INT takes off
+    float f_IntMul(int l_iInt) const;   // what its INT does to any spell: above 1 it fears magic, below 1 it resists
     float f_ResistMul(const sMagicResist& l_oR, const std::string& l_strElement) const;
     int f_VsTarget(int l_iRaw, const sMagicResist& l_oR, const std::string& l_strElement) const;   // 0 when immune
     int f_FoeRaw(const sSpellDef& l_oS, float l_fRoll) const;   // a monster's on the hero

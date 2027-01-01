@@ -143,7 +143,8 @@ int toms::cHeroProgress::f_AtkWith(const std::string& l_strWeapon) const {
     l_oWorn.m_strWeaponId = l_strWeapon;
     toms::f_ApplyEquipmentStats(l_oWorn, m_oData.m_mapEquipmentDefs, l_iAtk, l_iDef);
     toms::f_ApplySkillEffects(m_oData.m_mapSkillDefs, m_oRun.f_SkillsOwned(), l_iAtk, l_iDef, f_SkillEffectScale());
-    return l_iAtk + (int)std::floor(m_oStats.f_Effect(toms::field::g_pszAtk, [&](const std::string& l_strId) { return f_AttrValueWith(l_strId, l_strWeapon); }, l_strWeapon));
+    const int l_iWhole = l_iAtk + (int)std::floor(m_oStats.f_Effect(toms::field::g_pszAtk, [&](const std::string& l_strId) { return f_AttrValueWith(l_strId, l_strWeapon); }, l_strWeapon));
+    return (int)std::lround((float)l_iWhole * m_oTuning.m_oWeaponPlay.f_Get(l_strWeapon).m_fAtkScale);   // (weapon_play.json: an easy weapon hits less hard)
 }
 
 int toms::cHeroProgress::f_EffectiveDef() const { int l_iA=m_oPl.m_iAtk,l_iD=m_oPl.m_iDef; toms::f_ApplyEquipmentStats(m_oGear.f_Equipped(),m_oData.m_mapEquipmentDefs,l_iA,l_iD); toms::f_ApplySkillEffects(m_oData.m_mapSkillDefs, m_oRun.f_SkillsOwned(), l_iA, l_iD, f_SkillEffectScale()); return l_iD + (int)std::floor(f_AttrEffect("def")); }

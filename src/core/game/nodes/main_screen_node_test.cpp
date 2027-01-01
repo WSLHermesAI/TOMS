@@ -82,6 +82,16 @@ int main() {
     l_oNode.f_BuildUi(l_oF, l_oUi2);
     CHECK(l_oUi2.m_iPanel == 4 && l_oUi2.m_vRows.size() == 2, "the smith's rows shown");
 
+    // their houses still ruins: nothing opens, the game is told which (docs/gameplay/53 §1)
+    l_oNode.f_Event(ui::g_pszMainBack, 0, l_oF);
+    l_oF.m_fnRuin = [](const std::string&) { return true; };
+    for (const char* l_pszPlace : {ui::g_pszMainShop, ui::g_pszMainSmith, ui::g_pszMainVillage}) {
+        l_vA.clear();
+        l_oNode.f_Event(l_pszPlace, 0, l_oF);
+        CHECK(l_vA.size() == 1 && l_vA[0].m_eKind == eMainAction::Ruin && l_vA[0].m_strId == l_pszPlace && l_oNode.f_Panel() == eMainPanel::None, "a ruin opens nothing");
+    }
+    l_oF.m_fnRuin = nullptr;
+
     // left (a climb): its panels closed; back again: none open
     l_oTree.f_Close(l_oNode);
     l_oTree.f_Switch(l_oNode);

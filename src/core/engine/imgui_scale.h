@@ -4,13 +4,15 @@
 //
 // f_Apply once a frame, before the windows are made. A window with a size of its own multiplies it: f_WindowSize.
 #pragma once
+#include "canvas.h"
+
 #include <imgui.h>
 
 #include <algorithm>
 
 namespace toms::imgui_scale {
 
-inline constexpr float g_fShortSide = 768.0f;
+inline constexpr float g_fShortSide = (float)toms::g_uShortSide;
 
 inline float f_ForScreen(float l_fW, float l_fH) { return std::clamp(std::min(l_fW, l_fH) / g_fShortSide, 1.0f, 6.0f); }
 inline float f_Screen() { return f_ForScreen(ImGui::GetIO().DisplaySize.x, ImGui::GetIO().DisplaySize.y); }

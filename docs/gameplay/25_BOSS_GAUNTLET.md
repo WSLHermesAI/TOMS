@@ -25,6 +25,8 @@ fought, then its picture.
   fight starts at once. Its weapon EXP, card and drops come at once, but **its gold and EXP wait**: the sequence pays them
   **once, at the end**, added to the boss's, on the boss's result screen (the owner, 2026-12-19: "in the sequence battle
   the exp and gold only calculate once in end of battle"; `sGauntlet::m_iGold`/`m_iExp`). A lost sequence pays nothing.
+- **A fight won that is not the last** (the owner, 2027-01-01): no victory pose. His blow ends, he jumps back to his own spot if he had left
+  it, and stands idle; the next fight comes when he is there and the fallen lie still (`f_PartWon`, at the latest after `"endMaxMs"`).
 - **The next fight**: the hero is back in his idle pose (not the win pose), and the 3D stage **travels** to the next
   monster's place (battle.json `"gauntlet"` `"step"`: [0, 0, -3.5] metres a fight, into the stage; `"travelMs"` 1500):
   the hero and the camera walk up to the monster, which waits at its own place; everything waits while they move. The

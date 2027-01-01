@@ -1,0 +1,8 @@
+{
+  "_comment": "Defend (docs/gameplay/41 §3; the owner, 2027-01-01): the guard lasts 10 s, 15 with the guardian plate, and no gauge point. The menu opens again while it lasts (choose 2+), Defend is gray then (picked again at frame 200 and 210: nothing), and Attack works under it.",
+  "scene": "battle",
+  "player": {"equip": ["bow", "guardian_plate"]},
+  "battle": {"enemy": "slime", "hp": 9999, "atk_interval_ms": 60000},
+  "test": {"frames": 260, "acts": "battle_cmd:1@10,battle_cmd:1@200,battle_cmd:1@210"},
+  "expect": {"battleEvents": {"choose": 2, "defend": 1, "hit": 0}}
+}

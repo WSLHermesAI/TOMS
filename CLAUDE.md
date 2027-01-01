@@ -143,6 +143,14 @@
 - **`lint.game_names`** (`tools/naming/check_names.py`) fails on a name written as a string; `data.text_keys_up_to_date`
   on a stale text_keys.h. A line the checker cannot tell apart carries `// name-ok`.
 
+### C++: no design resolution in the code
+
+- **The design canvas's size is never written as a number** (1024, 768, 1365, 1280 x 720; the owner, 2027-01-01;
+  docs/gameplay/12_UI_LAYOUT.md §2.1): it follows the screen's shape. The numbers stand only in `src/core/engine/canvas.h`.
+- **Ask for it:** `toms::f_ScreenSize(renderer)` (the size now), `toms::sCanvas{}` (the default), `toms::g_oReplayCanvas` (a replay's),
+  `--design=default` in a test's script. Measure a scenario's clicks in a `--scenario-test` run, which is always on the default canvas.
+- **`lint.design_size`** fails on such a number; one that is something else (a window's first size) carries `// size-ok`.
+
 ### Files: by key, never a path in code
 
 - **Game code names a file by its key** in `assets/media/resources.json` (`toms::key::k…` / `toms::pattern::k…` from
@@ -150,6 +158,23 @@
   §4.3b). A new file: add it to the manifest (a pattern for a family), run `python tools/make_res_keys.py`.
 - **Prefer data naming data:** a file a data file can point to (a weapon's clips, its particles) stays in that data,
   with no key and no code.
+
+### Saves: a file per category, a new file renamed into place
+
+- **A slot is a folder with one file per category** (the owner, 2027-01-01; docs/gameplay/55_SAVE_FOLDERS.md). A new system's
+  saved data is its own object in the save with its own read and write functions (like `missions`, `dungeon`), never loose fields,
+  and a row in `save_parts.cpp`'s table gives it its own file.
+- **A change never writes to the disk by itself:** it changes the state in memory and publishes `sProgressChanged`; the autosave
+  writes after 30 quiet seconds (`assets/data/save.json`). A reward also publishes `sSaveAsked` (saved at once, in the background).
+- **Only `cSaveStore` writes a slot's files, never in place:** it writes `X.tmp.json`, flushes and checks it, renames the good
+  `X.json` to `X.backup.json`, then `X.tmp.json` to `X.json`. Any other small file the game keeps uses `f_WriteJsonAtomic`.
+- **Before a slot is read or the game ends, `cGameUi::f_WaitSaved()`:** the last save may still be on its way.
+- **Several files are one save only through `SlotIndex.json`,** written last (doc 55 §3). A category file stays under about 200 KB.
+- **Each tower and each town has its own files** (the owner, 2027-01-01): floors and events by the story's id in `tower_run.json`; a new
+  story names its `"eventFolders"` and `"dataNames"` there. The hero, NPC talk and missions are shared by all.
+- **Until the release an old save is not converted:** a dialog says the saves are lost, and they are deleted on OK. Raise
+  `saveVersion` only when an old save can no longer be read correctly (a new field with a default does not need it). From the
+  release on, every change comes with a converter.
 
 ### Open decisions: one list, with the owner's answers in it
 

@@ -30,7 +30,7 @@ public:
     // layout), no 3D battle stage, no opening story. Off: the game started again as usual.
     bool f_SetReplayMode(bool l_bOn);
     bool f_ReplayMode() const { return m_bReplayMode; }
-    static constexpr uint32_t m_uReplayW = 1280, m_uReplayH = 720;
+    static constexpr uint32_t m_uReplayW = toms::g_oReplayCanvas.m_uW, m_uReplayH = toms::g_oReplayCanvas.m_uH;
     void f_SetScripted(bool l_bOn) { m_bScripted = l_bOn; }   // a scripted run (--replay-check): no sound (CLAUDE.md)
     void f_LoadStage(const QString& l_oId);
     // A test scenario (docs/gameplay/08_TEST_SCENARIOS.md): a fresh game, straight in the scenario's scene. When the view is not

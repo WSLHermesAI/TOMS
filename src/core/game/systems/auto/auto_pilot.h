@@ -61,6 +61,7 @@ struct sAutoProfile {
     std::string m_strItemUse = item_use::g_pszLowHp;   // toms::item_use: never / lowHp / always
     float m_fHpBelow = 0.35f;
     bool m_bUltimate = true, m_bSpells = true;   // it uses the ultimate when its gauge is full / spells (Q197)
+    float m_fDefendAt = 0.0f;                 // Defend when a monster's hit would take this share of his max HP (0: never; docs/gameplay/34 §3.3)
     bool m_bOpenGates = false;                // gates an event opens count as open (a sim that plays no events)
     bool m_bStopOnDeath = true;
     int m_iMaxMinutes = 600;                  // game time
@@ -126,6 +127,9 @@ struct sAutoBattle {
     std::map<std::string, int> m_mapHeal;      // ...the potions he can drink -> the HP each gives
     std::vector<sAutoSpell> m_vSpells;         // ...the spells he can cast
     int m_iHitDamage = 0;                      // ...about what his plain attack does to the target, all its points hit
+    bool m_bCanDefend = false;                 // ...Defend: no guard lasts now
+    int m_iFoeHit = 0;                         // ...about what the hardest monster standing does to him, unanswered
+    int m_iFoesHp = 0;                         // ...the HP all of them have left
     bool m_bCanAttack = false;                 // the chosen attack's play is there
     bool m_bMomentAnswer = false;              // a monster's attack beat waits for the answer
     bool m_bWarn = false;                      // a "!" over a monster: the guard answers it
@@ -155,7 +159,7 @@ struct sAutoView {
 
 // ---- what it asks
 enum class eAutoCmd { None, Step, Confirm, Cancel, Choose, UseItem, Attack, Answer, Guard, MoveCell, SkillPlay, Command };   // (a record keeps the number: a new one goes last)
-enum class eAutoBattleDo { Attack, Ultimate, Spell, Item };   // Command: what it picks in the battle's menu
+enum class eAutoBattleDo { Attack, Ultimate, Spell, Item, Defend };   // Command: what it picks in the battle's menu
 struct sAutoCmd {
     eAutoCmd m_eKind = eAutoCmd::None;
     int m_iDx = 0, m_iDy = 0;                  // Step

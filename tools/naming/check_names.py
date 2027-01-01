@@ -147,7 +147,7 @@ def f_Doubles():
     for l_strH in [HEADER, FIELDS, UI_HEADER] + AREA_HEADERS:
         ns = None
         for no, line in enumerate(open(l_strH, encoding='utf-8'), 1):
-            m = re.match(r'\s*namespace\s+(\w+)\s*\{', line)
+            m = re.match(r'\s*namespace\s+(?:toms::)?(\w+)\s*\{', line)
             if m and m.group(1) != 'toms':
                 ns = m.group(1)
             m = CONST.match(line)

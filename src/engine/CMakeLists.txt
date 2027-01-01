@@ -34,7 +34,7 @@ toms_compile_shaders(TYPE FRAGMENT
     SHADERS      ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_sprite.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_imgui.sc
                  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_rml.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_layer.sc
                  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_bloom_down.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_bloom_up.sc
-                 ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_finish.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_shade.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_shade_blur.sc
+                 ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_finish.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_shade.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_shade_blur.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_keep.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_shafts.sc
     VARYING_DEF  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/varying.def.sc
     OUTPUT_DIR   ${TOMS_SHADER_OUT}
     OUT_FILES_VAR TOMS_FS_FILES
@@ -55,7 +55,7 @@ toms_compile_shaders(TYPE VERTEX
     PROFILES     ${TOMS_SHADER_PROFILES}
     AS_HEADERS)
 toms_compile_shaders(TYPE FRAGMENT
-    SHADERS      ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_mesh.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_mesh_lite.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_line.sc
+    SHADERS      ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_mesh.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_mesh_lite.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_mesh_rich.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_line.sc
                  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_shadow.sc ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_sky.sc
     VARYING_DEF  ${CMAKE_CURRENT_SOURCE_DIR}/shaders/varying_mesh.def.sc
     OUTPUT_DIR   ${TOMS_SHADER_OUT}
@@ -67,11 +67,11 @@ toms_compile_shaders(TYPE FRAGMENT
 # bgfx's rule only follows the .sc file itself: the files they include must rebuild them too.
 foreach(_out ${TOMS_MESH_VS_FILES} ${TOMS_MESH_FS_FILES})
     add_custom_command(OUTPUT ${_out} APPEND DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/shaders/mesh_common.sh ${CMAKE_CURRENT_SOURCE_DIR}/shaders/env_common.sh
-                       ${CMAKE_CURRENT_SOURCE_DIR}/shaders/finish_common.sh ${CMAKE_CURRENT_SOURCE_DIR}/shaders/haze_common.sh ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_mesh.sh)
+                       ${CMAKE_CURRENT_SOURCE_DIR}/shaders/finish_common.sh ${CMAKE_CURRENT_SOURCE_DIR}/shaders/haze_common.sh ${CMAKE_CURRENT_SOURCE_DIR}/shaders/fs_mesh.sh ${CMAKE_CURRENT_SOURCE_DIR}/shaders/leaf_common.sh ${CMAKE_CURRENT_SOURCE_DIR}/shaders/mirror_common.sh)
 endforeach()
 foreach(_out ${TOMS_FS_FILES})   # (the finishing pass's)
-    if(_out MATCHES "fs_(bloom_down|finish|shade|shade_blur)")
-        add_custom_command(OUTPUT ${_out} APPEND DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/shaders/finish_common.sh)
+    if(_out MATCHES "fs_(bloom_down|finish|shade|shade_blur|shafts)")
+        add_custom_command(OUTPUT ${_out} APPEND DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/shaders/finish_common.sh ${CMAKE_CURRENT_SOURCE_DIR}/shaders/leaf_common.sh)
     endif()
 endforeach()
 
@@ -154,11 +154,11 @@ if(EMSCRIPTEN AND TOMS_WEB_WEBGPU)
     toms_wgsl_shaders(vertex ${_s}/varying.def.sc SHADERS ${_s}/vs_sprite.sc ${_s}/vs_imgui.sc ${_s}/vs_rml.sc ${_s}/vs_sprite_inst.sc)
     toms_wgsl_shaders(fragment ${_s}/varying.def.sc SHADERS ${_s}/fs_sprite.sc ${_s}/fs_imgui.sc ${_s}/fs_rml.sc ${_s}/fs_layer.sc)
     toms_wgsl_shaders(fragment ${_s}/varying.def.sc INCLUDES ${_s} EXTRA_DEPENDS ${_s}/finish_common.sh
-                      SHADERS ${_s}/fs_bloom_down.sc ${_s}/fs_bloom_up.sc ${_s}/fs_finish.sc ${_s}/fs_shade.sc ${_s}/fs_shade_blur.sc)
+                      SHADERS ${_s}/fs_bloom_down.sc ${_s}/fs_bloom_up.sc ${_s}/fs_finish.sc ${_s}/fs_shade.sc ${_s}/fs_shade_blur.sc ${_s}/fs_keep.sc ${_s}/fs_shafts.sc)
     toms_wgsl_shaders(vertex ${_s}/varying_mesh.def.sc INCLUDES ${_s} EXTRA_DEPENDS ${_s}/mesh_common.sh ${_s}/env_common.sh ${_s}/finish_common.sh ${_s}/haze_common.sh ${_s}/fs_mesh.sh
                       SHADERS ${_s}/vs_mesh.sc ${_s}/vs_mesh_inst.sc ${_s}/vs_mesh_animtex.sc ${_s}/vs_line.sc ${_s}/vs_sky.sc)
     toms_wgsl_shaders(fragment ${_s}/varying_mesh.def.sc INCLUDES ${_s} EXTRA_DEPENDS ${_s}/mesh_common.sh ${_s}/env_common.sh ${_s}/finish_common.sh ${_s}/haze_common.sh ${_s}/fs_mesh.sh
-                      SHADERS ${_s}/fs_mesh.sc ${_s}/fs_mesh_lite.sc ${_s}/fs_line.sc ${_s}/fs_shadow.sc ${_s}/fs_sky.sc)
+                      SHADERS ${_s}/fs_mesh.sc ${_s}/fs_mesh_lite.sc ${_s}/fs_mesh_rich.sc ${_s}/fs_line.sc ${_s}/fs_shadow.sc ${_s}/fs_sky.sc)
     toms_wgsl_shaders(vertex ${_s}/varying_ocean.def.sc INCLUDES ${_s} EXTRA_DEPENDS ${_s}/ocean_common.sh
                       SHADERS ${_s}/vs_ocean_water.sc ${_s}/vs_ocean_sky.sc)
     toms_wgsl_shaders(fragment ${_s}/varying_ocean.def.sc INCLUDES ${_s} EXTRA_DEPENDS ${_s}/ocean_common.sh
@@ -182,20 +182,22 @@ add_library(toms_bgfx STATIC
     src/bgfx_renderer/renderer_gpu_particles.cpp src/bgfx_renderer/renderer_layers.cpp
     src/bgfx_renderer/world_groups.h src/bgfx_renderer/world_groups.cpp
     src/bgfx_host.h       src/bgfx_host.cpp
+    src/video_memory.h    src/video_memory.cpp src/system_memory.h src/system_memory.cpp
     src/imgui_bgfx.h      src/imgui_bgfx.cpp
     src/embedded_shaders.h src/embedded_shaders.cpp
     src/gltf_renderer.h   src/gltf_renderer/gltf_renderer_parts.h src/gltf_renderer/gltf_renderer.cpp
     src/gltf_renderer/gltf_gpu.cpp src/gltf_renderer/gltf_frame.cpp src/gltf_renderer/gltf_draw.cpp
     src/gltf_renderer/post_pass.h src/gltf_renderer/post_pass.cpp
+    src/gltf_renderer/rich_pass.h src/gltf_renderer/rich_pass.cpp src/gltf_renderer/leaf_mask.h src/gltf_renderer/leaf_mask.cpp
     src/ocean_renderer.h  src/ocean_renderer.cpp
     ${TOMS_VS_FILES} ${TOMS_FS_FILES} ${TOMS_CS_FILES} ${TOMS_WGSL_FILES} ${TOMS_MESH_VS_FILES} ${TOMS_MESH_FS_FILES} ${TOMS_OCEAN_VS_FILES} ${TOMS_OCEAN_FS_FILES}
     shaders/varying.def.sc shaders/varying_mesh.def.sc shaders/mesh_common.sh
-    shaders/vs_mesh.sc shaders/vs_mesh_inst.sc shaders/vs_mesh_animtex.sc shaders/fs_mesh.sc shaders/fs_mesh_lite.sc shaders/vs_line.sc shaders/fs_line.sc shaders/fs_shadow.sc
+    shaders/vs_mesh.sc shaders/vs_mesh_inst.sc shaders/vs_mesh_animtex.sc shaders/fs_mesh.sc shaders/fs_mesh_lite.sc shaders/fs_mesh_rich.sc shaders/vs_line.sc shaders/fs_line.sc shaders/fs_shadow.sc
     shaders/env_common.sh shaders/vs_sky.sc shaders/fs_sky.sc
     shaders/varying_ocean.def.sc shaders/ocean_common.sh shaders/vs_ocean_water.sc shaders/fs_ocean_water.sc shaders/vs_ocean_sky.sc shaders/fs_ocean_sky.sc
     shaders/cs_sprite.sc shaders/vs_sprite_cs.sc shaders/cs_fx_spawn.sc shaders/cs_fx_update.sc
     shaders/vs_sprite.sc shaders/fs_sprite.sc shaders/vs_sprite_inst.sc shaders/fs_layer.sc
-    shaders/fs_bloom_down.sc shaders/fs_bloom_up.sc shaders/fs_finish.sc shaders/fs_shade.sc shaders/fs_shade_blur.sc shaders/finish_common.sh shaders/haze_common.sh
+    shaders/fs_bloom_down.sc shaders/fs_bloom_up.sc shaders/fs_finish.sc shaders/fs_shade.sc shaders/fs_shade_blur.sc shaders/fs_keep.sc shaders/fs_shafts.sc shaders/finish_common.sh shaders/haze_common.sh
     shaders/vs_imgui.sc  shaders/fs_imgui.sc
     shaders/vs_rml.sc    shaders/fs_rml.sc)
 toms_target_defaults(toms_bgfx)
@@ -215,6 +217,7 @@ set_target_properties(toms_bgfx PROPERTIES FOLDER "toms" CXX_STANDARD 20 CXX_STA
 # chooses the profiles, so the C++ and the profile list cannot drift apart.
 if(WIN32)
     target_compile_definitions(toms_bgfx PRIVATE TOMS_SHADER_HAS_DXBC=1)
+    target_link_libraries(toms_bgfx PRIVATE dxgi)   # video_memory.cpp: the card's memory (part of Windows)
 endif()
 if(TOMS_WGSL_FILES)   # the WGSL set (WebGPU in the browser) was built (see above)
     target_compile_definitions(toms_bgfx PRIVATE TOMS_SHADER_HAS_WGSL=1)
@@ -234,4 +237,4 @@ source_group("shaders" FILES shaders/varying.def.sc shaders/vs_sprite.sc shaders
                              shaders/cs_sprite.sc shaders/vs_sprite_cs.sc shaders/cs_fx_spawn.sc shaders/cs_fx_update.sc
                              shaders/vs_imgui.sc shaders/fs_imgui.sc shaders/vs_rml.sc shaders/fs_rml.sc
                              shaders/varying_mesh.def.sc shaders/mesh_common.sh shaders/vs_mesh.sc shaders/vs_mesh_inst.sc shaders/vs_mesh_animtex.sc
-                             shaders/fs_mesh.sc shaders/fs_mesh_lite.sc shaders/fs_mesh.sh shaders/vs_line.sc shaders/fs_line.sc)
+                             shaders/fs_mesh.sc shaders/fs_mesh_lite.sc shaders/fs_mesh_rich.sc shaders/fs_mesh.sh shaders/vs_line.sc shaders/fs_line.sc)

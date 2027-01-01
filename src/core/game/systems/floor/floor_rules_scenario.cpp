@@ -12,6 +12,8 @@
 #include "stage.h"
 #include "tower_names.h"
 #include "tower_state.h"
+#include "foe_traits.h"
+#include "trait_names.h"
 
 #include <json.hpp>
 
@@ -47,6 +49,8 @@ bool toms::cFloorRules::f_EnemyFromData(const std::string& l_strId, const nlohma
     l_oEn.m_iWeaponExp = std::max(0, l_jB.value(toms::field::g_pszWeaponExp, l_itT->second.value(toms::field::g_pszWeaponExp, 1)));
     l_oEn.m_fEva = std::clamp(l_jB.value(toms::field::g_pszEva, l_itT->second.value(toms::field::g_pszEva, 0.0f)), 0.0f, 1.0f);
     l_oEn.m_iDex = std::max(0, l_jB.value(toms::field::g_pszDex, l_itT->second.value(toms::field::g_pszDex, 0)));
+    l_oEn.m_oWeaponResist = toms::f_WeaponResistFromJson(l_jB.contains(toms::field::g_pszWeaponResist) ? l_jB[toms::field::g_pszWeaponResist] : l_itT->second.value(toms::field::g_pszWeaponResist, nlohmann::json()));
+    l_oEn.m_uTraits = toms::f_TraitsFromJson(l_jB.contains(toms::field::g_pszTraits) ? l_jB[toms::field::g_pszTraits] : l_itT->second.value(toms::field::g_pszTraits, nlohmann::json()));
     l_oEn.m_bMetal = l_jB.value(toms::field::g_pszMetal, l_itT->second.value(toms::field::g_pszMetal, false));
     l_oEn.m_iX = l_oEn.m_iY = -1;   // not on the map: winning removes nothing
     l_oEn.m_bBoss = l_itT->second.value(toms::field::g_pszBoss, false);

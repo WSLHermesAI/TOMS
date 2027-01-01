@@ -26,6 +26,7 @@ struct sPerfSummary {
 class cPerfWindow {
 public:
     static constexpr float m_fFontMin = 0.5f, m_fFontMax = 3.0f, m_fFontStep = 0.1f;
+    static constexpr double m_dMemoryFull = 0.85;      // the VRAM line is red above this share of what the game may use
 
     void f_StepFont(int l_iSteps);                     // its text: +1 a step (10%) larger, -1 smaller (50% .. 300%)
     float f_FontScale() const { return m_fFontScale; }

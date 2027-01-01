@@ -94,6 +94,7 @@ sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
         else if (const char* l_pszV = l_fnValue(l_strS, "--anim=")) l_oA.m_strAnim = l_pszV;
         else if (const char* l_pszV = l_fnValue(l_strS, "--anim-crowd=")) l_oA.m_iAnimCrowd = std::atoi(l_pszV);
         else if (l_strS == "--bench") l_oA.m_bBench = true;
+        else if (const char* l_pszV = l_fnValue(l_strS, "--vram-limit=")) l_oA.m_iVramLimitMb = std::max(0, std::atoi(l_pszV));
         else if (const char* l_pszV = l_fnValue(l_strS, "--perf-dump=")) l_oA.m_strPerfDump = l_pszV;
         else if (const char* l_pszV = l_fnValue(l_strS, "--fx=")) l_oA.m_strFx = l_pszV;
         else if (const char* l_pszV = l_fnValue(l_strS, "--mesh-test=")) l_oA.m_strMeshTest = l_pszV;
@@ -114,7 +115,7 @@ sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
         else if (l_strS == "--phone") l_oA.m_bPhone = true;
         else if (const char* l_pszV = l_fnValue(l_strS, "--resize=")) { int l_iF = 0, l_iW = 0, l_iH = 0; if (std::sscanf(l_pszV, "%d:%dx%d", &l_iF, &l_iW, &l_iH) == 3 && l_iW >= 200 && l_iH >= 200) { l_oA.m_iResizeFrame = l_iF; l_oA.m_iResizeW = l_iW; l_oA.m_iResizeH = l_iH; } }
         else if (const char* l_pszV = l_fnValue(l_strS, "--window=")) { int l_iW = 0, l_iH = 0; if (std::sscanf(l_pszV, "%dx%d", &l_iW, &l_iH) == 2 && l_iW >= 200 && l_iH >= 200) { l_oA.m_iWindowW = l_iW; l_oA.m_iWindowH = l_iH; } }
-        else if (const char* l_pszV = l_fnValue(l_strS, "--design=")) { unsigned l_uW = 0, l_uH = 0; if (std::sscanf(l_pszV, "%ux%u", &l_uW, &l_uH) == 2 && l_uW >= 320 && l_uH >= 320) { l_oA.m_uDesignW = l_uW; l_oA.m_uDesignH = l_uH; } }
+        else if (const char* l_pszV = l_fnValue(l_strS, "--design=")) { if (std::string(l_pszV) == "default") l_oA.f_Design(toms::sCanvas{}); unsigned l_uW = 0, l_uH = 0; if (std::sscanf(l_pszV, "%ux%u", &l_uW, &l_uH) == 2 && l_uW >= 320 && l_uH >= 320) { l_oA.m_uDesignW = l_uW; l_oA.m_uDesignH = l_uH; } }
         else if (const char* l_pszV = l_fnValue(l_strS, "--battle-tuning=")) l_oA.m_bDefaultBattleTuning = std::string(l_pszV) == "default";
         else if (l_strS == "--battle-log") l_oA.m_bBattleLog = true;
         else if (const char* l_pszV = l_fnValue(l_strS, "--stair-lock=")) l_oA.m_strStairLock = l_pszV;
@@ -171,7 +172,7 @@ sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
     if (!l_oA.m_strReplay.empty()) {   // a replay is set up as its run was (below): no opening story, its canvas
         if (l_oA.m_strBattle3D.empty()) l_oA.m_strBattle3D = l_oA.m_bReplayCheck ? "off" : "on";   // (watched, or only checked)
         l_oA.m_bSkipStartStory = true;
-        if (l_oA.m_uDesignW == 0) { l_oA.m_uDesignW = 1280; l_oA.m_uDesignH = 720; }
+        if (l_oA.m_uDesignW == 0) l_oA.f_Design(toms::g_oReplayCanvas);
         if (l_oA.m_bReplayCheck) l_oA.m_bVsync = false;
     }
     if (l_oA.m_bSim) {   // an offscreen run: a fixed step (no frame cap), no opening story
@@ -180,8 +181,10 @@ sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
         l_oA.m_bSkipStartStory = true;
         l_oA.m_bVsync = false;
         // one design canvas for every run and its replay: the battle reads the UI's layout (docs/gameplay/34 §4)
-        if (l_oA.m_uDesignW == 0) { l_oA.m_uDesignW = 1280; l_oA.m_uDesignH = 720; }
+        if (l_oA.m_uDesignW == 0) l_oA.f_Design(toms::g_oReplayCanvas);
     }
+    // a scripted scenario: its clicks are design points, so its canvas is never the window's (the same by hand and as a test)
+    if (l_oA.m_bScenarioTest && l_oA.m_uDesignW == 0) l_oA.f_Design(toms::sCanvas{});
     return l_oA;
 }
 

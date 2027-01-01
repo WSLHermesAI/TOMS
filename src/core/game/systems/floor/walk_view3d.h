@@ -62,6 +62,7 @@ struct sWalkView3DData {
 
 class cWalkView3D : private sWalkView3DData {
 public:
+    void f_ForgetFighters() { m_strFightersFor.clear(); }   // the floor was left: its fighters are asked for again on the way back
     using sData = sWalkView3DData;
     explicit cWalkView3D(const sData& l_oD);
     ~cWalkView3D();

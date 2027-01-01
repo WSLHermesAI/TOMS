@@ -3,6 +3,7 @@
 // answers every point of a play (the play's own hits and damage follow); a wrong one a third of them.
 #include "battle_system.h"
 
+#include "dodge_game.h"
 #include "attack_moment.h"
 #include "auto_pilot.h"
 #include "battle_rules.h"
@@ -32,7 +33,7 @@ void toms::cBattleSystem::f_AutoView(toms::sAutoBattle& l_oB) const {
     l_oB.m_iHeroNormal = m_oCs.m_iHeroNormal; l_oB.m_iHeroSpecial = m_oCs.m_iHeroSpecial; l_oB.m_iHeroMagic = m_oCs.m_iHeroMagic;
     l_oB.m_iFoeNormal = m_oCs.m_iFoeNormal; l_oB.m_iFoeSpecial = m_oCs.m_iFoeSpecial; l_oB.m_iFoeMagic = m_oCs.m_iFoeMagic;
     if (!m_oCs.m_bActive) return;
-    const bool l_bFree = !m_oCs.m_bWinPending && !f_CellIntroOn() && !f_HeroDown() && !m_oCs.m_oSkill.m_bOn && !f_MomentOn() && m_oCs.m_iIntroFoeFire < 0;
+    const bool l_bFree = !m_oCs.m_bWinPending && !f_CellIntroOn() && !f_HeroDown() && !m_oCs.m_oSkill.m_bOn && !f_MomentOn() && !f_DodgeOn() && m_oCs.m_iIntroFoeFire < 0;
     if (l_bFree && m_oCommands.f_Choosing()) f_AutoMenuView(l_oB);
     else if (l_bFree && m_oCommands.f_Turn() == toms::eHeroTurn::Act) {
         if (f_BattlePlayType() == toms::ePlayType::eTRACK) {
@@ -44,7 +45,7 @@ void toms::cBattleSystem::f_AutoView(toms::sAutoBattle& l_oB) const {
             l_oB.m_bCanAttack = l_oT.f_Running() && l_oT.f_Index() == 0 && l_oT.f_Hits() == 0;
         }
     }
-    l_oB.m_bMomentAnswer = m_oAttackMoment.f_WaitsAnswer();
+    l_oB.m_bMomentAnswer = m_oAttackMoment.f_WaitsAnswer() || m_upDodge->f_WaitsAnswer();
     if (m_oTuning.m_oGuard.m_strMode == toms::guard_mode::g_pszWarn && !f_MomentOn() && !m_oCs.m_oSkill.m_bOn && m_oCs.m_iGuardLockMs <= 0 && m_oCs.m_iGuardAtMs < 0)
         for (size_t l_nI = 0; l_nI < m_oCs.m_vFoes.size(); l_nI++) l_oB.m_bWarn = l_oB.m_bWarn || f_FoeWarning((int)l_nI);
     l_oB.m_bSkillPlay = m_oCs.m_oSkill.m_bOn && m_oCs.m_oSkill.m_ePhase == sCombatState::sSkillRun::ePhase::Play && m_oCs.m_oTouch.f_Running();
@@ -70,6 +71,12 @@ void toms::cBattleSystem::f_AutoMenuView(toms::sAutoBattle& l_oB) const {
         const toms::sStatChange l_oC = toms::cItemBook::f_StatChange(m_oItems.f_Stats(l_strId), {});
         if (l_oC.m_bHasHp && m_oCs.m_iPlayerHP < m_oProgress.f_EffectiveMaxHp()) l_oB.m_mapHeal[l_strId] = l_oC.m_iHp;
     }
+    l_oB.m_bCanDefend = !m_oDefend.f_On();
+    for (const sCombatState::sFoe& l_oF : m_oCs.m_vFoes)
+        if (!l_oF.f_Down()) {
+            l_oB.m_iFoesHp += l_oF.m_iHp;
+            l_oB.m_iFoeHit = std::max(l_oB.m_iFoeHit, m_oDamage.f_ExpectedBase(l_oF.m_oEnemy.m_iAtk, m_oProgress.f_EffectiveDef()));
+        }
     if (m_oCs.m_iTarget < 0 || m_oCs.m_iTarget >= (int)m_oCs.m_vFoes.size()) return;
     const float l_fMul = toms::f_EffectiveMaxMult(m_oGear.f_Equipped(), m_oData.m_mapEquipmentDefs);
     const sCombatState::sFoe& l_oAt = m_oCs.m_vFoes[(size_t)m_oCs.m_iTarget];
@@ -98,7 +105,8 @@ void toms::cBattleSystem::f_AutoCommand(toms::eAutoBattleDo l_eDo, const std::st
     if (!m_oCs.m_bActive || !m_oCommands.f_Choosing()) return;
     if (l_eDo == toms::eAutoBattleDo::Attack) { m_oCommands.f_PickFoe(l_iFoe >= 0 ? l_iFoe : m_oCs.m_iTarget); return; }
     toms::sCommandChoice l_oC;
-    l_oC.m_eDo = l_eDo == toms::eAutoBattleDo::Ultimate ? toms::eHeroCommand::Ultimate : l_eDo == toms::eAutoBattleDo::Spell ? toms::eHeroCommand::Spell : toms::eHeroCommand::Item;
+    l_oC.m_eDo = l_eDo == toms::eAutoBattleDo::Ultimate ? toms::eHeroCommand::Ultimate : l_eDo == toms::eAutoBattleDo::Spell ? toms::eHeroCommand::Spell
+             : l_eDo == toms::eAutoBattleDo::Defend ? toms::eHeroCommand::Defend : toms::eHeroCommand::Item;
     l_oC.m_strId = l_strId;
     l_oC.m_iFoe = l_iFoe;
     f_DoCommand(l_oC);
@@ -132,7 +140,10 @@ void toms::cBattleSystem::f_AutoAttack(bool l_bOk) {
     f_TouchPlayed(l_iIndex, l_iHits);
 }
 
-void toms::cBattleSystem::f_AutoAnswer(bool l_bOk) { m_oAttackMoment.f_AutoAnswer(l_bOk); }
+void toms::cBattleSystem::f_AutoAnswer(bool l_bOk) {
+    if (f_DodgeOn()) m_upDodge->f_AutoAnswer(l_bOk);
+    else m_oAttackMoment.f_AutoAnswer(l_bOk);
+}
 
 void toms::cBattleSystem::f_AutoSkillPlay(bool l_bOk) {
     toms::cTouchPlay& l_oT = m_oCs.m_oTouch;

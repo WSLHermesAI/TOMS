@@ -107,6 +107,7 @@ public:
     // ---- cFloorRules (floor_rules.h): kept here for the callers outside the game
     void f_Interact();
     void f_DismissNotice();
+    void f_ConfirmNotice();   // its yes, when it asks something; else OK
     // ---- cBattleSystem (battle_system.h): kept here for the callers outside the game
     void f_BattleTapAttack();
     void f_BattleTapDefense();
@@ -479,6 +480,11 @@ public:
     // The performance checker's window (docs/engine/25): F4, or Settings > Performance checker (a phone has no F4)
     bool f_PerfShown() const { return m_bPerfShown; }
     void f_SetPerfShown(bool l_bOn) { m_bPerfShown = l_bOn; }
+    // Memory (game_memory.cpp; docs/engine/33): data/memory.json; what was not used for so long let go (how many files), the
+    // floor's fighters too when it was left; nearly full: the run saved, the player asked at the next quiet moment.
+    toms::sKeepRules f_MemoryRules() const;
+    int f_ReleaseIdle(double l_dNowS, double l_dIdleS, bool l_bFloorLeft);
+    void f_MemoryFull(bool l_bVideo);
     // UI settings: applies uiFontScale_ to ImGui's global font scale. Call once per frame,
     // right after ImGui's NewFrame(), so it's in effect before anything else draws that frame.
     void f_ApplyUiSettings();
@@ -556,6 +562,8 @@ public:
     // saveCurrentRun() itself stays where it was (private); this is the one public entry the web
     // harness probe jsSaveNow() needs, without widening the existing declaration's access.
     void f_SaveRunNow();
+    void f_StepMemoryAsk();
+    int m_iMemoryAsk = 0;   // the dialog waiting to be shown: 1 the graphics card's memory, 2 the RAM
 private:
     bool f_LoadSpriteAtlas();           // reads and uploads the sprite atlas, or says how to build it
     bool f_LoadPrebuiltSpriteAtlas();   // <media>/atlas/game.atlas from tools/atlas
@@ -624,7 +632,7 @@ private:
     bool f_FightShown() const;
     bool f_SceneFightLeft() const;            // a scene's fight is over, the scene not on again yet
     bool f_ScenarioCinematic(const nlohmann::json& l_jC, std::string& l_strError);
-    void f_MarkProgressDirty() { m_oSave.m_bSaveDirty = true; }   // the answer to sProgressChanged
+    void f_MarkProgressDirty() { m_oSave.m_oClock.f_Changed(); }   // the answer to sProgressChanged
     // Old saves keyed this floor's objects by position (and some by the file name rather than the floor id): move
     // those statuses to the keys statusKeyAt uses now. Called when a floor loads.
     void f_MigrateStatusKeys();

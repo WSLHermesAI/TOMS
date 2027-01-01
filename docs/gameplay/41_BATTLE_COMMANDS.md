@@ -55,9 +55,24 @@ hero ready ──> menu ──> Attack ──> monster ──> jump in / camera 
 | Command | What it asks | What it does |
 |---|---|---|
 | **Attack** | A monster. With the ultimate's gauge full, first: normal attack or a skill | §4 or §5 |
-| **Defend** | Nothing | The hero holds a guard stance until the next monster attack is over (8 s at most): its damage is halved, the window for a perfect guard is 1.5 times as long, and the ultimate's gauge gets one point (Q260). The monsters' bars run 3 times as fast meanwhile, so the wait is short |
+| **Defend** | Nothing | A guard that lasts **10 s, up to 20 s with equipment** (below), while the hero goes on choosing and attacking. Monsters' hits do half damage and the window for a perfect guard is 1.5 times as long. No point on the ultimate's gauge (the owner, 2027-01-01; before, it held for one attack and gave a point, Q260) |
 | **Magic** | Element, spell, then a monster; a spell that hits all skips the monster | The sign is drawn, then the introduction and the spell, as today ([33](33_MAGIC.md)) |
 | **Item** | A potion from the bag, with how many are left | Red potion 40 HP, blue potion 80 HP, mana potion 30 MP. It uses the hero's turn (Q263) |
+
+**How long Defend lasts** (`cDefendStance`, `defend_stance.h`):
+
+- 10 s (`battle.json` `"commands"` `"defend"` `"seconds"`) plus the `"defendSeconds"` of what the hero wears (`items.json`), never over `"maxSeconds"` (20).
+
+| Gear | Seconds more |
+|---|---|
+| guardian plate | 5 |
+| guardian ring | 3 |
+| swift leather, sword, memory blade, greatsword, war hammer | 2 |
+| everything else | 0 |
+
+- The item's description says its seconds. In the fight, a blue strip over the hero's HP shows the time left.
+- The time stops while the command menu is open: no monster attacks then.
+- While a guard lasts, Defend is gray. A new fight starts without one, also between the fights of a boss's sequence.
 
 **Choosing a monster:**
 
@@ -149,7 +164,7 @@ Bow, long bow, staff and wand, and every spell with any weapon.
 Each is its own class with a unit test; none of them reaches into `cGame`. The settings are data:
 
 - `weapon_play.json`: `"approach": "jump"` or `"shoot"` for each weapon. A new weapon only needs this line.
-- `battle.json` `"commands"`: the defend values (built), the times and the camera distances.
+- `battle.json` `"commands"`: the defend values, `"slowFromMs"` (the "slow, heavy blows" mark, [34](34_AUTO_PLAY_AND_BALANCE.md) §2.4), the times and the camera distances.
 - `special_moves.json` `"targets"`: one or all (already decided, Q158). Spells already have it (`magic.json` `"all"`).
 
 **New animations:** jump in, land, jump back, for the sword hero. They are clips in the sword's own clip file; the model does not change.

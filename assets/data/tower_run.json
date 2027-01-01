@@ -11,7 +11,9 @@
     "Ten Years Later (docs/gameplay/49 §6.2): a chapter with a level: its monsters get that level + monsterLevel.follow of the levels the hero has above it, set when the",
     "climb starts. fromLevel: the level their numbers in enemies.json were made for; hpX, atkX, defX, expX, goldX: on top of that. developerOpen: the story is open at",
     "once in a run from Visual Studio or a web page on this computer. friends: who climbs along on the floors of a chapter that names them (friend), once the story set",
-    "their flag: actor (actors3d.json) walks behind the hero, height of his; once a fight they see a special attack coming (word) and it lands earlyMs later (§6.4)."
+    "their flag: actor (actors3d.json) walks behind the hero, height of his; once a fight they see a special attack coming (word) and it lands earlyMs later (§6.4).",
+    "eventFolders, dataNames: a story's events (by their folder in data/events) and its flags, variables and choices begin so; the rest are the first story's. Each",
+    "story's go into its own save file (docs/gameplay/55 §2): a new story needs both."
   ],
   "on": true,
   "stamina": { "max": 60, "everySec": 300, "perFight": 1 },
@@ -52,6 +54,7 @@
       "id": "dungeon",
       "title": "tower.story_dungeon",
       "eventFolders": ["dungeon"],
+      "dataNames": ["d."],
       "chapters": [
         { "id": "d_01", "title": "tower.dungeon_01", "fromFloor": 1, "after": "" },
         { "id": "d_02", "title": "tower.dungeon_02", "fromFloor": 2, "after": "d_boss_01" },
@@ -70,6 +73,7 @@
       "id": "later",
       "title": "tower.story_later",
       "eventFolders": ["later"],
+      "dataNames": ["n1", "n2", "n3", "n4", "n5"],
       "developerOpen": true,
       "chapters": [
         { "id": "n_01", "title": "tower.later_1", "list": ["N01", "N02", "N03", "N04", "N05"], "after": "ch_07", "level": 28, "fromLevel": 25, "expX": 2.5, "goldX": 8 },

@@ -6,7 +6,10 @@ BASE = dict(hip=(0, 0, 0), turn=(0, 0, 0), chest=(0, 0, 0), head=(0, 0, 0), r=(0
             rw=(1, 0, 0), lw=(1, 0, 0), grip=0.0, hold=0.0, draw=0.0, arrow=0.0, aim=0.0,
             rf=(0.03, -0.15, 0.045), lf=(0.03, 0.15, 0.045), rt=(0, 0, 0), lt=(0, 0, 0))
 
-_breath = dict(hip=(0, 0, -0.012), chest=(-3, 0, 0), r=(0.12, -0.375, 0.35), l=(0.12, 0.375, 0.35))
+# Waiting, never a statue (boss_poses.py): it squats onto one leg and comes up, then onto the other, its arms swinging with it
+_sway_r = dict(hip=(0.01, -0.03, -0.045), turn=(7, -8, 4), chest=(6, -6, 3), head=(-3, 10, -3), r=(0.14, -0.37, 0.28), l=(0.15, 0.37, 0.42))
+_sway_l = dict(hip=(0.01, 0.03, -0.045), turn=(7, 8, -4), chest=(6, 6, -3), head=(-3, -10, 3), r=(0.15, -0.37, 0.42), l=(0.14, 0.37, 0.28))
+_rise = dict(hip=(-0.005, 0, 0.008), turn=(-2, 0, 0), chest=(-4, 0, 0), head=(-5, 0, 0), r=(0.11, -0.38, 0.39), l=(0.11, 0.38, 0.39))
 _low = dict(hip=(-0.03, 0, -0.035), turn=(8, 0, 0), chest=(10, 0, 0), head=(-6, 0, 0), r=(0.10, -0.34, 0.24), l=(0.10, 0.34, 0.24))
 _tall = dict(hip=(-0.01, 0, 0.02), turn=(-8, 0, 0), chest=(-10, 0, 0), head=(-8, 0, 0), r=(0.10, -0.31, 0.72), l=(0.10, 0.31, 0.72), rw=(0.4, 0, 1), lw=(0.4, 0, 1))
 _down = dict(hip=(0.05, 0, -0.04), turn=(18, 0, 0), chest=(18, 0, 0), head=(-10, 0, 0), r=(0.36, -0.16, 0.20), l=(0.36, 0.16, 0.20), rw=(0.8, 0, -0.6), lw=(0.8, 0, -0.6))
@@ -47,7 +50,7 @@ def power(seconds):
 
 
 CLIPS = {'thicketoad': (BASE, {
-    'idle': (1.6, True, [(0, {}), (0.8, _breath), (1.6, {})]),
+    'idle': (2.0, True, [(0, _rise), (0.5, _sway_r), (1.0, _rise), (1.5, _sway_l), (2.0, _rise)]),
     'charge': (0.5, True, shake(_low, 0.5, 2)),
     'attack': (0.70, False, [(0, {}), (0.18, _wind), (0.28, _swipe), (0.36, _through), (0.46, _through), (0.70, {})]),
     'attack_lunge': (0.90, False, [(0, {}), (0.22, _low), (0.40, _leap), (0.52, _land), (0.68, _land), (0.90, {})]),

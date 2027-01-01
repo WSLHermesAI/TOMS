@@ -188,7 +188,9 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
         l_oTop.f_Quad(l_arrT, {0, 1, 0}, {1, 0, 0}, l_arrTuv);
     }
     if (l_bSmoothWalls && !l_bShore) f_AddSmoothWalls(l_vWalls, l_fWh, l_oSide, l_oTop);
-    for (int l_iZ = 0; l_iZ < l_iH && !l_bInstancedWalls && !l_bSmoothWalls; l_iZ++)
+    const sBoardLook& l_oBoards = l_oRelief.m_oBoards;
+    const bool l_bBoards = l_oRelief.m_bOn && l_oBoards.m_bOn && !l_bSmoothWalls;   // (its walls are made already)
+    for (int l_iZ = 0; l_iZ < l_iH && !l_bInstancedWalls && !l_bSmoothWalls && !l_bBoards; l_iZ++)
         for (int l_iX = 0; l_iX < l_iW; l_iX++) {
             if (!l_fnWall(l_iX, l_iZ)) continue;
             const float l_fX = (float)l_iX, l_fZ = (float)l_iZ;
@@ -223,6 +225,7 @@ std::string f_MakeFloorGlb(const std::vector<std::string>& l_vWalls, const std::
     const int l_iWallMesh = l_bInstancedWalls ? 1 : 0, l_iTopMesh = l_bInstancedWalls ? 2 : 0;
     const std::string l_strDir = "looks/" + l_strLook + "/";
     auto l_fnPart = [&](const sPart& l_oPart, const char* l_pszName, const char* l_pszTex, const glm::vec3& l_v3Color, float l_fRough, int l_iMesh) {
+        if (l_bBoards) return sPartOut{&l_oPart, l_strLook + "_" + l_pszName, l_oBoards.m_strColorFile, l_oBoards.m_strNormalFile, l_v3Color, glm::vec3(0.0f), 1.0f, l_iMesh, l_oBoards.m_strRoughFile};
         return sPartOut{&l_oPart, l_strLook + "_" + l_pszName, l_strDir + l_pszTex + "_c.jpg", l_strDir + l_pszTex + "_n.jpg", l_v3Color, glm::vec3(0.0f), l_fRough, l_iMesh};
     };
     const glm::vec3 l_v3Ground = l_oRelief.m_v3Ground, l_v3Wall = l_oRelief.m_v3Wall;   // (white: a floor without relief)

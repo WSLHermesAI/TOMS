@@ -114,6 +114,7 @@
 | `events` | 動畫的某個時間：特效、音效、箭上弦、箭射出 |
 | `smooth`、`rim`、`soft` | 讓角色更好看：載入時變圓（0 到 2）、輪廓的亮光、柔和光線（0 到 1）（[30](30_LOW_POLY_LOOK.md) §8） |
 | `shine` | 光滑和金屬部位反射的燈有多亮，0 到 4（[gameplay/42](../../gameplay/zh_TW/42_MODERN_BATTLE.md) §5.1） |
+| `real`、`skin`、`wet`、`tall` | 開啟寫實畫面時由誰演出；活的皮膚和它的濕潤表層，0 到 1；怪物在戰鬥中高多少倍（[34](34_REALISTIC_ART.md) §8.3） |
 | `shot` | 箭：拿在哪裡、飛多久、弧度、尾跡、命中時的特效和音效 |
 
 全部欄位見 `src/core/game/systems/actors/actor_book.h`。
@@ -298,15 +299,17 @@ Build\windows-release\bin\actor_editor.exe --actor=hero_bow --target=1 --picture
 2. `make_bosses.py <名字>`：做出模型、較輕的版本和骨架，顯示卡約需 3 分鐘。
 3. `make_actors_3d.py <名字>`：換成共用的骨架，並印出 `"scale"`；乘上 0.88 就和原來的 2D 圖一樣高。設定在 `BOSSES`：`head` 讓大頭或頭盔整塊一起動，`arms_out` 讓手臂離開寬的身體。
    圓滾滾的身體，UniRig 給的骨頭比較少，缺的會自動補上。
-4. `actors3d.json` 的 `actors` 加一行（`"base": "boss"`），`monsters` 加一行。不用寫程式。
+4. `actors3d.json` 的 `actors` 加一行（`"base": "boss_lord"`，就是 `boss` 加上大絕招的動作檔 `"moreClips"`：[56](../../gameplay/zh_TW/56_BOSS_ULTIMATES.md)），`monsters` 加一行。不用寫程式。
 
 **要改所有頭目的動作：** 改 `boss_poses.py` 的數字，再執行 `make_actors_3d.py boss`。
+
+**待機**（擁有者，2027-01-01：「跟雕像一樣」）：原本的 `idle` 只有身高 1.5% 的呼吸；現在每隻怪物在 2.4 秒內左右換腳，手和頭跟著動（苔蛙自己的是 2.0 秒）。同一場有好幾隻時，動作不會同步。
 
 **大小：** 每個頭目 1.6 到 3.9 MB，全部 66 MB；一場戰鬥只讀取自己的頭目。**網頁版從第 40 版起也有**（2026-12-24），圖片較小。
 
 **三隻普通怪物也用同一組動畫**，每隻 800 個三角形：[31](31_LOW_POLY_MONSTERS.md)。
 
-**還不夠好的地方：** 臉不會動，所有頭目的動作都一樣。最大的三隻（篡位巨鎚王、千牙供奉獸、夜之幻影騎士）頭頂仍會被名稱列擋住，和 2D 時一樣。
+**還不夠好的地方：** 臉不會動，除了大絕招，所有頭目的動作都一樣。最大的三隻（篡位巨鎚王、千牙供奉獸、夜之幻影騎士）頭頂仍會被名稱列擋住，和 2D 時一樣。
 
 ## 11. 演出用的物品和人物（2026-12-31）
 

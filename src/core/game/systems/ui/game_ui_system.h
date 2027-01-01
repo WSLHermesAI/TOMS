@@ -88,6 +88,8 @@ class cSystemPageUi;
 class cTitleUi;
 class cTouchPlayUi;
 
+class cSaveWriter;
+
 class cGameUi : private sGameUiData {
 public:
     using sData = sGameUiData;
@@ -114,7 +116,9 @@ public:
     // I: the Items tab (closes the menu when it is already on Items). The web harness calls it too.
     void f_ToggleInventory();
     void f_StoreKey(int l_iKey);
-    void f_OpenStore();
+    void f_OpenStore(bool l_bAnyway = false);   // anyway: a test's, its house a ruin or not
+    void f_OpenSmith();                         // from a talk with him: his panel on the main screen
+    bool f_SayRuin(const std::string& l_strAct);   // the place this main screen event opens is a ruin: a dialog says so (false: it stands)
     void f_CloseStore();
     void f_OpenStageSelect();
     // Settings > Test: jump to any floor: the same list with no locks (for testing; the owner, 2026-11-26)
@@ -141,7 +145,9 @@ public:
     // Re-reads the slot files into the title's Continue list.
     void f_RefreshSlots();
     // Writes the current run to activeSlot() atomically (no-op when no slot is active).
-    void f_SaveCurrentRun();
+    void f_SaveCurrentRun();          // a copy of the run to the writer, in the background (save_writer.h)
+    void f_WaitSaved() const;         // until it is on the disk: before a slot is read, before the game ends
+    bool f_SaveFailed();              // since the last call: the run is still to be written
     // Applies settings_.language to the string table and persists settings.json.
     void f_ApplyLanguage();
     // The UI's sprite sheet: RCSS made from spriteAtlas_, which GameUi serves to RmlUi as
@@ -243,6 +249,7 @@ private:
     std::unique_ptr<cScreensUi> m_upScreensUi;
     std::unique_ptr<cSystemPageUi> m_upSystemPage;
     std::unique_ptr<cPlayerMenuUi> m_upPlayerMenu;
+    std::unique_ptr<cSaveWriter> m_upWriter;   // the run to its slot, in the background (docs/gameplay/55 §4)
 };
 
 }  // namespace toms

@@ -39,6 +39,7 @@
 #include "ui_state.h"
 #include "vfs.h"
 #include "walk_view3d.h"
+#include "ui_names.h"
 #include "work_names.h"
 
 #include <json.hpp>
@@ -76,13 +77,14 @@ void toms::cGameUi::f_LoadStore() {
     }
 }
 
-void toms::cGameUi::f_OpenStore() {
+void toms::cGameUi::f_OpenStore(bool l_bAnyway) {
     if (!m_oShop.m_bStoreUnlocked) return;
     if (m_oTower.m_oClimb.m_bOn) {   // the shop is outside the tower (docs/gameplay/27 Q138)
         m_vNotifications.push_back({m_oLocale.f_Tr(toms::TOWER_TEXT::g_pszNoStoreInTower), 2500});
         m_oAudio.f_Play(toms::key::g_pszSfxDeny);
         return;
     }
+    if (!l_bAnyway && f_SayRuin(toms::ui::g_pszMainShop)) { m_oShop.m_bStoreFromMenu = false; return; }   // not built yet, whoever asks (Pip, the menu, a key)
     m_oShop.m_bStoreOpen = true;
     m_oMenuState.m_bNewsStore = false;
     m_oShop.m_iStoreSel = 0;

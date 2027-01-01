@@ -79,7 +79,7 @@ void toms::cWalkView3D::f_DrawScenery() {
         m_v2LastStep = std::abs(l_v2Went.x) + std::abs(l_v2Went.y) <= 2 ? l_v2Went : glm::ivec2(0, -1);
         m_v2HeroWas = l_v2Hero;
     }
-    if (!m_pRen || !m_pRen->f_SupportsWorld() || !m_upScenery->f_On() || !m_upProps->f_Begin(m_upScenery->f_Model(), m_oWalk.m_dIdleClockMs)) return;
+    if (!m_pRen || !m_pRen->f_SupportsWorld() || !m_upScenery->f_On() || !m_upProps->f_Begin(m_oWalk.m_strThingsKit.empty() ? m_upScenery->f_Model() : m_oWalk.m_strThingsKit, m_oWalk.m_dIdleClockMs)) return;
     const float l_fH = f_Walk3DWallHeight();
     for (const toms::sNook& l_oN : m_upScenery->f_Nooks()) {
         const toms::sNookKind* l_pK = m_upScenery->f_NookKind(l_oN.m_strPiece);

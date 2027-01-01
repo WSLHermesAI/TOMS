@@ -1,6 +1,7 @@
 // battle_system_rig.cpp -- game_combat_rig.cpp's code, part of cBattleSystem (see battle_system.h).
 #include "battle_system.h"
 
+#include "dodge_game.h"
 #include "actor_cast.h"
 #include "localization.h"
 
@@ -15,6 +16,7 @@
 #include "battle_view_state.h"
 #include "field_keys.h"   // toms::field: every data field by its constant
 #include "game_art.h"
+#include "gauntlet_state.h"
 #include "game_content.h"
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "owned_gear.h"
@@ -39,6 +41,7 @@
 
 void toms::cBattleSystem::f_FoeLook(int l_iFoe, const std::string& l_strState) {
     if (l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size()) return;
+    if (m_bUltimateLands && l_strState == toms::state::g_pszAttack) return;   // in its ultimate's clip already
     if (const toms::sLookState* l_pLs = m_oTuning.m_oLooks.f_Find(m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_strLook, l_strState)) {
         f_PlayFoeSound(l_iFoe, l_pLs->m_strSound);   // (bound to it, as its particles)
         if (!l_pLs->m_strFx.empty()) f_PlayBattleFx(l_pLs->m_strFx, l_iFoe);
@@ -103,11 +106,10 @@ void toms::cBattleSystem::f_UpdateBattleRig(int l_iDtMs) {
     }
     // An attack or a miss plays to its end; then his turn decides: Attack chosen and waiting for the play = charge (the bow is
     // pulled once and held), else idle (the command menu, recovering).
-    const bool l_bShooting = (m_oBView.m_strBattleRigState == toms::state::g_pszAttack || m_oBView.m_strBattleRigState == toms::state::g_pszMiss || m_oBView.m_strBattleRigState == toms::state::g_pszHurtBig ||
-                              m_oBView.m_strBattleRigState == toms::state::g_pszHurt ||
-                              m_oBView.m_strBattleRigState == toms::state::g_pszLand || m_oBView.m_strBattleRigState == toms::state::g_pszJumpBack) && !m_oBView.m_upHero->f_Finished();
+    const bool l_bShooting = f_HeroClipOn();
     // the end: a win lets the last attack finish first; a fall starts at once
-    if (m_oCs.m_bWinPending && m_oCs.m_iSlowMs <= 0 && (!l_bShooting || m_oCs.m_bLosePending)) {
+    const bool l_bPart = f_PartWon();
+    if (!l_bPart && m_oCs.m_bWinPending && m_oCs.m_iSlowMs <= 0 && (!l_bShooting || m_oCs.m_bLosePending)) {
         const std::string l_strClip = f_EndClip();
         if (m_oBView.m_upHero->f_Has(l_strClip)) f_SetBattleRigState(m_oCs.m_bLosePending ? toms::state::g_pszLose : toms::state::g_pszWin, true, l_strClip);
         else m_oCs.m_bEndClipDone = !m_bFixedTimes;
@@ -115,9 +117,31 @@ void toms::cBattleSystem::f_UpdateBattleRig(int l_iDtMs) {
         return;
     }
     if (const std::string l_strJump = f_JumpClip(); !l_strJump.empty()) f_SetBattleRigState(l_strJump);   // to the monster and back (41 §4)
+    else if (!l_bShooting && m_upDodge->f_Moving() != 0) {   // from rock to rock (docs/gameplay/57)
+        f_SetBattleRigState(toms::state::g_pszRun);
+        m_oBView.m_upHero->f_PaceTo(m_upDodge->f_RunSpeed(), 0.6f, 2.0f);
+    }
     else if (!l_bShooting && m_oCs.m_iTravelMs > 0) f_SetBattleRigState(toms::state::g_pszRun);   // a sequence goes on: he runs to the next monster
     else if (!l_bShooting) f_SetBattleRigState(m_oCs.m_bActive && m_oCommands.f_Turn() == toms::eHeroTurn::Act ? toms::state::g_pszCharge : toms::state::g_pszIdle);
     m_oBView.m_upHero->f_Update((float)f_ClipDt(-1, l_iDtMs) * m_oBView.m_fBattleRigSpeed);   // (its events: the battle's own timers place the numbers)
+    if (l_bPart) f_StepPartWon();
+}
+
+bool toms::cBattleSystem::f_HeroClipOn() const {
+    const std::string& l_strS = m_oBView.m_strBattleRigState;
+    return m_oBView.m_upHero && (l_strS == toms::state::g_pszAttack || l_strS == toms::state::g_pszMiss || l_strS == toms::state::g_pszHurtBig || l_strS == toms::state::g_pszHurt ||
+                                 l_strS == toms::state::g_pszLand || l_strS == toms::state::g_pszJumpBack) && !m_oBView.m_upHero->f_Finished();
+}
+
+// One fight of a sequence is not the victory (the owner, 2027-01-01): his blow ends, he jumps back to his spot (f_StepApproach) and
+// stands idle; the next fight comes when he is there and the fallen lie still (at the latest after feel "endMaxMs")
+bool toms::cBattleSystem::f_PartWon() const { return m_oCs.m_bWinPending && !m_oCs.m_bLosePending && m_oGauntlet.f_MoreToCome(); }
+
+void toms::cBattleSystem::f_StepPartWon() {
+    if (m_bFixedTimes || m_oCs.m_iSlowMs > 0 || m_oApproach.f_On() || f_HeroClipOn()) return;
+    for (const sFoeRig& l_oFr : m_oBView.m_vFoeRigs)
+        if (l_oFr.m_upActor && (l_oFr.m_strState != toms::state::g_pszDie || !l_oFr.m_upActor->f_Finished())) return;
+    m_oCs.m_bEndClipDone = true;
 }
 
 void toms::cBattleSystem::f_DrawBattleRig() {
@@ -133,12 +157,13 @@ void toms::cBattleSystem::f_DrawBattleRig() {
         m_pRen->f_DrawSprite(l_oDark);
     }
     if (m_oBView.m_bBattle3DOn) f_DrawBattle3DStageFx();
-    const bool l_bFocus = f_CellIntroOn() && m_oCs.m_iTravelMs <= 0 && !m_oCs.m_bCellsShown;   // the first danger's moment: only the monster
+    const bool l_bFocus = f_CellIntroOn() && m_oCs.m_iIntroFoeFire < 0 && m_oCs.m_iTravelMs <= 0 && !m_oCs.m_bCellsShown;   // the first danger's moment: only the monster
     if (f_SceneOn()) {
         if (!l_bFocus && !m_oBView.m_strBattleRigState.empty()) f_DrawActor(-1);
-        if (!l_bFocus && !m_oBView.m_strBattleRigState.empty() && f_CloseupFoe() < 0) m_oFriend.f_Draw(m_oCast, m_pRen, {f_Battle3DMark(-1), f_Battle3DMark(0), f_Battle3DHeight(-1), m_oCs.m_bWinPending && !m_oCs.m_bLosePending});
+        if (!l_bFocus && !m_oBView.m_strBattleRigState.empty() && f_CloseupFoe() < 0) m_oFriend.f_Draw(m_oCast, m_pRen, {f_Battle3DMark(-1), f_Battle3DMark(0), f_Battle3DHeight(-1), m_oCs.m_bWinPending && !m_oCs.m_bLosePending && !f_PartWon()});
         for (size_t l_nI = 0; l_nI < m_oBView.m_vFoeRigs.size() && l_nI < m_oCs.m_vFoes.size(); l_nI++)
             if (!m_oBView.m_vFoeRigs[l_nI].m_strState.empty()) f_DrawActor((int)l_nI);
+        f_DrawDodgeRocks();
         if (!l_bFocus) f_DrawGauntletWaiting();   // a boss's sequence: the monsters still to come, further on
     }
     if (m_spBattleFxFile) {
@@ -265,6 +290,7 @@ void toms::cBattleSystem::f_SetFoeRigState(int l_iFoe, const std::string& l_strS
     else
         l_oFr.m_upActor->f_Stop();
     if (const int l_iStartAt = std::exchange(l_oFr.m_iStartAtMs, 0); l_iStartAt > 0) l_oFr.m_upActor->f_SkipTo((float)l_iStartAt);
+    else if (l_strState == toms::state::g_pszIdle && l_iFoe > 0) l_oFr.m_upActor->f_SkipTo((float)(l_iFoe * 370));   // (several: not in step)
 }
 
 void toms::cBattleSystem::f_UpdateMonsterRig(int l_iDtMs) {

@@ -1,0 +1,12 @@
+{
+  "_comment": "A monster that rages (docs/gameplay/34 §2.5): a spell takes it under half its HP; the rage comes once, not at each of the two bolts.",
+  "scene": "battle",
+  "player": { "lv": 40 },
+  "battle": { "enemy": "slime", "hp": 60, "atk_interval_ms": 60000, "traits": ["rage"] },
+  "test": {
+    "frames": 700,
+    "acts": "battle_cmd:2@10,battle_cmd_row:0@14,battle_cmd_row:1@18",
+    "drags": "556:236:457:357:6@120,457:357:556:335:6@132,556:335:468:456:6@144"
+  },
+  "expect": { "battleEvents": { "magic": 1, "hit": 2, "trait": 1 } }
+}

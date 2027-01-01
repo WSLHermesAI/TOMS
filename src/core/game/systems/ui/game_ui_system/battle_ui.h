@@ -24,6 +24,8 @@ private:
     void f_Buttons(sUiBattle& l_oB) const;      // the gauge, the MP, the command menu, guard, a skill's prompt
     void f_Attack(sUiBattle& l_oB) const;       // the attack's panel: ready, running, recovering
     void f_Magic(sUiBattle& l_oB) const;        // the MP (docs/gameplay/33)
+    void f_Defend(sUiBattle& l_oB) const;       // the guard's time left (docs/gameplay/41 §3)
+    std::string f_Traits(const sEnemyInst& l_oE) const;   // a monster's card: its specials, slow and heavy, fears magic
     void f_Commands(sUiBattle& l_oB) const;     // the command menu (docs/gameplay/41)
     void f_Moments(sUiBattle& l_oB) const;      // the banner across the screen (docs/gameplay/15 §3.4)
     void f_Result(sUiBattle& l_oB) const;       // the won fight's result (§3.6)

@@ -57,6 +57,7 @@ private:
     void f_Draw(cIRenderer* l_pRen, const gltf::cPose* l_pPose, const glm::mat4& l_mat4Place, const glm::vec3& l_v3Tint, int l_iFogKind);
 
     cActorModels m_oModels;
+    std::string m_strModel;
     cActorModels::Model m_spModel;
     std::map<std::string, std::unique_ptr<gltf::cPose>> m_mapStill;
     std::vector<std::unique_ptr<gltf::cPose>> m_vPoses;            // this frame's moving ones (they must live until it is drawn)

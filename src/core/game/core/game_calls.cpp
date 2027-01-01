@@ -183,7 +183,11 @@ int cGame::f_PreviewFxEmitters() const { return m_oPreviewSys.f_PreviewFxEmitter
 void cGame::f_DrawStylingSpike() { m_oPreviewSys.f_DrawStylingSpike(); }
 void cGame::f_ShowNotice(const std::string& l_strMsg) { m_oStory.f_PushNotification(l_strMsg); }
 void cGame::f_SaveRunNow() { m_oUi.f_SaveCurrentRun(); }
-void cGame::f_FlushSave() { if (m_oSave.m_bSaveDirty && !m_oTitle.f_IsOpen()) m_oUi.f_SaveCurrentRun(); }
+void cGame::f_FlushSave() {   // and not before it is on the disk: the game may end now
+    if (m_oUi.f_SaveFailed()) m_oSave.m_oClock.f_Changed();
+    if (m_oSave.m_oClock.f_Dirty() && !m_oTitle.f_IsOpen()) m_oUi.f_SaveCurrentRun();
+    m_oUi.f_WaitSaved();
+}
 bool cGame::f_EntityCovers(const sEntity& l_oE, int l_iX, int l_iY) { return toms::cFloorRules::f_EntityCovers(l_oE, l_iX, l_iY); }
 
 // settings.json read into the game: the language, the title's rows, the camera's level. False: no such file, the defaults.
@@ -220,6 +224,7 @@ void cGame::f_SetUpControls() {
 // The web: IndexedDB's files are here, a moment after the start (main_sdl.cpp jsDownloadsReady). What the player had set
 // counts from now on: his language, his graphics, the download he chose (so it is asked once, not at every visit).
 void cGame::f_SettingsArrived() {
+    if (m_oTitle.f_IsOpen()) m_oUi.f_RefreshSlots();   // the saves come with them
     if (!m_oTitle.f_IsOpen() || !toms::f_VfsExists(toms::f_SettingsPath())) return;   // (a first visit; or he plays already)
     f_ReadSettings();
     m_oWalkView.f_Camera().f_SetLevel((toms::eCameraLevel)m_oSettings.m_iCameraLevel);

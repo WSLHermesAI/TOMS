@@ -1,0 +1,17 @@
+{
+  "_doc": [
+    "memory.json: when the game lets go of what it no longer uses, in the graphics card's memory (VRAM) and in the RAM alike (docs/engine/33_MEMORY.md).",
+    "keepMinutes: a thing nobody used for this long is let go. Another floor, the town or the title does not wait for it: what the new scene does not use goes as soon as that scene is there.",
+    "releaseAtPercent: memory this full (of what Windows lets the game use): everything unused goes at once.",
+    "askAtPercent: still this full after that: the run is saved and the player is asked to lower the graphics quality.",
+    "calmAtPercent: under this, memory is well again. Between this and releaseAtPercent nothing starts and nothing is forgotten.",
+    "releaseAgainSeconds: still full: the next release after this long, then twice as long each time, up to keepMinutes.",
+    "askAgainMinutes: the player is not asked twice within this, and only after memory was under calmAtPercent in between."
+  ],
+  "keepMinutes": 5,
+  "releaseAtPercent": 85,
+  "askAtPercent": 95,
+  "calmAtPercent": 75,
+  "releaseAgainSeconds": 30,
+  "askAgainMinutes": 10
+}

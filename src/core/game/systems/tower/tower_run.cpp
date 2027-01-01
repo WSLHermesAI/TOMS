@@ -4,6 +4,7 @@
 #include "work_names.h"
 #include "tower_names.h"
 #include "climb_names.h"
+#include "save_names.h"
 #include <json.hpp>
 #include <algorithm>
 #include <cmath>
@@ -99,6 +100,7 @@ sTowerRunRules f_TowerRunFromJson(const nlohmann::json& l_jJ) {
         l_oSt.m_strId = l_jSt.value(field::g_pszId, std::string());
         l_oSt.m_strTitle = l_jSt.value(field::g_pszTitle, std::string());
         l_oSt.m_vEventFolders = l_jSt.value(field::g_pszEventFolders, std::vector<std::string>());
+        l_oSt.m_vDataNames = l_jSt.value(field::g_pszDataNames, std::vector<std::string>());
         l_oSt.m_bChallenge = l_jSt.value(field::g_pszChallenge, false);
         l_oSt.m_bDeveloperOpen = l_jSt.value(field::g_pszDeveloperOpen, false);
         std::string l_strPrev;
@@ -151,6 +153,16 @@ const sTowerChapter* f_FindChapter(const sTowerRunRules& l_oR, const std::string
             if (l_oC.m_strId == l_strId) { if (l_ppStory) *l_ppStory = &l_oSt; return &l_oC; }
     return nullptr;
 }
+
+namespace {
+size_t f_StoryByStart(const std::vector<sTowerStory>& l_vStories, std::vector<std::string> sTowerStory::* l_pStarts, const std::string& l_strName) {
+    for (size_t l_nS = 0; l_nS < l_vStories.size(); l_nS++)
+        for (const std::string& l_strStart : l_vStories[l_nS].*l_pStarts) if (l_strName.rfind(l_strStart, 0) == 0) return l_nS;
+    return 0;
+}
+}  // namespace
+size_t f_StoryOfEventFolder(const std::vector<sTowerStory>& l_vStories, const std::string& l_strFolder) { return f_StoryByStart(l_vStories, &sTowerStory::m_vEventFolders, l_strFolder); }
+size_t f_StoryOfData(const std::vector<sTowerStory>& l_vStories, const std::string& l_strName) { return f_StoryByStart(l_vStories, &sTowerStory::m_vDataNames, l_strName); }
 
 const sTowerChapter* f_ChapterOfFloor(const sTowerRunRules& l_oR, const std::string& l_strFloor, const sTowerStory** l_ppStory) {
     for (const sTowerStory& l_oSt : l_oR.m_vStories)

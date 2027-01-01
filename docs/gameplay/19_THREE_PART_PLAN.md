@@ -120,7 +120,7 @@ because B3–B5 change how the weapons play (Q74).
 set in `battle.json` `tutorial`, with its words in `text.json` `tutorial.*`. Each step shows its words in a box at the top and waits until the player does it:
 **The weapons and how each plays come from `data/weapon_trial.json`** (the owner, 2026-11-27: "make the selectable weapon
 list come from a file, not hard code; each weapon should have a description that teaches how to use it, like the magic
-staff"): the weapons offered, in order (bow, sword, staff, memory blade, long bow), each with its choice (`label`), its line
+staff"): the weapons offered, in order (since 2027-01-01 easy to hard, the label says which: wand easy, twin daggers normal, bow hard; the others are `offered: false`), each with its choice (`label`), its line
 when the master tells about them (`about`, his node's `{weapons}`) and how it plays (`howTo`). In `weapon_master.json`,
 `{"weaponTrial": true}` is one "Try the ..." choice a weapon of the file. The first step says "Attack the toad! {play}":
 `{play}` is the weapon's `howTo`, else `tutorial.play_<play>` (text.json), else its short battle hint. A weapon is added to

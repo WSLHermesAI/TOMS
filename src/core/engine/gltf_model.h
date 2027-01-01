@@ -43,6 +43,8 @@ struct sTextureRef {
     bool f_Valid() const { return m_iTexture >= 0; }
 };
 
+enum class eSurface { Plain, Wet, Water };   // what the realistic look draws in its own way (docs/engine/34_REALISTIC_ART.md R4; fs_mesh_rich.sc)
+
 struct sMaterial {
     std::string m_strName;
     glm::vec4 m_v4BaseColor{1.0f};
@@ -56,6 +58,10 @@ struct sMaterial {
     // Not from a file either (docs/gameplay/39 §9.9). m_bGround: three grounds blended by the vertex colour (r paving, g earth, the rest
     // grass; b how dark): grass in the base colour's place, earth in metal/rough's, paving in occlusion's, its bumps the normal map.
     bool m_bGround = false;
+    // Set by code too. Wet: the water's height (world metres), its metal/rough picture's blue is its relief (so many metres), how wet the rest is
+    // 0..1. Water: how deep where its vertex colour's red is 1 (metres), its waves, its bed's repeats a metre; the colour of deep water.
+    eSurface m_eSurface = eSurface::Plain;
+    glm::vec3 m_v3Surface{0.0f}, m_v3SurfaceColor{0.05f, 0.35f, 0.38f};
     float m_fSway = 0.0f;                   // moves in the frame's wind, x its second uv's u (0 at the root, 1 at the tip)
     bool m_bAdditive = false;               // not from a file: set by code (light added: a 2D glow in the scene); blended SRC_ALPHA + ONE
     // KHR_materials_transmission (+ KHR_materials_volume's attenuation colour): glass. Drawn as an
@@ -77,6 +83,7 @@ struct sImage {
     std::vector<uint8_t> m_vRgba;           // decoded, 4 bytes per pixel; empty = could not decode, or:
     int m_iLevels = 1;                      // > 1: f_MakeMips put the smaller copies behind the picture in m_vRgba
     std::vector<uint8_t> m_vGpuFile;        // a KTX the graphics chip reads as it is (ASTC, its mips in it; docs/engine/32 §6)
+    std::string m_strFile;                  // a .ktx beside the model: several models that name it share one picture on the GPU
 };
 
 // The picture's smaller copies (box filter, down to 1 x 1), as the GPU wants them. A loader's thread makes them here, or the upload does

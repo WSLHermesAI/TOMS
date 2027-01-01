@@ -1,6 +1,7 @@
 // game_ui_system.cpp -- see game_ui_system.h: the frame's UI state put together, the buttons given out, the menu's rows and the
 // small texts every screen asks for. The screens themselves: game_ui_system/*_ui.h.
 #include "game_ui_system.h"
+#include "memory_names.h"
 
 #include "controls_screen.h"
 #include "Audio.h"
@@ -43,6 +44,7 @@
 #include "res_keys.h"
 #include "run_state.h"
 #include "save_system.h"
+#include "save_writer.h"
 #include "shop_state.h"
 #include "sprite_sheet.h"
 #include "story_system.h"
@@ -67,7 +69,8 @@ using namespace toms::game_detail;
 toms::cGameUi::cGameUi(const sData& l_oD)
     : sGameUiData(l_oD), m_upTouchUi(std::make_unique<cTouchPlayUi>(l_oD)), m_upBattleUi(std::make_unique<cBattleUi>(l_oD, *this, *m_upTouchUi)),
       m_upTitleUi(std::make_unique<cTitleUi>(l_oD, *this)), m_upScreensUi(std::make_unique<cScreensUi>(l_oD, *this)),
-      m_upSystemPage(std::make_unique<cSystemPageUi>(l_oD, *this)), m_upPlayerMenu(std::make_unique<cPlayerMenuUi>(l_oD, *this, *m_upSystemPage)) {}
+      m_upSystemPage(std::make_unique<cSystemPageUi>(l_oD, *this)), m_upPlayerMenu(std::make_unique<cPlayerMenuUi>(l_oD, *this, *m_upSystemPage)),
+      m_upWriter(std::make_unique<cSaveWriter>()) {}
 
 toms::cGameUi::~cGameUi() = default;
 
@@ -186,7 +189,9 @@ void toms::cGameUi::f_BuildUiState(toms::sUiState& l_oU) const {
         l_oU.m_oNotice.m_bVisible = true;
         l_oU.m_oNotice.m_strTitle = m_oTravel.m_vNotices.front().m_strTitle;
         l_oU.m_oNotice.m_strBody = m_oTravel.m_vNotices.front().m_strBody;
-        l_oU.m_oNotice.m_strOk = m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszOk);
+        const toms::sNotice& l_oN = m_oTravel.m_vNotices.front();
+        l_oU.m_oNotice.m_strOk = l_oN.m_strOk.empty() ? m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszOk) : l_oN.m_strOk;
+        l_oU.m_oNotice.m_strYesLabel = l_oN.m_strYes;
     }
     if (m_oShop.m_bStoreUnlockDlg && !l_bNews) {
         l_oU.m_oStore.m_bUnlockedDialog = true;
@@ -286,6 +291,7 @@ void toms::cGameUi::f_UiEvent(const std::string& l_strName, int l_iArg) {
     if (l_strName == toms::ui::g_pszMenuClose)   { if (m_oMenuState.m_bInGameMenuOpen) f_InGameMenuBack(); return; }
     if (l_strName == toms::ui::g_pszMenuConfirm) { if (m_oMenuState.m_bInGameLangConfirmOpen) { m_oMenuState.m_bInGameLangConfirmYes = l_iArg != 0; f_InGameMenuActivate(); } return; }
     if (l_strName == toms::ui::g_pszNoticeOk) { m_oFloorRules.f_DismissNotice(); return; }
+    if (l_strName == toms::ui::g_pszNoticeYes) { m_oBus.f_Publish(sNoticeConfirmed{}); return; }
     // ---- stairs ----
     if (l_strName == toms::ui::g_pszStairs && m_oShop.m_iDebugBuy >= 0) { f_AnswerDebugBuy(l_iArg != 0); return; }
     if (l_strName == toms::ui::g_pszStairs) { if (m_oTravel.m_bStairsConfirmOpen) { m_oBus.f_Publish(sStairsAnswered{l_iArg != 0}); } return; }

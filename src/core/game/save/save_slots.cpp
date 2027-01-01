@@ -1,9 +1,11 @@
 #include "field_keys.h"    // toms::field: every data field by its constant
+#include "save_names.h"
 #include "save_slots.h"
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
 #include <filesystem>
+#include <vector>
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #endif
@@ -44,8 +46,8 @@ void f_FlushSaveDir() {
 #endif
 }
 
-std::string f_SlotPath(const std::string& l_strSaveDir, int l_iSlot) {
-    return l_strSaveDir + "/slot" + std::to_string(l_iSlot) + ".json";
+std::string f_SlotFolder(const std::string& l_strSaveDir, int l_iSlot) {
+    return l_strSaveDir + "/" + save_file::g_pszFolder + std::to_string(l_iSlot);
 }
 
 std::string f_NowStamp() {
@@ -61,70 +63,63 @@ std::string f_NowStamp() {
     return std::string(l_pszBuf);
 }
 
-bool f_SlotExists(const std::string& l_strSaveDir, int l_iSlot) {
-    std::error_code l_oEc;   // the backup counts: a save cut off between its two renames left only the backup
-    return std::filesystem::exists(f_SlotPath(l_strSaveDir, l_iSlot), l_oEc) ||
-           std::filesystem::exists(f_BackupPath(f_SlotPath(l_strSaveDir, l_iSlot)), l_oEc);
+bool f_SlotExists(const std::string& l_strSaveDir, int l_iSlot) {   // a damaged one too: its files are there
+    const sStoredSave l_oS = f_ReadSaveFolder(f_SlotFolder(l_strSaveDir, l_iSlot));
+    return l_oS.m_bFound || l_oS.m_bDamaged;
 }
 
 bool f_DeleteSlot(const std::string& l_strSaveDir, int l_iSlot) {
-    std::error_code l_oEc;
-    std::filesystem::remove(f_SlotPath(l_strSaveDir, l_iSlot), l_oEc);
-    const bool l_bOk = !l_oEc;
-    std::filesystem::remove(f_BackupPath(f_SlotPath(l_strSaveDir, l_iSlot)), l_oEc);   // a deleted slot leaves no backup to "restore"
+    const bool l_bOk = f_DeleteSaveFolder(f_SlotFolder(l_strSaveDir, l_iSlot));
     f_FlushSaveDir();
     return l_bOk;
 }
 
-// The slot's json: its file, or -- when that is missing or damaged -- the backup written before it (writeJsonAtomic).
-static nlohmann::json f_ReadSlotJson(const std::string& l_strSaveDir, int l_iSlot, bool* l_pFromBackup) {
-    if (l_pFromBackup) *l_pFromBackup = false;
-    const std::string l_strPath = f_SlotPath(l_strSaveDir, l_iSlot);
+// The one-file saves from before the folders ("slot1.json", its .bak and .tmp), and folders of an older format
+static std::vector<std::string> f_OldFiles(const std::string& l_strSaveDir, int l_iSlot) {
+    std::vector<std::string> l_vOut;
     std::error_code l_oEc;
-    if (std::filesystem::exists(l_strPath, l_oEc)) {
-        nlohmann::json l_jJ = f_ReadJsonFileSafe(l_strPath);
-        if (l_jJ.is_object()) return l_jJ;
-    }
-    if (std::filesystem::exists(f_BackupPath(l_strPath), l_oEc)) {
-        nlohmann::json l_jJ = f_ReadJsonFileSafe(f_BackupPath(l_strPath));
-        if (l_jJ.is_object()) {
-            if (l_pFromBackup) *l_pFromBackup = true;
-            fprintf(stderr, "[save_slots] slot %d is damaged; using its backup\n", l_iSlot);
-            return l_jJ;
-        }
-    }
-    return {};
+    const std::string l_strFile = f_SlotFolder(l_strSaveDir, l_iSlot) + save_file::g_pszExt;
+    for (const std::string& l_strP : {l_strFile, f_BackupPath(l_strFile), l_strFile + ".tmp"})   // name-ok
+        if (std::filesystem::is_regular_file(l_strP, l_oEc)) l_vOut.push_back(l_strP);
+    return l_vOut;
 }
 
-static bool f_JsonIsNewer(const nlohmann::json& l_jJ) {
-    if (!l_jJ.is_object()) return false;
-    if (l_jJ.value(toms::field::g_pszSaveVersion, 0) > g_iSlotSaveVersion) return true;
-    const auto l_fnVer = [&](const char* l_pszPart) {
-        return l_jJ.contains(l_pszPart) && l_jJ[l_pszPart].is_object() ? l_jJ[l_pszPart].value(toms::field::g_pszSchemaVersion, 0) : 0;
-    };
-    return l_fnVer("meta") > g_iMetaSaveSchemaVersion || l_fnVer("run") > g_iRunSaveSchemaVersion;   // name-ok
+bool f_HasOldSaves(const std::string& l_strSaveDir, int l_iSlotCount) {
+    for (int l_iI = 1; l_iI <= l_iSlotCount; l_iI++)
+        if (!f_OldFiles(l_strSaveDir, l_iI).empty() || f_ReadSaveFolder(f_SlotFolder(l_strSaveDir, l_iI)).m_bOld) return true;
+    return false;
 }
 
-bool f_SlotIsNewer(const std::string& l_strSaveDir, int l_iSlot) { return f_JsonIsNewer(f_ReadSlotJson(l_strSaveDir, l_iSlot, nullptr)); }
+void f_DeleteOldSaves(const std::string& l_strSaveDir, int l_iSlotCount) {
+    std::error_code l_oEc;
+    for (int l_iI = 1; l_iI <= l_iSlotCount; l_iI++) {
+        for (const std::string& l_strP : f_OldFiles(l_strSaveDir, l_iI)) std::filesystem::remove(l_strP, l_oEc);
+        const std::string l_strFolder = f_SlotFolder(l_strSaveDir, l_iI);
+        if (f_ReadSaveFolder(l_strFolder).m_bOld) f_DeleteSaveFolder(l_strFolder);
+    }
+    f_FlushSaveDir();
+}
+
+bool f_SlotIsNewer(const std::string& l_strSaveDir, int l_iSlot) { return f_ReadSaveFolder(f_SlotFolder(l_strSaveDir, l_iSlot)).m_bNewer; }
 
 bool f_WriteSlotSave(const std::string& l_strSaveDir, int l_iSlot,
                    const sMetaSaveData& l_oMeta, const sRunSaveData& l_oRun,
-                   int l_iPlayTimeSec, const std::string& l_strSavedAt, const std::string& l_strStageName) {
+                   int l_iPlayTimeSec, const std::string& l_strSavedAt, const std::string& l_strStageName,
+                   const sTowerOf& l_oTowerOf, cSaveStore* l_pStore) {
     if (l_iSlot <= 0) return false;
     f_EnsureSaveDir(l_strSaveDir);
     // A save from a newer version holds fields this build does not know: writing over it would lose them.
-    if (f_SlotIsNewer(l_strSaveDir, l_iSlot)) {
+    const std::string l_strFolder = f_SlotFolder(l_strSaveDir, l_iSlot);
+    if (f_SaveFolderIsNewer(l_strFolder)) {
         fprintf(stderr, "[save_slots] slot %d was saved by a newer version of the game; not overwriting it\n", l_iSlot);
         return false;
     }
-    nlohmann::json l_jJ;
-    l_jJ[toms::field::g_pszSaveVersion] = g_iSlotSaveVersion;
-    l_jJ[toms::field::g_pszSavedAt] = l_strSavedAt.empty() ? f_NowStamp() : l_strSavedAt;
-    l_jJ[toms::field::g_pszPlayTimeSec] = l_iPlayTimeSec;
-    l_jJ[toms::field::g_pszStageName] = l_strStageName;
-    l_jJ[toms::field::g_pszMeta] = f_ToJson(l_oMeta);
-    l_jJ[toms::field::g_pszRun] = f_ToJson(l_oRun);
-    bool l_bOk = f_WriteJsonAtomic(f_SlotPath(l_strSaveDir, l_iSlot), l_jJ, /*keepBackup=*/true);
+    nlohmann::json l_jHeader;
+    l_jHeader[toms::field::g_pszSavedAt] = l_strSavedAt.empty() ? f_NowStamp() : l_strSavedAt;
+    l_jHeader[toms::field::g_pszPlayTimeSec] = l_iPlayTimeSec;
+    l_jHeader[toms::field::g_pszStageName] = l_strStageName;
+    cSaveStore l_oOnce;
+    const bool l_bOk = (l_pStore ? *l_pStore : l_oOnce).f_Write(l_strFolder, l_jHeader, f_SplitSave(f_ToJson(l_oMeta), f_ToJson(l_oRun), l_oTowerOf));
     if (l_bOk) f_FlushSaveDir();
     return l_bOk;
 }
@@ -132,14 +127,15 @@ bool f_WriteSlotSave(const std::string& l_strSaveDir, int l_iSlot,
 bool f_ReadSlotSave(const std::string& l_strSaveDir, int l_iSlot,
                   sMetaSaveData& l_oMetaOut, sRunSaveData& l_oRunOut,
                   int* l_pPlayTimeSec, std::string* l_pSavedAt, sSlotLoadInfo* l_pInfo) {
-    bool l_bFromBackup = false;
-    nlohmann::json l_jJ = f_ReadSlotJson(l_strSaveDir, l_iSlot, &l_bFromBackup);
-    if (l_jJ.is_null() || !l_jJ.is_object()) return false;
-    if (l_pInfo) { l_pInfo->m_bFromBackup = l_bFromBackup; l_pInfo->m_bNewer = f_JsonIsNewer(l_jJ); }
-    l_oMetaOut = f_MetaFromJson(l_jJ.value(toms::field::g_pszMeta, nlohmann::json::object()));
-    l_oRunOut  = f_RunFromJson(l_jJ.value(toms::field::g_pszRun, nlohmann::json::object()));
-    if (l_pPlayTimeSec) *l_pPlayTimeSec = l_jJ.value(toms::field::g_pszPlayTimeSec, 0);
-    if (l_pSavedAt) *l_pSavedAt = l_jJ.value(toms::field::g_pszSavedAt, std::string());
+    const sStoredSave l_oS = f_ReadSaveFolder(f_SlotFolder(l_strSaveDir, l_iSlot));
+    if (!l_oS.m_bFound) return false;
+    if (l_pInfo) { l_pInfo->m_bFromBackup = l_oS.m_bFromBackup; l_pInfo->m_bNewer = l_oS.m_bNewer; }
+    nlohmann::json l_jMeta, l_jRun;
+    f_JoinSave(l_oS.m_mapParts, l_jMeta, l_jRun);
+    l_oMetaOut = f_MetaFromJson(l_jMeta);
+    l_oRunOut  = f_RunFromJson(l_jRun);
+    if (l_pPlayTimeSec) *l_pPlayTimeSec = l_oS.m_jIndex.value(toms::field::g_pszPlayTimeSec, 0);
+    if (l_pSavedAt) *l_pSavedAt = l_oS.m_jIndex.value(toms::field::g_pszSavedAt, std::string());
     return true;
 }
 
@@ -155,21 +151,18 @@ bool f_ReadSaveFile(const std::string& l_strPath, sMetaSaveData& l_oMetaOut, sRu
 sSlotSummary f_SummarizeSlot(const std::string& l_strSaveDir, int l_iSlot, int /*maxSlot*/) {
     sSlotSummary l_oS;
     l_oS.m_iSlot = l_iSlot;
-    nlohmann::json l_jJ = f_ReadSlotJson(l_strSaveDir, l_iSlot, &l_oS.m_bFromBackup);
-    if (l_jJ.is_null() || !l_jJ.is_object()) {
-        // exists stays false; a file that is there but unreadable is "damaged", never "empty" (an empty slot is
-        // offered for a new game, which would write over what might still be recovered by hand)
-        std::error_code l_oEc;
-        l_oS.m_bDamaged = std::filesystem::exists(f_SlotPath(l_strSaveDir, l_iSlot), l_oEc) ||
-                    std::filesystem::exists(f_BackupPath(f_SlotPath(l_strSaveDir, l_iSlot)), l_oEc);
-        return l_oS;
-    }
+    const sStoredSave l_oSaved = f_ReadSaveFolder(f_SlotFolder(l_strSaveDir, l_iSlot));
+    // files that are there but unreadable are "damaged", never "empty" (an empty slot is offered for a new game, which
+    // would write over what might still be recovered by hand)
+    l_oS.m_bDamaged = l_oSaved.m_bDamaged;
+    if (!l_oSaved.m_bFound) return l_oS;
     l_oS.m_bExists = true;
-    l_oS.m_bNewer = f_JsonIsNewer(l_jJ);
-    l_oS.m_strSavedAt = l_jJ.value(toms::field::g_pszSavedAt, std::string());
-    l_oS.m_iPlayTimeSec = l_jJ.value(toms::field::g_pszPlayTimeSec, 0);
-    l_oS.m_strStageName = l_jJ.value(toms::field::g_pszStageName, std::string());
-    const nlohmann::json& l_jRun = l_jJ.contains(toms::field::g_pszRun) ? l_jJ[toms::field::g_pszRun] : nlohmann::json::object();
+    l_oS.m_bFromBackup = l_oSaved.m_bFromBackup;
+    l_oS.m_bNewer = l_oSaved.m_bNewer;
+    l_oS.m_strSavedAt = l_oSaved.m_jIndex.value(toms::field::g_pszSavedAt, std::string());
+    l_oS.m_iPlayTimeSec = l_oSaved.m_jIndex.value(toms::field::g_pszPlayTimeSec, 0);
+    l_oS.m_strStageName = l_oSaved.m_jIndex.value(toms::field::g_pszStageName, std::string());
+    const nlohmann::json& l_jRun = l_oSaved.m_mapParts.at(save_file::g_pszHero);
     l_oS.m_strStageId = l_jRun.value(toms::field::g_pszCurrentStageId, std::string());
     if (l_jRun.contains(toms::field::g_pszPlayer) && l_jRun[toms::field::g_pszPlayer].is_object()) {
         const auto& l_jP = l_jRun[toms::field::g_pszPlayer];
@@ -193,9 +186,9 @@ int f_NewestSlot(const std::string& l_strSaveDir, int l_iSlotCount) {
     int l_iBest = -1;
     std::string l_strBestStamp;
     for (int l_iI = 1; l_iI <= l_iSlotCount; l_iI++) {
-        nlohmann::json l_jJ = f_ReadSlotJson(l_strSaveDir, l_iI, nullptr);
-        if (l_jJ.is_null() || !l_jJ.is_object()) continue;
-        std::string l_strStamp = l_jJ.value(toms::field::g_pszSavedAt, std::string());
+        const sStoredSave l_oS = f_ReadSaveFolder(f_SlotFolder(l_strSaveDir, l_iI));
+        if (!l_oS.m_bFound) continue;
+        const std::string l_strStamp = l_oS.m_jIndex.value(toms::field::g_pszSavedAt, std::string());
         // Timestamps are fixed-width "YYYY-MM-DD HH:MM:SS", so a string compare is chronological.
         if (l_iBest == -1 || l_strStamp > l_strBestStamp) { l_iBest = l_iI; l_strBestStamp = l_strStamp; }
     }

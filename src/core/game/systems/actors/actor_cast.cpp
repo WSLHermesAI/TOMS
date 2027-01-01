@@ -25,8 +25,10 @@ bool cActorCast::f_Coming(const sActorDef* l_pDef) {
 
 void cActorCast::f_Ahead(const sActorDef* l_pDef) {
     if (!l_pDef) return;
-    for (const std::string& l_strF : l_pDef->f_Files())
+    for (const std::string& l_strF : l_pDef->f_Files()) {
+        m_setScene.insert(l_strF);
         if (std::find(m_vAhead.begin(), m_vAhead.end(), l_strF) == m_vAhead.end()) m_vAhead.push_back(l_strF);
+    }
 }
 
 void cActorCast::f_StepAhead() {

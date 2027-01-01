@@ -544,7 +544,7 @@ def main():
     # each on its own: the models without clips, the clips without a model
     for name, look in S['models'].items():
         export_model(hero, out / (name + '.glb'), look)
-    for family in CLIPS:
+    for family in CLIPS if S['clips'] else ():   # (none: it plays another's)
         set_tracks(hero.arm, made, family)
         export(out / (S['clips'] % family + '.glb'), [hero.arm])
     if S.get('borrowed'):   # the weapons are another actor's files

@@ -20,6 +20,7 @@
 #include <string>
 #include <vector>
 
+#include "canvas.h"
 #include "anim_player.h"
 
 static int g_iChecks = 0, g_iFails = 0;
@@ -371,8 +372,8 @@ struct sCaptureRenderer : cIRenderer {
     void begin() override {}
     void f_DrawSprite(const sQuad& l_oQ) override { m_vQuads.push_back(l_oQ); }
     void end() override {}
-    uint32_t f_Width() const override { return 1024; }
-    uint32_t f_Height() const override { return 768; }
+    uint32_t f_Width() const override { return toms::sCanvas{}.m_uW; }
+    uint32_t f_Height() const override { return toms::sCanvas{}.m_uH; }
 };
 
 void f_TestQuads() {

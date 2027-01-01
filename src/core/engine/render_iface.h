@@ -165,6 +165,7 @@ struct sWorldModel {
     // triangles, 2: 16), a light along its outline (0: none), a softer light (0..1)
     int m_iSmooth = 0;
     float m_fRim = 0.0f, m_fSoft = 0.0f, m_fShine = 0.0f;
+    float m_fSkin = 0.0f, m_fWet = 0.0f;                 // living skin: the light under it, its wet coat, 0..1 (docs/engine/34)
 };
 
 class cIRenderer {

@@ -251,7 +251,28 @@
       "fogColor": [0.008, 0.014, 0.026],
       "sky": { "hdr": "battle3d/moonlit_ruins/sky.jpg", "intensity": 0.9, "background": false },
       "exposure": 0.6,
-      "light": { "dir": [0.45, -0.8, 0.35], "color": [1.0, 0.86, 0.66], "intensity": 4.5, "ambient": 0.5 }
+      "light": { "dir": [0.45, -0.8, 0.35], "color": [1.0, 0.86, 0.66], "intensity": 4.5, "ambient": 0.5 },
+      "real": {
+        "sky": { "intensity": 1.0 },
+        "exposure": 0.72,
+        "light": { "dir": [0.42, -0.84, 0.34], "color": [1.0, 0.77, 0.47], "intensity": 11.0, "ambient": 0.85 },
+        "finish": { "glow": 0.35, "threshold": 1.1, "tint": [1.05, 1.0, 0.92], "saturation": 1.06, "contrast": 0.2, "corners": 0.25, "contactShade": 1.0, "shadeReach": 0.45 },
+        "shadowAreas": 3,
+        "airLight": { "leaves": 0.8, "leafSize": 11.0, "leafSway": 0.07, "shafts": 0.0025, "shaftFar": 18, "shaftThin": 0.3 },
+        "reflect": true,
+        "kit": "stage3d/scenery/things_real.glb",
+        "growth": {
+          "feet": { "ivy_bush": 4, "ivy_bush_big": 3, "ivy_low": 3, "fern": 1.2, "stones_ivy": 2, "stones_moss": 1.5, "moss_heap": 1.5 }, "feetShare": 0.5, "feetEach": 2,
+          "climb": { "ivy_climb": 1 }, "climbShare": 0.22, "hang": { "ivy_hang": 2, "ivy_drop": 2 }, "hangShare": 0.36
+        },
+        "relief": {
+          "patches": [], "ground": [1.0, 1.0, 1.0], "wall": [1.0, 0.86, 0.74],
+          "boards": { "color": "looks/real/boards_c.ktx", "normal": "looks/real/boards_n.ktx", "rough": "looks/real/boards_r.ktx", "planks": 16, "mossy": 2, "plankLong": 1.9, "across": 6 },
+          "liquid": { "color": [1.0, 0.0, 0.0], "shore": [0.12, 1.0, 0.0], "liquidColor": "looks/real/stones_c.ktx", "liquidNormal": "scenery/liquid_n.jpg" }
+        },
+        "seaLook": { "color": [1.0, 0.0, 0.0], "shore": [0.2, 1.0, 0.0], "liquidColor": "looks/real/stones_c.ktx", "liquidNormal": "scenery/liquid_n.jpg" },
+        "surfaces": { "liquid": { "kind": "water", "values": [0.42, 0.10, 0.6], "color": [0.02, 0.15, 0.20] } }
+      }
     },
     "forest": {
       "fogColor": [0.005, 0.016, 0.011],

@@ -19,6 +19,7 @@
 #pragma once
 #include "node.h"
 #include "render_iface.h"
+#include "screen_size.h"
 #include <string>
 
 namespace toms {
@@ -87,7 +88,7 @@ public:
 class cFullScreenSplash : public cGameObject {
     TOMS_OBJECT(FullScreenSplash)
 public:
-    float m_fW = 1024.0f, m_fH = 768.0f;
+    float m_fW = toms::g_fDefaultW, m_fH = toms::g_fDefaultH;
     float m_arrTint[4] = {0.0f, 0.0f, 0.0f, 0.8f};
     void f_Render(cIRenderer* l_pRen) override {
         sQuad l_oQ; l_oQ.m_arrRect[0]=0; l_oQ.m_arrRect[1]=0; l_oQ.m_arrRect[2]=m_fW; l_oQ.m_arrRect[3]=m_fH;

@@ -21,6 +21,7 @@
 #include "gltf_environment.h"
 #include "gltf_model.h"
 #include "gltf_renderer.h"
+#include "battle_stage/stage_models.h"
 #include "grass_field.h"
 #include "tree_field.h"
 #include "floor_mesh.h"      // WallPiece: the walking floor's instanced walls
@@ -47,6 +48,9 @@ public:
     // Each frame: a finished load goes to the GPU. False + why when it failed (once; that row is not tried again).
     bool f_Poll(std::string& l_strError);
     void f_Shutdown();
+    // The models on the card shared with the other stages (the host's; else it has its own). Before the first f_Request.
+    void f_SetModels(const std::shared_ptr<cStageModels>& l_spM) { m_spModels = l_spM; }
+    void f_Drop();   // the place let go (the next f_Request loads one again); the renderer stays
     // The stage of this row is on the GPU, ready to draw.
     bool f_ReadyFor(const std::string& l_strRowKey) const { return m_bReady && m_strRowKey == l_strRowKey; }
     uint16_t f_ViewCount() const { return cGltfRenderer::m_u16Views; }
@@ -71,6 +75,7 @@ public:
         int m_iEdgeSamples = 0;         // Settings > Graphics > Smooth edges
         bool m_bContactShade = true, m_bSunAreas = true;   // Settings > Graphics > Contact shading, Sun shadows (sharp)
         bool m_bHdr = true, m_bHaze = true;   // Settings > Graphics > Film light, Distant haze: for a stage whose row has "finish", "haze"
+        bool m_bReflections = false, m_bShafts = false;   // Settings > Graphics > Reflections, Light in the air: for a stage whose row has "reflect", "airLight"
         float m_fGrass = 1.0f;          // Grass: 1 all of a stage's meadow .. 0 none
         int m_iGlow = 2;                // Glow: 2 full, 1 half, 0 none
         // The walking floor's fog (docs/gameplay/28_STAGE_FOG.md; the battle has none): clear around m_v2Center (x, z),
@@ -111,11 +116,7 @@ public:
     static glm::mat4 f_ViewProj(const sCamera& l_oCam, uint32_t l_uWidth, uint32_t l_uHeight, float l_fMoreFovDeg = 0.0f);
 
 private:
-    struct sModel {
-        gltf::sModel m_oModel;
-        gltf::cPose m_oPose;
-        std::shared_ptr<cGltfRenderer::sGpuModel> m_spGpu;
-    };
+    using sModel = sStageModel;
     struct sProp {
         std::shared_ptr<sModel> m_spModel;
         std::shared_ptr<gltf::cPose> m_spPose;   // a "node" prop: its own pose, only that node shown
@@ -148,7 +149,9 @@ private:
         std::vector<sWallPiece> m_vWallPieces;
         int m_iWallNode = -1, m_iTopNode = -1;
     };
-    static std::shared_ptr<sLoaded> f_LoadCpu(nlohmann::json l_jRow, std::string l_strAssetDir);
+    // l_mapKept: the models it uses that are on the card already (f_Kept): taken, not read
+    static std::shared_ptr<sLoaded> f_LoadCpu(nlohmann::json l_jRow, std::string l_strAssetDir, cStageModels::Models l_mapKept);
+    cStageModels::Models f_Kept(const nlohmann::json& l_jRow, const std::string& l_strAssetDir) const;
     static bool f_LoadSpecialProp(const nlohmann::json& l_jP, const std::string& l_strAssetDir, sLoaded& l_oL, sProp& l_oP);   // a scattered kit, the sea
     static bool f_LoadTerrain(const nlohmann::json& l_jT, const std::string& l_strAssetDir, sLoaded& l_oL, sProp& l_oP);   // the blended ground, its meadow
     static std::shared_ptr<sModel> f_ModelOf(const std::string& l_strGlb, const std::string& l_strDir, std::string& l_strError);
@@ -173,9 +176,7 @@ private:
     std::map<std::string, std::shared_ptr<sModel>> m_mapModels;
     std::shared_ptr<sModel> m_spGround, m_spShadow;
     std::vector<sProp> m_vProps;
-    struct sFigure { std::shared_ptr<const gltf::sModel> m_spModel; std::shared_ptr<cGltfRenderer::sGpuModel> m_spGpu; int m_iLastFrame = 0; };
-    std::map<std::pair<const gltf::sModel*, int>, sFigure> m_mapFigures;   // by model and how much it is rounded   // on the GPU; one not drawn for a while is let go
-    int m_iFigureFrame = 0;
+    std::shared_ptr<cStageModels> m_spModels = std::make_shared<cStageModels>();   // (f_SetModels)
     float m_fSpriteGlow = 0.6f;                 // battle.json stage "sprites" "glow": the fighters' own light (x 1 / exposure)
     glm::vec3 m_v3Eye{0.0f};                    // this frame's (f_Draw), for f_DrawSprites
     float m_fExposure = 1.0f;

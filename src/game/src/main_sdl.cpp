@@ -45,8 +45,8 @@
 //   --battle-log          each battle event (hits, falls, the target, the win) as a line on stderr
 //   --window=<W>x<H>      the window's size (default 1280x720; e.g. 540x1200 to see the portrait layout on desktop)
 //   --resize=<frame>:<W>x<H>  resize the window at that frame (tests: the layout switches while the game runs)
-//   --design=<W>x<H>      a fixed design canvas, letterboxed (canvas.h; the screenshot tests pin 1024x768). Without it
-//                         the canvas follows the window's shape, landscape or portrait
+//   --design=<W>x<H>      a fixed design canvas, letterboxed (canvas.h). "default": the default canvas, which the screenshot tests pin
+//                         and --scenario-test uses. Without it the canvas follows the window's shape, landscape or portrait
 //   --fx=<file>#<effect>  play one particle effect of a .particle file over the screen (particle_fx.h)
 //   --mesh-test=<sprite>  draw that game-atlas sprite as a waving triangle mesh beside the plain sprite (IRenderer::drawMesh)
 //   --anim-crowd=<N>      with --anim: the clip N times in a grid, each its own AnimPlayer (a benchmark)

@@ -162,9 +162,10 @@ int main(int l_iArgc, char** l_pArgv) {
                 l_oT.replace(QStringLiteral("color: #ffcaa8;"), QStringLiteral("color: #ff2020;"));
                 l_oW.f_SetText(QStringLiteral("battle.rcss"), l_oT);
                 l_oW.f_PreviewNow();
-                // the title's middle: design (362, 40) of 1024 x 768, letterboxed into the view
-                const double l_dS = std::min(l_pView->width() / 1024.0, l_pView->height() / 768.0);
-                const QPointF l_oAt((l_pView->width() - 1024 * l_dS) / 2 + 362 * l_dS, (l_pView->height() - 768 * l_dS) / 2 + 40 * l_dS);
+                // the title's middle: the canvas's middle, 40 from its top, letterboxed into the view
+                const double l_dW = toms::next::cBgfxRenderer::m_uDesignW, l_dH = toms::next::cBgfxRenderer::m_uDesignH;
+                const double l_dS = std::min(l_pView->width() / l_dW, l_pView->height() / l_dH);
+                const QPointF l_oAt(l_pView->width() / 2.0, (l_pView->height() - l_dH * l_dS) / 2 + 40 * l_dS);
                 QMouseEvent l_oMove(QEvent::MouseMove, l_oAt, l_pView->mapToGlobal(l_oAt), Qt::NoButton, Qt::NoButton, Qt::NoModifier);
                 QApplication::sendEvent(l_pView, &l_oMove);
                 // the hint: the text cursor on the title's tag makes it glow (a gold frame over #title, in the screenshot)

@@ -123,6 +123,7 @@ It says which model, animations and weapon go together, and what happens during 
 | `events` | at a time in a clip: an effect, a sound, the arrow on the string, the arrow away |
 | `smooth`, `rim`, `soft` | how the figure is made to look better: rounded at load (0 to 2), light along its outline, softer light from 0 to 1 ([30](30_LOW_POLY_LOOK.md) §8) |
 | `shine` | how bright a lamp its polished and metal parts reflect, 0 to 4 ([gameplay/42](../gameplay/42_MODERN_BATTLE.md) §5.1) |
+| `real`, `skin`, `wet`, `tall` | the figure that plays it with the realistic look on; living skin and its wet coat, 0 to 1; how much taller a monster is in a fight ([34](34_REALISTIC_ART.md) §8.3) |
 | `shot` | the arrow: where it is held, how long it flies, its arc, its trail, its effect and sound as it lands |
 
 All fields: `src/core/game/systems/actors/actor_book.h`.
@@ -325,15 +326,18 @@ and a 2048 texture, because a boss stands near the camera.
 2. `make_bosses.py <name>` makes the model, the lighter copy and the skeleton: about 3 minutes on the graphics card.
 3. `make_actors_3d.py <name>` gives it the shared skeleton and prints the `"scale"`; times 0.88, it is as tall as its 2D picture was. Its settings are in `BOSSES`: `head` makes a big head or
    helmet move as one piece, `arms_out` keeps the arms away from a wide body. UniRig gives a round body fewer bones; the missing ones are put in.
-4. One line in `actors` (`"base": "boss"`) and one in `monsters` in `actors3d.json`. No code.
+4. One line in `actors` (`"base": "boss_lord"`, which is `boss` plus the ultimates' clips, `"moreClips"`: [56](../gameplay/56_BOSS_ULTIMATES.md)) and one in `monsters` in `actors3d.json`. No code.
 
 **To change a movement for every boss:** the numbers in `boss_poses.py`, then `make_actors_3d.py boss`.
+
+**Waiting** (the owner, 2027-01-01: "like a statue"): `idle` was one breath of 1.5 % of the height; now every monster shifts from leg to leg in
+2.4 s, its hands and head moving with it (the Thicketoad's own: 2.0 s). Several in one fight are not in step.
 
 **Size:** 1.6 to 3.9 MB a boss, 66 MB together. A fight reads only its own boss. **In the web version since version 40** (2026-12-24), with smaller pictures.
 
 **Three common monsters use the same animations** with 800 triangles each: [31](31_LOW_POLY_MONSTERS.md).
 
-**Not good yet:** faces do not move, and all bosses move alike. The three biggest (Usurper Maul, Tithemaw, Night Mirage) still have the
+**Not good yet:** faces do not move, and all bosses move alike except in their ultimates. The three biggest (Usurper Maul, Tithemaw, Night Mirage) still have the
 top of the head behind the name bar, as in 2D.
 
 ## 11. Things and people for the scenes (2026-12-31)

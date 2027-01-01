@@ -1,0 +1,10 @@
+{
+  "_doc": [
+    "save.json: when a changed run is written to its slot (docs/gameplay/55_SAVE_FOLDERS.md §4).",
+    "quietSeconds: once nothing has changed for this long.",
+    "maxWaitSeconds: at the latest this long after the first change, even when the player never stands still (walking changes the save too: the fog and the map). A crash loses at most this much.",
+    "A floor change, a quest's reward, a boss beaten, a shop left, a new game and closing the game save at once, whatever stands here."
+  ],
+  "quietSeconds": 30,
+  "maxWaitSeconds": 120
+}

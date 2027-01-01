@@ -373,6 +373,18 @@ const GDD_INDEX = [
 "page": "Damage and formulas"
 },
 {
+"href": "damage.html#traits",
+"en": "The specials",
+"zh": "特性",
+"page": "Damage and formulas"
+},
+{
+"href": "damage.html#weapon-resist",
+"en": "Weapon resistances",
+"zh": "武器抗性",
+"page": "Damage and formulas"
+},
+{
 "href": "damage.html#ex",
 "en": "Worked examples",
 "zh": "計算範例",

@@ -93,6 +93,9 @@ public:
     static nlohmann::json f_BuiltTown(const nlohmann::json& l_jTown, const std::function<bool(const std::string&)>& l_fnFlag);
     static std::string f_BuiltKey(const nlohmann::json& l_jTown, const std::function<bool(const std::string&)>& l_fnFlag);   // another town: another key
 
+    // The plot whose door opens this ("act"), while its house is not built; null: it stands, or there is no such plot
+    static const nlohmann::json* f_RuinOf(const nlohmann::json& l_jTown, const std::string& l_strAct, const std::function<bool(const std::string&)>& l_fnFlag);
+
 private:
     std::vector<sTownJob> m_vJobs;
     std::vector<sTownQuest> m_vQuests;

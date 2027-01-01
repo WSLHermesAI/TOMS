@@ -43,7 +43,7 @@ public:
     static constexpr int m_iMaxLights = 4;
     static constexpr int m_iMaxShadowTiles = 24;
     static constexpr int m_iGlowSteps = 6;                           // the glow's pictures (gltf_renderer/post_pass.h)
-    static constexpr uint16_t m_u16FinishViews = 2 * m_iGlowSteps + 3;   // the finishing pass: the contact shading (3), the glow down and up, the screen
+    static constexpr uint16_t m_u16FinishViews = 2 * m_iGlowSteps + 4;   // the finishing pass: the contact shading (3), the glow down and up, the light in the air, the screen
     static constexpr uint16_t m_u16Views = m_iMaxShadowTiles + 3 + m_u16FinishViews;   // shadow tiles, opaque, blended, the stretch (Frame m_uTargetW), the finish
 
     struct sLight {
@@ -68,6 +68,7 @@ public:
         float m_fSaturation = 1.0f, m_fContrast = 0.0f, m_fCorners = 0.0f;   // 1: as it is; 0..1; how much darker the corners are
         float m_fShade = 0.0f, m_fShadeReach = 0.7f;   // the contact shading where things meet: how strong (0: none), how far (metres)
         float m_fShadeFar = 140.0f;             // none from here on (metres)
+        float m_fSharpTo = 0.0f, m_fSoftFrom = 1.0f, m_fSoft = 0.0f;   // the lens: sharp up to here, softest from there (metres), how soft (x the picture's height; 0: all sharp)
     };
     // The air (haze_common.sh): what is far takes its colour, thicker near the ground, warmer towards the first light (the sun).
     struct sHaze {
@@ -77,6 +78,15 @@ public:
         glm::vec3 m_v3Color{0.6f, 0.6f, 0.65f}; // linear
         float m_fSun = 0.0f;                    // how much of the sun's light it takes
         float m_fDisc = 0.0f;                   // the sun itself in the sky, x its light; 0: not drawn
+    };
+
+    // Leaves over the place and the light in the air (docs/engine/34_REALISTIC_ART.md R6; leaf_common.sh, fs_shafts.sc)
+    struct sAir {
+        float m_fLeaves = 0.0f;                 // how much of the sun (the first light) they take where they are thick, 0..1; 0: none
+        float m_fLeafSize = 6.0f, m_fLeafSway = 0.06f;   // their picture's size, how far the wind moves it (metres)
+        float m_fShafts = 0.0f;                 // the sun in the air: a metre's share of its light; 0: none
+        float m_fShaftFar = 20.0f, m_fShaftThin = 0.25f;   // how far it is followed (metres), how fast the air thins with the height
+        float m_fFireGlow = 0.0f;               // the point lights' glow in the air, a metre's share
     };
 
     // The lighting and output of a frame. Defaults: a key light with shadows and a soft fill.
@@ -125,6 +135,8 @@ public:
         float m_fLodPixels = 1.0f;              // a mesh's lighter copy is drawn when it is less than this wrong (0: never)
         sFinish m_oFinish;
         sHaze m_oHaze;
+        sAir m_oAir;
+        bool m_bReflections = false;            // wet and watery places reflect the scene (needs the finishing pass); else only the sky
         // The wind (materials with m_fSway): the way it blows (x, z), how strong, the seconds; what is walked through bends away
         // from m_v4Push (xyz the feet, w the radius)
         glm::vec2 m_v2WindWay{0.8f, 0.6f};
@@ -191,6 +203,7 @@ public:
         float m_fSoft = 0.0f;                          // 0..1: a softer way from light to shadow, less shine
         float m_fShine = 0.0f;                         // a bright window above the camera, seen in its glossy parts (of the rim's colour)
         int m_iFogKind = 0;                            // sSprites'
+        float m_fSkin = 0.0f, m_fWet = 0.0f;           // living skin: the light under it, its wet coat (docs/engine/34 R5); 0 and 0: as ever
     };
     // Only its shadow: what is not drawn because it stands before the camera (docs/gameplay/39 §9.10).
     void f_DrawShadow(sGpuModel& l_oGpu, const gltf::cPose& l_oPose, const glm::mat4& l_mat4Placement = glm::mat4(1.0f));

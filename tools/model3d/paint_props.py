@@ -32,17 +32,27 @@ PROPS = {
     'bucket': 'one small old grey iron bucket standing upside down with its open end at the bottom, a few dents, two thin iron bands and a small handle.',
 }
 
+# the realistic floors' small things (docs/engine/34_REALISTIC_ART.md; make_real_things.py puts them into one kit)
+REAL_WAY = ('A single real object photographed for 3D scanning, true to life materials with fine grain, scratches, wear and dirt, soft even light, seen from the front '
+            'corner and a little above. Replace the object by a completely different one: ')
+REAL = {
+    'real_keg': 'one old closed wooden barrel standing upright with a flat round wooden lid, bulging oak staves with deep grain, four dark iron hoops with rivets and a little rust.',
+    'real_mushroom': 'one big fly agaric mushroom, a wide round shiny red cap with raised white warts, a thick white stem with a ragged ring and a bulb at its foot, a small one beside it.',
+    'real_whale': 'one whole humpback whale, dark blue-grey wet skin with scars and barnacles, pale grooved throat, long flippers spread to its sides and wide tail flukes, body stretched out straight.',
+}
+
 
 FROM_BARREL = ('books', 'table')   # repainted from the barrel: from the cart they stayed carts
+FROM_KEG = ('real_mushroom',)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument('names', nargs='*', metavar='name', help=', '.join(PROPS))
+    p.add_argument('names', nargs='*', metavar='name', help=', '.join([*PROPS, *REAL]))
     p.add_argument('--seeds', nargs='*', type=int, default=[1])
     a = p.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
-    paint([(OUT / ('%s_%d.png' % (n, s)), OUT / 'barrel_1.png' if n in FROM_BARREL else FROM, WAY + PROPS[n] + END, s) for n in a.names or PROPS for s in a.seeds])
+    paint([(OUT / ('%s_%d.png' % (n, s)), OUT / 'real_keg_1.png' if n in FROM_KEG else OUT / 'barrel_1.png' if n in FROM_BARREL else FROM, (REAL_WAY + REAL[n] if n in REAL else WAY + PROPS[n]) + END, s) for n in a.names or PROPS for s in a.seeds])
 
 
 if __name__ == '__main__':

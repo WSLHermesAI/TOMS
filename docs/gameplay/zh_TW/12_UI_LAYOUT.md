@@ -32,7 +32,7 @@
 `GameSession::fitCanvas` 每幀計算一次。畫布改變時，繪圖器（`BgfxRenderer::kDesignW/H`）、UI（`RmlUi::setDesignSize`：文件重新排版，
 並重新比對 `@media` 規則）和遊戲（`Game::canvasChanged`：攝影機立刻配合新畫布）都會跟著改變。
 
-`--design=WxH` 固定一個畫布（加黑邊）；截圖測試固定為 1024 × 768，所以參考圖仍然有效。`--window=WxH` 設定桌面視窗大小
+`--design=WxH` 固定一個畫布（加黑邊）；`--design=default` 固定為預設畫布，截圖測試就是用它，所以參考圖仍然有效。`--window=WxH` 設定桌面視窗大小
 （例如 `--window=540x1200` 可看直向手機的樣子）；`--resize=FRAME:WxH` 在該幀改變視窗大小。2026-10-25 確認：戰鬥以 1280 x 720 開始，
 在第 48 幀轉成 540 x 1200，同一場戰鬥就切換成直向版面（反過來也一樣），角色和量條提示也跟著移動。
 
@@ -41,6 +41,22 @@ Android：`screenOrientation="fullSensor"`；Activity 本來就自己處理旋�
 網頁版：頁面上給直向手機的「請把裝置轉為橫向」提示已移除（`src/game/web/shell.html`，2026-10-25）；遊戲改為自行排成直向版面。
 
 `uiScale`（小螢幕上把 UI 物件放大，網頁版在手機上使用）維持原樣，作用在畫布之上。
+
+### 2.1 程式裡不寫死設計解析度（2027-01-01）
+
+擁有者：「程式裡如果有設計解析度，不應該寫死，應該從變數取得」。畫布會隨螢幕改變，寫死的數字只在一種螢幕上正確。這些數字只寫在 `canvas.h`。
+
+| 需要什麼 | 用什麼 |
+|---|---|
+| 目前螢幕的大小 | `toms::f_ScreenSize(renderer)`（[screen_size.h](../../../src/core/engine/screen_size.h)） |
+| 預設畫布（啟動前、單元測試） | `toms::sCanvas{}`、`toms::g_fDefaultW` / `g_fDefaultH` |
+| 自動遊玩和重播的畫布 | `toms::g_oReplayCanvas` |
+| UI 設計時的短邊 | `toms::g_uShortSide` |
+| 測試腳本 | `--design=default` |
+
+- **用 `--scenario-test` 執行的情境一律使用預設畫布**，手動執行或測試都一樣，和視窗無關。以前是測試腳本固定畫布，手動執行則跟著視窗，所以在一邊量好的點擊位置到另一邊會點錯。`--design=WxH` 仍然優先。
+- **腳本的點擊或拖曳起點在畫布外，情境就會失敗**並寫出原因：那是替別的畫布寫的。
+- `lint.design_size`（`tools/naming/check_design_size.py`）在 `src/`、`tools/` 和測試腳本裡找到這種數字就會失敗。如果數字是別的東西（例如視窗的初始大小），在該行加上 `// size-ok`。
 
 ## 3. 地圖
 

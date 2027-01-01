@@ -31,6 +31,9 @@ body { z-index: 50; }
 #notice .question { position: relative; left: 0px; right: 0px; top: 0px; color: #fff3ba; }
 #notice .body { position: relative; left: 0px; right: 0px; top: 0px; margin-top: 18px; white-space: pre-line; line-height: 28px; }
 #notice-ok { position: absolute; right: 24px; bottom: 14px; width: 140px; }
+/* a question: its yes on the left (sNotice::m_strYes), the other button as wide */
+#notice-yes { position: absolute; left: 24px; bottom: 14px; width: 260px; }
+#notice-ok.asks { width: 200px; }
 
 /* ---- a phone (body.phone, GameUi): every box about 1.6 times bigger, its words and buttons big enough for a thumb
    (the owner, 2026-12-05: "confirm dialog ... in the mobile is too small"). Still in the middle; fits a portrait 768. ---- */
@@ -47,3 +50,5 @@ body.phone #notice { width: 94%; max-width: 900px; min-height: 260px; padding: 3
 body.phone #notice .question { left: 0px; right: 0px; top: 0px; }
 body.phone #notice .body { left: 0px; right: 0px; top: 0px; margin-top: 28px; line-height: 44px; }
 body.phone #notice-ok { right: 36px; bottom: 24px; width: 220px; }
+body.phone #notice-yes { left: 36px; bottom: 24px; width: 420px; }
+body.phone #notice-ok.asks { width: 300px; }

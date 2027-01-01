@@ -266,6 +266,7 @@ void cAutoPanel::f_DrawSettings() {
     if (ImGui::Combo("items", &l_iUse, g_arrItemUse, 3)) { m_oEdit.m_strItemUse = g_arrItemUse[l_iUse]; l_bChanged = true; }
     ImGui::SetItemTooltip("never; lowHp: a potion under the line below, in a fight too, and one before a fight it makes safe; always: the same");
     l_bChanged |= ImGui::SliderFloat("HP below", &m_oEdit.m_fHpBelow, 0.0f, 1.0f, "%.2f");
+    l_bChanged |= ImGui::SliderFloat("Defend at a hit of", &m_oEdit.m_fDefendAt, 0.0f, 1.0f, "%.2f");   // (a share of his HP; 0: never)
     l_bChanged |= ImGui::Checkbox("the ultimate", &m_oEdit.m_bUltimate);
     ImGui::SetItemTooltip("the ultimate, whenever its gauge is full (Q197)");
     ImGui::SameLine();

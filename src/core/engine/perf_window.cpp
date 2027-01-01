@@ -53,6 +53,12 @@ void cPerfWindow::f_Draw(cProfiler& l_oP) {
                        l_oLast.m_oGpu.m_dGpuMs);
     ImGui::Text("draw calls %u   triangles %llu   compute %u", l_oLast.m_oGpu.m_uDrawCalls,
                 (unsigned long long)l_oLast.m_oGpu.m_u64Triangles, l_oLast.m_oGpu.m_uComputeCalls);
+    const auto l_fnMemory = [](const sGpuMemory& l_oMem, const char* l_pszName) {   // red: nearly all that the system lets the game use
+        const bool l_bFull = l_oMem.m_u64Budget > 0 && (double)l_oMem.m_u64Used > m_dMemoryFull * (double)l_oMem.m_u64Budget;
+        ImGui::TextColored(l_bFull ? ImVec4(1, 0.4f, 0.4f, 1) : ImGui::GetStyleColorVec4(ImGuiCol_Text), "%s", f_MemoryText(l_oMem, l_pszName).c_str());
+    };
+    l_fnMemory(l_oLast.m_oGpu.m_oMemory, "VRAM");
+    l_fnMemory(l_oLast.m_oGpu.m_oRam, "RAM");
     float l_arrGraph[cProfiler::m_nHistory];
     int l_iN = 0;
     for (const sFrameRecord& l_oR : l_dqHist) l_arrGraph[l_iN++] = (float)l_oR.m_dFrameMs;

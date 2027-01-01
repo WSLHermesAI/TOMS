@@ -407,7 +407,7 @@ over them. Upright, the menu is below. Closing it glides back. No rooms inside, 
 | **Q276** What does the player do there? | build and upgrade |
 | **Q277** What happens at a place? | the camera moves in on its owner, the menu beside them |
 | **Q278** Who decides the layout? | main places fixed, a few free plots |
-| **Q279** Which AAA style? | stylised |
+| **Q279** Which AAA style? | stylised (since 2027-01-01: realistic, Q311, [34](../engine/34_REALISTIC_ART.md) §7; the town follows in its R7) |
 | **Q280** Which devices? | Windows gets everything, the web and phones less |
 | **Q281** Where? | the town first, then battles and floors |
 | **Q282** Which light? | always late afternoon |

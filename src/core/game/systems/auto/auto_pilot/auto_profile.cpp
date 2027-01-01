@@ -1,7 +1,8 @@
 // auto_profile.cpp -- auto-play's settings, read and written (auto_pilot.h; docs/gameplay/34 §3).
 #include "auto_pilot.h"
 
-#include "field_keys.h"   // toms::field
+#include "field_keys.h"
+#include "guard_names.h"   // toms::field
 
 #include <json.hpp>
 
@@ -39,6 +40,7 @@ sAutoProfile f_AutoProfileFromJson(const nlohmann::json& l_jJ, const sAutoProfil
     l_oP.m_iRetries = std::max(1, l_jJ.value(field::g_pszRetries, l_oP.m_iRetries));
     l_oP.m_strItemUse = l_jJ.value(field::g_pszItemUse, l_oP.m_strItemUse);
     l_oP.m_fHpBelow = std::clamp(l_jJ.value(field::g_pszHpBelow, l_oP.m_fHpBelow), 0.0f, 1.0f);
+    l_oP.m_fDefendAt = std::clamp(l_jJ.value(field::g_pszDefendAt, l_oP.m_fDefendAt), 0.0f, 1.0f);
     l_oP.m_bUltimate = l_jJ.value(field::g_pszUseUltimate, l_oP.m_bUltimate);
     l_oP.m_bSpells = l_jJ.value(field::g_pszUseSpells, l_oP.m_bSpells);
     l_oP.m_bOpenGates = l_jJ.value(field::g_pszOpenGates, l_oP.m_bOpenGates);
@@ -59,7 +61,7 @@ nlohmann::json f_AutoProfileToJson(const sAutoProfile& l_oP) {
     return {{field::g_pszName, l_oP.m_strName}, {field::g_pszThinkMs, l_oP.m_iThinkMs}, {field::g_pszPlayMs, l_oP.m_iPlayMs}, {field::g_pszSpeed, l_oP.m_fSpeed},
             {field::g_pszSuccess, l_oP.m_fSuccess}, {field::g_pszSuccessRamp, l_jRamp}, {field::g_pszDetour, l_oP.m_fDetour},
             {field::g_pszLoot, l_oP.m_fLoot}, {field::g_pszDetourSteps, l_oP.m_vDetourSteps}, {field::g_pszRetries, l_oP.m_iRetries},
-            {field::g_pszItemUse, l_oP.m_strItemUse}, {field::g_pszHpBelow, l_oP.m_fHpBelow}, {field::g_pszUseUltimate, l_oP.m_bUltimate}, {field::g_pszUseSpells, l_oP.m_bSpells},
+            {field::g_pszItemUse, l_oP.m_strItemUse}, {field::g_pszHpBelow, l_oP.m_fHpBelow}, {field::g_pszDefendAt, l_oP.m_fDefendAt}, {field::g_pszUseUltimate, l_oP.m_bUltimate}, {field::g_pszUseSpells, l_oP.m_bSpells},
             {field::g_pszOpenGates, l_oP.m_bOpenGates},
             {field::g_pszStopOnDeath, l_oP.m_bStopOnDeath}, {field::g_pszMaxMinutes, l_oP.m_iMaxMinutes}, {field::g_pszStopAt, l_oP.m_strStopAt},
             {field::g_pszUntil, l_oP.m_strUntil}, {field::g_pszChestKeys, l_oP.m_bChestKeys},

@@ -45,7 +45,7 @@ if(FRAMES STREQUAL "scenario")   # the scenario's own frames and keys, counted f
     set(_frames "")
 endif()
 execute_process(COMMAND "${GAME}" "--scenario=${SCENARIO}" ${_test} "--stream-test=${_server}" "--stream-speed=${SPEED}"
-                        ${GAME_ARGS} ${_frames} --fixed-dt=16 --design=1024x768 "--screenshot=${WORK}/${NAME}.png"
+                        ${GAME_ARGS} ${_frames} --fixed-dt=16 --design=default "--screenshot=${WORK}/${NAME}.png"
                 WORKING_DIRECTORY "${WORK}" RESULT_VARIABLE _rc OUTPUT_VARIABLE _out ERROR_VARIABLE _out TIMEOUT 120)
 string(REGEX MATCHALL "\\[(download|stream-test|scenario)\\][^\n]*" _lines "${_out}")
 string(JOIN "\n" _report ${_lines})

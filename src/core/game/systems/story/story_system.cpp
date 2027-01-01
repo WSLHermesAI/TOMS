@@ -229,8 +229,7 @@ void toms::cStorySystem::f_RunDialogueAction(const nlohmann::json& l_jAction) {
     if (l_strType == toms::story_action::g_pszOpenStore) { f_EndDialogue(); m_oBus.f_Publish(sStoreAsked{}); return; }   // a villager's shop (Pip's)
     if (l_strType == toms::story_action::g_pszOpenSmith) {   // the blacksmith's upgrades (docs/gameplay/30): the main screen's smith panel
         f_EndDialogue();
-        if (m_oOverlays.f_MainOpen() && f_SmithOpen()) { m_oMain.f_ShowPanel(toms::eMainPanel::Smith); m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick); }
-        else m_vNotifications.push_back({m_oLocale.f_Tr(f_SmithOpen() ? toms::TOWER_TEXT::g_pszSmithGoMain : toms::TOWER_TEXT::g_pszSmithLocked), 2500});
+        m_oBus.f_Publish(sSmithAsked{});
         return;
     }
     if (l_strType == "ending") {   // the story's end (docs/gameplay/23 §6): "id" one ending, or "among": the first whose conditions hold

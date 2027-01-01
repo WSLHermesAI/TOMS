@@ -48,6 +48,12 @@ def f_HpAbove(l_mapStats, l_oT, l_jModel):
     return l_vIds
 
 
+def f_Variety(l_jModel):
+    """model.json "variety": the ATK set by hand over the curve's ({monster: atk}), the slow and heavy ones included."""
+    l_jV = l_jModel.get('variety', {})
+    return {**l_jV.get('earlyAtk', {}), **{k: v['atk'] for k, v in l_jV.get('slow', {}).items()}}
+
+
 def f_ApplyEnemies(l_mapStats, l_bDry, l_vFields=FIELDS):
     """Sets the fields inside each monster's block, as text (the file keeps its own layout)."""
     l_strPath = os.path.join(B.DATA, 'enemies.json')
@@ -163,6 +169,10 @@ def main():
     for l_strId, l_strWhy in l_mapClamp.items():
         l_mapStats[l_strId]['clamp'] = l_strWhy
     l_vAbove = f_HpAbove(l_mapStats, l_oT, l_jModel)
+    for l_strId, l_iAtk in f_Variety(l_jModel).items():
+        if l_strId in l_mapStats:
+            l_mapStats[l_strId]['atk'] = l_iAtk
+            l_mapStats[l_strId]['hp'] = dict(l_jModel['variety']['slow'].get(l_strId, {}), **l_jModel['variety'].get('traits', {}).get(l_strId, {})).get('hp', l_mapStats[l_strId]['hp'])
     l_jA = l_jModel['hpAbove']
     if '--only-hp-above' in sys.argv:
         l_mapStats = {k: l_mapStats[k] for k in l_vAbove}

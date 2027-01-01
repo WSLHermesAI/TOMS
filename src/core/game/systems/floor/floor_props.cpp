@@ -37,6 +37,12 @@ cFloorProps::~cFloorProps() = default;
 bool cFloorProps::f_Begin(const std::string& l_strModel, double l_dClockMs) {
     m_dClockMs = l_dClockMs;
     m_nPosesUsed = 0;
+    if (l_strModel != m_strModel) {   // (the realistic look has a kit of its own)
+        m_strModel = l_strModel;
+        m_spModel.reset();
+        m_mapStill.clear();
+        m_vPoses.clear();
+    }
     if (!m_spModel && !l_strModel.empty()) m_spModel = m_oModels.f_Get(l_strModel);
     return f_Ready();
 }

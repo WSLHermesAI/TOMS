@@ -16,6 +16,8 @@
 #include "dxbc/fs_bloom_up.sc.bin.h"
 #include "dxbc/fs_finish.sc.bin.h"
 #include "dxbc/fs_shade.sc.bin.h"
+#include "dxbc/fs_keep.sc.bin.h"
+#include "dxbc/fs_shafts.sc.bin.h"
 #include "dxbc/fs_shade_blur.sc.bin.h"
 #endif
 #if defined(TOMS_SHADER_HAS_DXBC)
@@ -45,6 +47,7 @@
 #if defined(TOMS_SHADER_HAS_DXBC)
 #include "dxbc/fs_mesh.sc.bin.h"
 #include "dxbc/fs_mesh_lite.sc.bin.h"
+#include "dxbc/fs_mesh_rich.sc.bin.h"
 #endif
 #if defined(TOMS_SHADER_HAS_DXBC)
 #include "dxbc/vs_line.sc.bin.h"
@@ -68,6 +71,7 @@
 #include "glsl/vs_mesh_animtex.sc.bin.h"
 #include "glsl/fs_mesh.sc.bin.h"
 #include "glsl/fs_mesh_lite.sc.bin.h"
+#include "glsl/fs_mesh_rich.sc.bin.h"
 #include "glsl/vs_line.sc.bin.h"
 #include "glsl/fs_line.sc.bin.h"
 #include "glsl/fs_shadow.sc.bin.h"
@@ -85,6 +89,8 @@
 #include "glsl/fs_bloom_up.sc.bin.h"
 #include "glsl/fs_finish.sc.bin.h"
 #include "glsl/fs_shade.sc.bin.h"
+#include "glsl/fs_keep.sc.bin.h"
+#include "glsl/fs_shafts.sc.bin.h"
 #include "glsl/fs_shade_blur.sc.bin.h"
 #include "glsl/vs_imgui.sc.bin.h"
 #include "glsl/fs_imgui.sc.bin.h"
@@ -97,6 +103,7 @@
 #include "spirv/vs_mesh_animtex.sc.bin.h"
 #include "spirv/fs_mesh.sc.bin.h"
 #include "spirv/fs_mesh_lite.sc.bin.h"
+#include "spirv/fs_mesh_rich.sc.bin.h"
 #include "spirv/vs_line.sc.bin.h"
 #include "spirv/fs_line.sc.bin.h"
 #include "spirv/fs_shadow.sc.bin.h"
@@ -114,6 +121,8 @@
 #include "spirv/fs_bloom_up.sc.bin.h"
 #include "spirv/fs_finish.sc.bin.h"
 #include "spirv/fs_shade.sc.bin.h"
+#include "spirv/fs_keep.sc.bin.h"
+#include "spirv/fs_shafts.sc.bin.h"
 #include "spirv/fs_shade_blur.sc.bin.h"
 #include "spirv/vs_imgui.sc.bin.h"
 #include "spirv/fs_imgui.sc.bin.h"
@@ -126,6 +135,7 @@
 #include "essl/vs_mesh_animtex.sc.bin.h"
 #include "essl/fs_mesh.sc.bin.h"
 #include "essl/fs_mesh_lite.sc.bin.h"
+#include "essl/fs_mesh_rich.sc.bin.h"
 #include "essl/vs_line.sc.bin.h"
 #include "essl/fs_line.sc.bin.h"
 #include "essl/fs_shadow.sc.bin.h"
@@ -143,6 +153,8 @@
 #include "essl/fs_bloom_up.sc.bin.h"
 #include "essl/fs_finish.sc.bin.h"
 #include "essl/fs_shade.sc.bin.h"
+#include "essl/fs_keep.sc.bin.h"
+#include "essl/fs_shafts.sc.bin.h"
 #include "essl/fs_shade_blur.sc.bin.h"
 #include "essl/vs_imgui.sc.bin.h"
 #include "essl/fs_imgui.sc.bin.h"
@@ -157,6 +169,7 @@
 #include "wgsl/vs_mesh_animtex.sc.bin.h"
 #include "wgsl/fs_mesh.sc.bin.h"
 #include "wgsl/fs_mesh_lite.sc.bin.h"
+#include "wgsl/fs_mesh_rich.sc.bin.h"
 #include "wgsl/vs_line.sc.bin.h"
 #include "wgsl/fs_line.sc.bin.h"
 #include "wgsl/fs_shadow.sc.bin.h"
@@ -174,6 +187,8 @@
 #include "wgsl/fs_bloom_up.sc.bin.h"
 #include "wgsl/fs_finish.sc.bin.h"
 #include "wgsl/fs_shade.sc.bin.h"
+#include "wgsl/fs_keep.sc.bin.h"
+#include "wgsl/fs_shafts.sc.bin.h"
 #include "wgsl/fs_shade_blur.sc.bin.h"
 #include "wgsl/vs_imgui.sc.bin.h"
 #include "wgsl/fs_imgui.sc.bin.h"
@@ -223,12 +238,16 @@ struct sProgramBlobs { sBlob m_oVs, m_oFs; };
     case eShaderProgram::Finish: l_oOut = { TOMS_BLOB(vs_sprite_##ext), TOMS_BLOB(fs_finish_##ext) }; break; \
     case eShaderProgram::Shade: l_oOut = { TOMS_BLOB(vs_sprite_##ext), TOMS_BLOB(fs_shade_##ext) }; break; \
     case eShaderProgram::ShadeBlur: l_oOut = { TOMS_BLOB(vs_sprite_##ext), TOMS_BLOB(fs_shade_blur_##ext) }; break; \
+    case eShaderProgram::Keep: l_oOut = { TOMS_BLOB(vs_sprite_##ext), TOMS_BLOB(fs_keep_##ext) }; break; \
+    case eShaderProgram::Shafts: l_oOut = { TOMS_BLOB(vs_sprite_##ext), TOMS_BLOB(fs_shafts_##ext) }; break; \
     case eShaderProgram::ImGui:  l_oOut = { TOMS_BLOB(vs_imgui_##ext),  TOMS_BLOB(fs_imgui_##ext) };  break; \
     case eShaderProgram::RmlUi:  l_oOut = { TOMS_BLOB(vs_rml_##ext),    TOMS_BLOB(fs_rml_##ext) };    break;\
     case eShaderProgram::Mesh:   l_oOut = { TOMS_BLOB(vs_mesh_##ext),   TOMS_BLOB(fs_mesh_##ext) };   break;\
     case eShaderProgram::MeshInstanced: l_oOut = { TOMS_BLOB(vs_mesh_inst_##ext), TOMS_BLOB(fs_mesh_##ext) }; break;\
     case eShaderProgram::MeshLite: l_oOut = { TOMS_BLOB(vs_mesh_##ext), TOMS_BLOB(fs_mesh_lite_##ext) }; break;\
+    case eShaderProgram::MeshRich: l_oOut = { TOMS_BLOB(vs_mesh_##ext), TOMS_BLOB(fs_mesh_rich_##ext) }; break;\
     case eShaderProgram::MeshLiteInstanced: l_oOut = { TOMS_BLOB(vs_mesh_inst_##ext), TOMS_BLOB(fs_mesh_lite_##ext) }; break;\
+    case eShaderProgram::MeshRichInstanced: l_oOut = { TOMS_BLOB(vs_mesh_inst_##ext), TOMS_BLOB(fs_mesh_rich_##ext) }; break;\
     case eShaderProgram::Line:   l_oOut = { TOMS_BLOB(vs_line_##ext),   TOMS_BLOB(fs_line_##ext) };   break;\
     case eShaderProgram::MeshShadow: l_oOut = { TOMS_BLOB(vs_mesh_##ext), TOMS_BLOB(fs_shadow_##ext) }; break;\
     case eShaderProgram::MeshShadowInstanced: l_oOut = { TOMS_BLOB(vs_mesh_inst_##ext), TOMS_BLOB(fs_shadow_##ext) }; break;\

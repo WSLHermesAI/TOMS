@@ -198,7 +198,13 @@ int cGltfRenderer::sImpl::f_SetColourViews(uint32_t l_uWidth, uint32_t l_uHeight
     bgfx::setViewMode(m_u16View, bgfx::ViewMode::DepthAscending);                  // solid: near to far (f_SolidOrder)
     bgfx::setViewMode(uint16_t(m_u16View + 1), bgfx::ViewMode::DepthDescending);   // blended: far to near
     bgfx::touch(m_u16View);
-    if (m_bHdr) return m_oPost.f_Submit(uint16_t(m_u16View + 3), m_oTargetColor, l_uW, l_uH, l_uWidth, l_uHeight, m_oFrame.m_oFinish, m_oFrame.m_mat4Proj, m_oFrame.m_bSrgbOut);
+    l_iDraws = m_oRich.f_Begin(m_oFrame, uint16_t(m_u16View + 2), m_bHdr ? m_oTargetColor : bgfx::TextureHandle BGFX_INVALID_HANDLE, l_uW, l_uH);   // (the stretch's view: not used then)
+    if (m_bHdr) {
+        const uint16_t l_u16Post = uint16_t(m_u16View + 3);
+        const bgfx::TextureHandle l_oShafts = m_oRich.f_Shafts(uint16_t(l_u16Post + cPostPass::m_u16Views - 2), m_oTargetColor, l_uW, l_uH, m_oFrame, [&] { f_BindLights(); });
+        return l_iDraws + (bgfx::isValid(l_oShafts) ? 1 : 0) +
+               m_oPost.f_Submit(l_u16Post, m_oTargetColor, l_uW, l_uH, l_uWidth, l_uHeight, m_oFrame.m_oFinish, m_oFrame.m_mat4Proj, m_oFrame.m_bSrgbOut, l_oShafts);
+    }
     if (l_bPicture && bgfx::getAvailTransientVertexBuffer(6, m_oCopyLay) >= 6) {
         // The stretch: the last view (after the blended one), the whole screen, the picture drawn over it (no blending),
         // read smoothly. A bottom-left-origin backend (OpenGL) stored it upside down.

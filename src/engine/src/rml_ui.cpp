@@ -5,6 +5,7 @@
 
 #include "../../core/engine/image_decode.h"
 #include "../../core/engine/perf.h"
+#include "../../core/engine/screen_size.h"
 #include "../../core/engine/vfs.h"   // vfsReadAll: APK entries on Android, stdio elsewhere
 #include "shared_textures.h"         // the sprite atlas the map renderer lends to the UI
 #include <RmlUi/Debugger.h>
@@ -52,8 +53,8 @@ struct sGeometry {
 
 class cBgfxRenderInterface final : public Rml::RenderInterface {
 public:
-    float m_fDesignW = 1024, m_fDesignH = 768;
-    float m_fVpX = 0, m_fVpY = 0, m_fVpW = 1024, m_fVpH = 768;   // letterbox rect in device pixels
+    float m_fDesignW = toms::g_fDefaultW, m_fDesignH = toms::g_fDefaultH;
+    float m_fVpX = 0, m_fVpY = 0, m_fVpW = toms::g_fDefaultW, m_fVpH = toms::g_fDefaultH;   // letterbox rect in device pixels
     uint16_t m_u16View = 2;
     bgfx::ProgramHandle m_oProgram = BGFX_INVALID_HANDLE;
     bgfx::UniformHandle m_oSampler = BGFX_INVALID_HANDLE;

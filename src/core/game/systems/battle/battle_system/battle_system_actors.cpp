@@ -73,7 +73,8 @@ void toms::cBattleSystem::f_StandActor(int l_iWho, toms::cActor3D& l_oA) const {
     const glm::vec3 l_v3To = l_iWho < 0 ? f_Battle3DMark(l_iTarget) : f_Battle3DHeroFeet();
     if (l_iWho >= 0 && !m_oSettings.m_bReduceEffects)   // gathering strength: it trembles
         l_v3Feet.x += f_WindUpShake(m_oAttackMoment.f_ToHitMs() > 0 ? m_oAttackMoment.f_WindUp(l_iWho) : 0.0f, (float)m_oAttackMoment.f_State().m_iMs) * l_fTall;
-    const float l_fYaw = std::atan2(l_v3To.x - l_v3Feet.x, l_v3To.z - l_v3Feet.z);
+    float l_fYaw = std::atan2(l_v3To.x - l_v3Feet.x, l_v3To.z - l_v3Feet.z);
+    if (l_iWho < 0) f_DodgeRuns(l_fYaw);   // (running from rock to rock: the way he goes)
     if (l_iWho < 0) l_oA.f_LimitStep(m_oApproach.f_On() ? m_oApproach.f_Rules().m_fStepM : 100.0f);   // (he is at the monster already)
     l_oA.f_Stand(l_v3Feet, l_fYaw, l_fTall);
     if (l_iWho < 0) { l_oA.f_SetTarget(f_TouchPoint(l_iTarget)); return; }
@@ -210,12 +211,13 @@ bool toms::cBattleSystem::f_PlayActorFx(const std::string& l_strEffect, int l_iW
 void toms::cBattleSystem::f_StartWorldFx(const std::string& l_strEffect, int l_iWho, toms::sFxPlace l_oP) {
     if (l_strEffect.empty()) return;
     f_LoadBattleFxFile();
-    const toms::fx::sEffect* l_pE = m_spBattleFxFile ? m_spBattleFxFile->f_Find(l_strEffect) : nullptr;
+    l_oP.m_bUltimate = m_spUltimateFx && m_spUltimateFx->f_Find(l_strEffect);
+    const toms::fx::sEffect* l_pE = l_oP.m_bUltimate ? m_spUltimateFx->f_Find(l_strEffect) : m_spBattleFxFile ? m_spBattleFxFile->f_Find(l_strEffect) : nullptr;
     if (!l_pE) { std::fprintf(stderr, "[battle] no effect '%s'\n", l_strEffect.c_str()); return; }
     bool l_bOk = false;
     float l_fPx = 0.0f;
     f_Battle3DToDesign(l_oP.m_v3At, l_bOk, &l_fPx);
-    if (l_bOk && l_fPx > 1.0f) l_oP.m_fMetresPerPx = 1.0f / l_fPx;   // as big on the screen as it was made, whatever the camera does
+    if (l_bOk && l_fPx > 1.0f && !l_oP.m_bKeepSize) l_oP.m_fMetresPerPx = 1.0f / l_fPx;   // as big on the screen as it was made, whatever the camera does
     toms::fx::cEffectInstance l_oFx;   // about its own middle: f_DrawWorldFx places it (no GPU simulation: a world group draws quads)
     l_oFx.f_Play(l_pE, ++m_oBView.m_uBattleFxSeed);
     if (l_iWho >= 0) {   // into its monster's own record: it goes with it (CLAUDE.md "Battle effects belong to their monster")
@@ -235,10 +237,11 @@ void toms::cBattleSystem::f_FollowActorFx(toms::sFxPlace& l_oP, int l_iWho) cons
 }
 
 void toms::cBattleSystem::f_DrawWorldFx(toms::fx::cEffectInstance& l_oFx, const toms::sFxPlace& l_oP) {
-    if (!f_SceneOn() || !m_spBattleFxFile) return;
+    const std::shared_ptr<toms::res::cParticleRes>& l_spFile = l_oP.m_bUltimate ? m_spUltimateFx : m_spBattleFxFile;
+    if (!f_SceneOn() || !l_spFile) return;
     const glm::mat4 l_mat4M = toms::f_FxPlaceMatrix(m_oBView.m_mat4Battle3DViewProj, l_oP);
     m_pRen->f_BeginWorld(&l_mat4M[0][0], false);
-    l_oFx.f_Draw(m_pRen, m_spBattleFxFile->f_Atlases(), toms::anim::f_Placement(0.0f, 0.0f, 1.0f, l_oP.m_fTurn), nullptr);
+    l_oFx.f_Draw(m_pRen, l_spFile->f_Atlases(), toms::anim::f_Placement(0.0f, 0.0f, 1.0f, l_oP.m_fTurn), nullptr);
     m_pRen->f_EndWorld();
 }
 

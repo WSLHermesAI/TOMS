@@ -228,7 +228,7 @@ void cGameSession::f_KeysConfirm(const sFrameKeys& l_oK) {
     if (l_oG.f_CombatWon() && l_oK.m_bAny && !(l_oK.m_bEnter || l_oK.m_bSpace)) l_oG.f_DismissVictory();   // any key, as it says
     if (!(l_oK.m_bEnter || l_oK.m_bSpace)) return;
     if (l_oG.f_EndingActive()) { if (!l_oG.f_Rebirth()) l_oG.f_DismissEndingScreen(); }
-    else if (l_oG.f_NoticeOpen()) l_oG.f_DismissNotice();
+    else if (l_oG.f_NoticeOpen()) l_oG.f_ConfirmNotice();
     else if (l_oG.f_PlayerMenuOpen()) l_oG.f_PlayerMenuActivate();
     else if (l_oG.f_TownPlays()) l_oG.f_TownEnter();
     else if (l_oG.f_StairsConfirmOpen()) l_oG.f_ConfirmStageTransition();

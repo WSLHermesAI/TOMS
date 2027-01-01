@@ -12,7 +12,10 @@ is rescued, to try the missions and see the town.
 
 - Of the houses only **the castle and the tower** stand. The other 13 are burnt ruins; rubble lies about, and lamps, benches and stalls are missing.
 - The town has its full size from the start. (Before, it grew at 4 and at 10 people rescued.)
-- The shop, the smith and the village can still be used at their ruins' doors, so nothing the player needs is closed.
+- **A house not built yet is closed** (the owner, 2027-01-01): the shop, the smithy and the village house open nothing until their mission is
+  done. Their signs say "(ruined)", and trying one shows a dialog with the mission, and who must be rescued first. This holds everywhere:
+  in the town, on the main screen, in the menu, by the B key, and in Pip's and the blacksmith's talks. The castle (the notice board), the
+  tower and the jobs are always open, so every house can be built. The rest of what is rescued is not touched: people still talk in the town.
 - A rescued person whose house is not built yet lives in the castle.
 
 ## 2. The missions
@@ -52,7 +55,7 @@ powder kegs that open them all: 50 §2.3.
 
 Goods with `"town": "<quest>"` in [store.json](../../assets/data/store.json) are grey, with the mission they wait for, until that house stands.
 Choosing one opens a dialog that says so. Red and magic potions, the first strength and defence potions, the copper chest key and the
-starting gear are sold from the start.
+starting gear are sold as soon as the shop itself stands.
 
 ## 5. The news
 

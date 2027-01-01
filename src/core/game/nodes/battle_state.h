@@ -2,6 +2,7 @@
 // (toms::cBattleNode, battle_node.h; docs/project/14_GAME_NODES.md), moved out of game.h on 2026-12-07 as it was.
 #pragma once
 
+#include "foe_traits.h"
 #include "object.h"          // cTrackable, TOMS_OBJECT
 #include "game_names.h"      // toms::move_kind, toms::pop_style
 #include "combat_system.h"   // toms::sCombatTiming, sFoeClock
@@ -43,6 +44,8 @@ struct sEnemyInst : public cTrackable {
     int m_iBreakPoints = 0;                     // "break": matched points that break it (0: data/battle.json's)
     nlohmann::json m_jMp;                       // "mp": its MP (a number: max, or {max, start, regen}); null: battle.json monsterMp
     nlohmann::json m_jEvents = nlohmann::json::array();   // "events": its monster events (13 §4.4)
+    uint32_t m_uTraits = 0u;                    // "traits": its specials, bits (foe_traits.h; docs/gameplay/34 §2.5)
+    toms::sWeaponResist m_oWeaponResist;        // "weaponResist": what each kind of weapon does to it (foe_traits.h; 17 §10)
     std::string m_strSureDrop;                  // an item it always drops (a maze's elite, docs/gameplay/38 §4)
     bool m_bEcho = false;                       // a remembered monster: it sees through a move done again and again (memory_echo.h)
     TOMS_OBJECT(EnemyInst)
@@ -80,8 +83,11 @@ struct sBattleFoe : public toms::sFoeClock {
     int m_iAttacks = 0;              // its attacks so far (the "attacks" event)
     bool m_bStruck = false;          // it has attacked since the hero's last command: it waits for his next (docs/gameplay/41)
     bool m_bOpener = false;          // a boss's opening special: it comes before the hero's first command
+    bool m_bUltimateLow = false;     // it did its ultimate because it was badly hurt (once a fight; docs/gameplay/56)
+    bool m_bShellCracked = false, m_bRaging = false;   // its specials (foe_traits.h): the shell is broken, the rage is on
     bool m_bFled = false;            // left the battle (no reward for it)
     std::vector<toms::sMonsterEvent> m_vEvents;
+    float m_fDodgeShare = -1.0f;     // the damage an ultimate's dodge game left (0 dodged .. 1; -1: none played): docs/gameplay/57
     float m_fGuardShare = -1.0f;     // a special guard play's result for the hit waiting on it (-1: none played)
     // Poisoned by the hero's spell (docs/gameplay/33 §5): a tick every magic.json poison.tickMs, so many left
     const toms::sSpellDef* m_pPoison = nullptr;
@@ -122,9 +128,6 @@ struct sCombatState : public cTrackable, public toms::sCombatTiming {   // (its 
     // The magic (docs/gameplay/33): the hero poisoned by a monster's spell (as a monster's m_pPoison)
     const toms::sSpellDef* m_pHeroPoison = nullptr;
     int m_iHeroPoisonTicks = 0, m_iHeroPoisonMs = 0, m_iHeroPoisonFrom = -1;   // ...from: the monster that cast it
-    // Defend (docs/gameplay/41): his guard stance, until the next monster's attack is over (or its longest time)
-    bool m_bDefending = false;
-    int m_iDefendMs = 0;
     sFoe& f_Lead() { return m_vFoes.front(); }
     const sFoe& f_Lead() const { return m_vFoes.front(); }
     std::vector<int> f_FoeHp() const { std::vector<int> l_vV; for (const sFoe& l_oF : m_vFoes) l_vV.push_back(l_oF.m_iHp); return l_vV; }

@@ -37,7 +37,7 @@ bool cActorEditor::f_Start(const std::string& l_strAssetDir, bool l_bWait, std::
     m_strAssetDir = l_strAssetDir;
     m_bWait = l_bWait;
     m_upRen = std::make_unique<cBgfxRenderer>();
-    m_upRen->f_Init(1280, 720);
+    m_upRen->f_Init(toms::sCanvas{}.m_uW, toms::sCanvas{}.m_uH);   // (ignored: the host's size)
     m_upRes = std::make_unique<res::cResourceManager>(m_upRen.get());
     m_upRes->f_SetRoot(l_strAssetDir);
     if (!m_upRes->f_LoadManifest("resources.json", &l_strError)) return false;

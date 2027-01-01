@@ -272,7 +272,7 @@ The rundown stays (dark, colours, banner). What changes is chosen in the boss's 
 
 ### 7.2 A fight that changes
 
-- **An attack of its own for each chapter boss,** with its own name, animation and effect.
+- **An attack of its own for each chapter boss,** with its own name, animation and effect. Built for every boss 2027-01-01: [56](56_BOSS_ULTIMATES.md).
 - **A second phase at half HP:** a short scene, the place's light changes, the music moves up, and a new attack opens. The data can already do part of this
   (`"events"` with `hpBelow`: a line, stronger numbers, an animation); only Vorkath and the Stone Golem use it.
 - **Broken means a big chance:** breaking a boss already gives 3 s of extra damage. New: the player may use a **finishing strike** in that time (§8).
@@ -374,7 +374,7 @@ Each step can be played when it is done, with before and after pictures. Windows
 
 Steps 3, 4, 5 and 6 do not depend on each other, so their order can change. Step 7 uses the results of all of them.
 
-**Already decided for the town, and used here:** a stylised look, not realistic (Q279); Windows gets everything, the web and phones less (Q280). So the battle stays
+**Already decided for the town, and used here:** a stylised look, not realistic (Q279; replaced on 2027-01-01 by a realistic one, Q311, [34](../engine/34_REALISTIC_ART.md)); Windows gets everything, the web and phones less (Q280). So the battle stays
 painted, with real metal, glow and wet surfaces. The files grow by about 20 to 25 MB on the desktop (an estimate for all steps); on the web, only what the current
 floor needs should be loaded.
 

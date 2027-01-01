@@ -21,6 +21,7 @@
 #include "play_type.h"
 #include "power_bar.h"
 #include "render_iface.h"
+#include "screen_size.h"
 #include "text_keys.h"
 #include "touch_play_ui.h"
 #include "ui_names.h"
@@ -99,11 +100,13 @@ void toms::cBattleUi::f_Foes(toms::sUiBattle& l_oB) const {
         l_oUf.m_bAway = m_oBattleSys.f_MomentAsks() || m_oBattleSys.f_CloseupFoe() >= 0 && m_oBattleSys.f_CloseupFoe() != (int)l_nI;
         l_oUf.m_strHpLine = "HP " + std::to_string(m_oBattleSys.f_FoeHpShown((int)l_nI));
         l_oUf.m_strHpText = l_oUf.m_strName + " " + l_oUf.m_strHpLine;
+        l_oUf.m_strTraits = f_Traits(l_oF.m_oEnemy);
         l_oUf.m_bTarget = m_oCs.m_bActive && m_oCs.m_vFoes.size() > 1 && (int)l_nI == m_oCs.m_iTarget && !l_oF.f_Down();
         l_oUf.m_bDown = m_oBattleSys.f_FoeHpShown((int)l_nI) <= 0;   // (as its last blow lands)
         {   // its head: where its name and HP go (kept on the screen, under the attack's band at the top)
             const glm::vec4 l_v4Box = m_oBattleSys.f_FighterBox((int)l_nI);
-            const float l_fW = m_pRen ? (float)m_pRen->f_Width() : 1024.0f, l_fH = m_pRen ? (float)m_pRen->f_Height() : 768.0f;
+            const glm::vec2 l_v2Screen = toms::f_ScreenSize(m_pRen);
+            const float l_fW = l_v2Screen.x, l_fH = l_v2Screen.y;
             l_oUf.m_fPickX = l_v4Box.x; l_oUf.m_fPickY = l_v4Box.y; l_oUf.m_fPickW = l_v4Box.z; l_oUf.m_fPickH = l_v4Box.w;
             l_oUf.m_fHeadX = std::clamp(l_v4Box.x + l_v4Box.z * 0.5f, 90.0f, std::max(90.0f, l_fW - 90.0f));
             const float l_fMinY = 130.0f;   // its block (about 66 px high) stays under the title
@@ -176,7 +179,7 @@ void toms::cBattleUi::f_Fight(toms::sUiBattle& l_oB) const {
         : l_oL.f_Tr(toms::BATTLE_TEXT::g_pszShieldNone);
     l_oB.m_bCritArmed = m_oCs.m_bNextAttackGuaranteedCrit;
     l_oB.m_strCritHint = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszActiveArmedHint);
-    l_oB.m_bFocus = m_oCs.m_iHeroIntroMs > 0 || (m_oBattleSys.f_CellIntroOn() && m_oCs.m_iTravelMs <= 0 && !m_oCs.m_bCellsShown);
+    l_oB.m_bFocus = m_oCs.m_iHeroIntroMs > 0 || m_oBattleSys.f_UltimateShown() || (m_oBattleSys.f_CellIntroOn() && m_oCs.m_iIntroFoeFire < 0 && m_oCs.m_iTravelMs <= 0 && !m_oCs.m_bCellsShown);
     f_Introduction(l_oB);
     f_Cells(l_oB);
     f_Buttons(l_oB);
@@ -191,7 +194,11 @@ void toms::cBattleUi::f_Fight(toms::sUiBattle& l_oB) const {
         l_oB.m_bTutorialHidden = !l_bMenuWords && l_pStep->m_iHideMs > 0 && m_oArena.m_iTutorialPopMs >= l_pStep->m_iHideMs;
         if (!l_bMenuWords && l_pStep->m_strMark == toms::ui::g_pszCells && !m_oBattleSys.f_BattleCellsVisible()) l_oB.m_strTutorial.clear();   // it comes with the cells
     }
-    if (m_oBattleSys.f_MomentOn()) {   // a monster attack's beat: its answer; the player's play waits, unseen (27 §2)
+    if (m_oBattleSys.f_DodgeOn()) {   // the game that dodges an ultimate (docs/gameplay/57)
+        l_oB.m_strTouchKind = toms::f_PlayTypeName(m_oBattleSys.f_BattlePlayType());
+        m_oBattleSys.f_DodgeUi(l_oB);
+    }
+    else if (m_oBattleSys.f_MomentOn()) {   // a monster attack's beat: its answer; the player's play waits, unseen (27 §2)
         l_oB.m_strTouchKind = toms::f_PlayTypeName(m_oBattleSys.f_BattlePlayType());   // (so the old combo bar stays hidden)
         m_oBattleSys.f_MomentUi(l_oB);
     }

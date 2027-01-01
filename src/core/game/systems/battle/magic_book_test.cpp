@@ -59,6 +59,9 @@ int main() {
         CHECK(l_oBook.f_VsTarget(100, l_oR, "thunder") == 120, "a weakness 1.5, less its INT's 20 %");
         CHECK(l_oBook.f_VsTarget(100, l_oR, "dark") == 40, "half, less 20 %");
         CHECK(l_oBook.f_VsTarget(100, l_oR, "light") == 80, "no word for light: only its INT");
+        toms::sMagicResist l_oBrute; l_oBrute.m_iInt = 0;
+        CHECK(l_oBook.f_VsTarget(100, l_oBrute, "light") == 150, "INT 0: it fears magic, 5 % more a point below 10");
+        CHECK(toms::f_MagicResistFromJson(nlohmann::json::parse(R"({"resist": {}})")).m_iInt == toms::g_iPlainInt, "no INT given: a plain one");
         toms::sMagicResist l_oSage; l_oSage.m_iInt = 200;
         CHECK(l_oBook.f_VsTarget(100, l_oSage, "light") == 50, "INT takes off at most intGuard.max");
         CHECK(l_oBook.f_VsTarget(1, l_oR, "dark") == 1, "a hit that gets through does at least 1");

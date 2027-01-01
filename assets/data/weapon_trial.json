@@ -6,33 +6,19 @@
     "{\"weaponTrial\": true} becomes one choice per weapon here). about: its line when the master tells you about them (his node's",
     "text {weapons}). howTo: how it plays, shown in the trial fight's first tutorial step (battle.json tutorial, tutorial.attack's",
     "{play}). A weapon not listed here is not offered. docs/gameplay/07 phase 3, docs/gameplay/19 B6.",
-    "offered: false = not a choice of the trial (its texts stay for the how-to in a tutorial and the GDD): a weapon the store builds from a material (store.json \"build\") comes only from the store once its material is found (the owner, 2026-12-19: \"some weapon cannt select and only can be purchas in store\"; docs/gameplay/37). weapon_play_test checks it."
+    "offered: false = not a choice of the trial (its texts stay for the how-to in a tutorial and the GDD): a weapon the store builds from a material (store.json \"build\") comes only from the store once its material is found (the owner, 2026-12-19: \"some weapon cannt select and only can be purchas in store\"; docs/gameplay/37). weapon_play_test checks it.",
+    "The owner, 2027-01-01: the three offered go from easy to hard, and their label says how hard: the wand easy, the twin daggers normal, the bow hard."
   ],
   "weapons": [
     {
-      "id": "bow",
-      "label": {
-        "zh_TW": "試試弓",
-        "en": "Try the bow"
-      },
-      "about": {
-        "zh_TW": "弓：往後拉再放開，拉得越久越有力。",
-        "en": "The bow: draw back and let go, and the longer the draw, the harder the shot."
-      },
-      "howTo": {
-        "zh_TW": "弓：在任何地方按住，往靶的反方向拉，準星就往另一邊走——讓準星對準紅靶再放開。拉得越久越有力，但準星會越晃；拉滿 1.5 秒箭會自己射出",
-        "en": "The bow: press anywhere and pull away from the target, and the crosshair moves the other way. Put it on the red target and let go. The longer you hold, the stronger the shot, but the more it shakes; at 1.5 s the arrow goes by itself"
-      }
-    },
-    {
       "id": "wand",
       "label": {
-        "zh_TW": "試試魔杖",
-        "en": "Try the wand"
+        "zh_TW": "試試魔杖（難度：簡單）",
+        "en": "Try the wand (easy)"
       },
       "about": {
-        "zh_TW": "魔杖：標記掃過軌道時，在每個點上點擊；速度與威力都走中庸路線。",
-        "en": "The wand: tap as the marker passes each point on its track. Moderate in both speed and power."
+        "zh_TW": "魔杖（簡單）：標記掃過軌道時，在每個點上點擊；最容易上手，但攻擊力較低。",
+        "en": "The wand (easy): tap as the marker passes each point on its track. The easiest to learn, but its Attack is lower."
       },
       "howTo": {
         "zh_TW": "魔杖：一個標記沿著軌道掃過，軌道上有幾個點——標記經過點的那一刻點擊畫面。每點中一個都會命中；點錯要稍等一下才能繼續。等級越高點越多",
@@ -42,16 +28,31 @@
     {
       "id": "twin_daggers",
       "label": {
-        "zh_TW": "試試雙短刀",
-        "en": "Try the twin daggers"
+        "zh_TW": "試試雙短刀（難度：普通）",
+        "en": "Try the twin daggers (normal)"
       },
       "about": {
-        "zh_TW": "雙短刀：標記一路跑過提示，照箭頭劃、照圓點點，每答對一個就立刻砍一刀；攻擊力稍低，但連得越多越痛。",
-        "en": "The twin daggers: a marker runs along the hints. Swipe an arrow, tap a dot, and each right answer cuts at once. A little less Attack, but every cut in a row hits harder."
+        "zh_TW": "雙短刀（普通）：標記一路跑過提示，照箭頭劃、照圓點點，每答對一個就立刻砍一刀；攻擊力稍低，但連得越多越痛。",
+        "en": "The twin daggers (normal): a marker runs along the hints. Swipe an arrow, tap a dot, and each right answer cuts at once. A little less Attack, but every cut in a row hits harder."
       },
       "howTo": {
         "zh_TW": "雙短刀：標記到提示上時變金色，箭頭就照方向劃，圓點就點一下，答對立刻砍一刀，一刀比一刀痛。答錯或錯過一個，攻擊就停。等級越高提示越多",
         "en": "The twin daggers: a hint turns gold as the marker reaches it. Swipe the way of an arrow, tap for a dot: each right one cuts at once, harder each time. One wrong or missed hint ends the attack. At higher levels there are more hints"
+      }
+    },
+    {
+      "id": "bow",
+      "label": {
+        "zh_TW": "試試弓（難度：難）",
+        "en": "Try the bow (hard)"
+      },
+      "about": {
+        "zh_TW": "弓（難）：往後拉再放開，拉得越久越有力。",
+        "en": "The bow (hard): draw back and let go, and the longer the draw, the harder the shot."
+      },
+      "howTo": {
+        "zh_TW": "弓：在任何地方按住，往靶的反方向拉，準星就往另一邊走——讓準星對準紅靶再放開。拉得越久越有力，但準星會越晃；拉滿 1.5 秒箭會自己射出",
+        "en": "The bow: press anywhere and pull away from the target, and the crosshair moves the other way. Put it on the red target and let go. The longer you hold, the stronger the shot, but the more it shakes; at 1.5 s the arrow goes by itself"
       }
     },
     {

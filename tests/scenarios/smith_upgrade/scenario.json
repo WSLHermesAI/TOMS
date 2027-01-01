@@ -2,7 +2,8 @@
   "_comment": "The smith (docs/gameplay/30): the blacksmith rescued, the bow ready for Lv 2 (5 EXP), 100 gold; the main screen's Smith button opens its panel, the bow's row pays 60 gold (30 x Lv 2) and raises it.",
   "scene": "main",
   "flags": [
-    "home.blacksmith"
+    "home.blacksmith",
+    "town.quest_done.rebuild_smith"
   ],
   "player": {
     "gold": 100,
