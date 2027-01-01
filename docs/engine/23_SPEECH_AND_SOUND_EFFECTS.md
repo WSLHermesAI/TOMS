@@ -5,7 +5,8 @@
 ComfyLive (`AIGamestyle/ComfyLive`) makes two kinds of game audio with local AI models. Nothing is uploaded:
 
 - **Speech:** a person says the sentences you give it, in the language you choose. It can be one line or a whole
-  speech of several sentences. The model is Qwen3-TTS.
+  speech of several sentences. There are two models: Qwen3-TTS, and VoxCPM2, which can also copy
+  a voice from a recording.
 - **Sound effects:** animal sounds, background noise and metal hits, from a short description. The model is Stable
   Audio Open 1.0.
 
@@ -15,14 +16,15 @@ reference is [AIGamestyle/ComfyLive/README.md](../../AIGamestyle/ComfyLive/READM
 
 ## 1. The quickest way: a recipe file
 
-A **recipe** is a small JSON file that describes one sound. There are 22 ready to try in
+A **recipe** is a small JSON file that describes one sound. There are 24 ready to try in
 `AIGamestyle/ComfyLive/examples/`:
 
 | Kind | Files |
 |---|---|
 | One sentence, a preset voice | `speech_en_gate_open`, `speech_zh_welcome`, `speech_ja_battle_cry`, `speech_en_shopkeeper` |
 | A speech (several sentences) | `speech_en_king_speech`, `speech_zh_story_intro` |
-| A voice described in words | `voice_en_old_wizard`, `voice_zh_fairy_girl` |
+| A voice described in words | `voice_en_old_wizard`, `voice_zh_fairy_girl`, `voice_vox_zh_fairy_girl` (VoxCPM2) |
+| A copied voice | `voice_copy_zh_fairy_girl` (VoxCPM2) |
 | Animals | `sfx_dog_bark`, `sfx_wolf_howl`, `sfx_birds_morning`, `sfx_frog_croak`, `sfx_monster_growl` |
 | Background | `sfx_bg_forest`, `sfx_bg_dungeon`, `sfx_bg_rain` |
 | Metal and battle | `sfx_sword_clang`, `sfx_swords_clash`, `sfx_armor_footsteps`, `sfx_iron_door`, `sfx_coins`, `sfx_magic_whoosh` |
@@ -96,6 +98,29 @@ When none of the 9 speakers fits a character, use `"graph": "voice"` and describ
 Describe who it is (age, man or woman, character), the timbre (deep, bright, raspy), the pace and the mood. Keep the
 `seed` once you like a voice: a new seed can change the voice a little, too.
 
+The second model, VoxCPM2, does this too: write `"graph": "voice-vox"`. It makes 48 kHz sound (Qwen3-TTS makes 24 kHz) and
+hears the language from the text, so `language` is ignored. Neither is always better: make a few takes of each and listen.
+
+### A copied voice (VoxCPM2)
+
+To keep **one voice over many lines**, let VoxCPM2 copy it from a recording with `"graph": "voice-copy"`:
+
+```json
+{
+    "graph": "voice-copy",
+    "text": "快看！前面就是塔顶，我们到啦！",
+    "sample": "samples/fairy_girl.ogg",
+    "sample_text": "嘿！你终于醒啦！别怕，我是小精灵露露，我会陪你一起爬到塔顶的！"
+}
+```
+
+- `sample`: a clean recording of one person, 5 to 15 s, no music. A full path, or a file beside the recipe.
+- `sample_text` (optional): what the recording says, word for word. With it the copy is closest.
+- `style` (optional): a tone such as "excited, cheering". The voice then moves away from the recording, and `sample_text` is
+  not used.
+- Write Chinese in simplified characters: that is what was tested.
+- Only copy a voice you may use (§8).
+
 ### A sound effect
 
 ```json
@@ -148,7 +173,7 @@ between runs, and the next sound starts at once. There are two ComfyUIs:
 | | Port | Runs | Python |
 |---|---|---|---|
 | Main | 8188 | pictures, music, sound effects | `_comfyui/ComfyUI/.venv` (transformers 5.8) |
-| Speech | 8189 | speech only (Qwen3-TTS) | `_comfyui/ComfyUI/.venv-speech` (transformers 4.57.3) |
+| Speech | 8189 | speech only (Qwen3-TTS, VoxCPM2) | `_comfyui/ComfyUI/.venv-speech` (transformers 4.57.3) |
 
 ComfyLive sends each graph to the right one, and starts it when needed. To stop them:
 
@@ -201,7 +226,9 @@ may be Whisper's mistake rather than the speech's. Listen to that one.
 |---|---|---|
 | ComfyUI-Qwen-TTS node | `_comfyui/ComfyUI/custom_nodes/ComfyUI-Qwen-TTS` (`git clone https://github.com/flybirdxx/ComfyUI-Qwen-TTS`) | small |
 | Qwen3-TTS models | `D:\Work\AI\models\qwen-tts\` (`Qwen3-TTS-Tokenizer-12Hz`, `Qwen3-TTS-12Hz-1.7B-CustomVoice`, `Qwen3-TTS-12Hz-1.7B-VoiceDesign`), linked from `_comfyui/ComfyUI/models/qwen-tts` | 9.3 GB |
-| Speech venv | `_comfyui/ComfyUI/.venv-speech`: Python 3.11, torch 2.14.1 cu130, ComfyUI's requirements (with `torchsde`), the node's requirements, `onnxruntime`, `transformers==4.57.3` | about 6 GB |
+| VoxCPM2 model | `D:\Work\AI\models\voxcpm2\`, linked from `_comfyui/ComfyUI/models/voxcpm2` | 5 GB |
+| VoxCPM2 node | `AIGamestyle/ComfyLive/comfy_nodes/ComfyLive-VoxCPM2`, linked from `_comfyui/ComfyUI/custom_nodes/ComfyLive-VoxCPM2` | small |
+| Speech venv | `_comfyui/ComfyUI/.venv-speech`: Python 3.11, torch 2.14.1 cu130, ComfyUI's requirements (with `torchsde`), the node's requirements, `onnxruntime`, `transformers==4.57.3`; for VoxCPM2 `voxcpm==2.0.3` (with `--no-deps`), `inflect`, `wetext` | about 6 GB |
 | Stable Audio Open 1.0 | `D:\Work\AI\models\checkpoints\stable-audio-open-1.0.safetensors`: Hugging Face's `model.safetensors`, **renamed**; gated, accept the licence first (§7.1) | about 5 GB |
 | T5 encoder | `D:\Work\AI\models\text_encoders\t5-base.safetensors` | 850 MB |
 
@@ -244,5 +271,6 @@ converting (`-af loudnorm=I=-23`, §5).
 
 - **Qwen3-TTS:** the node is Apache-2.0, and the models are under the Qwen3-TTS licence. Read it before shipping voices
   in the game.
+- **VoxCPM2:** Apache-2.0, the code and the model; commercial use is allowed.
 - **Stable Audio Open 1.0:** the Stability AI Community License, free under US$1M yearly revenue.
-- Don't ask either model to imitate a real person's voice.
+- Don't ask any of these models to imitate a real person's voice. Copy only a voice made by AI, or one whose owner agreed.

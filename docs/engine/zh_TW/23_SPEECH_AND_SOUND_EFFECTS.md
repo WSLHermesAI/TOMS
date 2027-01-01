@@ -4,7 +4,8 @@
 
 ComfyLive（`AIGamestyle/ComfyLive`）用本機的 AI 模型做兩種遊戲音訊，不會上傳任何東西：
 
-- **語音**：一個人用你選的語言說出你給的句子。可以是一句話，也可以是好幾句組成的一段演講。模型是 Qwen3-TTS。
+- **語音**：一個人用你選的語言說出你給的句子。可以是一句話，也可以是好幾句組成的一段演講。有兩個模型：Qwen3-TTS，
+  以及還能從錄音複製聲音的 VoxCPM2。
 - **音效**：動物叫聲、背景聲、金屬碰撞，用一小段描述生成。模型是 Stable Audio Open 1.0。
 
 每個結果是一個 MP3，旁邊有一個同名的 `.json` 設定檔。再開啟那個 `.json`，就能做出同一個聲音。
@@ -13,13 +14,14 @@ ComfyLive（`AIGamestyle/ComfyLive`）用本機的 AI 模型做兩種遊戲音�
 
 ## 1. 最快的方法：配方檔
 
-**配方**是一個描述一個聲音的小 JSON 檔。`AIGamestyle/ComfyLive/examples/` 裡有 22 個可以直接試：
+**配方**是一個描述一個聲音的小 JSON 檔。`AIGamestyle/ComfyLive/examples/` 裡有 24 個可以直接試：
 
 | 種類 | 檔案 |
 |---|---|
 | 一句話，預設聲音 | `speech_en_gate_open`、`speech_zh_welcome`、`speech_ja_battle_cry`、`speech_en_shopkeeper` |
 | 一段演講（好幾句） | `speech_en_king_speech`、`speech_zh_story_intro` |
-| 用文字描述的聲音 | `voice_en_old_wizard`、`voice_zh_fairy_girl` |
+| 用文字描述的聲音 | `voice_en_old_wizard`、`voice_zh_fairy_girl`、`voice_vox_zh_fairy_girl`（VoxCPM2） |
+| 複製的聲音 | `voice_copy_zh_fairy_girl`（VoxCPM2） |
 | 動物 | `sfx_dog_bark`、`sfx_wolf_howl`、`sfx_birds_morning`、`sfx_frog_croak`、`sfx_monster_growl` |
 | 背景 | `sfx_bg_forest`、`sfx_bg_dungeon`、`sfx_bg_rain` |
 | 金屬和戰鬥 | `sfx_sword_clang`、`sfx_swords_clash`、`sfx_armor_footsteps`、`sfx_iron_door`、`sfx_coins`、`sfx_magic_whoosh` |
@@ -89,6 +91,28 @@ ComfyLive.exe --make=..\..\examples\speech_en_gate_open.json --out=D:\out\gate_o
 描述是誰（年齡、男女、角色）、音色（低沉、明亮、沙啞）、速度和情緒。喜歡某個聲音後，記下它的 `seed`：換種子，聲音也可能
 稍微改變。
 
+第二個模型 VoxCPM2 也能這樣做：寫 `"graph": "voice-vox"`。它輸出 48 kHz（Qwen3-TTS 是 24 kHz），會自己從文字判斷語言，所以
+`language` 會被忽略。兩個模型沒有哪個一定比較好：各做幾個版本，聽過再選。
+
+### 複製聲音（VoxCPM2）
+
+要讓**很多句台詞都用同一個聲音**，用 `"graph": "voice-copy"` 讓 VoxCPM2 從錄音複製：
+
+```json
+{
+    "graph": "voice-copy",
+    "text": "快看！前面就是塔顶，我们到啦！",
+    "sample": "samples/fairy_girl.ogg",
+    "sample_text": "嘿！你终于醒啦！别怕，我是小精灵露露，我会陪你一起爬到塔顶的！"
+}
+```
+
+- `sample`：一個人的乾淨錄音，5 到 15 秒，沒有音樂。寫完整路徑，或放在配方旁邊的檔案。
+- `sample_text`（可省略）：錄音裡說的話，逐字寫下。有寫的話聲音最像。
+- `style`（可省略）：語氣，例如「兴奋、欢呼」。這時聲音會和錄音不太像，也不會使用 `sample_text`。
+- 中文請用簡體字寫：測試時用的就是簡體字。
+- 只複製你有權使用的聲音（§8）。
+
 ### 音效
 
 ```json
@@ -137,7 +161,7 @@ ComfyLive.exe --headless --port=8766
 | | 連接埠 | 執行 | Python |
 |---|---|---|---|
 | 主要 | 8188 | 圖片、音樂、音效 | `_comfyui/ComfyUI/.venv`（transformers 5.8） |
-| 語音 | 8189 | 只有語音（Qwen3-TTS） | `_comfyui/ComfyUI/.venv-speech`（transformers 4.57.3） |
+| 語音 | 8189 | 只有語音（Qwen3-TTS、VoxCPM2） | `_comfyui/ComfyUI/.venv-speech`（transformers 4.57.3） |
 
 ComfyLive 會把每個流程送到對的那一個，需要時自動啟動。要停掉它們：
 
@@ -184,7 +208,9 @@ python tools/make_res_keys.py
 |---|---|---|
 | ComfyUI-Qwen-TTS 節點 | `_comfyui/ComfyUI/custom_nodes/ComfyUI-Qwen-TTS`（`git clone https://github.com/flybirdxx/ComfyUI-Qwen-TTS`） | 小 |
 | Qwen3-TTS 模型 | `D:\Work\AI\models\qwen-tts\`（`Qwen3-TTS-Tokenizer-12Hz`、`Qwen3-TTS-12Hz-1.7B-CustomVoice`、`Qwen3-TTS-12Hz-1.7B-VoiceDesign`），由 `_comfyui/ComfyUI/models/qwen-tts` 連結過去 | 9.3 GB |
-| 語音 venv | `_comfyui/ComfyUI/.venv-speech`：Python 3.11、torch 2.14.1 cu130、ComfyUI 的 requirements（含 `torchsde`）、節點的 requirements、`onnxruntime`、`transformers==4.57.3` | 約 6 GB |
+| VoxCPM2 模型 | `D:\Work\AI\models\voxcpm2\`，由 `_comfyui/ComfyUI/models/voxcpm2` 連結過去 | 5 GB |
+| VoxCPM2 節點 | `AIGamestyle/ComfyLive/comfy_nodes/ComfyLive-VoxCPM2`，由 `_comfyui/ComfyUI/custom_nodes/ComfyLive-VoxCPM2` 連結過去 | 小 |
+| 語音 venv | `_comfyui/ComfyUI/.venv-speech`：Python 3.11、torch 2.14.1 cu130、ComfyUI 的 requirements（含 `torchsde`）、節點的 requirements、`onnxruntime`、`transformers==4.57.3`；VoxCPM2 另需 `voxcpm==2.0.3`（加 `--no-deps`）、`inflect`、`wetext` | 約 6 GB |
 | Stable Audio Open 1.0 | `D:\Work\AI\models\checkpoints\stable-audio-open-1.0.safetensors`：Hugging Face 上的 `model.safetensors`，**改名**後放這裡；需先同意授權（§7.1） | 約 5 GB |
 | T5 編碼器 | `D:\Work\AI\models\text_encoders\t5-base.safetensors` | 850 MB |
 
@@ -223,5 +249,6 @@ Stable Audio Open 是免費的，但 Stability AI 要求每個使用者用免費
 ## 8. 授權
 
 - **Qwen3-TTS：** 節點是 Apache-2.0，模型用 Qwen3-TTS 授權。在遊戲裡發布語音前請先讀過。
+- **VoxCPM2：** 程式和模型都是 Apache-2.0，可以商用。
 - **Stable Audio Open 1.0：** Stability AI Community License，年營收低於 100 萬美元免費。
-- 不要叫任一個模型模仿真人的聲音。
+- 不要叫這些模型模仿真人的聲音。只複製 AI 做出來的聲音，或本人同意使用的聲音。
