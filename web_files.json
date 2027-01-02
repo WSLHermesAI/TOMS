@@ -2104,10 +2104,6 @@
    "bytes": 6948,
    "md5": "af13697480167207b57825b766bacbe3"
   },
-  "sfx/battle_hit.ogg": {
-   "bytes": 6043,
-   "md5": "6348c3484b6d1e1ebed4dbe441932cc9"
-  },
   "sfx/battle_perfect.ogg": {
    "bytes": 6356,
    "md5": "076afec4f10b914f3f49679ecd82653c"
@@ -2115,6 +2111,10 @@
   "sfx/battle_phase.ogg": {
    "bytes": 13766,
    "md5": "6644f06650235d615eb414f6e27f9e12"
+  },
+  "sfx/battle_prompt.ogg": {
+   "bytes": 5605,
+   "md5": "09e6802a82e843b30096747191d816e4"
   },
   "sfx/battle_ultimate.ogg": {
    "bytes": 6644,
@@ -2351,10 +2351,6 @@
   "sfx/monster_impact.ogg": {
    "bytes": 7945,
    "md5": "b07b574f958ab01c30988eac0efe7191"
-  },
-  "sfx/monster_launch.ogg": {
-   "bytes": 8266,
-   "md5": "0c371bcfc85e59c9dbfc3ad6650fa88a"
   },
   "sfx/player_attack.ogg": {
    "bytes": 5575,
@@ -4006,9 +4002,9 @@
    "sfx/battle_block.ogg",
    "sfx/battle_break.ogg",
    "sfx/battle_great.ogg",
-   "sfx/battle_hit.ogg",
    "sfx/battle_perfect.ogg",
    "sfx/battle_phase.ogg",
+   "sfx/battle_prompt.ogg",
    "sfx/battle_ultimate.ogg",
    "sfx/comet_fall.ogg",
    "sfx/cry_beast_1.ogg",
@@ -4066,7 +4062,6 @@
    "sfx/hit_wood_3.ogg",
    "sfx/magic_cast.ogg",
    "sfx/monster_impact.ogg",
-   "sfx/monster_launch.ogg",
    "sfx/player_attack.ogg",
    "sfx/roar_beast.ogg",
    "sfx/roar_bug.ogg",
@@ -6766,5 +6761,5 @@
    "town/weavers.glb": "town/weavers.small.glb"
   }
  },
- "version": 55
+ "version": 56
 }
