@@ -96,6 +96,7 @@ struct sGameParts {
     std::unique_ptr<toms::cGameArt> f_MakeArt();
     std::unique_ptr<toms::cHeroProgress> f_MakeProgress();
     std::unique_ptr<toms::cOverlays> f_MakeOverlays();
+    std::unique_ptr<toms::cQuickKill> f_MakeQuickKill();
     std::unique_ptr<toms::cFloorRules> f_MakeFloorRules();
     std::unique_ptr<toms::cBattleSystem> f_MakeBattleSys();
     std::unique_ptr<toms::cWalkView3D> f_MakeWalkView();
@@ -107,6 +108,7 @@ struct sGameParts {
     std::unique_ptr<toms::cFileGate> f_MakeFileGate();
     std::unique_ptr<toms::cGraphicsLevel> f_MakeGraphicsLevel();
     std::unique_ptr<toms::cTitleSong> f_MakeSong();
+    std::unique_ptr<toms::cCloudSave> f_MakeCloud();
     std::unique_ptr<toms::cGameUi> f_MakeUi();
     std::unique_ptr<toms::cPreviews> f_MakePreviewSys();
 
@@ -343,6 +345,8 @@ struct sGameParts {
     // ---- cHeroProgress (hero_progress.h): made with the game, handed its data (docs/project/14 §9)
     std::unique_ptr<toms::cHeroProgress> m_upProgress = f_MakeProgress();
     toms::cHeroProgress& m_oProgress = *m_upProgress;
+    std::unique_ptr<toms::cQuickKill> m_upQuickKill = f_MakeQuickKill();   // (quick_kill.h; docs/gameplay/58)
+    toms::cQuickKill& m_oQuickKill = *m_upQuickKill;
     // ---- cOverlays (overlays.h): made with the game, handed its data (docs/project/14 §9)
     std::unique_ptr<toms::cOverlays> m_upOverlays = f_MakeOverlays();
     toms::cOverlays& m_oOverlays = *m_upOverlays;
@@ -381,6 +385,9 @@ struct sGameParts {
     // ---- cTitleSong (title_song.h): the title's song (docs/gameplay/52); game_song.cpp answers it
     std::unique_ptr<toms::cTitleSong> m_upSong = f_MakeSong();
     toms::cTitleSong& m_oSong = *m_upSong;
+    // ---- cCloudSave (cloud/cloud_save.h): the saves in the player's Google Drive (docs/gameplay/59); game_cloud.cpp answers it
+    std::unique_ptr<toms::cCloudSave> m_upCloud = f_MakeCloud();
+    toms::cCloudSave& m_oCloud = *m_upCloud;
     // ---- cGameUi (game_ui_system.h): made with the game, handed its data (docs/project/14 §9)
     std::unique_ptr<toms::cGameUi> m_upUi = f_MakeUi();
     toms::cGameUi& m_oUi = *m_upUi;

@@ -87,7 +87,8 @@ void toms::cBattleUi::f_Cells(toms::sUiBattle& l_oB) const {
 void toms::cBattleUi::f_Buttons(toms::sUiBattle& l_oB) const {
     const toms::cLocale& l_oL = m_oLocale;
     l_oB.m_strSuperLabel = l_oL.f_Tr(toms::BATTLE_TEXT::g_pszSuperLabel);
-    for (int l_iI = 0; l_iI < m_oRun.f_SuperMax(); l_iI++) l_oB.m_vSuperDots.push_back(l_iI < m_oCs.m_iSuperCharge ? 1 : 0);
+    for (int l_iI = 0; l_iI < m_oBattleSys.f_SuperCap(); l_iI++)   // 2: past what the ultimate needs, each one a step more of its chain
+        l_oB.m_vSuperDots.push_back(l_iI >= m_oCs.m_iSuperCharge ? 0 : l_iI < m_oRun.f_SuperMax() ? 1 : 2);
     f_Magic(l_oB);      // the MP (docs/gameplay/33)
     f_Defend(l_oB);     // the guard (docs/gameplay/41 §3)
     f_Commands(l_oB);   // the command menu (docs/gameplay/41)
@@ -108,7 +109,7 @@ void toms::cBattleUi::f_Buttons(toms::sUiBattle& l_oB) const {
         l_oB.m_strSkillPrompt = l_oL.f_Has(l_oD.m_strPrompt) ? l_oL.f_Tr(l_oD.m_strPrompt) : l_oD.m_strPrompt;
         if (l_oD.m_oPlay.m_eType == toms::ePlayType::eDRAW_SHAPE || l_oD.m_oPlay.m_eType == toms::ePlayType::eMASH || l_oD.m_oPlay.m_eType == toms::ePlayType::eSWIPE_CHAIN || l_oD.m_oPlay.m_eType == toms::ePlayType::eSPIN_CIRCLE || toms::f_IsFreePlay(l_oD.m_oPlay.m_eType)) {
             char l_pszT[16];
-            std::snprintf(l_pszT, sizeof l_pszT, "%.1f", m_oCs.m_oTouch.f_TimeLeft() * (float)l_oD.m_oPlay.m_iTimeMs / 1000.0f);
+            std::snprintf(l_pszT, sizeof l_pszT, "%.1f", m_oCs.m_oTouch.f_TimeLeft() * (float)m_oCs.m_oSkill.m_iPlayMs / 1000.0f);
             l_oB.m_strSkillTime = l_pszT;
         }
     }

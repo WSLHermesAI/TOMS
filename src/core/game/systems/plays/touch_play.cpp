@@ -329,6 +329,12 @@ bool cTouchPlay::f_CircleNumbersShown() const {
     return m_eCirclePhase == eCirclePhase::Count || (m_eCirclePhase == eCirclePhase::Tap && f_CirclesShown() < (int)m_vCircles.size());
 }
 
+int cTouchPlay::f_CircleTimeMs(int l_iCount) const {
+    float l_fMs = (float)m_oS.m_iCircleTapMs, l_fSum = 0.0f;
+    for (int l_iK = 0; l_iK < l_iCount; l_iK++) { l_fSum += l_fMs; l_fMs *= m_oS.m_fCircleQuicken; }
+    return (int)l_fSum;
+}
+
 int cTouchPlay::f_AnswerTimeMs() const {
     if (m_eType == ePlayType::eSWIPE_CHAIN) return std::max(1, m_oS.m_iChainTimeMs);
     return std::max(1, m_oS.m_iRecallAnswerMs + m_oS.m_iRecallPerCueMs * m_iPoints);
@@ -356,7 +362,7 @@ float cTouchPlay::f_TimeLeft() const {
     case ePlayType::eFREE_SWIPE:
     case ePlayType::eFREE_TAP:
     case ePlayType::eFREE_SHOT: return l_fnLeft(m_iClockMs, m_oS.m_iFreeTimeMs);
-    case ePlayType::eSEQUENCE_CLICK: return m_eCirclePhase == eCirclePhase::Tap ? l_fnLeft(m_iPhaseMs, m_oS.m_iCircleTapMs * m_iPoints) : 1.0f;
+    case ePlayType::eSEQUENCE_CLICK: return m_eCirclePhase == eCirclePhase::Tap ? l_fnLeft(m_iPhaseMs, f_CircleTimeMs(m_iPoints)) : 1.0f;
     case ePlayType::eDRAW_SHAPE: return l_fnLeft(m_iClockMs, m_oS.m_iShapeTimeMs);
     case ePlayType::eMASH: return l_fnLeft(m_iClockMs, m_oS.m_iMashTimeMs);
     case ePlayType::eSPIN_CIRCLE: return l_fnLeft(m_iClockMs, m_oS.m_iSpinTimeMs);
@@ -570,7 +576,9 @@ void cTouchPlay::f_Update(int l_iDtMs) {
         if (m_eCirclePhase == eCirclePhase::Warn && m_iPhaseMs >= m_oS.m_iCircleWarnMs) {
             m_eCirclePhase = eCirclePhase::Tap; m_iPhaseMs = 0; m_iLastAnswerMs = m_iClockMs;
         }
-        if (m_eCirclePhase == eCirclePhase::Tap && m_iPhaseMs >= m_oS.m_iCircleTapMs * l_iN)   // time up: the rest are missed
+        // time up: the rest are missed; with circleQuicken each has its own time, shorter and shorter (a quick one leaves more for the next)
+        const int l_iDue = m_oS.m_fCircleQuicken < 1.0f ? m_iIndex + 1 : l_iN;
+        if (m_eCirclePhase == eCirclePhase::Tap && m_iPhaseMs >= f_CircleTimeMs(l_iDue))
             while (!m_bDone) { m_vCircles[(size_t)m_iIndex].m_iState = 3; f_FinishOne(false, false, m_vCircles[(size_t)m_iIndex].m_fX, m_vCircles[(size_t)m_iIndex].m_fY); }
         break;
     }

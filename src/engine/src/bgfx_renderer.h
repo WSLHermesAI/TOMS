@@ -25,6 +25,7 @@
 #include "canvas.h"
 #include "bgfx_renderer/world_groups.h"
 #include "render_iface.h"
+#include "resource_log.h"
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -234,6 +235,7 @@ private:
     size_t m_nLastMeshCount = 0;
     void f_UploadMeshes();
     uint16_t m_u16SpriteTex = m_u16Invalid;
+    toms::res::cResourceMark m_oSpriteMark;   // for a performance recording
     std::vector<uint16_t> m_vExtraTex;   // loadTexture (freed by releaseTexture or destroy)
     uint32_t m_uDevW = 1280, m_uDevH = 720;   // size-ok (the window, until the first resize)
     uint8_t  m_u8Node = 0, m_u8NodeFilter = 0;

@@ -6,6 +6,7 @@
     "weapon's level applies; back is a number of points, or \"start\". The owner's example (2026-10-20): Lv 5 back to the",
     "start, Lv 10 back 5 points, Lv 15 back 4 ... A level below every entry also goes back to the start.",
     "missWaitMs: after a miss, how long before the next tap counts (the sword puts itself back).",
+    "quicken: each gap of a combo is the one before times this, so the longer the combo, the harder (0.8: 20 % shorter each time; 1: an even beat; docs/gameplay/41_BATTLE_COMMANDS.md 3.2).",
     "Keys: an items.json weapon id, \"unarmed\" (no weapon worn), or \"default\" (any weapon without its own entry).",
     "Battle v3's point play (docs/gameplay/07 §4, §5.1; phase 1, the owner 2026-10-22): levels: per weapon level, the points on the",
     "combo track and the attribute bonuses it gives (data/stats.json ids). levelExp: the weapon EXP from Lv 1 to 2 (first), each next level that many times the last (scale), the last levels their own needs (more: 11 to 15, docs/gameplay/49 §6.3); monsters give it (enemies.json weaponExp); the level stops at the last levels entry (docs/gameplay/17 §19).",
@@ -153,6 +154,7 @@
         "hit": "default_hit_3"
       }
     ],
+    "quicken": 0.8,
     "hitWindowMs": 280,
     "lateMs": 140,
     "results": [
@@ -239,6 +241,7 @@
     "maxSweeps": 4,
     "chargeSpeedUp": 0.25,
     "hitWindow": 0.12,
+    "quicken": 0.8,
     "hitWindowMs": 280,
     "lateMs": 140
   },
@@ -365,6 +368,7 @@
     "maxSweeps": 4,
     "chargeSpeedUp": 0.25,
     "hitWindow": 0.12,
+    "quicken": 0.8,
     "hitWindowMs": 280,
     "lateMs": 140,
     "tapHits": true,
@@ -546,6 +550,7 @@
     "sweepMs": 2600,
     "chargeSpeedUp": 0.25,
     "hitWindow": 0.12,
+    "quicken": 0.8,
     "hitWindowMs": 280,
     "lateMs": 140
   },
@@ -554,7 +559,7 @@
     "ultimate": "shadow_dance",
     "play": "hintBar",
     "_play": "the owner, 2026-12-31 (docs/gameplay/54): a marker runs along the bar; each hint asks at random for a swipe one of 8 ways or for a click. In time and right: a cut at once; the first miss stops the attack. comboDamage: each cut in a row is worth this much more than the first. answerShare: the cuts' share of the attack; the rest is the closing blow, for a full row only",
-    "hintBar": { "leadMs": 1000, "stepMs": 660, "windowMs": 190, "perfectMs": 75, "tapShare": 0.35 },
+    "hintBar": { "leadMs": 1000, "stepMs": 760, "quicken": 0.84, "minStepMs": 340, "windowMs": 190, "perfectMs": 75, "tapShare": 0.35 },
     "answerShare": 0.8,
     "comboDamage": 0.5,
     "slash": "sword_slash",
@@ -692,6 +697,7 @@
     "maxSweeps": 4,
     "chargeSpeedUp": 0.25,
     "hitWindow": 0.12,
+    "quicken": 0.8,
     "hitWindowMs": 280,
     "lateMs": 140
   },

@@ -10,12 +10,12 @@
     "en": "The Frayed Bell Rope"
   },
   "desc": {
-    "zh_TW": "在第六層的高處找到磨斷的鐘繩，還能接得上。",
-    "en": "High on the sixth floor you find the frayed bell rope. It can still be spliced."
+    "zh_TW": "第六層的牆邊垂著一截磨斷的鐘繩，是第三層那口裂鐘上的。接回去，鐘就能再響。",
+    "en": "A frayed bell rope hangs by the wall on the sixth floor. It belongs to the cracked bell on the third: spliced again, the bell could ring."
   },
   "text": {
-    "zh_TW": "你把鐘繩捲好帶走。",
-    "en": "You coil the rope and take it with you."
+    "zh_TW": "你把鐘繩捲好帶走。再加上第二層的鐘舌，就能回第三層修好那口鐘。",
+    "en": "You coil the rope and take it with you. With the clapper from the second floor too, the bell on the third can be mended."
   },
   "requires": {
     "type": "runFlagSet",

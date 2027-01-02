@@ -30,6 +30,7 @@
 #include "res_keys.h"
 #include "run_state.h"
 #include "scenario_state.h"
+#include "skill_picker.h"
 #include "special_moves.h"
 #include "text_keys.h"   // toms::<GROUP>_TEXT: every line of text by its key
 #include "weapon_levels.h"
@@ -130,7 +131,7 @@ void toms::cBattleSystem::f_ResolveAttackTap() {
     m_oBlows.f_With(m_oCs.m_iTarget, [this, l_oRoll, l_iWho = m_oCs.m_iTarget] { f_PopHitRoll(l_oRoll, l_iWho); });
     f_DamageFoe(m_oCs.m_iTarget, l_iDmg);
     m_oBView.m_iLastAttackDamage = l_iDmg;   // the battle rig shows attack or miss
-    if (l_iDmg > 0) m_oCs.m_iSuperCharge = std::min(m_oRun.f_SuperMax(), m_oCs.m_iSuperCharge + 1);   // M8: superMax is per-run, halved by rebirth()
+    if (l_iDmg > 0) m_oCs.m_iSuperCharge = std::min(f_SuperCap(), m_oCs.m_iSuperCharge + 1);   // past superMax (per run, halved by rebirth()): more steps
     f_PlayerLook(toms::state::g_pszAttack);
     f_StartAttackPause(true);   // (the hero's own hit: the monsters fill on)
     f_AfterPlayerHit(f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszHit), toms::field::g_pszDmg, std::to_string(l_iDmg)), f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszCritWin), toms::field::g_pszDmg, std::to_string(l_iDmg)));
@@ -275,7 +276,7 @@ void toms::cBattleSystem::f_ResolveCombo(const toms::sComboResult* l_pPlayed) {
     m_oBView.m_iLastAttackDamage = l_oR.m_bFailed || l_oR.m_iHits == 0 ? 0 : std::max(l_iDmg, l_iDealt);   // the battle rig: attack, or miss for a fail
     if (m_oBView.m_iLastAttackDamage > 0 && !l_bUlt) f_AttackCry();   // (a combo shouted at its first cut)
     m_oVoice.f_AttackOver();
-    if (l_iDmg > 0 && !l_oR.m_bFailed) m_oCs.m_iSuperCharge = std::min(m_oRun.f_SuperMax(), m_oCs.m_iSuperCharge + 1);
+    if (l_iDmg > 0 && !l_oR.m_bFailed) m_oCs.m_iSuperCharge = std::min(f_SuperCap(), m_oCs.m_iSuperCharge + 1);
     if (l_pRes && !l_pRes->m_strSound.empty()) m_oAudio.f_Play(l_pRes->m_strSound);
     else if (!l_bStopped) f_PlayerLook(toms::state::g_pszAttack);
     if (l_bStopped) f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordComboBreak), -1, toms::pop_style::g_pszEarly);
@@ -443,6 +444,14 @@ bool toms::cBattleSystem::f_SuperUsable() const {
     return m_oCs.m_bActive && !m_oCs.m_bWinPending && f_MayAct() && m_oCs.m_iSuperCharge >= m_oRun.f_SuperMax();
 }
 
+// The moves this weapon may use now: a chained one among them keeps the charge filling
+int toms::cBattleSystem::f_SuperCap() const {
+    std::vector<const toms::sSpecialMove*> l_vMoves = toms::f_SkillPickMoves(m_oSpecialMoves, m_oGear.f_WeaponKey(), f_BoundUltimate());
+    const int l_iLevel = m_oWeaponLevels.f_Level(m_oGear.f_WeaponKey());
+    l_vMoves.erase(std::remove_if(l_vMoves.begin(), l_vMoves.end(), [l_iLevel](const toms::sSpecialMove* l_pM) { return l_iLevel < l_pM->m_iWeaponLevel; }), l_vMoves.end());
+    return toms::f_ChargeCap(l_vMoves, m_oRun.f_SuperMax(), m_oRun.f_BaseSuperMax());
+}
+
 // The move bound to the weapon in data (17 §16 Q49; a scenario may bind another): "" for none.
 std::string toms::cBattleSystem::f_BoundUltimate() const {
     return !m_oScenario.m_strUltimateOverride.empty() ? m_oScenario.m_strUltimateOverride : m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_strUltimate;
@@ -452,12 +461,14 @@ std::string toms::cBattleSystem::f_BoundUltimate() const {
 // introduction and play, docs/gameplay/22 §4.2).
 void toms::cBattleSystem::f_UseMoveAsUltimate(const toms::sSpecialMove& l_oD) {
     m_oCommands.f_Act();
+    const int l_iSteps = toms::f_ChargeSteps(l_oD, m_oCs.m_iSuperCharge, m_oRun.f_SuperMax(), m_oRun.f_BaseSuperMax());
     m_oCs.m_iSuperCharge = 0;
     m_oCs.m_bUltimate = true;
     m_oCs.m_iHeroSpecial++;
     const std::string l_strS = m_oTuning.m_oFeel.f_Sound(toms::moment::g_pszUltimate);
     if (!l_strS.empty()) m_oAudio.f_Play(l_strS);
     f_StartSkill(l_oD, -1);
+    m_oCs.m_oSkill.m_iCut = toms::f_Chained(l_oD) ? l_iSteps : 0;
 }
 
 // The bound move, else one naming this weapon

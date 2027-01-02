@@ -11,10 +11,12 @@
 #include "graphics_level.h"
 #include "hero_progress.h"
 #include "overlays.h"
+#include "quick_kill.h"
 #include "previews.h"
 #include "story_system.h"
 #include "town_view.h"
 #include "title_song.h"
+#include "cloud/cloud_save.h"
 #include "town_work.h"
 #include "job_view.h"
 #include "walk_view3d.h"
@@ -35,6 +37,8 @@ std::unique_ptr<toms::cHeroProgress> sGameParts::f_MakeProgress() {
 std::unique_ptr<toms::cOverlays> sGameParts::f_MakeOverlays() {
     return std::make_unique<toms::cOverlays>(toms::cOverlays::sData{m_oCs, m_oMiniGame, m_oDlg, m_oShop, m_oTravel, m_oTitle, m_oMenuState, m_strActiveEndingId, m_oMain, m_oTower, m_oCinemaState, m_oWorkState});
 }
+
+std::unique_ptr<toms::cQuickKill> sGameParts::f_MakeQuickKill() { return std::make_unique<toms::cQuickKill>(); }
 
 std::unique_ptr<toms::cFloorRules> sGameParts::f_MakeFloorRules() {
     return std::make_unique<toms::cFloorRules>(toms::cFloorRules::sData{m_oSt, m_oData, m_oArt, m_vRunAways, m_oOverlays, m_oPl, m_pRen, m_oTuning, m_mapEntityStatus, m_oAudio, m_oFloor, m_oMeta, m_mapMissionTrackers, m_oRun, m_oGear, m_oLocale, m_vNotifications, m_oTravel, m_oFloors, m_oBus, m_oItems, m_vRoamers, m_oPendingEncounterEnemy, m_bHasPendingEncounter, m_oDlg, m_oTower});
@@ -73,9 +77,10 @@ std::unique_ptr<toms::cGraphicsLevel> sGameParts::f_MakeGraphicsLevel() {
 }
 
 std::unique_ptr<toms::cTitleSong> sGameParts::f_MakeSong() { return std::make_unique<toms::cTitleSong>(); }
+std::unique_ptr<toms::cCloudSave> sGameParts::f_MakeCloud() { return std::make_unique<toms::cCloudSave>(); }
 
 std::unique_ptr<toms::cGameUi> sGameParts::f_MakeUi() {
-    return std::make_unique<toms::cGameUi>(toms::cGameUi::sData{m_oShop, m_oItems, m_oPl, m_oStory, m_oGear, m_oWeaponLevels, m_oProgress, m_oMenuState, m_mapEntityStatus, m_mapFogSeen, m_mapWalked, m_mapWalkedWidth, m_mapFogSeenWidth, m_oWalk, m_oRun, m_mapMissionTrackers, m_oMeta, m_vNotifications, m_oCs, m_oDlg, m_oTravel, m_oSave, m_oTitle, m_oFloors, m_oTower, m_oData, m_oAudio, m_oStats, m_oOverlays, m_oMover, m_oFileGate, m_oGraphicsLevel, m_strCurStage, m_oBus, m_oLocale, m_oSt, m_oFloorRules, m_oArt, m_oBattleSys, m_oTuning, m_iTotalStages, m_oGameplayDebug, m_oSettings, m_oWalkView, m_oSprites, m_bSkipStartStory, m_oMain, m_bShowVersion, m_strVersionLabel, m_strActiveEndingId, m_iHideMask, m_pRen, m_oBView, m_oCellRules, m_oArena, m_oMiniGame, m_oMiniGames, m_fUiScale, m_oDungeon, m_oTown, m_oControlsScreen, m_oWork, m_oSong});
+    return std::make_unique<toms::cGameUi>(toms::cGameUi::sData{m_oShop, m_oItems, m_oPl, m_oStory, m_oGear, m_oWeaponLevels, m_oProgress, m_oMenuState, m_mapEntityStatus, m_mapFogSeen, m_mapWalked, m_mapWalkedWidth, m_mapFogSeenWidth, m_oWalk, m_oRun, m_mapMissionTrackers, m_oMeta, m_vNotifications, m_oCs, m_oDlg, m_oTravel, m_oSave, m_oTitle, m_oFloors, m_oTower, m_oData, m_oAudio, m_oStats, m_oOverlays, m_oMover, m_oFileGate, m_oGraphicsLevel, m_strCurStage, m_oBus, m_oLocale, m_oSt, m_oFloorRules, m_oArt, m_oBattleSys, m_oTuning, m_iTotalStages, m_oGameplayDebug, m_oSettings, m_oWalkView, m_oSprites, m_bSkipStartStory, m_oMain, m_bShowVersion, m_strVersionLabel, m_strActiveEndingId, m_iHideMask, m_pRen, m_oBView, m_oCellRules, m_oArena, m_oMiniGame, m_oMiniGames, m_fUiScale, m_oDungeon, m_oTown, m_oControlsScreen, m_oWork, m_oSong, m_oCloud});
 }
 
 std::unique_ptr<toms::cPreviews> sGameParts::f_MakePreviewSys() {

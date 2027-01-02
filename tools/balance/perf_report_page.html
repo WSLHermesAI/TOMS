@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Performance</title>
+<!-- The page of make_perf_report.py (docs/engine/35_PERF_RECORDING.md): the run's numbers go in at THE RUN below. -->
+<style>
+:root{color-scheme:light dark;--page:#f4f4f2;--card:#fff;--ink:#191919;--ink2:#666;--grid:#e6e6e3;--line:#d4d4d0;
+ --a:#257de0;--b:#f47230;--c:#00b894;--bad:#dc3c3d;--warn:#fbb315;--wash:rgba(37,125,224,.10);--dim:rgba(120,120,120,.16)}
+@media (prefers-color-scheme:dark){:root{--page:#101010;--card:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#2a2a2a;--line:#3a3a3a;
+ --a:#338ced;--b:#e76624;--c:#00a888;--wash:rgba(51,140,237,.18);--dim:rgba(160,160,160,.14)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:14px/1.5 system-ui,"Microsoft JhengHei","Segoe UI",sans-serif}
+main{max-width:1500px;margin:0 auto;padding:18px 20px 60px}
+h1{font-size:21px;margin:0}h2{font-size:16px;margin:26px 0 8px}
+.sub{color:var(--ink2);margin:2px 0 0;overflow-wrap:anywhere}
+.head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+button,select,input{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 10px}
+button{cursor:pointer}button:hover{border-color:var(--a)}button:focus-visible,input:focus-visible,select:focus-visible,canvas:focus-visible{outline:2px solid var(--a);outline-offset:1px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.tile{background:var(--card);border:1px solid var(--grid);border-radius:8px;padding:10px 12px}
+.tile b{display:block;font-size:22px;font-weight:600}.tile span{color:var(--ink2);font-size:12.5px}
+.warnline{background:var(--card);border:1px solid var(--grid);border-left:3px solid var(--warn);border-radius:6px;padding:8px 12px;margin:10px 0}
+.desk{display:grid;grid-template-columns:minmax(300px,440px) minmax(0,1fr);gap:16px;align-items:start}
+.side{position:sticky;top:10px}
+video{width:100%;display:block;background:#000;border-radius:8px;aspect-ratio:16/9}
+.novideo{background:var(--card);border:1px dashed var(--line);border-radius:8px;padding:30px 16px;color:var(--ink2);text-align:center}
+.now{background:var(--card);border:1px solid var(--grid);border-radius:8px;padding:10px 12px;margin-top:10px}
+.now h3{margin:0 0 4px;font-size:15px}.now table{width:100%;border-collapse:collapse}
+.now td{padding:1px 0}.now td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}.now td:first-child{color:var(--ink2)}
+.near{margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--grid);font-size:12.5px;height:132px;overflow:auto}.near div{overflow-wrap:anywhere}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}.bar .gap{flex:1}
+.card{background:var(--card);border:1px solid var(--grid);border-radius:8px;padding:8px 10px 4px;margin-bottom:8px}
+.cap{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:13px}.cap b{font-weight:600}.cap i{font-style:normal;color:var(--ink2);display:inline-flex;align-items:center;gap:5px}
+.cap u{display:inline-block;width:14px;height:0;border-top:2px solid}
+canvas{display:block;width:100%;cursor:crosshair;touch-action:pan-y}
+.tip{position:fixed;z-index:9;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.18);padding:7px 10px;font-size:12.5px;max-width:420px;display:none}
+.tip div{overflow-wrap:anywhere}.tip strong{font-variant-numeric:tabular-nums}.tip u{display:inline-block;width:12px;border-top:2px solid;vertical-align:middle;margin-right:6px}
+.wrap{background:var(--card);border:1px solid var(--grid);border-radius:8px;overflow:auto;max-height:430px}
+.wrap table{width:100%;border-collapse:collapse;font-size:13px}
+.wrap th{position:sticky;top:0;background:var(--card);text-align:left;color:var(--ink2);font-weight:500;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.wrap td{padding:5px 10px;border-bottom:1px solid var(--grid);vertical-align:top}.wrap td.n,.wrap th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wrap td.f{overflow-wrap:anywhere;min-width:200px}
+.wrap tr.go{cursor:pointer}.wrap tr.go:hover,.wrap tr.go:focus{background:var(--wash);outline:none}
+.up{color:var(--b)}.down{color:var(--c)}.up,.down{font-weight:600;white-space:nowrap}
+.note{color:var(--ink2);font-size:13px;margin:6px 0}
+@media(max-width:900px){.desk{grid-template-columns:1fr}.side{position:static}}
+</style>
+</head>
+<body>
+<main>
+<div class="head"><div><h1 id="title"></h1><p class="sub" id="sub"></p></div><button id="lang"></button></div>
+<div class="tiles" id="tiles"></div>
+<div id="warnings"></div>
+<div class="desk">
+ <div class="side">
+  <div id="film"></div>
+  <div class="now"><h3 id="nowt"></h3><table id="nowv"></table><div class="near" id="near"></div></div>
+ </div>
+ <div>
+  <div class="bar" id="bar"></div>
+  <div id="charts"></div>
+  <p class="note" id="how"></p>
+ </div>
+</div>
+<h2 id="h_worst"></h2><p class="note" id="n_worst"></p><div class="wrap"><table id="t_worst"></table></div>
+<h2 id="h_places"></h2><div class="wrap"><table id="t_places"></table></div>
+<h2 id="h_files"></h2><div class="bar" id="fbar"></div><div class="wrap"><table id="t_files"></table></div><p class="note" id="n_files"></p>
+<h2 id="h_held"></h2><p class="note" id="n_held"></p><div class="wrap"><table id="t_held"></table></div>
+<h2 id="h_notes"></h2><div id="notes"></div>
+</main>
+<div class="tip" id="tip"></div>
+<script>
+"use strict";
+const R=/*THE RUN*/null;
+const EN={title:"Performance of a run",lang:"中文",fps:"FPS",avgfps:"average FPS",under60:"of the time under 60 FPS",slow:"frames of 50 ms or more",slowest:"slowest frame",vram:"Video memory",ram:"RAM",draws:"Draw calls",tris:"Triangles",
+ peakvram:"most video memory",peakram:"most RAM",peakdraws:"most draw calls in a frame",peaktris:"most triangles in a frame",frame:"Frame time",worst:"slowest frame",cpu:"processor's work",gpu:"graphics card",total:"in use",tex:"its textures",
+ events:"Files loaded and let go (over {0} KB)",lvram:"Video memory",lram:"RAM",loaded:"loaded",gone:"let go",play:"▶ Play",pause:"❚❚ Pause",all:"Whole run",around:"{0} s here",prev:"◀ Worse moment before",next:"Worse moment after ▶",
+ how:"Move over a chart to read it; click to take the video there; drag across to zoom in, double-click for the whole run. Arrow keys move by a tenth of a second (Shift: a second).",
+ h_worst:"Worst moments",n_worst:"Slow frames (50 ms or more) less than a second apart are one moment. Click one to see it in the video.",time:"Time",place:"Place",ms:"Slowest frame",n:"Slow frames",parts:"Costliest parts of it",near:"Files in the second before it",
+ h_places:"By place",secs:"Time there",loadedmb:"Loaded",h_files:"Every file loaded and let go",find:"Find a file…",both:"Loaded and let go",only1:"Loaded only",only0:"Let go only",anywhere:"RAM and video memory",what:"What",where:"Where",size:"Size",file:"File",
+ more:"{0} of {1} shown: type part of a name to find the rest.",h_held:"By file",n_held:"Loaded more than once: it was let go and needed again. Held at the end: never let go in this run.",times:"Times loaded",held:"Held at the end",
+ h_notes:"What these numbers are",none:"None in this run.",made:"Made by the game",nofilm:"No video: {0}.",getff:"Double-click tools\\get_ffmpeg.cmd once, then record again.",lasts:"{0} long",cut:"This run was stopped before its end: everything up to there is shown.",
+ hidden:"The window was minimized for {0}: that time is grey and left out of the averages.",speed:"This run played at x{0}: each frame did {0} frames' work of the game, so the processor's times are not a player's.",nothingnear:"No file within a second of here.",
+ s_Explore:"Walking",s_DirectBattle:"Fight",s_Battle:"Fight",s_Dialogue:"Talking",s_title:"Main screen",
+ notes:["The game ran as fast as it could, without waiting for the screen, so FPS over the screen's rate is normal: it says how much is left. On a slower computer or a phone everything takes longer, but the peaks are in the same places.",
+ "Making the video took {0} of the run's time. That time is measured apart and left out of the FPS and the frame times.",
+ "“Processor's work” is the game's own work in a frame; “graphics card” is how long the card drew. Whichever is longer is what holds the frame back.",
+ "Video memory and RAM are what this program uses, from Windows. The files' sizes are what each holds in memory (models: reckoned from their data), so their sum is less than the total: drawing surfaces, the driver and everything under {1} KB make the rest.",
+ "Names in brackets are not files: the game makes those itself. Single sound effects are not listed (the sound library keeps them), music is."]};
+const ZH={title:"掛機效能報告",lang:"English",fps:"FPS",avgfps:"平均 FPS",under60:"的時間低於 60 FPS",slow:"格超過 50 毫秒",slowest:"最慢的一格",vram:"顯示記憶體（VRAM）",ram:"記憶體（RAM）",draws:"繪製呼叫（draw call）",tris:"三角形數",
+ peakvram:"顯示記憶體最高",peakram:"記憶體最高",peakdraws:"一格最多繪製呼叫",peaktris:"一格最多三角形",frame:"每格時間",worst:"最慢的一格",cpu:"處理器的工作",gpu:"顯示卡",total:"使用中",tex:"其中的貼圖",
+ events:"檔案的載入和釋放（超過 {0} KB）",lvram:"VRAM",lram:"RAM",loaded:"載入",gone:"釋放",play:"▶ 播放",pause:"❚❚ 暫停",all:"整趟",around:"這裡 {0} 秒",prev:"◀ 上一個卡頓",next:"下一個卡頓 ▶",
+ how:"滑鼠移到圖上看數字；點一下，影片跳到那裡；橫向拖曳放大，按兩下回到整趟。方向鍵每次移動 0.1 秒（加 Shift：1 秒）。",
+ h_worst:"最卡的時刻",n_worst:"相隔不到 1 秒的慢格（50 毫秒以上）算同一個時刻。點一列，影片就跳到那裡。",time:"時間",place:"地點",ms:"最慢的一格",n:"慢格數",parts:"那一格最花時間的部分",near:"前 1 秒內的檔案",
+ h_places:"依地點",secs:"停留時間",loadedmb:"載入量",h_files:"每個檔案的載入和釋放",find:"找檔案……",both:"載入和釋放",only1:"只看載入",only0:"只看釋放",anywhere:"RAM 和 VRAM",what:"動作",where:"位置",size:"大小",file:"檔案",
+ more:"顯示 {1} 筆中的 {0} 筆：輸入檔名的一部分可以找到其餘的。",h_held:"依檔案",n_held:"載入超過一次：釋放後又再用到。結束時還在：這趟從來沒有釋放。",times:"載入次數",held:"結束時還在",
+ h_notes:"這些數字的意思",none:"這趟沒有。",made:"遊戲自己產生",nofilm:"沒有影片：{0}。",getff:"請按兩下 tools\\get_ffmpeg.cmd 安裝一次，再重新錄。",lasts:"長 {0}",cut:"這趟在結束前被停止：到那時為止的都在這裡。",
+ hidden:"視窗縮小了 {0}：那段時間以灰色顯示，不算進平均。",speed:"這趟以 x{0} 的速度跑：每格做了 {0} 格的遊戲工作，處理器的時間不等於玩家的情況。",nothingnear:"這裡前後 1 秒沒有檔案。",
+ s_Explore:"走動",s_DirectBattle:"戰鬥",s_Battle:"戰鬥",s_Dialogue:"對話",s_title:"主畫面",
+ notes:["遊戲以最快速度跑，不等螢幕更新，所以 FPS 高於螢幕是正常的：它顯示還剩多少餘力。在較慢的電腦或手機上全部都會變慢，但尖峰會在同樣的地方。",
+ "製作影片用掉這趟 {0} 的時間。這段時間另外計算，不算進 FPS 和每格時間。",
+ "「處理器的工作」是一格中遊戲自己的工作；「顯示卡」是顯示卡畫這一格的時間。哪個較長，就是哪個拖慢。",
+ "VRAM 和 RAM 是 Windows 回報的這個程式的用量。檔案的大小是它在記憶體中佔的量（模型由其資料估算），所以加起來會少於總量：繪圖用的畫面、驅動程式和所有 {1} KB 以下的東西是其餘的部分。",
+ "括號中的名稱不是檔案，是遊戲自己產生的。單一音效不列出（由音效程式庫保管），音樂有列出。"]};
+let T=(navigator.language||"").toLowerCase().startsWith("zh")?ZH:EN;
+const $=i=>document.getElementById(i);
+const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const fill=(s,...a)=>s.replace(/\{(\d)\}/g,(m,i)=>a[i]);
+const clock=t=>{const s=Math.max(0,t),h=Math.floor(s/3600),m=Math.floor(s/60)%60,x=(s%60).toFixed(1).padStart(4,"0");return(h?h+":"+String(m).padStart(2,"0"):m)+":"+x};
+const num=(v,d=0)=>v.toLocaleString("en-US",{maximumFractionDigits:d,minimumFractionDigits:d});
+const mb=b=>{const m=b/1048576;return m>=1024?num(m/1024,2)+" GB":num(m,m<10?1:0)+" MB"};
+const short=v=>v>=1e6?num(v/1e6,v<1e7?2:1)+"M":v>=1e4?num(v/1e3)+"k":num(v);
+const perc=p=>(p*100).toFixed(p<.1?1:0)+" %";
+// a row: [from,to,frames,ms,worst,work,worst work,gpu,draws,triangles,vram,textures,ram,copying]
+const S=R.rows,P=R.places,E=R.events,END=Math.max(R.end,.1),film=R.video&&R.video.no==null;
+const placeAt=t=>{let a=0,b=P.length-1;while(a<b){const m=(a+b+1)>>1;P[m][0]<=t+1e-6?a=m:b=m-1}return P[a]||[0,"","","",0]};
+const placeName=p=>[T["s_"+p[1]]||p[1],p[2],p[3]].filter(Boolean).join(" · ");
+const rowAt=t=>{let a=0,b=S.length-1;while(a<b){const m=(a+b)>>1;S[m][1]<t?a=m+1:b=m}return a};
+const eventAt=t=>{let a=0,b=E.length;while(a<b){const m=(a+b)>>1;E[m][0]<t?a=m+1:b=m}return a};
+const shown=S.filter(r=>!placeAt(r[0])[4]);
+const sum=(v,f)=>v.reduce((a,r)=>a+f(r),0),most=(v,f)=>v.reduce((a,r)=>Math.max(a,f(r)),0);
+const fpsOf=v=>{const ms=sum(v,r=>r[3]*r[2]);return ms>0?1000*sum(v,r=>r[2])/ms:0};
+const fpsRow=r=>r[3]>0?1000/r[3]:0;
+const quant=(f,q)=>{const v=S.map(f).sort((a,b)=>a-b);return v[Math.min(v.length-1,Math.floor(v.length*q))]||0};
+// slow frames less than a second apart: one moment
+const moments=[];for(const s of R.slow){const l=moments[moments.length-1];if(l&&s[0]-l.to<1){l.to=s[0];l.n++;if(s[1]>l.s[1])l.s=s}else moments.push({to:s[0],n:1,s})}
+const axMb=v=>v?num(v)+" MB":"0";
+const C=[
+ {id:"fps",unit:"",top:Math.max(75,quant(fpsRow,.98)*1.1),low:true,ref:60,s:[["fps","--a",fpsRow]],f:v=>num(v)},
+ {id:"frame",unit:" ms",top:Math.max(20,Math.min(200,quant(r=>r[4],.985)*1.3)),ref:16.7,s:[["worst","--b",r=>r[4]],["cpu","--a",r=>r[5]],["gpu","--c",r=>r[7]]],f:v=>num(v,1)+" ms",ax:v=>num(v)+" ms"},
+ {id:"events",h:86},
+ {id:"vram",top:most(S,r=>r[10])*1.1,s:[["total","--a",r=>r[10]],["tex","--b",r=>r[11]]],f:v=>mb(v*1048576),ax:axMb},
+ {id:"ram",top:most(S,r=>r[12])*1.1,s:[["total","--a",r=>r[12]]],f:v=>mb(v*1048576),ax:axMb},
+ {id:"draws",top:most(S,r=>r[8])*1.1,s:[["draws","--a",r=>r[8]]],f:v=>num(v)},
+ {id:"tris",top:most(S,r=>r[9])*1.1,s:[["tris","--a",r=>r[9]]],f:short,ax:v=>v>=1e6?+(v/1e6).toFixed(1)+"M":short(v)}];
+let from=0,to=END,at=S[0]?Math.min(1,END):0,hover=null,drag=null,cs=null,vid=null;
+const L=58,RG=10,col=n=>cs.getPropertyValue(n).trim();
+function step(top){const r=top/3.2,p=10**Math.floor(Math.log10(r));return[1,2,2.5,5,10].map(k=>k*p).find(k=>k>=r)||10*p}
+function tstep(){const r=(to-from)/8;return[.1,.2,.5,1,2,5,10,15,30,60,120,300,600,900,1800].find(k=>k>=r)||3600}
+function draw(c){const cv=c.cv,w=cv.clientWidth,h=cv.clientHeight,d=devicePixelRatio||1;if(!w)return;
+ if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+ const g=cv.getContext("2d");g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);g.font="11px system-ui,sans-serif";
+ const pw=w-L-RG,x=t=>L+(t-from)/(to-from)*pw,y0=h-18,y1=6,y=v=>y0-Math.min(1,v/c.top)*(y0-y1);c.x=x;
+ // fights shaded, minimized time greyer
+ P.forEach((p,i)=>{const a=p[0],b=i+1<P.length?P[i+1][0]:END;if(b<from||a>to)return;if(p[3]||p[4]){g.fillStyle=p[4]?"rgba(128,128,128,.35)":col("--dim");const xa=Math.max(L,x(a));g.fillRect(xa,y1,Math.min(w-RG,x(b))-xa,y0-y1)}});
+ g.textBaseline="middle";g.lineWidth=1;
+ if(c.s){const st=step(c.top);for(let v=0;v<=c.top;v+=st){g.strokeStyle=col("--grid");g.beginPath();g.moveTo(L,y(v)+.5);g.lineTo(w-RG,y(v)+.5);g.stroke();g.fillStyle=col("--ink2");g.textAlign="right";g.fillText((c.ax||c.f)(v),L-6,y(v))}
+  if(c.ref){g.strokeStyle=col("--ink2");g.setLineDash([4,4]);g.beginPath();g.moveTo(L,y(c.ref));g.lineTo(w-RG,y(c.ref));g.stroke();g.setLineDash([])}
+  const i0=Math.max(0,rowAt(from)-1),i1=Math.min(S.length-1,rowAt(to)+1);
+  g.save();g.beginPath();g.rect(L,0,pw,h);g.clip();
+  for(const[,cn,f]of c.s){g.strokeStyle=g.fillStyle=col(cn);g.lineWidth=2;g.lineJoin="round";g.beginPath();let px=-1,lo=0,hi=0,first=true;
+   const put=()=>{const v=c.low?lo:hi,vy=y(v);if(first)g.moveTo(px,vy);else g.lineTo(px,vy);first=false;if(hi-lo>c.top*.01){g.lineTo(px,y(c.low?hi:lo));g.lineTo(px,vy)}};
+   for(let i=i0;i<=i1;i++){const r=S[i],xx=Math.round(x((r[0]+r[1])/2)),v=f(r);if(xx!==px){if(px!==-1)put();px=xx;lo=hi=v}else{lo=Math.min(lo,v);hi=Math.max(hi,v)}}
+   if(px!==-1)put();g.stroke();
+   if(!c.low)for(let i=i0;i<=i1;i++)if(f(S[i])>c.top*1.001){const xx=x(S[i][0]);g.beginPath();g.moveTo(xx,y1-5);g.lineTo(xx-4,y1+3);g.lineTo(xx+4,y1+3);g.fill()}}
+  g.restore();
+  if(c.ref){const q="60 FPS",tw=g.measureText(q).width;g.globalAlpha=.85;g.fillStyle=col("--card");g.fillRect(w-RG-tw-8,y(c.ref)-17,tw+6,14);g.globalAlpha=1;g.fillStyle=col("--ink2");g.textAlign="right";g.textBaseline="middle";g.fillText(q,w-RG-5,y(c.ref)-10)}}
+ else{const lane=[10,28,46,64],nm=[["lvram","loaded"],["lvram","gone"],["lram","loaded"],["lram","gone"]];c.lane=lane;
+  lane.forEach((ly,k)=>{g.strokeStyle=col("--grid");g.beginPath();g.moveTo(L,ly+.5);g.lineTo(w-RG,ly+.5);g.stroke();g.fillStyle=col("--ink2");g.textAlign="right";g.fillText((k<2?"VRAM ":"RAM ")+(k%2?"▼":"▲"),L-6,ly)});
+  for(const e of E){if(e[0]<from||e[0]>to)continue;const k=(e[2]?0:2)+(e[1]?0:1),s=2.5+Math.min(6,Math.sqrt(e[3]/1048576)*.7);g.fillStyle=col(e[1]?"--b":"--c");g.globalAlpha=.75;g.beginPath();g.arc(x(e[0]),lane[k],s,0,7);g.fill()}g.globalAlpha=1}
+ g.fillStyle=col("--ink2");g.textAlign="center";g.textBaseline="alphabetic";const ts=tstep();
+ for(let t=Math.ceil(from/ts)*ts;t<=to+1e-6;t+=ts){const xx=x(t);if(xx<L+14||xx>w-RG-14)continue;const q=clock(t);g.fillText(ts>=1?q.slice(0,-2):q,xx,h-4)}
+ if(drag&&drag.c===c&&drag.b!=null){g.fillStyle=col("--wash");g.fillRect(Math.min(x(drag.a),x(drag.b)),y1,Math.abs(x(drag.b)-x(drag.a)),y0-y1)}
+ const mark=(t,cn)=>{if(t<from||t>to)return;g.strokeStyle=col(cn);g.lineWidth=1;g.beginPath();g.moveTo(x(t),0);g.lineTo(x(t),y0);g.stroke()};
+ if(hover!=null)mark(hover,"--ink2");mark(at,"--bad");
+}
+let asked=false;const redraw=()=>{if(asked)return;asked=true;requestAnimationFrame(()=>{asked=false;C.forEach(draw)})};
+function go(t,keep){at=Math.min(END,Math.max(0,t));if(at<from||at>to){const w=to-from;from=Math.max(0,Math.min(END-w,at-w/2));to=from+w}
+ if(vid&&!keep)vid.currentTime=Math.max(0,at-R.video.t);now();redraw()}
+function zoom(a,b){if(b-a<.5){const m=(a+b)/2;a=m-.25;b=m+.25}from=Math.max(0,a);to=Math.min(END,b);redraw()}
+function now(){const r=S[rowAt(at)],p=placeAt(at);$("nowt").textContent=clock(at)+"  "+placeName(p);const t=$("nowv");t.replaceChildren();
+ for(const[a,b]of[[T.fps,num(fpsRow(r))],[T.worst,num(r[4],1)+" ms"],[T.cpu+" / "+T.gpu,num(r[5],1)+" / "+num(r[7],1)+" ms"],[T.vram,mb(r[10]*1048576)],[T.ram,mb(r[12]*1048576)],[T.draws,num(r[8])],[T.tris,num(r[9])]]){const q=el("tr");q.append(el("td",a),el("td",b));t.append(q)}
+ const n=$("near");n.replaceChildren();const k=E.slice(eventAt(at-1),eventAt(at+1));if(!k.length)n.append(el("div",T.nothingnear));for(const e of k.slice().sort((a,b)=>b[3]-a[3]).slice(0,40))n.append(evLine(e))}
+const what=e=>el("span",(e[1]?"▲ ":"▼ ")+(e[1]?T.loaded:T.gone),e[1]?"up":"down");
+function evLine(e){const d=el("div");d.append(what(e)," "+(e[2]?"VRAM ":"RAM ")+mb(e[3])+"  "+R.files[e[4]]);return d}
+function tip(c,ev){const t=hover,b=$("tip");b.replaceChildren();b.append(el("div",clock(t)+"  "+placeName(placeAt(t))));
+ if(c.s){const r=S[rowAt(t)];for(const[n,cn,f]of c.s){const d=el("div"),u=el("u");u.style.borderColor=`var(${cn})`;d.append(u,el("strong",c.f(f(r)))," "+T[n]);b.append(d)}}
+ else{const w=(to-from)/c.cv.clientWidth*9,k=E.slice(eventAt(t-w),eventAt(t+w)).sort((a,z)=>z[3]-a[3]);k.slice(0,10).forEach(e=>b.append(evLine(e)));if(k.length>10)b.append(el("div","… +"+(k.length-10)));if(!k.length){b.style.display="none";return}}
+ b.style.display="block";const w=b.offsetWidth,h=b.offsetHeight;b.style.left=Math.max(4,ev.clientX+16+w>innerWidth?ev.clientX-w-16:ev.clientX+16)+"px";b.style.top=Math.max(4,Math.min(innerHeight-h-8,ev.clientY+14))+"px"}
+function listen(c){const cv=c.cv,tAt=ev=>{const q=cv.getBoundingClientRect();return Math.min(to,Math.max(from,from+(ev.clientX-q.left-L)/(q.width-L-RG)*(to-from)))};
+ cv.onpointermove=ev=>{hover=tAt(ev);if(drag&&Math.abs(ev.clientX-drag.x)>4)drag.b=hover;tip(c,ev);redraw()};
+ cv.onpointerleave=()=>{hover=null;$("tip").style.display="none";redraw()};
+ cv.onpointerdown=ev=>{if(ev.button)return;drag={c,a:tAt(ev),b:null,x:ev.clientX};cv.setPointerCapture(ev.pointerId)};
+ cv.onpointerup=()=>{const d=drag;drag=null;if(!d)return;if(d.b!=null)zoom(Math.min(d.a,d.b),Math.max(d.a,d.b));else go(d.a);redraw()};
+ cv.onpointercancel=()=>{drag=null;redraw()};cv.ondblclick=()=>{zoom(0,END)};
+ cv.onkeydown=ev=>{const k={ArrowLeft:-1,ArrowRight:1}[ev.key];if(k){ev.preventDefault();go(at+k*(ev.shiftKey?1:.1))}}}
+function table(id,heads,rows,empty){const t=$(id);t.replaceChildren();const h=el("tr");for(const[x,n]of heads)h.append(el("th",x,n?"n":""));const th=el("thead");th.append(h);const b=el("tbody");
+ for(const{go:g,c}of rows){const r=el("tr");c.forEach((x,i)=>{const d=el("td",null,heads[i][1]?"n":heads[i][2]||"");x instanceof Node?d.append(x):d.textContent=x;r.append(d)});
+  if(g!=null){r.className="go";r.tabIndex=0;r.onclick=()=>{go(g);document.querySelector(".desk").scrollIntoView({block:"start"})};r.onkeydown=e=>{if(e.key==="Enter")r.onclick()}}b.append(r)}
+ if(!rows.length){const r=el("tr"),d=el("td",empty||T.none);d.colSpan=heads.length;r.append(d);b.append(r)}t.append(th,b)}
+let fq="",fw=-1,fp=-1;
+function files(){const q=fq.toLowerCase(),k=E.filter(e=>(fw<0||e[1]===fw)&&(fp<0||e[2]===fp)&&(!q||R.files[e[4]].toLowerCase().includes(q))),max=600;
+ table("t_files",[[T.time,1],[T.what],[T.where],[T.size,1],[T.file,0,"f"]],k.slice(0,max).map(e=>({go:e[0],c:[clock(e[0]),what(e),e[2]?"VRAM":"RAM",mb(e[3]),R.files[e[4]]]})));
+ $("n_files").textContent=k.length>max?fill(T.more,num(max),num(k.length)):""}
+function pick(opts,val,on){const s=el("select");opts.forEach(([v,x])=>{const o=el("option",x);o.value=v;s.append(o)});s.value=val;s.onchange=()=>on(+s.value);return s}
+function texts(){document.documentElement.lang=T===ZH?"zh-Hant":"en";document.title=T.title+" - "+R.name;$("title").textContent=T.title;$("lang").textContent=T.lang;
+ $("sub").textContent=[R.name,R.player&&R.player+(R.seed!==""?" #"+R.seed:""),"x"+R.speed,fill(T.lasts,clock(END)),R.renderer,R.window.join(" x "),R.stop].filter(Boolean).join("  ·  ");
+ const t=$("tiles");t.replaceChildren();const len=sum(shown,r=>r[1]-r[0])||1,u=sum(shown,r=>r[3]>16.8?r[1]-r[0]:0);
+ for(const[v,n]of[[num(fpsOf(shown)),T.avgfps],[perc(u/len),T.under60],[num(R.slow.length),T.slow],[num(most(S,r=>r[4]),0)+" ms",T.slowest],[mb(most(S,r=>r[10])*1048576),T.peakvram],[mb(most(S,r=>r[12])*1048576),T.peakram],[num(most(S,r=>r[8])),T.peakdraws],[short(most(S,r=>r[9])),T.peaktris]]){const d=el("div",null,"tile");d.append(el("b",v),el("span",n));t.append(d)}
+ const w=$("warnings");w.replaceChildren();const say=x=>w.append(el("div","⚠ "+x,"warnline"));
+ if(!R.ended)say(T.cut);const hid=sum(S,r=>r[1]-r[0])-sum(shown,r=>r[1]-r[0]);if(hid>.05)say(fill(T.hidden,clock(hid)));if(R.speed>1)say(fill(T.speed,R.speed));
+ if(!vid){const f=$("film");f.replaceChildren();if(film){vid=el("video");vid.src="perf_video.mp4";vid.controls=true;vid.muted=true;vid.preload="auto";f.append(vid);
+   const follow=()=>{if(!vid)return;go(vid.currentTime+R.video.t,true);if(!vid.paused)requestAnimationFrame(follow)};vid.onplay=()=>{bar();follow()};vid.onpause=bar;vid.onseeked=()=>{if(vid.paused&&Math.abs(vid.currentTime+R.video.t-at)>.15)go(vid.currentTime+R.video.t,true)};
+   vid.onerror=()=>{vid=null;f.replaceChildren(el("div",fill(T.nofilm,"perf_video.mp4"),"novideo"));bar()}}
+  else f.append(el("div",fill(T.nofilm,(R.video&&R.video.no)||"?")+(/ffmpeg/.test((R.video&&R.video.no)||"")?" "+T.getff:""),"novideo"))}
+ bar();
+ const ch=$("charts");ch.replaceChildren();for(const c of C){const d=el("div",null,"card"),p=el("div",null,"cap");p.append(el("b",c.id==="events"?fill(T.events,num(R.least/1024)):T[c.id]));
+  if(c.s&&c.s.length>1)for(const[n,cn]of c.s){const i=el("i"),q=el("u");q.style.borderColor=`var(${cn})`;i.append(q,T[n]);p.append(i)}
+  if(!c.s){p.append(el("span","▲ "+T.loaded,"up"),el("span","▼ "+T.gone,"down"))}
+  c.cv=el("canvas");c.cv.style.height=(c.h||116)+"px";c.cv.tabIndex=0;c.cv.setAttribute("aria-label",p.textContent);listen(c);d.append(p,c.cv);ch.append(d)}
+ $("how").textContent=T.how;for(const i of["h_worst","n_worst","h_places","h_files","h_held","n_held","h_notes"])$(i).textContent=T[i];
+ const ev=(a,b)=>{const k=E.slice(eventAt(a),eventAt(b)).filter(e=>e[1]).sort((x,y)=>y[3]-x[3]),d=el("div");k.slice(0,3).forEach(e=>d.append(evLine(e)));if(k.length>3)d.append(el("div","… +"+(k.length-3)));return d};
+ table("t_worst",[[T.time,1],[T.ms,1],[T.n,1],[T.place],[T.parts],[T.near,0,"f"]],moments.slice().sort((a,b)=>b.s[1]-a.s[1]).slice(0,40).map(m=>({go:Math.max(0,m.s[0]-m.s[1]/1000),c:[clock(m.s[0]),num(m.s[1],0)+" ms",num(m.n),placeName(placeAt(m.s[0]-.001)),m.s[3].slice(0,4).map(x=>x[0]+" "+num(x[1],0)+" ms").join(", "),ev(m.s[0]-1-m.s[1]/1000,m.s[0]+.001)]})));
+ const g=new Map();P.forEach((p,i)=>{const b=i+1<P.length?P[i+1][0]:END,n=placeName(p),q=g.get(n)||{t:p[0],r:[],s:0,l:0};q.r.push(...S.slice(rowAt(p[0]+.001),rowAt(b)+(i+1<P.length?0:1)).filter(r=>r[0]>=p[0]-1e-6&&r[0]<b));q.s+=b-p[0];q.l+=sum(E.slice(eventAt(p[0]),eventAt(b)),e=>e[1]?e[3]:0);g.set(n,q)});
+ table("t_places",[[T.place],[T.secs,1],[T.avgfps,1],[T.ms,1],[T.draws,1],[T.tris,1],[T.vram,1],[T.ram,1],[T.loadedmb,1]],[...g].filter(([,q])=>q.r.length).sort((a,b)=>fpsOf(a[1].r)-fpsOf(b[1].r)).map(([n,q])=>({go:q.t,c:[n,clock(q.s),num(fpsOf(q.r)),num(most(q.r,r=>r[4]),0)+" ms",num(most(q.r,r=>r[8])),short(most(q.r,r=>r[9])),mb(most(q.r,r=>r[10])*1048576),mb(most(q.r,r=>r[12])*1048576),mb(q.l)]})));
+ const fb=$("fbar"),inp=el("input");fb.replaceChildren();inp.type="search";inp.placeholder=T.find;inp.value=fq;inp.oninput=()=>{fq=inp.value;files()};fb.append(inp,pick([[-1,T.both],[1,T.only1],[0,T.only0]],fw,v=>{fw=v;files()}),pick([[-1,T.anywhere],[1,"VRAM"],[0,"RAM"]],fp,v=>{fp=v;files()}));files();
+ const h=new Map();for(const e of E){const k=e[4]+"|"+e[2],q=h.get(k)||{f:e[4],v:e[2],n:0,now:0,big:0,t:e[0]};if(e[1]){q.n++;q.now+=e[3];q.big=Math.max(q.big,e[3])}else q.now=Math.max(0,q.now-e[3]);h.set(k,q)}
+ table("t_held",[[T.file,0,"f"],[T.where],[T.size,1],[T.times,1],[T.held,1]],[...h.values()].sort((a,b)=>b.big-a.big).slice(0,600).map(q=>({go:q.t,c:[R.files[q.f],q.v?"VRAM":"RAM",mb(q.big),num(q.n),q.now>=R.least?mb(q.now):"–"]})));
+ const no=$("notes");no.replaceChildren();const cp=sum(S,r=>r[13])/1000;T.notes.forEach((x,i)=>{if(i===1&&!film)return;no.append(el("p",fill(x,i===1?perc(cp/END):"",num(R.least/1024)),"note"))});
+ cs=getComputedStyle(document.documentElement);now();redraw()}
+function bar(){const b=$("bar"),B=(x,f)=>{const q=el("button",x);q.onclick=f;return q};b.replaceChildren();
+ if(vid)b.append(B(vid.paused?T.play:T.pause,()=>vid.paused?vid.play():vid.pause()));
+ const by=moments.map(m=>Math.max(0,m.s[0]-m.s[1]/1000));
+ if(by.length)b.append(B(T.prev,()=>{const k=by.filter(t=>t<at-.05).pop();if(k!=null)go(k)}),B(T.next,()=>{const k=by.find(t=>t>at+.05);if(k!=null)go(k)}));
+ b.append(el("span",null,"gap"),B(T.all,()=>zoom(0,END)));for(const w of[60,10])if(END>w)b.append(B(fill(T.around,w),()=>zoom(at-w/2,at+w/2)))}
+$("lang").onclick=()=>{T=T===ZH?EN:ZH;texts()};
+addEventListener("resize",redraw);matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{cs=getComputedStyle(document.documentElement);redraw()});
+texts();
+</script>
+</body>
+</html>

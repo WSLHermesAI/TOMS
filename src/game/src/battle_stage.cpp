@@ -261,8 +261,10 @@ std::shared_ptr<cBattleStage::sLoaded> cBattleStage::f_LoadCpu(nlohmann::json l_
                 l_oL.m_oHeat = f_HeatMap(l_jP[toms::field::g_pszSea][toms::field::g_pszWalls].get<std::vector<std::string>>(), l_itH->value(toms::field::g_pszReach, 2.0f));
     for (auto& l_pairModel : l_oL.m_mapModels) f_SetSurfaces(l_jRow, l_pairModel.second->m_oModel);   // (docs/engine/34)
     for (auto& l_pairModel : l_oL.m_mapModels)
-        if (!l_pairModel.second->m_spGpu)   // (one kept is on the card, and another stage may be drawing it)
+        if (!l_pairModel.second->m_spGpu) {   // (one kept is on the card, and another stage may be drawing it)
             for (gltf::sImage& l_oImg : l_pairModel.second->m_oModel.m_vImages) gltf::f_MakeMips(l_oImg);   // here, not in the frame that uploads them
+            l_pairModel.second->f_Name(l_pairModel.first);
+        }
     l_oL.m_dCpuMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - l_oStart).count();
     return l_spL;
 }
@@ -375,7 +377,7 @@ bool cBattleStage::f_Upload(sLoaded& l_oL, std::string& l_strError) {
     for (auto& l_pairModel : m_mapModels) {
         if (l_pairModel.second->m_spGpu) continue;   // kept
         l_pairModel.second->m_spGpu = m_oRenderer.f_Upload(l_pairModel.second->m_oModel);
-        for (gltf::sImage& l_oImg : l_pairModel.second->m_oModel.m_vImages) std::vector<uint8_t>().swap(l_oImg.m_vRgba);   // the graphics card has it: a town's are hundreds of MB
+        l_pairModel.second->f_DropPictures();
         m_spModels->f_Remember(l_pairModel.first, l_pairModel.second);
     }
     m_spGround = l_oL.m_spGround;

@@ -97,6 +97,9 @@ public:
     ~cBattleSystem();
 
     void f_StartCombat(const sEnemyInst& l_oE);   // alone
+    // A far weaker monster beaten on the map, with no battle (docs/gameplay/58): how easy it would be, and the win's pay (m_oCs.m_oResult)
+    toms::sQuickFoe f_QuickFoe(const sEnemyInst& l_oE) const;
+    void f_WinAtOnce(const sEnemyInst& l_oE, const std::vector<sEnemyInst>& l_vParty);
     void f_StartCombat(const sEnemyInst& l_oE, const std::vector<sEnemyInst>& l_vParty);
     // Battle System v2 (see CombatState's comment): each is a single instantaneous tap, safe to
     // call any time -- a no-op when combat isn't active or that specific bar is still cooling
@@ -161,7 +164,9 @@ public:
     void f_StartBossIntro(int l_iFoe);
     toms::sEntrancePose f_EntranceNow(int l_iFoe) const;                        // (these: battle_system_boss.cpp, boss_show.h)
     void f_StepEntrance(int l_iFoe, int l_iLeftBefore);
-    void f_StartGroundFx(const std::string& l_strFx, int l_iFoe);
+    void f_StartGroundFx(const std::string& l_strFx, int l_iFoe, bool l_bFlat = false);
+    bool f_DropsIn(const std::string& l_strEnemy) const;                        // this boss falls from the sky: nobody sees it before
+    bool f_FoeStillAway(int l_iFoe) const;
     bool f_StepBossPhase();
     void f_SkipBossIntro();
     void f_BeginBossIntro(int l_iFoe);
@@ -308,6 +313,7 @@ public:
     void f_PopHitRoll(const toms::sHitRoll& l_oRoll, int l_iWho);
     // The ultimate may be used now (its gauge full, the hero free to attack): its button is gray when not
     bool f_SuperUsable() const;
+    int f_SuperCap() const;   // how far the charge goes on filling: the steps of the weapon's longest chained ultimate
     bool f_AttackRunning() const;
     glm::vec4 f_TouchArea() const;
     void f_ArmTouchPlay(bool l_bUltimate, int l_iPoints);
@@ -510,6 +516,8 @@ public:
     // a monster attack's beat (docs/gameplay/27 §2; game_moment.cpp)
     bool f_UseAttackMoment(int l_iFoe) const;
     void f_StartAttackMoment(int l_iFoe);
+    bool f_NextHitComes(int l_iFoe);
+    void f_PromptSound(int l_iFoe);
     void f_StepAttackMoment(int l_iDtMs);
     bool f_MomentOn() const;
     void f_MomentUi(toms::sUiBattle& l_oB) const;

@@ -7,6 +7,7 @@
 
 #include "gltf_model.h"
 #include "gltf_renderer.h"
+#include "resource_log.h"
 
 #include <map>
 #include <memory>
@@ -19,6 +20,9 @@ struct sStageModel {
     gltf::sModel m_oModel;
     gltf::cPose m_oPose;
     std::shared_ptr<cGltfRenderer::sGpuModel> m_spGpu;
+    toms::res::cResourceMark m_oMark;   // its part in the RAM (on the card: the sGpuModel's own)
+    void f_Name(const std::string& l_strKey);   // just read: named by its key, and marked
+    void f_DropPictures();                      // the card has them: a town's are hundreds of MB
 };
 
 class cStageModels {

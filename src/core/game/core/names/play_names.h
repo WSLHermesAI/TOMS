@@ -9,6 +9,11 @@ inline constexpr const char g_pszWindowMs[]    = "windowMs";
 inline constexpr const char g_pszPerfectMs[]   = "perfectMs";
 inline constexpr const char g_pszTapShare[]    = "tapShare";
 inline constexpr const char g_pszAnswerShare[] = "answerShare";   // a weapon: the share of a whole attack its answers deal; the closing blow deals the rest
+inline constexpr const char g_pszQuicken[]     = "quicken";       // a weapon's track, or its hintBar: each step takes this many times the one before (1: evenly)
+inline constexpr const char g_pszMinStepMs[]   = "minStepMs";     // ...hintBar: but never less than this
+inline constexpr const char g_pszCueQuicken[]    = "cueQuicken";      // battle.json "plays": the sword's cues, the same way
+inline constexpr const char g_pszCueMinInputMs[] = "cueMinInputMs";   // ...their window never shorter than this
+inline constexpr const char g_pszCircleQuicken[] = "circleQuicken";   // ...the staff's circles: each has its own time, this many times the one before
 inline constexpr const char g_pszComboDamage[] = "comboDamage";   // a weapon: each answer in a row is worth this much more than the first
 }  // namespace toms::field
 

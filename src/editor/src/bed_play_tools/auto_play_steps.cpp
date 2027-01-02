@@ -3,6 +3,7 @@
 #include "auto_play_tab.h"
 #include "auto_pilot.h"   // toms::f_AutoProfileToJson
 #include "bed_auto_parts.h"
+#include "bed_perf_runs.h"
 #include "bed_run_logs.h"
 #include "field_keys.h"
 #include "play_helpers.h"
@@ -114,6 +115,10 @@ void cAutoPlayTab::f_BuildHow(QVBoxLayout* l_pStepsV) {
     m_pHowNote = new QLabel();
     m_pHowNote->setWordWrap(true);
     l_pHowV->addWidget(m_pHowNote);
+    m_pPerf = new cPerfRuns(QDir::cleanPath(QDir(m_oDataDir).filePath(QStringLiteral("../../tools/balance/make_perf_report.py"))));   // name-ok (the tool)
+    connect(m_pPerf, &cPerfRuns::f_Changed, this, &cAutoPlayTab::f_UpdateSteps);
+    connect(m_pPerf, &cPerfRuns::f_Done, this, &cAutoPlayTab::f_ShowPage);
+    l_pHowV->addWidget(m_pPerf);
     l_pStepsV->addWidget(m_pHow);
 }
 
@@ -330,6 +335,7 @@ void cAutoPlayTab::f_UpdateSteps() {
     m_pTarget->setVisible(l_iMode != g_iModeEvery);
     m_pChestKeys->setVisible(l_iMode != g_iModeEvery);
     m_pPause->setVisible(l_bHere);
+    m_pPerf->setVisible(!l_bHere);
     m_pHowNote->setText(l_bHere ? tr("x1 is a player's real pace; change it while it plays.")
                         : l_bMany ? tr("Seeds %1: each run is a different game; the same seed and settings always play the same game.").arg(l_oSeeds)
                                   : tr("All %1 ready-made players, one hidden run each.").arg(m_jPresets.size()));
@@ -339,6 +345,8 @@ void cAutoPlayTab::f_UpdateSteps() {
     else if (l_iMode == g_iModeHidden) m_pStart->setText(tr("▶ Start %1 hidden run(s) of %2 (seeds %3)").arg(l_iN).arg(l_oName, l_oSeeds));
     else if (l_iMode == g_iModeShown) m_pStart->setText(tr("▶ Start %1 run(s) of %2 in their own windows (seeds %3)").arg(l_iN).arg(l_oName, l_oSeeds));
     else m_pStart->setText(tr("▶ Start every ready-made player (%1 hidden runs)").arg(m_jPresets.size()));
+    if (!l_bHere && m_pPerf->f_On())   // (shown whatever step 1 says: a hidden window is not drawn as a player's is)
+        m_pStart->setText(tr("▶ Start %1 recorded run(s), one after another").arg(l_bMany ? l_iN : (int)m_jPresets.size()));
     m_pStop->setText(l_iMode == g_iModeTakeTurns ? tr("■ Stop: I play now") : l_bHere ? tr("■ Stop watching") : tr("■ Stop all runs"));
     m_pHere->setVisible(l_bHere);
     m_pLog->setVisible(l_bHere);

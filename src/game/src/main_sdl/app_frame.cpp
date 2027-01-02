@@ -210,8 +210,11 @@ bool f_AppFrame(sApp& l_oApp) {
     }
 
     f_Capture(l_oApp);
+    const double l_dWorkMs = double(SDL_GetPerformanceCounter() - l_u64BenchT0) * 1000.0 / double(SDL_GetPerformanceFrequency());
+    l_oApp.m_oPerfRun.f_BeforePresent();
     { toms::perf::cScope l_oP(toms::perf::section::g_pszFramePresent); f_BgfxHostFrame(); }
     l_oApp.m_oSession.f_EndPerfFrame();   // the frame's numbers to the performance checker (F4; a dump when slow)
+    l_oApp.m_oPerfRun.f_Frame(l_oApp.m_oSession.f_Game(), l_dWorkMs, (SDL_GetWindowFlags(l_oApp.m_pWindow) & (SDL_WINDOW_MINIMIZED | SDL_WINDOW_HIDDEN)) != 0);
     f_Bench(l_oApp, l_u64BenchT0);
     ++l_oApp.m_iFrameNo;
     if (l_oArgs.m_iFrames > 0 && l_oApp.m_iFrameNo > l_oArgs.m_iFrames + (l_oArgs.m_strScreenshot.empty() && l_oArgs.m_strRecord.empty() ? 0 : 3)) l_bQuit = true;

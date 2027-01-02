@@ -471,6 +471,25 @@ int main() {
         CHECK(l_oS.f_Cancel() == eTitleAction::DismissSong && l_oS.f_AnswerConfirm(true) == eTitleAction::None, "Esc: closed");
     }
 
+    {   // the cloud saves' row and question (docs/gameplay/59)
+        cTitleScreen l_oS;
+        l_oS.f_Open();
+        l_oS.f_SetLanguageCount(2);
+        l_oS.f_SetGraphicsRows(1);
+        l_oS.f_SetControlsRow(true);
+        l_oS.f_SetPage(eTitlePage::Settings);
+        CHECK(l_oS.f_SettingsRowCount() == 4 && l_oS.f_ClickRow(3) == eTitleAction::OpenControls, "no cloud: no row of it");
+        l_oS.f_SetCloudRow(true);
+        CHECK(l_oS.f_SettingsRowCount() == 5 && l_oS.f_ClickRow(3) == eTitleAction::PressCloud && l_oS.f_ClickRow(4) == eTitleAction::OpenControls, "its row, before Controls");
+        l_oS.f_AskCloud(false);
+        CHECK(l_oS.f_AnyConfirmOpen() && l_oS.f_ClickRow(0) == eTitleAction::None && l_oS.f_Activate() == eTitleAction::CloudNo, "asked, the second answer marked");
+        l_oS.f_AskCloud(false);
+        l_oS.f_MoveHorizontal(1);
+        CHECK(l_oS.f_Activate() == eTitleAction::CloudYes && !l_oS.f_AnyConfirmOpen(), "an arrow: the first");
+        l_oS.f_AskCloud(true);
+        CHECK(l_oS.f_Cancel() == eTitleAction::CloudLater && !l_oS.f_AnyConfirmOpen(), "Esc decides nothing");
+    }
+
     if (g_iFail == 0) { printf("title_screen_test: ALL PASS\n"); return 0; }
     printf("title_screen_test: %d CHECK(s) FAILED\n", g_iFail);
     return 1;

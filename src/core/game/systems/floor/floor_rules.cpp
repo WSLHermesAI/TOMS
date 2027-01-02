@@ -291,8 +291,10 @@ void toms::cFloorRules::f_BumpGate(sEntity& l_oGate) {
 
 void toms::cFloorRules::f_DismissNotice() {
     if (m_oTravel.m_vNotices.empty()) return;
+    const std::function<void()> l_fnNo = m_oTravel.m_vNotices.front().m_fnNo;
     m_oTravel.m_vNotices.erase(m_oTravel.m_vNotices.begin());
     m_oAudio.f_Play(toms::key::g_pszSfxConfirmClick);
+    if (l_fnNo) l_fnNo();   // a question answered no
 }
 
 void toms::cFloorRules::f_LoadStairLocks() {
@@ -356,12 +358,19 @@ void toms::cFloorRules::f_AdvanceRoamers() {
 
 // Shared by movePlayer() (bumping a monster tile) and debugStartNearestBattle() (verification
 // harnesses): builds the EnemyInst from the entity and starts the fight -- or its dialogue gate.
-void toms::cFloorRules::f_EngageMonster(const sEntity& l_oE) {
+void toms::cFloorRules::f_EngageMonster(const sEntity& l_oE, bool l_bAsk) {
+    sEnemyInst l_oEn;
+    if (!f_FoeOf(l_oE, l_oEn)) return;
+    if (l_bAsk && !l_oEn.m_bEcho && l_oE.m_strId != m_oSt.m_strBoss && l_oE.m_oFp.m_iW == 1 && !f_IsGauntletBoss(l_oEn.m_strId)
+        && toms::f_ResolveEncounterKind(l_oE.m_strKind, l_oE.m_strEncounterOverride) == toms::eEncounterKind::DirectBattle) {
+        const std::vector<sEnemyInst> l_vParty = f_PartyOf(l_oEn);
+        bool l_bAsked = false;
+        m_oBus.f_Publish(sQuickKillAsked{l_oEn, l_vParty, &l_bAsked});
+        if (l_bAsked) return;
+    }
     bool l_bPaid = true;
     m_oBus.f_Publish(sFightPayAsked{&l_bPaid});
     if (!l_bPaid) return;   // a climb: each fight costs stamina (docs/gameplay/27 §3.5)
-    sEnemyInst l_oEn;
-    if (!f_FoeOf(l_oE, l_oEn)) return;
     // Milestone 4 (Encounter Resolution): resolveEncounterKind returns DirectBattle for every
     // monster tile in every shipped stage today (no stage sets encounter_overrides yet), so this is
     // byte-for-byte the same behavior as before unless/until a stage opts a tile into dialogue_gate.

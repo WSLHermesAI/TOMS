@@ -37,7 +37,7 @@ much alike"): timing, balance, catching, fast tapping, quick reactions.
 | **Carry water** | 15 seconds. A big arrow shows which way the wind blows; hold the other side to keep the pole level | the water left in the two buckets |
 | **Pick fruit** | 16 seconds. Pull the basket under the apples | caught apples; a golden one counts three, a rotten one takes one away |
 | **Dig ore** | 24 seconds, 3 rocks at once. Tap the ring on a rock fast; leave a rock before it gets too hot (§2.3) | the rocks opened, out of 8 |
-| **Hunt** | 8 animals. A bush rustles, an animal comes out: tap it to shoot (§2.4) | each animal by how quickly it was hit |
+| **Hunt** | 8 animals. A bush rustles, an animal comes out: hold to draw the bow, aim ahead of it, let go (§2.4) | each animal by how quickly it was hit |
 
 A job waits until the first tap, so the player can read how it is played. The numbers are in `assets/data/town_work.json`, `"rules"`.
 
@@ -80,7 +80,7 @@ Each job has three levels. Level 1 is the table above.
 | **Carry water** | 18 seconds, no arrow: see which way the pole tips. The green part is 30 % of the bar (level 1: 40 %) | 20 seconds, no arrow, the green part is 20 %, and the wind changes about every second instead of every 2 to 3 |
 | **Pick fruit** | 20 seconds, faster apples: a tap in the green shakes the branch and 3 more fall | 24 seconds: hold to bend the branch, let go in the green and 4 fall |
 | **Dig ore** | 26 seconds, 4 rocks, 10 to open; the ring moves every 4 taps, a rock is hot sooner | 28 seconds, 5 rocks, 12 to open; the ring moves every 2 taps, the kegs stay a shorter time |
-| **Hunt** | 10 deer and foxes: they stop for 0.65 down to 0.35 seconds | 12 boars and wolves: they do not stop, and cross in 1.5 down to 1 second |
+| **Hunt** | 10 deer and foxes: they stop for 0.9 down to 0.55 seconds | 12 boars and wolves: they do not stop, and cross in 2.7 down to 2 seconds |
 
 - **Chopping was moved about** (the owner, 2026-12-31): the old level 3 (hold and let go) is now level 1, made easier; the old levels 1 and 2 are
   now 2 and 3. **The water** was too hard: the wind is much weaker, and the stones to step over are gone.
@@ -98,22 +98,28 @@ It was nearly the same as chopping. Now it is fast tapping (`cMinePlay`, `job_pl
 
 - **The rocks** stand side by side, each with a ring. Taps on the ring open it; the yellow bar under it shows how far it is. An opened rock is
   followed by a new one.
+- **What was done fades** (the owner, 2027-01-02): a rock left alone for 0.6 s slowly loses its progress, 0.6, 0.8 and 1 tap a second by level, so
+  turning between rocks is a race.
 - **The heat:** each tap also makes the rock hotter (the red bar). Left alone, it cools. Warned by "too hot", the player goes to another rock;
   at the end of the red bar it **blows up**: the rock is lost, one is taken from the count, and nothing can be tapped for 0.9 seconds.
 - **The powder keg** comes from time to time and stays 3 seconds (1.7 at level 3). **One tap on it opens every rock on the screen.**
 - **Keys:** ← → choose a rock or the keg, Space strikes.
-- Rules: `rocks`, `opened` (for 100 points), `taps`, `heatTaps`, `cool`, `spotTaps`, `kegMs`, `kegStayMs`.
+- Rules: `rocks`, `opened` (for 100 points), `taps`, `heatTaps`, `cool`, `decay`, `spotTaps`, `kegMs`, `kegStayMs`.
 
 ### 2.4 Hunting (the owner, 2026-12-31)
 
 A new job for quick reactions (`cHuntPlay`, `job_play_hunt.h`). Its sign stands at the edge of the woods in the west.
 
-- **An animal** is announced by a rustling bush, comes out, and runs off on the other side. A tap on it (or Space) shoots.
+- **An animal** is announced by a rustling bush, comes out, and runs off on the other side.
+- **The shot** (the owner, 2027-01-02): hold to draw the bow (0.6 to 0.65 s for a full draw), move to aim, let go. The arrow takes 0.3 to 0.9 s to get
+  there, the less the further the bow was drawn, so the player aims **where the animal will be**. Hardly drawn, it falls short. A plain click hits
+  nothing. Keys: hold Space, the arrows aim.
 - **The score of a hit** is 100 when it was quick, down to 70 when the animal was nearly gone; one that got away gives nothing. After each arrow
   the bow needs 0.35 to 0.45 seconds, so shooting at random does not help.
 - **The animals:** hare and pheasant at level 1, deer and fox at level 2, boar and wolf at level 3.
 - **The pay** is a little higher than the others'; feathers, bowstrings, bones, stew and star dust are found. No quest asks for hunting.
-- Rules: `count`, `animals`, `standMs` (how long it stops), `crossMs` (how long it runs), `waitMs`, `quickMs` (a hit in this time is quick), `reloadMs`.
+- Rules: `count`, `animals`, `standMs` (how long it stops), `crossMs` (how long it runs), `waitMs`, `quickMs` (a hit in this time is quick), `drawMs`, `flyMs` (the
+  flight, fully drawn and hardly drawn), `reloadMs`.
 
 ### 2.5 Tilting the phone
 

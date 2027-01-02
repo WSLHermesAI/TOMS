@@ -35,6 +35,7 @@ namespace bed {
 class cRunLogs;      // bed_run_logs.h
 class cRunPlayers;   // bed_auto_parts.h
 class cRunReport;
+class cPerfRuns;     // bed_perf_runs.h
 
 class cAutoPlayTab : public QWidget {
     Q_OBJECT
@@ -65,7 +66,8 @@ private:
     void f_Tick();
     void f_FillResults();
     void f_Compare();
-    bool f_LaunchOne(nlohmann::json l_jP, bool l_bShow);   // false: m_oOffErr says why
+    bool f_LaunchOne(nlohmann::json l_jP, bool l_bShow, bool l_bPerf = false);   // false: m_oOffErr says why
+    void f_LaunchWaiting();   // the next run to record, when none is going
     void f_OpenHelp();   // "? How to use": docs/gameplay/balance/autoplay_help.html in the browser
     void f_UpdateSteps();   // the steps' words and parts for what is chosen
     void f_Start();
@@ -75,6 +77,8 @@ private:
     int f_PickedRow() const;   // the selected row, else the only ticked one, else -1
     void f_ReplayPicked();
     void f_ReportTicked();
+    void f_PerfPicked();      // the selected run's performance page
+    void f_ShowPage(bool l_bOk, const QString& l_oPageOrWhy);   // a page is made (opened), or why not
     void f_AskUnfinished();   // runs that did not finish: run again, delete or keep (when the tab is shown)
     bool f_IsOurs(const std::string& l_strFolder) const;   // a run this editor started, still going
     cGame* f_Game() const;
@@ -107,6 +111,7 @@ private:
     QLabel* m_pRunsLabel = nullptr;
     QLabel* m_pSpeedLabel = nullptr;
     QLabel* m_pHowNote = nullptr;
+    cPerfRuns* m_pPerf = nullptr;       // record their performance (docs/engine/35)
     QGroupBox* m_pGo = nullptr;         // the last step
     QPushButton* m_pStart = nullptr;
     QPushButton* m_pStop = nullptr;

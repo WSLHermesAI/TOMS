@@ -10,6 +10,22 @@ size_t sModel::f_VertexCount() const {
     return l_nN;
 }
 
+size_t sModel::f_Bytes() const {
+    const auto l_fnOf = [](const auto& l_vV) { return l_vV.size() * sizeof(l_vV[0]); };
+    size_t l_nN = 0;
+    for (const sImage& l_oI : m_vImages) l_nN += l_oI.m_vRgba.size() + l_oI.m_vGpuFile.size();
+    for (const sMesh& l_oM : m_vMeshes)
+        for (const sPrimitive& l_oP : l_oM.m_vPrimitives) {
+            l_nN += l_fnOf(l_oP.m_vPosition) + l_fnOf(l_oP.m_vNormal) + l_fnOf(l_oP.m_vTangent) + l_fnOf(l_oP.m_vUv0) + l_fnOf(l_oP.m_vUv1) + l_fnOf(l_oP.m_vColor) +
+                    l_fnOf(l_oP.m_vJoints) + l_fnOf(l_oP.m_vWeights) + l_fnOf(l_oP.m_vIndices);
+            for (const std::vector<sMeshLod>* l_pLods : {&l_oP.m_vLods, &l_oP.m_vShadowLods})
+                for (const sMeshLod& l_oL : *l_pLods) l_nN += l_fnOf(l_oL.m_vIndices);
+        }
+    for (const sAnimation& l_oA : m_vAnimations)
+        for (const sSampler& l_oS : l_oA.m_vSamplers) l_nN += l_fnOf(l_oS.m_vInput) + l_fnOf(l_oS.m_vOutput);
+    return l_nN;
+}
+
 size_t sModel::f_TriangleCount() const {
     size_t l_nN = 0;
     for (const sMesh& l_oM : m_vMeshes)

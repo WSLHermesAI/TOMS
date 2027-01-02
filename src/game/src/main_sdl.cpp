@@ -54,6 +54,7 @@
 //   --character=<sprite>  with --anim: play a character clip (body / hand nodes) as this character (fitCharacter)
 //   --held=<file.anim>    with --anim: draw that file's clip of the same name at the character clip's hand (CharacterRig)
 //   --hot-reload          read changed art, clips and effects again while playing (on by default in debug builds)
+//   --cloud=<json>        the cloud saves with these rules instead of data/cloud.json's, in a scripted run too (a fake server; docs/gameplay/59 §6)
 //   --skip-start-story    New Game goes straight to stage 1, skipping the weapon master (docs/gameplay/07 phase 3; the screenshot tests)
 //   --give=<id,...>       when the title first closes, hand the player these items (data/items.json ids;
 //                         gear is owned, not worn), gold:<n>, exp:<n>, points:<n> -- tests of the player menu (tests/CMakeLists.txt)

@@ -82,6 +82,26 @@ int main() {
     l_oM.f_BuildUi(l_oF, l_oB);
     CHECK(!l_oB.m_vTouch.empty(), "the instruction and its clock shown");
 
+    // an attack of two hits: each asks for its own answer (the owner, 2027-01-02)
+    {
+        toms::cAttackMoment l_oT;
+        std::vector<toms::sMomentEvent> l_vT;
+        l_oT.f_SetOnEvent([&](const toms::sMomentEvent& l_oE) { l_vT.push_back(l_oE); });
+        l_oT.f_LoadRules({{"zoomMs", 100}, {"answerMs", 400}, {"resultMs", 200}, {"backMs", 50}, {"nextAnswerMs", 300},   // name-ok: the file's own words
+                          {"default", {{"answer", "guard"}, {"dodge", "left"}}}});                                         // name-ok
+        const auto l_fnAsked = [&] { int l_iN = 0; for (const auto& l_oE : l_vT) l_iN += l_oE.m_eKind == toms::eMomentEvent::Prompt; return l_iN; };
+        l_oT.f_Start(0, nullptr, l_oRng, false, 0, 2);
+        l_oT.f_Step(100, false, false);
+        l_oT.f_Guard(150);
+        for (int l_iK = 0; l_iK < 200 && l_oT.f_On(); l_iK++) l_oT.f_Step(10, false, false);
+        CHECK(!l_oT.f_On() && l_fnAsked() == 1, "the first hit answered, its prompt told once");
+        l_oT.f_Start(0, nullptr, l_oRng, false, 1, 2);
+        CHECK(l_oT.f_State().m_iOutcome < 0 && l_oT.f_State().m_iAnswerMs <= 300, "the second asks again, sooner");
+        for (int l_iK = 0; l_iK < 200 && l_oT.f_On(); l_iK++) l_oT.f_Step(10, false, false);
+        int l_iLast = -1;
+        for (const auto& l_oE : l_vT) if (l_oE.m_eKind == toms::eMomentEvent::Impact) l_iLast = l_oE.m_iOutcome;
+        CHECK(l_fnAsked() == 2 && l_iLast <= 0, "not answered: this one lands");
+    }
     // the wind-up told: it starts with the instruction, gathers again and again, a flash just before the hit
     {
         toms::cAttackMoment l_oW;

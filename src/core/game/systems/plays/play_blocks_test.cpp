@@ -73,6 +73,29 @@ int main() {
         l_oC.f_Update(600);
         CHECK(l_oC.f_Answer(false) && l_oC.f_Done() && l_oC.f_State(2) == cCueTrack::Missed, "a wrong answer: missed; done");
     }
+    // 2b. Cues that come quicker and quicker (the owner, 2027-01-02), a window never under its least
+    {
+        sCueTiming l_oQ;
+        l_oQ.m_iCueMs = 1000; l_oQ.m_iInputMs = 750; l_oQ.m_iGapMs = 0; l_oQ.m_fQuicken = 0.8f; l_oQ.m_iMinInputMs = 450;
+        cCueTrack l_oC;
+        l_oC.f_Start(4, l_oQ);
+        CHECK(l_oC.f_Update(999) == 0 && l_oC.f_Update(1) == 1, "the first cue: its whole second");
+        CHECK(l_oC.f_Update(799) == 0 && l_oC.f_Update(1) == 1, "the second: 800 ms");
+        CHECK(l_oC.f_Update(639) == 0 && l_oC.f_Update(1) == 1, "the third: 640 ms");
+        CHECK(l_oC.f_Update(599) == 0 && l_oC.f_Update(1) == 1 && l_oC.f_Done(), "the fourth: no shorter than a 450 ms window leaves it");
+    }
+    // 2c. A chained ultimate by its charge (the owner, 2027-01-02): 3 points 3 steps, 4 points 4, ... its own count at most
+    {
+        const sSpecialMoveTable l_oT = f_SpecialMovesFromJson(nlohmann::json::parse(R"({
+          "chain": { "use": "ultimate", "play": { "kind": "swipeChain", "cues": ["way", "way", "way", "way", "way", "way"] } },
+          "mash": { "use": "ultimate", "play": { "kind": "mash", "points": 12, "timeMs": 2000 } } })"));
+        const sSpecialMove& l_oChain = *l_oT.f_Find("chain");
+        const sSpecialMove& l_oMash = *l_oT.f_Find("mash");
+        CHECK(f_ChargeSteps(l_oChain, 3, 3, 3) == 3 && f_ChargeSteps(l_oChain, 4, 3, 3) == 4 && f_ChargeSteps(l_oChain, 9, 3, 3) == 6, "as many steps as points, its own count at most");
+        CHECK(f_ChargeSteps(l_oMash, 3, 3, 3) == 12, "a mash is never cut");
+        CHECK(f_ChargeCap({&l_oChain, &l_oMash}, 3, 3) == 6 && f_ChargeCap({&l_oMash}, 3, 3) == 3, "the charge fills to the longest chain, else to the three");
+        CHECK(f_ChargeSteps(l_oChain, 1, 1, 3) == 3 && f_ChargeCap({&l_oChain}, 1, 3) == 4 && f_ChargeSteps(l_oChain, 4, 1, 3) == 6, "after a rebirth: fewer points for the same steps");
+    }
     // 3. Skills and shows
     {
         const nlohmann::json l_jJ = nlohmann::json::parse(R"({

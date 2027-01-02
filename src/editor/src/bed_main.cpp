@@ -4,6 +4,7 @@
 //   battle_editor --smoke=<png>    with a GPU: three monsters ticked, â–¶ Battle, the log fills, an edit reaches the running
 //                                  battle, Win now wins, and the battle starts again by itself (exit 0 = ok)
 #include "bed_logic.h"
+#include "bed_perf_runs.h"
 #include "bed_window.h"
 #include "bed_play_tools.h"
 #include "bed_play_tools/replay_bar.h"
@@ -20,9 +21,11 @@
 #include "singletons.h"
 
 #include <QApplication>
+#include <QCheckBox>
 #include <QDir>
 #include <QFile>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QEventLoop>
 #include <QTimer>
 
@@ -288,6 +291,22 @@ int main(int l_iArgc, char** l_pArgv) {
                 l_oW.f_AutoPlayTab()->findChild<QPushButton*>(QStringLiteral("autoStart"))->click();
                 QEventLoop l_oWait;
                 QTimer::singleShot(3000, &l_oWait, &QEventLoop::quit);
+                l_oWait.exec();
+            }
+            if (QApplication::arguments().contains(QStringLiteral("--auto-tab-perf"))) {   // two recorded runs of a minute, for real: each one's page (docs/engine/35)
+                auto* l_pTab = l_oW.f_AutoPlayTab();
+                l_pTab->f_SetModeForTest(1);
+                l_pTab->findChild<QSpinBox*>(QStringLiteral("autoRuns"))->setValue(2);
+                l_pTab->findChild<QCheckBox*>(QStringLiteral("autoPerf"))->setChecked(true);
+                l_pTab->findChild<QSpinBox*>(QStringLiteral("autoPerfMinutes"))->setValue(1);
+                l_pTab->findChild<QPushButton*>(QStringLiteral("autoStart"))->click();
+                QEventLoop l_oWait;
+                int l_iPages = 0;
+                QObject::connect(l_pTab->findChild<bed::cPerfRuns*>(), &bed::cPerfRuns::f_Done, &l_oWait, [&](bool l_bOk, const QString& l_oText) {
+                    std::printf("%s: %s\n", l_bOk ? "page" : "FAILED", l_oText.toUtf8().constData());
+                    if (++l_iPages == 2) l_oWait.quit();
+                });
+                QTimer::singleShot(240000, &l_oWait, &QEventLoop::quit);
                 l_oWait.exec();
             }
             const bool l_bMode = l_oAutoTabShot.size() > 2 && l_oAutoTabShot[1] == QLatin1Char(':') && l_oAutoTabShot[0].isDigit();

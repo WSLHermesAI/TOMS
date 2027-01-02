@@ -9,7 +9,8 @@ monster; a higher combo does more damage.
 ## 1. How it is played
 
 1. Attack is chosen, the hero jumps to the monster, and the bar shows over him with its 4 to 6 hints.
-2. A marker runs along the bar. It reaches the first hint after 1 s, then one every 0.66 s.
+2. A marker runs along the bar. It reaches the first hint after 1 s, then the next after 0.76 s, and each gap is 16 % shorter than
+   the one before, never under 0.34 s (the owner, 2027-01-02: an even beat is boring, the longer the combo the harder).
 3. As it reaches a hint, the hint turns gold:
    - **an arrow:** swipe that way (one of 8);
    - **a dot:** click, anywhere on the screen.

@@ -140,9 +140,9 @@ void toms::cBattleSystem::f_SkillBeat(const toms::sShowBeat& l_oB, glm::vec2 l_v
     } else if (l_oB.m_strWhat == "name") {
         f_ShowBanner(f_SkillName(), toms::banner::g_pszUltimate, l_oB.m_iMs > 0 ? l_oB.m_iMs : 1400);
     } else if (l_oB.m_strWhat == "namePart") {
-        f_ShowBanner(toms::f_NamePart(f_SkillName(), m_oCs.m_oSkill.m_iSteps, l_oD.m_oPlay.m_iPoints), toms::banner::g_pszUltimate, l_oB.m_iMs > 0 ? l_oB.m_iMs : 900);
+        f_ShowBanner(toms::f_NamePart(f_SkillName(), m_oCs.m_oSkill.m_iSteps, m_oCs.m_oSkill.f_Points()), toms::banner::g_pszUltimate, l_oB.m_iMs > 0 ? l_oB.m_iMs : 900);
     } else if (l_oB.m_strWhat == "count") {
-        f_PopWord(std::to_string(m_oCs.m_oSkill.m_iSteps) + "/" + std::to_string(l_oD.m_oPlay.m_iPoints), -1, toms::pop_style::g_pszChain);
+        f_PopWord(std::to_string(m_oCs.m_oSkill.m_iSteps) + "/" + std::to_string(m_oCs.m_oSkill.f_Points()), -1, toms::pop_style::g_pszChain);
     } else if (l_oB.m_strWhat == "camera") {   // name-ok: a beat of a move
         m_oCs.m_fCamZoom = m_oSettings.m_bReduceEffects ? 1.0f + (l_oB.m_fZoom - 1.0f) * 0.4f : l_oB.m_fZoom;
         m_oCs.m_iCamMs = m_oCs.m_iCamMsMax = std::max(300, l_oB.m_iMs);
@@ -204,8 +204,11 @@ void toms::cBattleSystem::f_UpdateSkill(int l_iDtMs) {
         l_oTs.m_fShapeSize = l_oD.m_oPlay.m_fSize;
         l_oTs.m_fShapeCornerRadius = l_oD.m_oPlay.m_fCornerRadius;
         l_oTs.m_iShapeTimeMs = l_oTs.m_iMashTimeMs = l_oTs.m_iFreeTimeMs = l_oD.m_oPlay.m_iTimeMs;
-        l_oTs.m_iChainTimeMs = l_oD.m_oPlay.m_iTimeMs + (l_oTs.m_iChainTimeMs - m_oTouchSettings.m_iChainTimeMs);   // its time, and what DEX adds
-        l_oTs.m_iSpinTimeMs = l_oD.m_oPlay.m_iTimeMs + (l_oTs.m_iSpinTimeMs - m_oTouchSettings.m_iSpinTimeMs);
+        const int l_iSteps = l_oS.f_Points();   // a chain may be cut to what was charged, its time with it
+        const int l_iTimeMs = l_oS.m_iCut > 0 ? (int)((float)l_oD.m_oPlay.m_iTimeMs * toms::f_ChainTimeShare(l_iSteps, l_oD.m_oPlay.m_iPoints)) : l_oD.m_oPlay.m_iTimeMs;
+        l_oS.m_iPlayMs = l_iTimeMs;
+        l_oTs.m_iChainTimeMs = l_iTimeMs + (l_oTs.m_iChainTimeMs - m_oTouchSettings.m_iChainTimeMs);   // its time, and what DEX adds
+        l_oTs.m_iSpinTimeMs = l_iTimeMs + (l_oTs.m_iSpinTimeMs - m_oTouchSettings.m_iSpinTimeMs);
         l_oTs.m_vSliceCues = l_oD.m_oPlay.m_vCues;
         l_oTs.m_bSpinFree = l_oD.m_oPlay.m_bAnyWay;   // the Taichi: either way
         const glm::vec2 l_v2C = f_SkillShapeCentre(l_oD);   // a shape or a ring: on the hero's head (22 §4)
@@ -214,7 +217,7 @@ void toms::cBattleSystem::f_UpdateSkill(int l_iDtMs) {
             l_oTs.m_fSpinRadius = l_oD.m_oPlay.m_fSize * 0.5f;
             l_v4Area = glm::vec4(l_v2C.x - l_oTs.m_fSpinRadius, l_v2C.y - l_oTs.m_fSpinRadius, 2.0f * l_oTs.m_fSpinRadius, 2.0f * l_oTs.m_fSpinRadius);
         }
-        m_oCs.m_oTouch.f_Start(l_eType, l_oD.m_oPlay.m_iPoints, true, l_v4Area, (uint32_t)m_oPlayRng(), l_oTs);
+        m_oCs.m_oTouch.f_Start(l_eType, l_iSteps, true, l_v4Area, (uint32_t)m_oPlayRng(), l_oTs);
         m_oBView.m_bTouchHeld = false;
         l_oS.m_ePhase = P::Play;
         l_oS.m_iPhaseMs = 0;
@@ -238,7 +241,9 @@ void toms::cBattleSystem::f_UpdateSkill(int l_iDtMs) {
         if (m_oCs.m_oTouch.f_Running()) return;
         // the play is over: what was done counts (Q45: a share of the hits and the damage)
         l_oS.m_fShare = (float)m_oCs.m_oTouch.f_Result().m_iHits / (float)std::max(1, m_oCs.m_oTouch.f_Points());
-        if (m_oCs.m_oTouch.f_Result().m_iHits < l_oD.m_oPlay.m_iMinHits) l_oS.m_fShare = 0.0f;   // too few: it fizzles (22 §3)
+        const int l_iAll = std::max(1, l_oD.m_oPlay.m_iPoints), l_iPlayed = l_oS.f_Points();
+        const int l_iLeast = (l_oD.m_oPlay.m_iMinHits * l_iPlayed + l_iAll - 1) / l_iAll;   // (a cut chain: the same share of its steps)
+        if (m_oCs.m_oTouch.f_Result().m_iHits < l_iLeast) l_oS.m_fShare = 0.0f;   // too few: it fizzles (22 §3)
         if (!l_oD.m_oPlay.m_vTurnDamage.empty())   // the Taichi (26 §6): any turns from the table's first row are the whole show
             l_oS.m_fShare = toms::f_TurnDamage(l_oD.m_oPlay, m_oCs.m_oTouch.f_Result().m_iHits) > 0.0f ? 1.0f : 0.0f;
         l_oS.m_ePhase = P::Finish;
@@ -248,7 +253,7 @@ void toms::cBattleSystem::f_UpdateSkill(int l_iDtMs) {
             const int l_iT = m_oCs.m_iTarget;
             const float l_fStagger = l_iT < (int)m_oCs.m_vFoes.size() ? m_oCs.m_vFoes[(size_t)l_iT].m_fStaggerDamage : 1.0f;
             const float l_fAwake = l_oS.m_pSpell ? 1.0f : m_oData.m_oUpgrade.f_UltimateX(m_oWeaponLevels.f_Level(m_oGear.f_WeaponKey()));   // an awakened weapon (docs/gameplay/49 §6.3)
-            const float l_fMoveX = l_fAwake * (l_oD.m_oPlay.m_vTurnDamage.empty() ? l_oD.m_fDamage   // the Taichi: x by the turns done
+            const float l_fMoveX = l_fAwake * (l_oD.m_oPlay.m_vTurnDamage.empty() ? l_oD.m_fDamage * (float)l_iPlayed / (float)l_iAll   // the Taichi: x by the turns done
                                                                                   : toms::f_TurnDamage(l_oD.m_oPlay, m_oCs.m_oTouch.f_Result().m_iHits));
             if (l_fAwake > 1.0f && l_oS.m_fShare > 0.0f && !m_oData.m_oUpgrade.m_strAwakeFx.empty()) f_PlayBattleFx(m_oData.m_oUpgrade.m_strAwakeFx, -1);
             l_oS.m_iHitDmg = f_MetalCap(l_iT, f_MemoryHit(l_iT, (int)std::lround((float)f_NormalHitDamage(l_iT) * l_fMoveX * l_oS.m_fShare * l_fStagger)), false);

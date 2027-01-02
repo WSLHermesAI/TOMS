@@ -82,6 +82,7 @@ inline constexpr const char g_pszCmdNormal[]                = "battle.cmd_normal
 inline constexpr const char g_pszCmdPick[]                  = "battle.cmd_pick";
 inline constexpr const char g_pszCmdPickHint[]              = "battle.cmd_pick_hint";
 inline constexpr const char g_pszCmdPickThis[]              = "battle.cmd_pick_this";
+inline constexpr const char g_pszCmdSteps[]                 = "battle.cmd_steps";
 inline constexpr const char g_pszCmdUltimate[]              = "battle.cmd_ultimate";
 inline constexpr const char g_pszCmdWhyDefend[]             = "battle.cmd_why_defend";
 inline constexpr const char g_pszCmdWhyFullMp[]             = "battle.cmd_why_full_mp";
@@ -378,6 +379,33 @@ namespace CINEMA_TEXT {
 inline constexpr const char g_pszPlayNow[] = "cinema.play_now";
 inline constexpr const char g_pszSkip[]    = "cinema.skip";
 }  // namespace CINEMA_TEXT
+
+namespace CLOUD_TEXT {
+inline constexpr const char g_pszAskBody[]        = "cloud.ask_body";
+inline constexpr const char g_pszAskTitle[]       = "cloud.ask_title";
+inline constexpr const char g_pszErrorFull[]      = "cloud.error_full";
+inline constexpr const char g_pszErrorNetwork[]   = "cloud.error_network";
+inline constexpr const char g_pszErrorRefused[]   = "cloud.error_refused";
+inline constexpr const char g_pszErrorSignedOut[] = "cloud.error_signed_out";
+inline constexpr const char g_pszHere[]           = "cloud.here";
+inline constexpr const char g_pszLonger[]         = "cloud.longer";
+inline constexpr const char g_pszNewer[]          = "cloud.newer";
+inline constexpr const char g_pszOutBody[]        = "cloud.out_body";
+inline constexpr const char g_pszOutTitle[]       = "cloud.out_title";
+inline constexpr const char g_pszPageDone[]       = "cloud.page_done";
+inline constexpr const char g_pszReady[]          = "cloud.ready";
+inline constexpr const char g_pszRow[]            = "cloud.row";
+inline constexpr const char g_pszSection[]        = "cloud.section";
+inline constexpr const char g_pszSide[]           = "cloud.side";
+inline constexpr const char g_pszSignedOut[]      = "cloud.signed_out";
+inline constexpr const char g_pszSigningIn[]      = "cloud.signing_in";
+inline constexpr const char g_pszSynced[]         = "cloud.synced";
+inline constexpr const char g_pszSyncing[]        = "cloud.syncing";
+inline constexpr const char g_pszTaken[]          = "cloud.taken";
+inline constexpr const char g_pszThere[]          = "cloud.there";
+inline constexpr const char g_pszUseCloud[]       = "cloud.use_cloud";
+inline constexpr const char g_pszUseHere[]        = "cloud.use_here";
+}  // namespace CLOUD_TEXT
 
 namespace CONTINUE_TEXT {
 inline constexpr const char g_pszDamaged[]            = "continue.damaged";
@@ -941,11 +969,18 @@ inline constexpr const char g_pszStarted[]                = "mission.started";
 }  // namespace MISSION_TEXT
 
 namespace NOTICE_TEXT {
+inline constexpr const char g_pszEventFirst[]    = "notice.event_first";
 inline constexpr const char g_pszHintTitle[]     = "notice.hint_title";
 inline constexpr const char g_pszItemTitle[]     = "notice.item_title";
 inline constexpr const char g_pszLearnedTitle[]  = "notice.learned_title";
 inline constexpr const char g_pszOk[]            = "notice.ok";
 inline constexpr const char g_pszProgressTitle[] = "notice.progress_title";
+inline constexpr const char g_pszQuickBody[]     = "notice.quick_body";
+inline constexpr const char g_pszQuickDone[]     = "notice.quick_done";
+inline constexpr const char g_pszQuickItem[]     = "notice.quick_item";
+inline constexpr const char g_pszQuickNo[]       = "notice.quick_no";
+inline constexpr const char g_pszQuickTitle[]    = "notice.quick_title";
+inline constexpr const char g_pszQuickYes[]      = "notice.quick_yes";
 }  // namespace NOTICE_TEXT
 
 namespace NPC_TEXT {

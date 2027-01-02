@@ -110,6 +110,16 @@ std::vector<const sShowBeat*> f_BeatsDue(const std::vector<sShowBeat>& l_vBeats,
 // The move's name as far as a step: the first `done` of `total` shares of its letters (UTF-8 kept whole).
 std::string f_NamePart(const std::string& l_strName, int l_iDone, int l_iTotal);
 
+// A chained ultimate (a row of swipes or turns; the owner, 2027-01-02): it opens at `need` charge points like the others, but only as many
+// steps as were charged: 3 points 3 steps, 4 points 4, ... up to the move's own count. A shape, a mash, arrows: never cut (docs/gameplay/22 §3).
+inline bool f_Chained(const sSpecialMove& l_oM) { return f_IsSwipePlay(l_oM.m_oPlay.m_eType) || l_oM.m_oPlay.m_eType == ePlayType::eSPIN_CIRCLE; }
+// Its steps for this charge. base: the points a first life needs (after a rebirth fewer are needed for the same steps).
+int f_ChargeSteps(const sSpecialMove& l_oM, int l_iCharge, int l_iNeed, int l_iBase);
+// How far the charge goes on filling with these moves: enough for the longest chain among them
+int f_ChargeCap(const std::vector<const sSpecialMove*>& l_vMoves, int l_iNeed, int l_iBase);
+// A chain cut to so many steps has this share of its time: a start of its own, then the same for each step
+inline float f_ChainTimeShare(int l_iSteps, int l_iAll) { return 0.3f + 0.7f * (float)l_iSteps / (float)(l_iAll > 0 ? l_iAll : 1); }
+
 // The damage x for so many turns (the highest row of turnDamage reached; 0: below the first row).
 inline float f_TurnDamage(const sSkillPlaySpec& l_oP, int l_iTurns) {
     float l_fX = 0.0f;

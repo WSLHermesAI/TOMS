@@ -107,6 +107,11 @@ public:
     // ---- cFloorRules (floor_rules.h): kept here for the callers outside the game
     void f_Interact();
     void f_DismissNotice();
+    // A monster far too weak for him, cut down on the map (docs/gameplay/58; game_quick_kill.cpp)
+    void f_LoadQuickKill();
+    bool f_OfferQuickKill(const sEnemyInst& l_oFoe, const std::vector<sEnemyInst>& l_vParty);
+    void f_GiveQuickKill();
+    void f_StepQuickKill(int l_iDtMs);
     void f_ConfirmNotice();   // its yes, when it asks something; else OK
     // ---- cBattleSystem (battle_system.h): kept here for the callers outside the game
     void f_BattleTapAttack();
@@ -169,6 +174,12 @@ public:
     toms::cTownWork& f_Work();
     bool f_WorkPointer(int l_iPhase, float l_fX, float l_fY);
     void f_SetUpSong();
+    // The cloud saves (docs/gameplay/59; game_cloud.cpp): begun by the real game's window only, never by a test or an editor
+    void f_StartCloud(const std::string& l_strRules = std::string());   // another rules file than data/cloud.json (--cloud, by hand)
+    void f_CloseCloud();         // the game ends: what waits is sent, for a few seconds at most
+    void f_StepCloud();
+    void f_ChooseCloud(bool l_bCloud);   // which of two saves that went on apart
+    bool m_bCloudAsked = false;          // ...its dialog is up, or waits behind another
     float f_SongNight() const;   // the title's song: how far the sea behind it is from day to night, 0..1 (docs/gameplay/52)
     void f_SetUpWork();
     void f_StepWork(int l_iDtMs);

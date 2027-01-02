@@ -1,5 +1,6 @@
 // touch_play_json.cpp -- the plays' settings from data/battle.json "plays" (touch_play.h).
 #include "field_keys.h"    // toms::field: every data field by its constant
+#include "names/play_names.h"
 #include "touch_play.h"
 
 #include <json.hpp>
@@ -37,6 +38,8 @@ sTouchPlaySettings f_TouchPlayFromJson(const nlohmann::json& l_jB) {
     l_oS.m_oSliceCue.m_iInputMs = std::clamp(l_jJ.value(toms::field::g_pszInputMs, l_oS.m_oSliceCue.m_iInputMs), 50, l_oS.m_oSliceCue.m_iCueMs);
     l_oS.m_oSliceCue.m_bWindowAtEnd = l_jJ.value(toms::field::g_pszInputAtEnd, l_oS.m_oSliceCue.m_bWindowAtEnd);
     l_oS.m_oSliceCue.m_iGapMs = std::max(0, l_jJ.value(toms::field::g_pszCueGapMs, l_oS.m_oSliceCue.m_iGapMs));
+    l_oS.m_oSliceCue.m_fQuicken = std::clamp(l_jJ.value(toms::field::g_pszCueQuicken, l_oS.m_oSliceCue.m_fQuicken), 0.5f, 1.0f);
+    l_oS.m_oSliceCue.m_iMinInputMs = std::max(50, l_jJ.value(toms::field::g_pszCueMinInputMs, l_oS.m_oSliceCue.m_iMinInputMs));
     l_oS.m_iRecallShowMs = std::max(100, l_jJ.value(toms::field::g_pszRecallShowMs, l_oS.m_iRecallShowMs));
     l_oS.m_iRecallGapMs = std::max(0, l_jJ.value(toms::field::g_pszRecallGapMs, l_oS.m_iRecallGapMs));
     l_oS.m_iRecallReadyMs = std::max(0, l_jJ.value(toms::field::g_pszRecallReadyMs, l_oS.m_iRecallReadyMs));
@@ -54,6 +57,7 @@ sTouchPlaySettings f_TouchPlayFromJson(const nlohmann::json& l_jB) {
     l_oS.m_iCircleWarnMs = std::max(0, l_jJ.value(toms::field::g_pszCircleWarnMs, l_oS.m_iCircleWarnMs));
     l_oS.m_iCircleReturnMs = std::max(0, l_jJ.value(toms::field::g_pszCircleReturnMs, l_oS.m_iCircleReturnMs));
     l_oS.m_iCircleTapMs = std::max(200, l_jJ.value(toms::field::g_pszCircleTapMs, l_oS.m_iCircleTapMs));
+    l_oS.m_fCircleQuicken = std::clamp(l_jJ.value(toms::field::g_pszCircleQuicken, l_oS.m_fCircleQuicken), 0.5f, 1.0f);
     l_oS.m_iCirclePerfectMs = std::max(0, l_jJ.value(toms::field::g_pszCirclePerfectMs, l_oS.m_iCirclePerfectMs));
     l_oS.m_bCircleSlide = l_jJ.value(toms::field::g_pszCircleSlide, l_oS.m_bCircleSlide);
     l_oS.m_fCircleSlideWrong = std::clamp(l_jJ.value(toms::field::g_pszCircleSlideWrong, l_oS.m_fCircleSlideWrong), 0.0f, 1.5f);

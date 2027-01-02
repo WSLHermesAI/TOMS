@@ -3,6 +3,7 @@
 // One of cGame's state groups (docs/project/14_GAME_NODES.md §8).
 #pragma once
 
+#include <functional>
 #include <map>
 #include <string>
 #include <utility>
@@ -20,6 +21,7 @@ struct sStageInfo { std::string m_strId; std::string m_strName; int m_iIndex = 0
 struct sNotice {
     std::string m_strTitle, m_strBody;
     std::string m_strYes, m_strOk;   // a question: its yes button (cGame::f_ConfirmNotice), and the other's own words; empty: OK alone
+    std::function<void()> m_fnYes, m_fnNo;   // ...what each does (none: the yes is the memory's, the other only closes it)
 };
 
 struct sTravelState {
@@ -33,6 +35,7 @@ struct sTravelState {
     std::string m_strChapterCardTitle;
     std::string m_strCurFloorId;              // "F07" while the run is on a generated/boss floor, else ""
     // Milestone 5: Stage Select hub state.
+    bool m_bCutting = false;            // the hero is cutting down a far weaker monster on the map: nothing else moves (quick_kill.h)
     bool m_bStageSelectOpen = false;
     bool m_bStageSelectTest = false;   // opened from Settings > Test: every floor can be picked
     std::vector<sStageInfo> m_vStageList;

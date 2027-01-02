@@ -2,6 +2,7 @@
 // question about runs that did not finish.
 #include "auto_play_tab.h"
 #include "bed_auto_parts.h"   // cRunReport
+#include "bed_perf_runs.h"
 #include "bed_play_tools.h"   // f_Clock
 #include "field_keys.h"
 #include "play_helpers.h"
@@ -45,6 +46,11 @@ void cAutoPlayTab::f_BuildResults() {
     l_pReplay->setObjectName(QStringLiteral("autoReplay"));
     l_pReplay->setToolTip(tr("Plays the selected run (or the only ticked one) on the Replay tab"));
     l_pResRow->addWidget(m_pReportBtn);
+    auto* l_pPerf = new QPushButton(tr("Performance page"));
+    l_pPerf->setObjectName(QStringLiteral("autoPerfPage"));
+    l_pPerf->setToolTip(tr("The selected run's performance over time with its video, opened in your browser (runs started with Record performance)"));
+    connect(l_pPerf, &QPushButton::clicked, this, &cAutoPlayTab::f_PerfPicked);
+    l_pResRow->addWidget(l_pPerf);
     l_pResRow->addWidget(l_pFolder);
     l_pResRow->addStretch(1);
     l_pResV->addLayout(l_pResRow);
@@ -68,9 +74,7 @@ void cAutoPlayTab::f_BuildResults() {
     m_pReport = new cRunReport(QDir::cleanPath(QDir(m_oDataDir).filePath(QStringLiteral("../../tools/balance/make_autoplay_report.py"))), m_oRoot, this);   // name-ok (the tool)
     connect(m_pReport, &cRunReport::f_Done, this, [this](bool l_bOk, const QString& l_oText) {
         m_pReportBtn->setEnabled(true);
-        m_pResSay->setText(l_bOk ? tr("The report: %1").arg(l_oText) : l_oText);
-        if (l_bOk && QGuiApplication::platformName() != QStringLiteral("offscreen") && !QDesktopServices::openUrl(QUrl::fromLocalFile(l_oText)))
-            m_pResSay->setText(tr("The report is made, but could not be opened from here: %1").arg(l_oText));
+        f_ShowPage(l_bOk, l_oText);
     });
     connect(l_pFolder, &QPushButton::clicked, this, [this] {
         const int l_iRow = f_PickedRow();
@@ -124,6 +128,24 @@ void cAutoPlayTab::f_ReportTicked() {
     m_pReportBtn->setEnabled(false);
     m_pResSay->setText(tr("Making the report of %1 run(s)... (not finished, left out: %2)").arg(l_oFolders.size()).arg(l_iLeft));
     m_pReport->f_Make(l_oFolders);
+}
+
+void cAutoPlayTab::f_ShowPage(bool l_bOk, const QString& l_oPageOrWhy) {
+    m_pResSay->setText(l_bOk ? tr("The report: %1").arg(l_oPageOrWhy) : l_oPageOrWhy);
+    if (l_bOk && QGuiApplication::platformName() != QStringLiteral("offscreen") && !QDesktopServices::openUrl(QUrl::fromLocalFile(l_oPageOrWhy)))
+        m_pResSay->setText(tr("The report is made, but could not be opened from here: %1").arg(l_oPageOrWhy));
+}
+
+void cAutoPlayTab::f_PerfPicked() {
+    const int l_iRow = f_PickedRow();
+    if (l_iRow < 0) { m_pResSay->setText(tr("No run is selected: click a run in the table, then Performance page.")); return; }
+    const toms::sAutoRunRow l_oR = m_vRuns[(size_t)l_iRow];
+    if (!cPerfRuns::f_HasRecord(l_oR.m_strDir)) {
+        m_pResSay->setText(tr("%1 has no performance record: tick Record performance in step 2 before Start.").arg(f_Q(l_oR.m_strFolder)));
+        return;
+    }
+    m_pResSay->setText(tr("Making the performance page of %1...").arg(f_Q(l_oR.m_strFolder)));
+    m_pPerf->f_MakePage(l_oR.m_strDir);
 }
 
 void cAutoPlayTab::f_Rescan() {

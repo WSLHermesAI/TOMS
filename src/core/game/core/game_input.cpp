@@ -5,6 +5,7 @@
 #include "game_names.h"   // toms::state, toms::battle_event, ... (no hard-coded name)
 #include "game_internal.h"
 #include "actor_cast.h"
+#include "cloud/cloud_save.h"
 #include "file_gate.h"
 #include "floor_rules.h"
 #include "game_ui_system.h"
@@ -17,6 +18,8 @@
 #include "walk_view3d.h"
 #include "battle_system.h"
 #include "cinema_system.h"
+
+#include <chrono>
 
 using namespace toms::game_detail;
 
@@ -67,6 +70,7 @@ std::vector<toms::cSubscription> cGame::f_AnswerFloor() {
         const std::string l_strLine = m_oWalkView.f_BumpNook(l_oE.m_iX, l_oE.m_iY);
         if (!l_strLine.empty()) m_oStory.f_PushNotification(m_oLocale.f_Tr(l_strLine));
     }));
+    l_vS.push_back(m_oBus.f_Listen<toms::sQuickKillAsked>([this](const toms::sQuickKillAsked& l_oE) { if (l_oE.m_pAsked) *l_oE.m_pAsked = f_OfferQuickKill(l_oE.m_oEnemy, l_oE.m_vParty); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sFightPayAsked>([this](const toms::sFightPayAsked& l_oE) { if (l_oE.m_pPaid) *l_oE.m_pPaid = m_oStory.f_PayFight(); }));
     return l_vS;
 }
@@ -95,6 +99,8 @@ std::vector<toms::cSubscription> cGame::f_AnswerGame() {
     std::vector<toms::cSubscription> l_vS;
     l_vS.push_back(m_oBus.f_Listen<toms::sSaveAsked>([this](const toms::sSaveAsked&) { m_oUi.f_SaveCurrentRun(); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sFlushSaveAsked>([this](const toms::sFlushSaveAsked&) { f_FlushSave(); }));
+    l_vS.push_back(m_oBus.f_Listen<toms::sCloudChosen>([this](const toms::sCloudChosen& l_oE) { f_ChooseCloud(l_oE.m_bCloud); }));
+    l_vS.push_back(m_oBus.f_Listen<toms::sSlotSaved>([this](const toms::sSlotSaved& l_oE) { m_oCloud.f_SlotSaved((int64_t)std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now().time_since_epoch()).count(), l_oE.m_bByHand); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sTownCloseAsked>([this](const toms::sTownCloseAsked&) { m_oTown.f_SetOpen(false); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sTitleAsked>([this](const toms::sTitleAsked&) { m_oUi.f_ReturnToTitle(); }));
     l_vS.push_back(m_oBus.f_Listen<toms::sStagePathAsked>([this](const toms::sStagePathAsked& l_oE) { if (l_oE.m_pPath) *l_oE.m_pPath = f_StagePathFor(l_oE.m_strId); }));

@@ -15,7 +15,7 @@ void cTitleScreen::f_Open() {
     f_CloseConfirm();
     f_CloseLanguageConfirm();
     f_CloseQualityConfirm();
-    m_bAskFirst = m_bConfirmSong = false;
+    m_bAskFirst = m_bConfirmSong = m_bAskCloud = false;
 }
 
 void cTitleScreen::f_SetPage(eTitlePage l_eP) {
@@ -92,6 +92,7 @@ eTitleAction cTitleScreen::f_MoveVertical(int l_iDelta) {
     if (m_bOldSaves) return eTitleAction::None;
     // Confirm dialogs are 2-button prompts: any direction toggles which answer is armed. (The first download's has three.)
     if (m_bAskFirst) { m_iFirstRow = ((m_iFirstRow + l_iDelta) % m_iFirstRows + m_iFirstRows) % m_iFirstRows; return eTitleAction::None; }
+    if (m_bAskCloud) { m_bAskCloudYes = !m_bAskCloudYes; return eTitleAction::None; }
     if (m_bConfirmNewGame) { m_bConfirmYes = !m_bConfirmYes; return eTitleAction::None; }
     if (m_bConfirmLanguage) { m_bConfirmLangYes = !m_bConfirmLangYes; return eTitleAction::None; }
     if (m_bConfirmQuality) { m_bConfirmQualityYes = !m_bConfirmQualityYes; return eTitleAction::None; }
@@ -120,7 +121,7 @@ eTitleAction cTitleScreen::f_MoveVertical(int l_iDelta) {
 
 eTitleAction cTitleScreen::f_MoveHorizontal(int l_iDelta) {
     if (l_iDelta == 0 || m_bOldSaves) return eTitleAction::None;
-    if (m_bAskFirst) return f_MoveVertical(l_iDelta);
+    if (m_bAskFirst || m_bAskCloud) return f_MoveVertical(l_iDelta);
     if (m_bConfirmNewGame) { m_bConfirmYes = !m_bConfirmYes; return eTitleAction::None; }
     if (m_bConfirmLanguage) { m_bConfirmLangYes = !m_bConfirmLangYes; return eTitleAction::None; }
     if (m_bConfirmQuality) { m_bConfirmQualityYes = !m_bConfirmQualityYes; return eTitleAction::None; }
@@ -141,6 +142,7 @@ eTitleAction cTitleScreen::f_StartRun(eTitleAction l_eA) {
 eTitleAction cTitleScreen::f_Activate() {
     // Confirm dialogs first: they are the topmost thing on screen.
     if (m_bOldSaves) { m_bOldSaves = false; return eTitleAction::ClearOldSaves; }
+    if (m_bAskCloud) { m_bAskCloud = false; return m_bAskCloudYes ? eTitleAction::CloudYes : eTitleAction::CloudNo; }
     if (m_bAskFirst) {
         m_bAskFirst = m_bQualityUnchosen = false;
         m_iQualityRow = m_iFirstRow;
@@ -200,6 +202,7 @@ eTitleAction cTitleScreen::f_Activate() {
         case eTitlePage::Settings: {
             if (m_iSetSel < 0 || m_iSetSel >= f_SettingsRowCount()) return eTitleAction::None;
             if (m_bControlsRow && m_iSetSel == f_SettingsRowCount() - 1) return eTitleAction::OpenControls;
+            if (m_bCloudRow && m_iSetSel == f_CloudRowIndex()) return eTitleAction::PressCloud;
             if (m_iSetSel >= m_iLangCount + m_iQualityCount) {   // a Graphics row: its next choice, at once
                 m_iGfxRow = m_iSetSel - m_iLangCount - m_iQualityCount;
                 return eTitleAction::CycleGraphics;
@@ -224,6 +227,7 @@ eTitleAction cTitleScreen::f_Activate() {
 
 eTitleAction cTitleScreen::f_Cancel() {
     if (m_bOldSaves) return eTitleAction::None;   // only OK deletes them
+    if (m_bAskCloud) { m_bAskCloud = false; return eTitleAction::CloudLater; }
     if (m_bAskFirst) { m_bAskFirst = false; return eTitleAction::DismissFirstQuality; }
     if (m_bConfirmNewGame) { f_CloseConfirm(); return eTitleAction::DismissNewGameConfirm; }
     if (m_bConfirmLanguage) { f_CloseLanguageConfirm(); return eTitleAction::DismissLanguageConfirm; }
@@ -275,6 +279,7 @@ eTitleAction cTitleScreen::f_AnswerFirstQuality(int l_iRow) {
 
 eTitleAction cTitleScreen::f_AnswerConfirm(bool l_bYes) {
     if (m_bOldSaves) return l_bYes ? f_Activate() : eTitleAction::None;
+    if (m_bAskCloud) { m_bAskCloudYes = l_bYes; return f_Activate(); }
     if (m_bAskFirst) { m_iFirstRow = l_bYes ? 0 : 1; return f_Activate(); }
     if (m_bConfirmNewGame) { m_bConfirmYes = l_bYes; return f_Activate(); }
     if (m_bConfirmLanguage) { m_bConfirmLangYes = l_bYes; return f_Activate(); }

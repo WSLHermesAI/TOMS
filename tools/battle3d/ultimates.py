@@ -88,20 +88,20 @@ WAY_STRIKES = ('beam', 'wall', 'thorns', 'swarm', 'pages', 'gears', 'skulls', 'n
 #   ('draw', [signs], ms)       a spell: trace its signs (gesture.h f_ShapeCorners)
 #   ('hide', waves, ms a wave)  magic thrown from afar: run behind a rock before each wave; the last is the ultimate itself
 DODGES = {
-    'ult_golem': ('mash', 30, 7000), 'ult_demonlord': ('draw', ['pentagram', 'triangle'], 9500), 'ult_hivebear': ('hide', 3, 2700), 'ult_fungolem': ('hide', 3, 2700),
-    'ult_cragtortle': ('mash', 30, 7000), 'ult_buried_colossus': ('mash', 34, 7500), 'ult_grimoox': ('draw', ['pentagram'], 7500), 'ult_grimoox_warden': ('draw', ['diamond', 'pentagram'], 9500),
-    'ult_gravewarden': ('hide', 3, 2600), 'ult_hearthound': ('mash', 30, 7000), 'ult_sphinxie': ('draw', ['triangle', 'square', 'diamond'], 9500), 'ult_glacibear': ('mash', 32, 7000),
-    'ult_astrowl': ('draw', ['pentagram'], 7000), 'ult_chronoknight': ('draw', ['circle', 'bolt'], 9000), 'ult_grey_mask': ('hide', 3, 2500), 'ult_slime_king': ('mash', 30, 7000),
-    'ult_bat_matron': ('hide', 3, 2500), 'ult_skeleton_scholar': ('draw', ['triangle', 'pentagram'], 9500), 'ult_wraith_choir': ('draw', ['moon', 'snake'], 9000), 'ult_twin_golem': ('mash', 34, 7500),
-    'ult_traitor_captain': ('mash', 32, 7000), 'ult_bell_warden': ('hide', 3, 2500), 'ult_inner_qingxiao': ('draw', ['hexagram'], 8500), 'ult_masked_cutpurse': ('hide', 3, 2700),
-    'ult_dune_seer': ('hide', 3, 2600), 'ult_night_mirage': ('draw', ['moon', 'bolt'], 8500), 'ult_tithemaw': ('mash', 32, 7000), 'ult_rustjaw': ('mash', 30, 7000),
-    'ult_usurper_maul': ('mash', 34, 7500), 'ult_young_vorkath': ('hide', 3, 2400), 'ult_hollow_true': ('draw', ['hexagram', 'pentagram'], 11500),
-    'gearjaw_barrage': ('hide', 3, 2700), 'gearjaw_overheat': ('mash', 30, 7000), 'thornveil_bramble': ('mash', 30, 7000), 'thornveil_cage': ('draw', ['square', 'diamond'], 8500),
-    'hexwhisker_masque': ('hide', 3, 2600), 'hexwhisker_mirror': ('draw', ['pentagram'], 7000), 'cragmaul_quake': ('mash', 32, 7000), 'cragmaul_rockfall': ('hide', 3, 2500),
-    'hoardmaw_avalanche': ('mash', 32, 7000), 'hoardmaw_goldrain': ('hide', 3, 2500), 'sanctum_judgement': ('hide', 3, 2400), 'sanctum_starfall': ('draw', ['pentagram', 'pentagram'], 10500),
-    'vorkath_decree': ('hide', 3, 2400), 'vorkath_cataclysm': ('draw', ['bolt', 'diamond', 'pentagram'], 11500), 'hollow_silence': ('draw', ['circle', 'pentagram'], 10500),
-    'hollow_devour': ('mash', 36, 7500), 'hollow_end': ('hide', 3, 2300), 'fire_night_wall': ('hide', 3, 2600), 'fire_night_bell': ('mash', 32, 7000),
-    'faceless_verdict': ('mash', 34, 7000), 'faceless_too_late': ('draw', ['circle', 'hexagram'], 11000), 'boy_last_time': ('draw', ['moon', 'pentagram'], 9500), 'boy_alone': ('hide', 3, 2400),
+    'ult_golem': ('mash', 45, 7000), 'ult_demonlord': ('draw', ['pentagram', 'triangle'], 9500), 'ult_hivebear': ('hide', 3, 1350), 'ult_fungolem': ('hide', 3, 1350),
+    'ult_cragtortle': ('mash', 45, 7000), 'ult_buried_colossus': ('mash', 51, 7500), 'ult_grimoox': ('draw', ['pentagram'], 7500), 'ult_grimoox_warden': ('draw', ['diamond', 'pentagram'], 9500),
+    'ult_gravewarden': ('hide', 3, 1300), 'ult_hearthound': ('mash', 45, 7000), 'ult_sphinxie': ('draw', ['triangle', 'square', 'diamond'], 9500), 'ult_glacibear': ('mash', 48, 7000),
+    'ult_astrowl': ('draw', ['pentagram'], 7000), 'ult_chronoknight': ('draw', ['circle', 'bolt'], 9000), 'ult_grey_mask': ('hide', 3, 1250), 'ult_slime_king': ('mash', 45, 7000),
+    'ult_bat_matron': ('hide', 3, 1250), 'ult_skeleton_scholar': ('draw', ['triangle', 'pentagram'], 9500), 'ult_wraith_choir': ('draw', ['moon', 'snake'], 9000), 'ult_twin_golem': ('mash', 51, 7500),
+    'ult_traitor_captain': ('mash', 48, 7000), 'ult_bell_warden': ('hide', 3, 1250), 'ult_inner_qingxiao': ('draw', ['hexagram'], 8500), 'ult_masked_cutpurse': ('hide', 3, 1350),
+    'ult_dune_seer': ('hide', 3, 1300), 'ult_night_mirage': ('draw', ['moon', 'bolt'], 8500), 'ult_tithemaw': ('mash', 48, 7000), 'ult_rustjaw': ('mash', 45, 7000),
+    'ult_usurper_maul': ('mash', 51, 7500), 'ult_young_vorkath': ('hide', 3, 1200), 'ult_hollow_true': ('draw', ['hexagram', 'pentagram'], 11500),
+    'gearjaw_barrage': ('hide', 3, 1350), 'gearjaw_overheat': ('mash', 45, 7000), 'thornveil_bramble': ('mash', 45, 7000), 'thornveil_cage': ('draw', ['square', 'diamond'], 8500),
+    'hexwhisker_masque': ('hide', 3, 1300), 'hexwhisker_mirror': ('draw', ['pentagram'], 7000), 'cragmaul_quake': ('mash', 48, 7000), 'cragmaul_rockfall': ('hide', 3, 1250),
+    'hoardmaw_avalanche': ('mash', 48, 7000), 'hoardmaw_goldrain': ('hide', 3, 1250), 'sanctum_judgement': ('hide', 3, 1200), 'sanctum_starfall': ('draw', ['pentagram', 'pentagram'], 10500),
+    'vorkath_decree': ('hide', 3, 1200), 'vorkath_cataclysm': ('draw', ['bolt', 'diamond', 'pentagram'], 11500), 'hollow_silence': ('draw', ['circle', 'pentagram'], 10500),
+    'hollow_devour': ('mash', 54, 7500), 'hollow_end': ('hide', 3, 1150), 'fire_night_wall': ('hide', 3, 1300), 'fire_night_bell': ('mash', 48, 7000),
+    'faceless_verdict': ('mash', 51, 7000), 'faceless_too_late': ('draw', ['circle', 'hexagram'], 11000), 'boy_last_time': ('draw', ['moon', 'pentagram'], 9500), 'boy_alone': ('hide', 3, 1200),
 }
 
 

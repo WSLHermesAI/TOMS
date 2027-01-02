@@ -68,6 +68,19 @@ int main() {
         l_oB.f_GiveTime(500);
         CHECK(!l_oB.f_Open() && !l_oB.f_Update(300) && !l_oB.f_Open(), "after a wait the next one is half a second ahead");
     }
+    {   // quicker and quicker (the owner, 2027-01-02), never under the least, and one answer never fits two hints
+        sHintBarSettings l_oQ = l_oS;
+        l_oQ.m_iStepMs = 760; l_oQ.m_fQuicken = 0.84f; l_oQ.m_iMinStepMs = 400;
+        cHintBar l_oB;
+        l_oB.f_Start(8, l_oQ, l_oRng);
+        const auto& l_vH = l_oB.f_Hints();
+        for (size_t l_nK = 2; l_nK < l_vH.size(); l_nK++) {
+            const int l_iGap = l_vH[l_nK].m_iAtMs - l_vH[l_nK - 1].m_iAtMs, l_iWas = l_vH[l_nK - 1].m_iAtMs - l_vH[l_nK - 2].m_iAtMs;
+            CHECK(l_iGap >= 400 && (l_iGap < l_iWas || l_iGap == 400), "each step shorter than the one before");
+            CHECK(l_vH[l_nK].m_iWindowMs + l_vH[l_nK - 1].m_iWindowMs <= l_iGap, "the windows do not meet");
+            CHECK(l_oB.f_At((int)l_nK) > l_oB.f_At((int)l_nK - 1) && l_oB.f_At((int)l_nK) < 1.0f, "drawn in order on the bar");
+        }
+    }
     {   // the play: each right answer is a hit, the first miss ends it with no closing blow
         cTouchPlay l_oP;
         l_oP.f_Start(ePlayType::eHINT_BAR, 4, false, glm::vec4(100, 100, 600, 160), 3);

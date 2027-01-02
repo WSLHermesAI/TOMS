@@ -22,6 +22,7 @@
 // in get() and checkFiles().
 #pragma once
 #include "object.h"
+#include "resource_log.h"
 
 #include <cstdint>
 #include <functional>
@@ -56,6 +57,7 @@ public:
     int f_Version() const { return m_iVersion; }               // +1 per reload
     // version() plus the versions of what it depends on: changes when anything it draws with changed
     virtual int f_ContentVersion() const { return m_iVersion; }
+    virtual bool f_OnCard() const { return false; }             // its bytes are the graphics card's
     size_t f_Bytes() const { return m_nBytes; }                 // its own CPU + GPU size (not its dependencies')
 
 protected:
@@ -69,6 +71,8 @@ private:
     std::string m_strPath, m_strError;
     eState m_eState = eState::Failed;
     int m_iVersion = 0;
+    cResourceMark m_oMark;   // for a performance recording (resource_log.h)
+    void f_Marked() { m_oMark.f_Set(m_strPath, f_OnCard() ? eMemoryPlace::Video : eMemoryPlace::Ram, m_nBytes); }
 };
 
 class cResourceManager {

@@ -5,6 +5,7 @@
 
 #include "../../core/engine/image_decode.h"
 #include "../../core/engine/perf.h"
+#include "../../core/engine/resource_log.h"
 #include "../../core/engine/screen_size.h"
 #include "../../core/engine/vfs.h"   // vfsReadAll: APK entries on Android, stdio elsewhere
 #include "shared_textures.h"         // the sprite atlas the map renderer lends to the UI
@@ -137,6 +138,7 @@ public:
     // with u_rmlParams.y = 1 because their alpha is straight.
     std::set<Rml::TextureHandle> m_setBorrowed;
     std::set<Rml::TextureHandle> m_setGlyphPages;   // the web's text textures (rml_canvas_font.h), theirs to destroy
+    std::map<Rml::TextureHandle, toms::res::cResourceMark> m_mapMarks;   // for a performance recording (resource_log.h)
     std::set<Rml::TextureHandle> m_setGenerated;    // made by RmlUi: the letters (GenerateTexture)
     int m_iLentVersion = 0;   // lentTexturesVersion() when `borrowed` was last valid
 
@@ -174,7 +176,9 @@ public:
                                                       l_u64Flags,
                                                       bgfx::copy(l_pPx, (uint32_t)(l_iW * l_iH * 4)));
         toms::f_ImageFree(l_pPx);
-        return bgfx::isValid(l_oT) ? (Rml::TextureHandle)l_oT.idx + 1 : 0;
+        if (!bgfx::isValid(l_oT)) return 0;
+        m_mapMarks[(Rml::TextureHandle)l_oT.idx + 1].f_Set(l_strSource, toms::res::eMemoryPlace::Video, (size_t)l_iW * (size_t)l_iH * 4);
+        return (Rml::TextureHandle)l_oT.idx + 1;
     }
     Rml::TextureHandle GenerateTexture(Rml::Span<const Rml::byte> l_oSource, Rml::Vector2i l_oDim) override {
         // Font glyph atlases and other generated images: smooth sampling.
@@ -182,12 +186,14 @@ public:
                                                       BGFX_SAMPLER_UVW_CLAMP, bgfx::copy(l_oSource.data(), (uint32_t)l_oSource.size()));
         if (!bgfx::isValid(l_oT)) return 0;
         m_setGenerated.insert((Rml::TextureHandle)l_oT.idx + 1);
+        m_mapMarks[(Rml::TextureHandle)l_oT.idx + 1].f_Set("(the UI's letters)", toms::res::eMemoryPlace::Video, l_oSource.size());
         return (Rml::TextureHandle)l_oT.idx + 1;
     }
     void ReleaseTexture(Rml::TextureHandle l_u64Texture) override {
         if (m_setBorrowed.erase(l_u64Texture)) return;   // the map renderer owns it
         if (m_setGlyphPages.count(l_u64Texture)) return;   // the web's font engine owns it
         m_setGenerated.erase(l_u64Texture);
+        m_mapMarks.erase(l_u64Texture);
         if (l_u64Texture) bgfx::destroy(bgfx::TextureHandle{(uint16_t)(l_u64Texture - 1)});
     }
 

@@ -16,6 +16,13 @@
 #include "play_type.h"
 #include "run_state.h"
 #include "weapon_play.h"
+#include "quick_kill.h"
+#include <cmath>
+#include "owned_gear.h"
+#include "player.h"
+#include "hero_progress.h"
+#include "game_content.h"
+#include "foe_traits.h"
 
 #include <json.hpp>
 #include <glm/glm.hpp>
@@ -51,7 +58,39 @@ void toms::cBattleSystem::f_DebugForceCircleSymbol(const std::vector<glm::vec2>&
     m_vDebugSymbolPoints = l_vPoints; m_vDebugSymbolTimesMs = l_vTimesMs;
 }
 
-bool toms::cBattleSystem::f_DebugFillUltimate() { if (!m_oCs.m_bActive) return false; m_oCs.m_iSuperCharge = m_oRun.f_SuperMax(); return true; }
+toms::sQuickFoe toms::cBattleSystem::f_QuickFoe(const sEnemyInst& l_oE) const {
+    toms::sQuickFoe l_oQ;
+    l_oQ.m_iHp = l_oE.m_iHp;
+    const float l_fResist = l_oE.m_oWeaponResist.f_Of(m_oTuning.m_oWeaponPlay.f_Get(m_oGear.f_WeaponKey()).m_strKind);
+    l_oQ.m_iTakes = (int)std::lround((float)m_oDamage.f_WeaponHit(m_oDamage.f_ExpectedBase(m_oProgress.f_EffectiveAtk(), l_oE.m_iDef)) * l_fResist);
+    l_oQ.m_iDeals = m_oDamage.f_ExpectedBase(l_oE.m_iAtk, m_oProgress.f_EffectiveDef());
+    const auto l_itT = m_oData.m_mapEnemyTpl.find(l_oE.m_strId);
+    l_oQ.m_bSpecial = l_oE.m_bBoss || l_oE.m_bMetal || !l_oE.m_jEvents.empty() || (l_itT != m_oData.m_mapEnemyTpl.end() && l_itT->second.value(toms::field::g_pszGuardsStairs, false));
+    return l_oQ;
+}
+
+void toms::cBattleSystem::f_WinAtOnce(const sEnemyInst& l_oE, const std::vector<sEnemyInst>& l_vParty) {
+    f_EndGauntlet();
+    m_oCs.m_vFoes.clear();
+    std::vector<sEnemyInst> l_vAll{l_oE};
+    l_vAll.insert(l_vAll.end(), l_vParty.begin(), l_vParty.end());
+    for (const sEnemyInst& l_oM : l_vAll) {
+        sCombatState::sFoe l_oF;
+        l_oF.m_oEnemy = l_oM;
+        if (l_oF.m_oEnemy.m_strMapId.empty()) l_oF.m_oEnemy.m_strMapId = l_oM.m_strId;
+        l_oF.m_iHp = 0;
+        m_oCs.m_vFoes.push_back(l_oF);
+    }
+    m_oCs.m_iTarget = 0;
+    m_oCs.m_iPlayerHP = m_oPl.m_iHp;
+    m_oCs.m_iClockMs = 3600000;   // (no grade to earn: an S would pay more)
+    m_oCs.m_iDamageTaken = m_oCs.m_iAttacksDone = m_oCs.m_iPerfects = m_oCs.m_iBestChain = 0;
+    f_FinishCombatWin();
+    m_oCs.m_bWon = false;   // no result screen: the map says what he got
+    m_oCs.m_strLog.clear();
+}
+
+bool toms::cBattleSystem::f_DebugFillUltimate() { if (!m_oCs.m_bActive) return false; m_oCs.m_iSuperCharge = f_SuperCap(); return true; }
 
 int toms::cBattleSystem::f_BattleFoeCount() const { return m_oCs.m_bActive ? (int)m_oCs.m_vFoes.size() : 0; }
 

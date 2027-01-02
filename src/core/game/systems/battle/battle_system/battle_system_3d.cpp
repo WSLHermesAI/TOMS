@@ -268,7 +268,7 @@ std::vector<glm::vec4> toms::cBattleSystem::f_Battle3DShadows() const {
         l_vOut.push_back(glm::vec4(f_HeroGround(), f_Battle3DHeight(-1) * 0.32f * (1.0f - 0.35f * m_oApproach.f_Up())));
     f_DodgeShadows(l_vOut);
     for (size_t l_nI = 0; l_nI < m_oBView.m_vFoeRigs.size() && l_nI < m_oCs.m_vFoes.size(); l_nI++)
-        if (m_oBView.m_vFoeRigs[l_nI].m_upActor && !m_oBView.m_vFoeRigs[l_nI].m_strState.empty())
+        if (m_oBView.m_vFoeRigs[l_nI].m_upActor && !f_FoeStillAway((int)l_nI) && !m_oBView.m_vFoeRigs[l_nI].m_strState.empty())
             l_vOut.push_back(glm::vec4(f_Battle3DMark((int)l_nI), f_Battle3DHeight((int)l_nI) * 0.42f));
     return l_vOut;
 }

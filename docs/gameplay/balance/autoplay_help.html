@@ -199,6 +199,13 @@ its log. Nothing is saved: use it to see how the player behaves.</p>
 Each run gets a folder in <code>log/autoplay/</code> named <code>&lt;date_time&gt;_&lt;n&gt;_&lt;name&gt;</code> with
 <code>run.sqlite</code> (the record), <code>result.json</code>, <code>run.txt</code> (readable log) and <code>run.log</code>
 (the program's console). Its game uses its own save folder: your saves are never touched.</p>
+<h3>Record performance</h3>
+<p>Tick <b>Record performance</b> in step 2 to test how fast the game runs during the same auto-play. Each run then plays in its
+own window, one after another (10 minutes at x1 unless you change it). When a run ends, its page opens in your browser: FPS, frame
+time, RAM, video memory, draw calls and triangles over the whole run, every file over 100 KB when it was loaded or let go, the worst
+moments, and a video. Click a chart or a row and the video jumps there. The page is <code>perf_report.html</code> in the run's folder, beside
+its video <code>perf_video.mp4</code>; <b>Performance page</b> in the results makes and opens it again. The video needs
+<code>tools\get_ffmpeg.cmd</code> run once.</p>
 <div class="note">The record also holds a <b>saved state every 5 game minutes</b>, so replays can jump anywhere quickly (section 7).</div>
 </div>
 <div data-lang="zh">
@@ -211,6 +218,8 @@ Each run gets a folder in <code>log/autoplay/</code> named <code>&lt;date_time&g
 </table>
 <p><b>在跑的時候</b>，步驟和結果之間會打開<b>「這次開始的掛機」</b>：每次掛機一行（玩家、樓層、打倒的怪物數、執行中或怎麼結束的）。點一行，右邊就是它的簡單紀錄：只有進入的樓層和打倒的怪物，附遊戲時間。</p>
 <p><b>■ 停止所有掛機</b> 停掉所有還在跑的。隱藏掛機在跑時可以關掉編輯器；它們照樣會跑完並存起來。每次掛機在 <code>log/autoplay/</code> 有一個資料夾 <code>&lt;日期_時間&gt;_&lt;n&gt;_&lt;名字&gt;</code>，裡面有 <code>run.sqlite</code>（紀錄）、<code>result.json</code>、<code>run.txt</code>（可讀的紀錄）和 <code>run.log</code>（程式的輸出）。它的遊戲用自己的存檔資料夾：你的存檔不會被動到。</p>
+<h3>錄下效能</h3>
+<p>在步驟 2 勾選<b>錄下效能</b>，就能在同一趟自動掛機中測試遊戲跑得多快。每次掛機會在自己的視窗裡一個接一個跑（預設 x1、10 分鐘，可以改）。跑完後瀏覽器會打開它的報告：整趟的 FPS、每格時間、記憶體、顯示記憶體、繪製呼叫和三角形數，每個超過 100 KB 的檔案何時載入或釋放，最卡的時刻，以及影片。點圖或點一列，影片就跳到那裡。報告是掛機資料夾裡的 <code>perf_report.html</code>，影片 <code>perf_video.mp4</code> 在旁邊；結果區的<b>效能報告</b>可以重新產生並打開。影片需要先執行一次 <code>tools\get_ffmpeg.cmd</code>。</p>
 <div class="note">紀錄裡也有<b>每 5 分鐘遊戲時間存一次的狀態</b>，所以重播能快速跳到任何地方（第 7 節）。</div>
 </div>
 
@@ -310,6 +319,7 @@ python tools/balance/make_autoplay_report.py</pre>
 <tr><th>Command</th><th>What it does</th></tr>
 <tr><td><code>toms_game --sim --autoplay=&lt;profile.json&gt; --autoplay-out=&lt;folder&gt;</code></td><td>one hidden run (<code>--sim-seed=N</code> for another seed)</td></tr>
 <tr><td><code>toms_game --autoplay-quit --autoplay=… --autoplay-out=…</code></td><td>one shown run that closes at its end</td></tr>
+<tr><td><code>… --perf-record=&lt;folder&gt;</code></td><td>added to the line above: its performance and video too; then <code>python tools/balance/make_perf_report.py &lt;folder&gt;</code> makes the page</td></tr>
 <tr><td><code>toms_game --replay=&lt;run folder&gt;</code></td><td>replay a run (a folder of runs: the list)</td></tr>
 <tr><td><code>toms_game --replay=&lt;run&gt; --replay-at=45:00</code></td><td>replay, starting with a jump (a list such as <code>45:00,20:00</code>: one jump after another)</td></tr>
 <tr><td><code>toms_game --replay-check=&lt;run&gt;</code></td><td>check the game still goes the same way as the record, its saved states included (exit 4 if not)</td></tr>
@@ -320,6 +330,7 @@ python tools/balance/make_autoplay_report.py</pre>
 <tr><th>命令</th><th>作用</th></tr>
 <tr><td><code>toms_game --sim --autoplay=&lt;profile.json&gt; --autoplay-out=&lt;資料夾&gt;</code></td><td>隱藏跑一次（<code>--sim-seed=N</code> 換種子）</td></tr>
 <tr><td><code>toms_game --autoplay-quit --autoplay=… --autoplay-out=…</code></td><td>顯示跑一次，結束時關閉</td></tr>
+<tr><td><code>… --perf-record=&lt;資料夾&gt;</code></td><td>加在上面那行後面：也錄下效能和影片；再用 <code>python tools/balance/make_perf_report.py &lt;資料夾&gt;</code> 產生報告</td></tr>
 <tr><td><code>toms_game --replay=&lt;掛機資料夾&gt;</code></td><td>重播一次掛機（給一個放掛機的資料夾：顯示清單）</td></tr>
 <tr><td><code>toms_game --replay=&lt;掛機&gt; --replay-at=45:00</code></td><td>重播並先跳到那裡（像 <code>45:00,20:00</code> 的清單：一個接一個跳）</td></tr>
 <tr><td><code>toms_game --replay-check=&lt;掛機&gt;</code></td><td>檢查遊戲是否仍和紀錄走得一樣，包括存好的狀態（不一樣就 exit 4）</td></tr>

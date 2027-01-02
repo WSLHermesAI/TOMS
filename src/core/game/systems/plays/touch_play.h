@@ -94,6 +94,7 @@ struct sTouchPlaySettings {
     int m_iCircleWarnMs = 0;          // then, if more than 0, back together with an "!", not yet to be tapped (16 §3.3; 0 since 20 §2)
     int m_iCircleReturnMs = 100;      // then back one by one this far apart, numbered and already to be tapped (20 §2)
     int m_iCircleTapMs = 900;         // then the time to tap them all: this much per circle
+    float m_fCircleQuicken = 1.0f;    // ...each circle this many times the time of the one before, and each by its own time (1: one time for them all)
     int m_iCirclePerfectMs = 500;     // a tap this soon after the last answer is perfect
     float m_fCircleRadius = 34.0f;
     // the staff's slide (the owner, 2026-11-27): touch a circle, then move to the next in order without lifting; reaching
@@ -205,6 +206,7 @@ public:
     eRecallPhase f_RecallPhase() const { return m_eRecallPhase; }
     int f_RecallShowing() const;                    // recall, Show: the prompt on the screen now (-1: none, between two)
     int f_RecallShownAgeMs() const;                 // ...since it popped in
+    int f_CircleTimeMs(int l_iCount) const;         // the time to tap the first so many circles
     int f_AnswerTimeMs() const;                     // the whole answer time (recall) or the chain's time
     bool f_Swiping() const { return m_bAiming && (f_IsSwipePlay(m_eType) || m_eType == ePlayType::eFREE_SWIPE || m_eType == ePlayType::eFREE_SHOT || m_eType == ePlayType::eSPIN_CIRCLE || m_eType == ePlayType::eHINT_BAR); }
     const std::vector<glm::vec2>& f_Stroke() const { return m_vStroke; }

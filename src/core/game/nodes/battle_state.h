@@ -247,6 +247,9 @@ struct sCombatState : public cTrackable, public toms::sCombatTiming {   // (its 
         enum class ePhase { Demo, Play, Finish } m_ePhase = ePhase::Demo;
         int m_iPhaseMs = 0;
         int m_iSteps = 0;                         // steps done in the play
+        int m_iCut = 0;                           // a chained ultimate: only so many steps were charged (0: all the move's)
+        int m_iPlayMs = 0;                        // the play's whole time (a cut chain has less)
+        int f_Points() const { return m_iCut > 0 ? m_iCut : m_pDef ? m_pDef->m_oPlay.m_iPoints : 1; }
         float m_fShare = 0.0f;                    // steps / all, when the play ended
         int m_iHitsLeft = 0, m_iHitGapMs = 0, m_iHitMs = 0, m_iHitDmg = 0;   // the finish's hits
         std::string m_strHitClip, m_strHitFx;   // ...each hit's clip (from its start) and effect on the hero (a "hits" beat's clip, fx)

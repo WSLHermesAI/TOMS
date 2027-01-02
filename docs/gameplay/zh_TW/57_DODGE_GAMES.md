@@ -12,7 +12,7 @@
 
 | 遊戲 | 用在 | 怎麼玩 | 鍵盤與手把 |
 |---|---|---|---|
-| **連點** | 重擊 | 點畫面任何地方 30 到 36 下，護盾會越來越大 | 確認鍵，或防禦鈕 |
+| **連點** | 重擊 | 點畫面任何地方 45 到 54 下，護盾會越來越大 | 確認鍵，或防禦鈕 |
 | **描圖** | 法術 | 照號碼順序描過每個角，可以一筆畫完，也可以分幾筆；有些法術要描兩三個圖 | 確認鍵：到下一個角 |
 | **躲岩石** | 遠處射來的魔法 | 點一塊岩石，或按住左右，英雄就跑過去。每一波都會打碎擋住他的岩石，要再換一塊。最後一波就是大絕招本身 | 左、右，或搖桿 |
 
@@ -26,30 +26,32 @@
 
 接著大絕招馬上帶著名字和演出出現。躲岩石時，英雄在演出中會站在最後那塊岩石後面，岩石被打碎。
 
+**2027-01-02 起更難（專案負責人）：** 同樣的時間內要多點一半，岩石每波的間隔縮短一半。英雄跑得更快（每秒 5.5 公尺，原本 3.6），不然會來不及：最遠的一段約跑 0.7 秒，每波有 1.15 到 1.35 秒。
+
 **仍然用危險格子的：** 頭目的其他特殊攻擊（`boss_near`、`boss_line`），以及教學會教的苔蛙特殊攻擊。
 
 ## 2. 哪個大絕招用哪一種
 
 | 大絕招 | 招式 | 遊戲 | 份量 |
 |---|---|---|---|
-| 千斤崩岩拳 | `ult_golem` | 連點 | 7 秒內 30 下 |
-| 水晶龜甲旋 | `ult_cragtortle` | 連點 | 7 秒內 30 下 |
-| 地心崛起 | `ult_buried_colossus` | 連點 | 7.5 秒內 34 下 |
-| 爐心烈焰撲 | `ult_hearthound` | 連點 | 7 秒內 30 下 |
-| 極寒裂爪 | `ult_glacibear` | 連點 | 7 秒內 32 下 |
-| 王者大壓扁 | `ult_slime_king` | 連點 | 7 秒內 30 下 |
-| 冰火雙生崩 | `ult_twin_golem` | 連點 | 7.5 秒內 34 下 |
-| 背誓十字斬 | `ult_traitor_captain` | 連點 | 7 秒內 32 下 |
-| 什一吞金口 | `ult_tithemaw` | 連點 | 7 秒內 32 下 |
-| 鏽齒絞碎機 | `ult_rustjaw` | 連點 | 7 秒內 30 下 |
-| 篡王隕落 | `ult_usurper_maul` | 連點 | 7.5 秒內 34 下 |
-| 熔爐齊射 | `gearjaw_overheat` | 連點 | 7 秒內 30 下 |
-| 荊棘處刑 | `thornveil_bramble` | 連點 | 7 秒內 30 下 |
-| 崩岩震擊 | `cragmaul_quake` | 連點 | 7 秒內 32 下 |
-| 金幣雪崩 | `hoardmaw_avalanche` | 連點 | 7 秒內 32 下 |
-| 吞噬 | `hollow_devour` | 連點 | 7.5 秒內 36 下 |
-| 警鐘大火 | `fire_night_bell` | 連點 | 7 秒內 32 下 |
-| 無面的判決 | `faceless_verdict` | 連點 | 7 秒內 34 下 |
+| 千斤崩岩拳 | `ult_golem` | 連點 | 7 秒內 45 下 |
+| 水晶龜甲旋 | `ult_cragtortle` | 連點 | 7 秒內 45 下 |
+| 地心崛起 | `ult_buried_colossus` | 連點 | 7.5 秒內 51 下 |
+| 爐心烈焰撲 | `ult_hearthound` | 連點 | 7 秒內 45 下 |
+| 極寒裂爪 | `ult_glacibear` | 連點 | 7 秒內 48 下 |
+| 王者大壓扁 | `ult_slime_king` | 連點 | 7 秒內 45 下 |
+| 冰火雙生崩 | `ult_twin_golem` | 連點 | 7.5 秒內 51 下 |
+| 背誓十字斬 | `ult_traitor_captain` | 連點 | 7 秒內 48 下 |
+| 什一吞金口 | `ult_tithemaw` | 連點 | 7 秒內 48 下 |
+| 鏽齒絞碎機 | `ult_rustjaw` | 連點 | 7 秒內 45 下 |
+| 篡王隕落 | `ult_usurper_maul` | 連點 | 7.5 秒內 51 下 |
+| 熔爐齊射 | `gearjaw_overheat` | 連點 | 7 秒內 45 下 |
+| 荊棘處刑 | `thornveil_bramble` | 連點 | 7 秒內 45 下 |
+| 崩岩震擊 | `cragmaul_quake` | 連點 | 7 秒內 48 下 |
+| 金幣雪崩 | `hoardmaw_avalanche` | 連點 | 7 秒內 48 下 |
+| 吞噬 | `hollow_devour` | 連點 | 7.5 秒內 54 下 |
+| 警鐘大火 | `fire_night_bell` | 連點 | 7 秒內 48 下 |
+| 無面的判決 | `faceless_verdict` | 連點 | 7 秒內 51 下 |
 | 魔王降臨・紅蓮漩渦 | `ult_demonlord` | 描圖 | 五角星、三角形；9.5 秒 |
 | 禁書朗誦 | `ult_grimoox` | 描圖 | 五角星；7.5 秒 |
 | 終章・藏書閣衝鋒 | `ult_grimoox_warden` | 描圖 | 菱形、五角星；9.5 秒 |
@@ -68,24 +70,24 @@
 | 寂靜降臨 | `hollow_silence` | 描圖 | 圓、五角星；10.5 秒 |
 | 來得太晚 | `faceless_too_late` | 描圖 | 圓、六角星；11 秒 |
 | 跟上次一樣 | `boy_last_time` | 描圖 | 彎月、五角星；9.5 秒 |
-| 萬蜂狂襲 | `ult_hivebear` | 躲岩石 | 3 波，每波 2.7 秒 |
-| 孢子大爆發 | `ult_fungolem` | 躲岩石 | 3 波，每波 2.7 秒 |
-| 引魂冥火 | `ult_gravewarden` | 躲岩石 | 3 波，每波 2.6 秒 |
-| 灰影謝幕 | `ult_grey_mask` | 躲岩石 | 3 波，每波 2.5 秒 |
-| 血月蝠群 | `ult_bat_matron` | 躲岩石 | 3 波，每波 2.5 秒 |
-| 喪鐘迴響 | `ult_bell_warden` | 躲岩石 | 3 波，每波 2.5 秒 |
-| 千面賭局 | `ult_masked_cutpurse` | 躲岩石 | 3 波，每波 2.7 秒 |
-| 流沙之眼 | `ult_dune_seer` | 躲岩石 | 3 波，每波 2.6 秒 |
-| 少年雷誓 | `ult_young_vorkath` | 躲岩石 | 3 波，每波 2.4 秒 |
-| 連弩掃射 | `gearjaw_barrage` | 躲岩石 | 3 波，每波 2.7 秒 |
-| 謊言假面 | `hexwhisker_masque` | 躲岩石 | 3 波，每波 2.6 秒 |
-| 落岩如雨 | `cragmaul_rockfall` | 躲岩石 | 3 波，每波 2.5 秒 |
-| 黃金暴雨 | `hoardmaw_goldrain` | 躲岩石 | 3 波，每波 2.5 秒 |
-| 聖域審判 | `sanctum_judgement` | 躲岩石 | 3 波，每波 2.4 秒 |
-| 王之詔令 | `vorkath_decree` | 躲岩石 | 3 波，每波 2.4 秒 |
-| 萬物終結 | `hollow_end` | 躲岩石 | 3 波，每波 2.3 秒 |
-| 火牆 | `fire_night_wall` | 躲岩石 | 3 波，每波 2.6 秒 |
-| 十年一個人 | `boy_alone` | 躲岩石 | 3 波，每波 2.4 秒 |
+| 萬蜂狂襲 | `ult_hivebear` | 躲岩石 | 3 波，每波 1.35 秒 |
+| 孢子大爆發 | `ult_fungolem` | 躲岩石 | 3 波，每波 1.35 秒 |
+| 引魂冥火 | `ult_gravewarden` | 躲岩石 | 3 波，每波 1.3 秒 |
+| 灰影謝幕 | `ult_grey_mask` | 躲岩石 | 3 波，每波 1.25 秒 |
+| 血月蝠群 | `ult_bat_matron` | 躲岩石 | 3 波，每波 1.25 秒 |
+| 喪鐘迴響 | `ult_bell_warden` | 躲岩石 | 3 波，每波 1.25 秒 |
+| 千面賭局 | `ult_masked_cutpurse` | 躲岩石 | 3 波，每波 1.35 秒 |
+| 流沙之眼 | `ult_dune_seer` | 躲岩石 | 3 波，每波 1.3 秒 |
+| 少年雷誓 | `ult_young_vorkath` | 躲岩石 | 3 波，每波 1.2 秒 |
+| 連弩掃射 | `gearjaw_barrage` | 躲岩石 | 3 波，每波 1.35 秒 |
+| 謊言假面 | `hexwhisker_masque` | 躲岩石 | 3 波，每波 1.3 秒 |
+| 落岩如雨 | `cragmaul_rockfall` | 躲岩石 | 3 波，每波 1.25 秒 |
+| 黃金暴雨 | `hoardmaw_goldrain` | 躲岩石 | 3 波，每波 1.25 秒 |
+| 聖域審判 | `sanctum_judgement` | 躲岩石 | 3 波，每波 1.2 秒 |
+| 王之詔令 | `vorkath_decree` | 躲岩石 | 3 波，每波 1.2 秒 |
+| 萬物終結 | `hollow_end` | 躲岩石 | 3 波，每波 1.15 秒 |
+| 火牆 | `fire_night_wall` | 躲岩石 | 3 波，每波 1.3 秒 |
+| 十年一個人 | `boy_alone` | 躲岩石 | 3 波，每波 1.2 秒 |
 
 ## 3. 怎麼修改
 

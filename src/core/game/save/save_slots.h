@@ -74,6 +74,8 @@ bool f_ReadSaveFile(const std::string& l_strPath, sMetaSaveData& l_oMetaOut, sRu
 bool f_SlotIsNewer(const std::string& l_strSaveDir, int l_iSlot);
 // Reads just the header/player fields the Continue list needs (no full parse of entityStatus).
 sSlotSummary f_SummarizeSlot(const std::string& l_strSaveDir, int l_iSlot, int l_iMaxSlot = 0);
+// The same from a save already read (the cloud's too: docs/gameplay/59).
+sSlotSummary f_SummaryOf(const sStoredSave& l_oSaved, int l_iSlot);
 // Lowest unused slot in [1..slotCount], or -1 when every slot is taken.
 int f_FirstEmptySlot(const std::string& l_strSaveDir, int l_iSlotCount);
 // Slot with the newest savedAt stamp, or -1 when there are none.

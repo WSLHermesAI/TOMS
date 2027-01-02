@@ -371,6 +371,10 @@ bool toms::cWalkView3D::f_DrawWalk3DHero() {
     l_oWf.m_fHeight = l_fTall;
     l_oWf.m_fAlpha = l_fAlpha;
     l_oWf.m_dClockMs = m_oWalk.m_dIdleClockMs;
+    if (m_oWalk.m_bCutting) {   // a step at the monster he cuts down
+        l_oWf.m_strClip = toms::state::g_pszAttack;
+        l_oWf.m_v3At += glm::vec3((float)m_oWalk.m_v2HeroFace.x, 0.0f, (float)m_oWalk.m_v2HeroFace.y) * 0.3f * m_oWalk.m_fLunge;
+    }
     if (m_pRen->f_SupportsWorld() && !m_oWalk.m_bFirstPerson) {   // (first person: behind the camera)
         toms::sWalkFriendFrame l_oFf;
         l_oFf.m_pFriend = m_oCast.f_Friend();

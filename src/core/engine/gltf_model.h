@@ -336,6 +336,7 @@ struct sModel {
     size_t f_VertexCount() const;
     size_t f_TriangleCount() const;
     size_t f_MorphTargetCount() const;     // over every mesh
+    size_t f_Bytes() const;                // about what it takes in the RAM: pictures, points, triangles, animations
     size_t f_InstanceCount() const;        // EXT_mesh_gpu_instancing instances over every node
 };
 

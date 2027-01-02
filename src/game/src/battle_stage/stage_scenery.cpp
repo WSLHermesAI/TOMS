@@ -82,7 +82,8 @@ bool cBattleStage::f_LoadTerrain(const nlohmann::json& l_jT, const std::string& 
         l_spWoods->m_spNear = f_ModelOf(l_strBytes, l_strDir, l_oL.m_strError);
         if (!l_spWoods->m_spNear) return false;
         if (!l_spWoods->m_oField.f_Make(*l_itWoods, l_jT.value(toms::field::g_pszTrees, nlohmann::json::array()), l_oPlan, l_spWoods->m_spNear->m_oModel, l_strWhy)) { l_oL.m_strError = l_strPath + ": " + l_strWhy; return false; }
-        l_spWoods->m_spFar = std::make_shared<sModel>(*l_spWoods->m_spNear);   // (the same kit, its places its own)
+        l_spWoods->m_spFar = std::make_shared<sModel>();
+        l_spWoods->m_spFar->m_oModel = l_spWoods->m_spNear->m_oModel;   // (the same kit, its places its own)
         l_spWoods->m_spFar->m_oPose.f_Bind(&l_spWoods->m_spFar->m_oModel);
         l_spWoods->m_spFar->m_oPose.f_UpdateWorld();
         l_oL.m_mapModels[toms::field::g_pszWoods] = l_spWoods->m_spNear;

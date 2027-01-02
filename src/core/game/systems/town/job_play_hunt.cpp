@@ -13,9 +13,11 @@ namespace toms {
 namespace {
 
 constexpr float g_fPi = 3.14159265f;
-constexpr float g_fRustleS = 0.45f, g_fFlyS = 0.09f, g_fFallS = 0.75f;   // the bush before it comes out; an arrow's way; the animal hit
+constexpr float g_fRustleS = 0.45f, g_fFallS = 0.75f;   // the bush before it comes out; the animal hit
+constexpr float g_fShort = 0.45f;                                        // drawn less than this, the arrow falls short
+constexpr float g_fAimSpeed = 560.0f;                                    // pixels a second, with the arrow keys
 constexpr float g_fEdge = 90.0f;                                         // so far outside the field it begins and ends
-constexpr float g_fSpare = 20.0f;                                        // a tap so near it still hits
+constexpr float g_fSpare = 20.0f;                                        // an arrow so near still hits
 const glm::vec2 g_v2Bow(350.0f, 372.0f);
 
 const sHuntAnimal g_arrAnimals[] = {
@@ -40,6 +42,9 @@ cHuntPlay::cHuntPlay(const nlohmann::json& l_jR, uint32_t l_uSeed) : m_oRng(l_uS
     m_fWait0 = f_Pair(l_jR, field::g_pszWaitMs, 0, 500.0f);
     m_fWait1 = std::max(m_fWait0 + 0.01f, f_Pair(l_jR, field::g_pszWaitMs, 1, 1300.0f));
     m_fQuick = l_jR.value(field::g_pszQuickMs, 900) / 1000.0f;
+    m_fDrawS = std::max(50, l_jR.value(field::g_pszDrawMs, 650)) / 1000.0f;
+    m_fFly0 = f_Pair(l_jR, field::g_pszFlyMs, 0, 300.0f);
+    m_fFly1 = f_Pair(l_jR, field::g_pszFlyMs, 1, 800.0f);
     m_fReload = l_jR.value(field::g_pszReloadMs, 350) / 1000.0f;
     if (const auto l_it = l_jR.find(field::g_pszAnimals); l_it != l_jR.end())
         for (const nlohmann::json& l_j : *l_it) for (const sHuntAnimal& l_oA : g_arrAnimals) if (l_j == l_oA.m_pszName) m_vKinds.push_back(&l_oA);
@@ -76,14 +81,37 @@ glm::vec2 cHuntPlay::f_At() const {
 
 // ---- the player ----
 
-void cHuntPlay::f_Shoot(glm::vec2 l_v2To) {
-    m_v2Aim = l_v2To;
+void cHuntPlay::f_AimAt(float l_fX, float l_fY) { m_v2Aim = {std::clamp(l_fX, 0.0f, m_fFieldW), std::clamp(l_fY, 0.0f, g_v2Bow.y - 30.0f)}; }
+
+void cHuntPlay::f_Tap(float l_fX, float l_fY) {
+    m_bHeld = true;
+    m_bKeys = false;
+    f_AimAt(l_fX, l_fY);
+}
+
+void cHuntPlay::f_Finger(bool l_bDown, float l_fX, float l_fY) { if (l_bDown && m_bHeld && !m_bKeys) f_AimAt(l_fX, l_fY); }
+
+void cHuntPlay::f_Press() { m_bHeld = m_bKeys = true; }
+
+void cHuntPlay::f_Release() {
+    const float l_fK = f_Drawn();
+    const bool l_bShoots = m_bDraws && m_iDone < m_iCount;
+    m_bHeld = m_bDraws = m_bFull = false;
+    if (!l_bShoots) return;
+    m_bShort = l_fK < g_fShort;
+    m_v2To = m_bShort ? g_v2Bow + (m_v2Aim - g_v2Bow) * (0.25f + 0.5f * l_fK) : m_v2Aim;
+    m_fFly = m_fFly0 + (m_fFly1 - m_fFly0) * (1.0f - l_fK);
     m_fShot = 0.0f;
+    m_bFlies = true;
     m_bHit = false;
     f_Cue(eJobCue::Shoot, g_v2Bow.x, g_v2Bow.y);
+}
+
+void cHuntPlay::f_Land() {
+    m_bFlies = false;
     const glm::vec2 l_v2At = f_Out() ? f_At() : glm::vec2(-9999.0f);
-    if (std::fabs(l_v2To.x - l_v2At.x) > m_pNow->m_fW * 0.5f + g_fSpare || std::fabs(l_v2To.y - l_v2At.y) > m_pNow->m_fH * 0.5f + g_fSpare) {
-        f_Cue(eJobCue::Stray, std::clamp(l_v2To.x, 0.0f, m_fFieldW), std::clamp(l_v2To.y, 0.0f, m_fFieldH));
+    if (m_bShort || std::fabs(m_v2To.x - l_v2At.x) > m_pNow->m_fW * 0.5f + g_fSpare || std::fabs(m_v2To.y - l_v2At.y) > m_pNow->m_fH * 0.5f + g_fSpare) {
+        f_Cue(eJobCue::Stray, m_v2To.x, m_v2To.y);
         return;
     }
     const bool l_bQuick = m_fOut <= m_fQuick;
@@ -97,14 +125,6 @@ void cHuntPlay::f_Shoot(glm::vec2 l_v2To) {
     f_End();
 }
 
-void cHuntPlay::f_Tap(float l_fX, float l_fY) { if (!f_Over() && m_iDone < m_iCount && m_fShot >= m_fReload) f_Shoot({l_fX, l_fY}); }
-
-void cHuntPlay::f_Press() {
-    if (f_Over() || m_iDone >= m_iCount || m_fShot < m_fReload) return;
-    const glm::vec2 l_v2At = f_Out() ? f_At() : glm::vec2(-1.0f);
-    f_Shoot(l_v2At.x > 0.0f && l_v2At.x < m_fFieldW ? l_v2At : glm::vec2(350.0f, 300.0f));
-}
-
 // ---- time ----
 
 float cHuntPlay::f_Left() const { return f_Out() ? std::clamp(1.0f - m_fOut / f_Stays(), 0.0f, 1.0f) : m_iDone < m_iCount ? 1.0f : 0.0f; }
@@ -114,7 +134,17 @@ void cHuntPlay::f_Step(float l_fDt) {
     m_fClock += l_fDt;
     m_fShot += l_fDt;
     if (m_fFalls >= 0.0f && (m_fFalls += l_fDt) > g_fFallS) m_fFalls = -1.0f;
-    if (m_iDone >= m_iCount) return;
+    if (m_bFlies && m_fShot >= m_fFly) f_Land();
+    if (m_iDone >= m_iCount) { m_bDraws = false; return; }
+    if (m_bHeld && !m_bDraws && !m_bFlies && m_fShot >= m_fReload) {
+        m_bDraws = true;
+        m_fDraw = 0.0f;
+        f_Cue(eJobCue::Charge, g_v2Bow.x, g_v2Bow.y);
+    }
+    if (m_bDraws) m_fDraw += l_fDt;
+    if (m_bDraws && !m_bFull && m_fDraw >= m_fDrawS) { m_bFull = true; f_Cue(eJobCue::Tap, m_v2Aim.x, m_v2Aim.y); }
+    if (m_iSteer != 0) m_bKeys = true;
+    if (m_bKeys) f_AimAt(m_v2Aim.x + (float)m_iSteer * g_fAimSpeed * l_fDt, m_fY - m_pNow->m_fH * 0.5f);
     const bool l_bWasRunning = f_Out() && f_Runs();
     const int l_iWas = (int)(m_fOut * m_pNow->m_fSteps);
     m_fOut += l_fDt;
@@ -142,16 +172,27 @@ void cHuntPlay::f_Draw(std::vector<sJobSprite>& l_vOut) const {
         l_vOut.push_back({m_pFell->m_pszName, m_v2Fell.x, m_v2Fell.y + 24.0f * l_fDown, m_pFell->m_fW * (float)m_iFellWay, m_pFell->m_fH, l_fTurn, l_fAlpha});
         l_vOut.push_back({work_art::g_pszShaft, m_v2Fell.x, m_v2Fell.y + 24.0f * l_fDown - 18.0f, 74.0f, 8.0f, 90.0f + l_fTurn, l_fAlpha});
     }
-    const glm::vec2 l_v2Way = m_v2Aim - g_v2Bow;
-    const float l_fTurn = std::atan2(l_v2Way.y, l_v2Way.x) * 180.0f / g_fPi;   // of the arrow: 0 to the right
-    if (m_fShot < g_fFlyS + (m_bHit ? 0.0f : 0.5f)) {   // on its way, smaller far off; beside the animal it sticks in the ground
-        const float l_fT = std::min(1.0f, m_fShot / g_fFlyS), l_fSize = 1.0f - 0.45f * l_fT;
-        const glm::vec2 l_v2 = g_v2Bow + l_v2Way * l_fT;
-        l_vOut.push_back({work_art::g_pszShaft, l_v2.x, l_v2.y, 130.0f * l_fSize, 13.0f * l_fSize, l_fTurn + (l_fT >= 1.0f ? std::sin(m_fShot * 60.0f) * 4.0f * std::max(0.0f, 0.4f - m_fShot) : 0.0f), m_fShot > g_fFlyS ? 1.0f - (m_fShot - g_fFlyS) / 0.5f : 1.0f});
+    const glm::vec2 l_v2Way = m_v2To - g_v2Bow, l_v2Aims = m_v2Aim - g_v2Bow;
+    const float l_fTurn = std::atan2(l_v2Way.y, l_v2Way.x) * 180.0f / g_fPi, l_fBow = std::atan2(l_v2Aims.y, l_v2Aims.x) * 180.0f / g_fPi;   // of the arrow on its way, of the bow: 0 to the right
+    if (m_fShot < m_fFly + (m_bHit ? 0.0f : 0.5f)) {   // on its way, smaller far off; beside the animal it sticks in the ground
+        const float l_fT = std::min(1.0f, m_fShot / m_fFly), l_fSize = 1.0f - 0.45f * l_fT;
+        const glm::vec2 l_v2 = g_v2Bow + l_v2Way * l_fT - glm::vec2(0.0f, std::sin(l_fT * g_fPi) * 90.0f * m_fFly);   // in a bow
+        l_vOut.push_back({work_art::g_pszShaft, l_v2.x, l_v2.y, 130.0f * l_fSize, 13.0f * l_fSize, l_fTurn + (l_fT >= 1.0f ? std::sin(m_fShot * 60.0f) * 4.0f * std::max(0.0f, 0.4f - m_fShot) : 0.0f), m_fShot > m_fFly ? std::max(0.0f, 1.0f - (m_fShot - m_fFly) / 0.5f) : 1.0f});
     }
     const float l_fLaid = std::clamp((m_fShot - m_fReload * 0.4f) / (m_fReload * 0.6f), 0.0f, 1.0f);   // the bow, and the next arrow on it
-    l_vOut.push_back({work_art::g_pszBow, g_v2Bow.x, g_v2Bow.y + 8.0f, 49.0f, 216.0f, l_fTurn});
-    if (l_fLaid > 0.0f && m_iDone < m_iCount) { const float l_fA = l_fTurn * g_fPi / 180.0f; l_vOut.push_back({work_art::g_pszShaft, g_v2Bow.x + std::cos(l_fA) * 38.0f, g_v2Bow.y + 8.0f + std::sin(l_fA) * 38.0f, 130.0f, 13.0f, l_fTurn, l_fLaid}); }
+    const float l_fK = f_Drawn(), l_fShake = l_fK >= 1.0f ? std::sin(m_fClock * 47.0f) * 1.2f : 0.0f;
+    if (m_bDraws || (m_bKeys && m_iDone < m_iCount)) {   // where the arrow will come down: the ring closes as the bow is drawn
+        const float l_fW = 92.0f - 40.0f * l_fK;
+        l_vOut.push_back({work_art::g_pszRing, m_v2Aim.x, m_v2Aim.y, l_fW, l_fW, 0.0f, 0.55f + 0.45f * l_fK});
+        if (l_fK >= 1.0f) l_vOut.push_back({work_art::g_pszSparkle, m_v2Aim.x, m_v2Aim.y, 30.0f, 30.0f, m_fClock * 120.0f});
+    }
+    l_vOut.push_back({work_art::g_pszBow, g_v2Bow.x, g_v2Bow.y + 8.0f, 49.0f * (1.0f + 0.35f * l_fK), 216.0f * (1.0f - 0.1f * l_fK), l_fBow + l_fShake});
+    if (l_fLaid > 0.0f && m_iDone < m_iCount && !m_bFlies) { const float l_fA = l_fBow * g_fPi / 180.0f, l_fOut = 38.0f - 46.0f * l_fK; l_vOut.push_back({work_art::g_pszShaft, g_v2Bow.x + std::cos(l_fA) * l_fOut, g_v2Bow.y + 8.0f + std::sin(l_fA) * l_fOut, 130.0f, 13.0f, l_fBow + l_fShake, l_fLaid}); }
+    if (m_bDraws) {   // how far it is drawn: red falls short, green flies, gold is the quickest
+        const float l_fWide = 150.0f, l_fIs = l_fWide * l_fK;
+        l_vOut.push_back({work_art::g_pszTrack, g_v2Bow.x + 130.0f, g_v2Bow.y + 26.0f, l_fWide + 6.0f, 15.0f});
+        if (l_fIs > 1.0f) l_vOut.push_back({l_fK < g_fShort ? work_art::g_pszHot : l_fK < 1.0f ? work_art::g_pszGood : work_art::g_pszPerfect, g_v2Bow.x + 130.0f - (l_fWide - l_fIs) * 0.5f, g_v2Bow.y + 26.0f, l_fIs, 10.0f});
+    }
 }
 
 }  // namespace toms

@@ -39,6 +39,8 @@ public:
     bool f_MetBefore() const { return m_bAgain; }                            // this session: its introduction is short, a tap ends it
     const std::set<std::string>& f_Met() const { return m_setMet; }         // the bosses met: kept in a run's saved state (doc 34 §6.7),
     void f_SetMet(std::set<std::string> l_setMet) { m_setMet = std::move(l_setMet); }   // or an introduction takes another time there
+    bool f_Falls(const std::string& l_strEntrance) const;                    // from the sky: it is not seen before it comes
+    const nlohmann::json& f_Row() const { return m_jRow; }                   // this arrival's; null: none of its own
     int f_IntroMs(int l_iMs) const;                                          // how long this time
     int f_RevealMs(int l_iMs) const;
     sEntrancePose f_Pose(float l_fT) const;                                  // l_fT: 0 the arrival starts .. 1 it is over

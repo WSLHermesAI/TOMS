@@ -80,6 +80,7 @@ struct sWeaponPlay {
     std::vector<sWeaponResult> m_vResults;    // by points matched (13 §4.2); empty: the "default" entry's, else none
     std::string m_strPace;                     // "cooldown" / "stamina": this weapon's pace ("" = the battle's; 13 §6.3)
     std::string m_strPlay = "track";           // its attack: a play type's data name (play_type.h, docs/gameplay/17 §4.1)
+    float m_fQuicken = 1.0f;                   // the track's gaps: each this many times the one before (combo_play.h)
     sHintBarSettings m_oHintBar;               // the hint bar's timing (play "hintBar", docs/gameplay/54)
     float m_fAnswerShare = 0.5f;               // a play whose answers hit at once: they deal this share of the attack, its end the rest
     float m_fComboDamage = 0.0f;               // each answer in a row is worth this much more than the first (0.5: 1, 1.5, 2 ...); their sum stays the same

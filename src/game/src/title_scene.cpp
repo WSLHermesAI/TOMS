@@ -58,6 +58,7 @@ bool cTitleScene::f_Load(const std::string& l_strPath, std::string& l_strError) 
         return false;
     }
     if (!gltf::f_LoadModelFromMemory(l_strBytes.data(), l_strBytes.size(), f_DirOf(l_strPath), m_oModel, &l_strError)) return false;
+    m_oModel.m_strPath = l_strPath;
     if (!m_oRenderer.f_Init()) {
         l_strError = "no mesh shaders for this backend";
         return false;

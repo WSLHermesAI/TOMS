@@ -15,6 +15,13 @@
 
 ## ▶ Next Step
 
+**Quickening combos, stricter dodges, quick kills on the map, one door to a passage, saves in Google Drive, performance recording** (2027-01-02; [DAILY_2027-01-02.md](DAILY_2027-01-02.md)):
+- **Battle** (docs/gameplay/41 §3.1–3.2, 27 §2.9, 42, 54, 57): each step of a combo comes sooner; an ultimate has as many steps as the gauge has points; a sound with each prompt and an answer for each hit; harder dodge games; bosses that land hard.
+- **Floors and town** (docs/gameplay/58, 02, 50 §2): far weaker monsters cut down on the map; 60 floors with single doors; mining that fades, hunting with a drawn bow.
+- **Cloud saves** (docs/gameplay/59): built on Windows, hidden until the owner puts the Google client ID into `assets/data/cloud.json`; tried with a made-up Google only. **Performance recording** (docs/engine/35): a run's numbers, files and video on one page.
+- Windows, changed-only: 32 of 661 passed; 571 more selected ones are switched off. Balance not simulated again. Not played by a person. **Not online**: the web is still version 55. Not committed.
+- **Next:** the owner registers the game with Google (59 §4) and plays today's changes in a new game; then the balance is simulated again.
+
 **The volcano in the realistic look, and a faster web build** (2027-01-01, night; [DAILY_2027-01-01.md](DAILY_2027-01-01.md)):
 - **Volcano** (docs/engine/34 §9): the Dungeon Tower's first floor and its fight after the owner's two pictures; the hero in real cloth, leather and hair; the Mossling with real moss. Windows with a strong graphics card only.
 - **Web build** (docs/project/17 §4): the game's own code compiles in 66 s instead of 120 s; models are packed once.

@@ -53,6 +53,8 @@ The browser's own zoom (**Ctrl + =** / **Ctrl + -**) also works.
 - **Tools:** 🖌 Paint (B), ▭ Rectangle (R), ⌫ Erase (E), ↖ Select / move (V: drag an object to move
   it). Right-click (without dragging) picks the cell under the cursor as the brush; right-drag pans the view. Grid (G), zoom (+ / −), Undo / Redo
   (Ctrl+Z / Ctrl+Y), Save (Ctrl+S), Delete clears the selected cell.
+- **One door to a passage** (the owner, 2027-01-02): a passage two tiles wide gets a door on one tile and a wall on the other, never two
+  doors side by side. All floors were changed to this.
 - **Objects need free floor.** Monsters, NPCs, items, keys, doors, stairs, events and the player start
   go only on empty floor, and a big monster (golem and demon 2×1, Vorkath 2×2) needs every cell of its
   footprint free. While an object brush hovers the map, a preview follows the cursor: green outline where

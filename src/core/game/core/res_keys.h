@@ -24,10 +24,12 @@ inline constexpr const char g_pszDataBattle[]              = "data.battle";     
 inline constexpr const char g_pszDataBossUltimates[]       = "data.boss_ultimates";     // json ../data/boss_ultimates.json
 inline constexpr const char g_pszDataChests[]              = "data.chests";             // json ../data/chests.json
 inline constexpr const char g_pszDataCircleSymbols[]       = "data.circle_symbols";     // json ../data/circle_symbols.json
+inline constexpr const char g_pszDataCloud[]               = "data.cloud";              // json ../data/cloud.json
 inline constexpr const char g_pszDataDebug[]               = "data.debug";              // json ../data/debug.json
 inline constexpr const char g_pszDataDungeon[]             = "data.dungeon";            // json ../data/dungeon.json
 inline constexpr const char g_pszDataEnemies[]             = "data.enemies";            // json ../data/enemies.json
 inline constexpr const char g_pszDataEventCategories[]     = "data.event_categories";   // json ../data/events/categories.json
+inline constexpr const char g_pszDataEventFloors[]         = "data.event_floors";       // json ../data/events/floor_index.json
 inline constexpr const char g_pszDataEventKinds[]          = "data.event_kinds";        // json ../data/events/kinds.json
 inline constexpr const char g_pszDataFootprints[]          = "data.footprints";         // json ../data/footprints.json
 inline constexpr const char g_pszDataForge[]               = "data.forge";              // json ../data/forge.json
@@ -104,6 +106,7 @@ inline constexpr const char g_pszSfxBattleMiss[]           = "sfx.battle_miss"; 
 inline constexpr const char g_pszSfxBattleParry[]          = "sfx.battle_parry";        // file sfx/battle_parry.ogg
 inline constexpr const char g_pszSfxBattlePerfect[]        = "sfx.battle_perfect";      // file sfx/battle_perfect.ogg
 inline constexpr const char g_pszSfxBattlePhase[]          = "sfx.battle_phase";        // file sfx/battle_phase.ogg
+inline constexpr const char g_pszSfxBattlePrompt[]         = "sfx.battle_prompt";       // file sfx/battle_prompt.ogg
 inline constexpr const char g_pszSfxBattleUltimate[]       = "sfx.battle_ultimate";     // file sfx/battle_ultimate.ogg
 inline constexpr const char g_pszSfxBattleWin[]            = "sfx.battle_win";          // file sfx/battle_win.ogg
 inline constexpr const char g_pszSfxBossIntro[]            = "sfx.boss_intro";          // file sfx/boss_intro.ogg
@@ -286,10 +289,12 @@ inline constexpr const char* g_arrAll[] = {
     g_pszDataBossUltimates,
     g_pszDataChests,
     g_pszDataCircleSymbols,
+    g_pszDataCloud,
     g_pszDataDebug,
     g_pszDataDungeon,
     g_pszDataEnemies,
     g_pszDataEventCategories,
+    g_pszDataEventFloors,
     g_pszDataEventKinds,
     g_pszDataFootprints,
     g_pszDataForge,
@@ -366,6 +371,7 @@ inline constexpr const char* g_arrAll[] = {
     g_pszSfxBattleParry,
     g_pszSfxBattlePerfect,
     g_pszSfxBattlePhase,
+    g_pszSfxBattlePrompt,
     g_pszSfxBattleUltimate,
     g_pszSfxBattleWin,
     g_pszSfxBossIntro,

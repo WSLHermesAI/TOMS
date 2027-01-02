@@ -1,5 +1,5 @@
 // job_play.h -- the little games of the town's jobs (docs/gameplay/50_TOWN_WORK.md §2): chop wood (in time), dig ore (tapped fast, but not
-// too long: job_play_mine.h), carry water (keep the pole level in the wind), shoot animals (quickly: job_play_hunt.h), pick fruit (the basket under what falls; harder: the branch shaken in time, job_moment.h). Each is made for one go with its rules
+// too long: job_play_mine.h), carry water (keep the pole level in the wind), shoot animals (the bow drawn, aimed ahead of them, let go: job_play_hunt.h), pick fruit (the basket under what falls; harder: the branch shaken in time, job_moment.h). Each is made for one go with its rules
 // (town_work.json "rules"), told what the player does, and says how it stands: a score 0..100 and the pictures to draw.
 // No game, no window: town_work_test.cpp plays them.
 #pragma once
@@ -50,7 +50,7 @@ public:
     virtual void f_Release() {}                     // ... let go
     void f_Steer(int l_iWay) { m_iSteer = l_iWay; } // the arrows held: -1, 0, 1
     void f_Lean(float l_fLean) { m_fLean = l_fLean; }   // the phone tilted (tilt_sense.h): -1 left .. 1 right, 0 level
-    virtual void f_Finger(bool l_bDown, float l_fX) { (void)l_bDown; (void)l_fX; }   // a finger on the field held at x
+    virtual void f_Finger(bool l_bDown, float l_fX, float l_fY) { (void)l_bDown; (void)l_fX; (void)l_fY; }   // a finger on the field held there
     void f_Update(int l_iDtMs);
 
     virtual bool f_Over() const = 0;

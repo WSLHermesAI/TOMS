@@ -67,7 +67,7 @@ void f_GameExe(wchar_t* l_pszOut, DWORD l_uSize) {
 void cAutoLaunch::f_SetGameExe(const std::string& l_strExe) { g_strGameExe = l_strExe; }
 
 bool cAutoLaunch::f_Launch(const nlohmann::json& l_jProfile, const std::string& l_strRoot, const std::string& l_strAssets, std::string& l_strErr,
-                           bool l_bShow) {
+                           bool l_bShow, bool l_bPerf) {
 #ifdef _WIN32
     namespace fs = std::filesystem;
     std::error_code l_oEc;
@@ -83,9 +83,10 @@ bool cAutoLaunch::f_Launch(const nlohmann::json& l_jProfile, const std::string& 
     if (l_oEc) { l_strErr = "cannot make " + l_oDir.string() + ": " + l_oEc.message(); return false; }
     const fs::path l_oProfile = l_oDir / "profile.json";   // name-ok (the run's settings, in its folder)
     { std::ofstream l_oF(l_oProfile); l_oF << l_jProfile.dump(2); }
-    std::wstring l_wstrCmd = L"\"" + std::wstring(l_pszExe) + (l_bShow ? L"\" --autoplay-quit" : L"\" --sim") + L" --autoplay=\"" + l_oProfile.wstring() +
+    std::wstring l_wstrCmd = L"\"" + std::wstring(l_pszExe) + (l_bShow || l_bPerf ? L"\" --autoplay-quit" : L"\" --sim") + L" --autoplay=\"" + l_oProfile.wstring() +
                              L"\" --autoplay-out=\"" + l_oDir.wstring() + L"\"";
     if (!l_strAssets.empty()) l_wstrCmd += L" --assets=\"" + fs::absolute(fs::path(l_strAssets), l_oEc).wstring() + L"\"";
+    if (l_bPerf) l_wstrCmd += L" --perf-record=\"" + l_oDir.wstring() + L"\"";
     // its console into run.log
     SECURITY_ATTRIBUTES l_oSa{sizeof(SECURITY_ATTRIBUTES), nullptr, TRUE};
     HANDLE l_hLog = CreateFileW((l_oDir / "run.log").wstring().c_str(), GENERIC_WRITE, FILE_SHARE_READ, &l_oSa, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);   // name-ok (the run's console)
@@ -100,7 +101,7 @@ bool cAutoLaunch::f_Launch(const nlohmann::json& l_jProfile, const std::string& 
     PROCESS_INFORMATION l_oPi{};
     std::vector<wchar_t> l_vCmd(l_wstrCmd.begin(), l_wstrCmd.end());
     l_vCmd.push_back(L'\0');
-    const BOOL l_bOk = CreateProcessW(nullptr, l_vCmd.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS, nullptr, l_oDir.wstring().c_str(), &l_oSi, &l_oPi);   // its folder: its own log/ too
+    const BOOL l_bOk = CreateProcessW(nullptr, l_vCmd.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW | (l_bPerf ? NORMAL_PRIORITY_CLASS : BELOW_NORMAL_PRIORITY_CLASS), nullptr, l_oDir.wstring().c_str(), &l_oSi, &l_oPi);   // its folder: its own log/ too
     SetEnvironmentVariableW(l_pszVar, l_uOld > 0 ? l_pszOld : nullptr);
     if (l_hLog != INVALID_HANDLE_VALUE) CloseHandle(l_hLog);
     if (!l_bOk) { l_strErr = "the game could not be started (error " + std::to_string(GetLastError()) + ")"; return false; }
@@ -112,7 +113,7 @@ bool cAutoLaunch::f_Launch(const nlohmann::json& l_jProfile, const std::string& 
     m_vJobs.push_back(l_oJ);
     return true;
 #else
-    (void)l_jProfile; (void)l_strRoot; (void)l_strAssets; (void)l_bShow;
+    (void)l_jProfile; (void)l_strRoot; (void)l_strAssets; (void)l_bShow; (void)l_bPerf;
     l_strErr = "offscreen runs are made on Windows only";
     return false;
 #endif

@@ -1,5 +1,6 @@
 // job_play_mine.h -- digging ore (docs/gameplay/50_TOWN_WORK.md §2.3): several rocks stand at once, each with a marked place to be tapped fast.
-// Every tap makes the rock hotter; it must be left alone to cool down, or it blows up and is lost. Now and then a powder keg stands
+// Every tap makes the rock hotter; it must be left alone to cool down, or it blows up and is lost. But a rock left alone also closes
+// again, slowly ("decay"): what was tapped is lost bit by bit. Now and then a powder keg stands
 // there for a moment: one tap, and every rock bursts open. Rules: town_work.json "rules" (work_names.h says each).
 #pragma once
 
@@ -30,7 +31,8 @@ protected:
 private:
     struct sRock {
         glm::vec2 m_v2At{0.0f}, m_v2Spot{0.0f};     // its middle; the marked place, from there
-        int m_iTaps = 0;
+        float m_fDone = 0.0f;                       // blows felt; left alone it closes again
+        int m_iTaps = 0;                            // since the marked place moved
         float m_fHeat = 0.0f, m_fSince = 9.0f;      // 1: it blows up; seconds since the last tap
         float m_fIn = 0.0f;                         // seconds since it began to stand there; < 0: not yet
         float m_fHalves = -1.0f;                    // seconds since the one before burst open; -1: nothing to see
@@ -51,7 +53,7 @@ private:
     std::vector<glm::vec2> m_vKegAt;
     glm::vec2 m_v2Size{0.0f};                       // a rock's
     int m_iTapsEach, m_iSpotTaps, m_iGoal, m_iGot = 0;
-    float m_fHeatEach, m_fCool, m_fSeconds, m_fKegEvery, m_fKegStay;
+    float m_fHeatEach, m_fCool, m_fDecay, m_fSeconds, m_fKegEvery, m_fKegStay;
     float m_fTime = 0.0f, m_fKegIn, m_fKeg = -1.0f, m_fStun = 0.0f, m_fStruck = 9.0f;   // until the next keg, how long this one stands (-1: none), after an explosion, since the last blow
     size_t m_nKeg = 0;
     int m_iAim = 0, m_iWasSteer = 0;                // the rock the pickaxe is over; -1: the keg

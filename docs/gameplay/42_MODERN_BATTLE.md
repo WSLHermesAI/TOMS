@@ -270,6 +270,10 @@ The rundown stays (dark, colours, banner). What changes is chosen in the boss's 
 
 - **The second meeting is short:** after a defeat, the introduction takes about 1 s. A tap skips it.
 
+- **Falling from above** (the owner, 2027-01-02): no dark figure waits on the ground any more, since the boss seemed to jump from one place to the other.
+  A red ring marks where it lands; it falls, and the landing shakes the camera with rings, dust and flying stones. Data: `"bossIntro"` `"entrances"`
+  `"drop"`; code `boss_show.*`.
+
 ### 7.2 A fight that changes
 
 - **An attack of its own for each chapter boss,** with its own name, animation and effect. Built for every boss 2027-01-01: [56](56_BOSS_ULTIMATES.md).

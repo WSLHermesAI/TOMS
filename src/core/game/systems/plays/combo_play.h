@@ -13,6 +13,9 @@
 // lateMs after the marker passed a point still counts (touch and display delay). nearPoint() / takeEntered() say when
 // the marker is in a window, for the screen's hint.
 //
+// The points are not evenly apart (the owner, 2027-01-02): each gap is "quicken" times the one before, so the later a point is in the
+// combo the sooner it follows, and the narrower its window (1: evenly).
+//
 // Pure logic, no Game dependency (systems/*). Times in ms; positions are fractions of the track (0 .. 1).
 #pragma once
 #include "weapon_play.h"
@@ -33,6 +36,7 @@ struct sComboSettings {
     int m_iMissBack = -1;           // points a miss takes back; -1: to the start
     int m_iMissWaitMs = 0;
     int m_iMissFail = 2;            // this many misses in a row: a fail
+    float m_fQuicken = 1.0f;        // each gap this many times the one before it (1: evenly)
 };
 // The settings of a weapon at a level.
 sComboSettings f_ComboSettings(const sWeaponPlay& l_oW, int l_iWeaponLevel);
@@ -69,7 +73,7 @@ public:
     int f_Hits() const;
     int f_MissesInRow() const { return m_iMissesInRow; }
     bool f_Waiting() const { return m_iWaitMs > 0; }   // after a miss: taps do not count yet
-    float f_Window() const;                          // a point's window now (each side, a fraction of the track)
+    float f_Window(size_t l_nPoint = 0) const;       // a point's window now (each side, a fraction of the track)
     int f_NearPoint() const;                         // the point not hit yet whose window the marker is in (-1: none)
     std::vector<int> f_TakeEntered();                // the points whose window the marker entered since the last call
 

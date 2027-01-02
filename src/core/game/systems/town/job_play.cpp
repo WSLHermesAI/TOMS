@@ -185,7 +185,7 @@ public:
         m_bHint = l_jR.value(field::g_pszHint, false);
         f_NextWind();
     }
-    void f_Finger(bool l_bDown, float l_fX) override { m_iFinger = !l_bDown ? 0 : l_fX < m_fFieldW * 0.5f ? -1 : 1; }
+    void f_Finger(bool l_bDown, float l_fX, float) override { m_iFinger = !l_bDown ? 0 : l_fX < m_fFieldW * 0.5f ? -1 : 1; }
     bool f_Over() const override { return m_fTime >= m_fSeconds || m_fWater <= 0.0f; }
     int f_Score() const override { return (int)std::lround(m_fWater * 100.0f); }
     float f_Left() const override { return std::clamp(1.0f - m_fTime / m_fSeconds, 0.0f, 1.0f); }
@@ -297,7 +297,7 @@ public:
     }
     void f_Press() override { if (!f_Over()) f_ShakeBranch(m_oBranch.f_Press()); }
     void f_Release() override { if (!f_Over()) f_ShakeBranch(m_oBranch.f_Release()); }
-    void f_Finger(bool l_bDown, float l_fX) override { m_bFinger = l_bDown; m_fWant = l_fX; }
+    void f_Finger(bool l_bDown, float l_fX, float) override { m_bFinger = l_bDown; m_fWant = l_fX; }
     bool f_Over() const override { return m_fTime >= m_fSeconds; }
     int f_Score() const override { return m_iMost > 0 ? std::clamp(m_iGot * 100 / m_iMost, 0, 100) : 0; }
     float f_Left() const override { return std::clamp(1.0f - m_fTime / m_fSeconds, 0.0f, 1.0f); }

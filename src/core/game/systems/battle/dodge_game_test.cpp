@@ -131,8 +131,8 @@ void f_TestShipped() {
         CHECK(l_pD, l_oIt.key() + " has a game");
         if (!l_pD) continue;
         l_mapKinds[l_pD->m_eKind]++;
-        if (l_pD->m_eKind == toms::eDodgeKind::Mash) CHECK((float)l_pD->m_iTaps / (float)l_pD->m_iMs * 1000.0f < 5.5f, l_oIt.key() + ": a hand can tap that fast");
-        if (l_pD->m_eKind == toms::eDodgeKind::Hide) CHECK(l_pD->m_iMs >= 2000, l_oIt.key() + ": time to run from one end to the other");
+        if (l_pD->m_eKind == toms::eDodgeKind::Mash) CHECK(l_pD->m_iTaps >= 45 && (float)l_pD->m_iTaps / (float)(l_pD->m_iMs + 1300) * 1000.0f < 6.5f, l_oIt.key() + ": hard, but two thumbs can tap that fast (from the words on)");
+        if (l_pD->m_eKind == toms::eDodgeKind::Hide) CHECK((float)(l_pD->m_iMs - 300) / 1000.0f * l_oG.f_RunSpeed() >= 5.0f - 2.0f * 0.62f, l_oIt.key() + ": hard, but there is time to run from one end to the other");
     }
     for (const toms::eDodgeKind l_eK : {toms::eDodgeKind::Mash, toms::eDodgeKind::Draw, toms::eDodgeKind::Hide}) CHECK(l_mapKinds[l_eK] >= 12, "each kind is used often");
 }

@@ -1,12 +1,15 @@
 // bed_auto_tab_test.cpp -- battle_editor --auto-tab-test: the Auto-play tab by clicks, with made-up runs (docs/gameplay/34
 // §6.6): Replay selected (selected, ticked, nothing), ticks and selection through a refill, a player for each run, the
 // report of the ticked runs. No GPU, no game started; run with -platform offscreen.
+#include "auto_launch.h"
 #include "bed_auto_parts.h"
+#include "bed_perf_runs.h"
 #include "bed_play_tools/auto_play_tab.h"
 #include "bed_run_logs.h"
 #include "field_keys.h"
 
 #include <QApplication>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QDir>
 #include <QEventLoop>
@@ -154,6 +157,60 @@ int f_AutoTabTest(cBgfxViewport* l_pView, const QString& l_oDataDir) {
         l_fnCheck(l_pStart && l_pStart->text().contains(QStringLiteral("new game")), "take turns, nothing started: its Start begins a new game");
         l_oTab.f_SetModeForTest(1);
         l_fnCheck(l_pPause && l_pPause->isHidden(), "hidden runs: no Pause");
+    }
+
+    // ---- record performance (docs/engine/35): asked only where runs are started, its length and speed, one after another
+    {
+        auto* l_pPerf = l_oTab.findChild<cPerfRuns*>();
+        auto* l_pTick = l_oTab.findChild<QCheckBox*>(QStringLiteral("autoPerf"));
+        auto* l_pMinutes = l_oTab.findChild<QSpinBox*>(QStringLiteral("autoPerfMinutes"));
+        auto* l_pStart = l_oTab.findChild<QPushButton*>(QStringLiteral("autoStart"));
+        auto* l_pPage = l_oTab.findChild<QPushButton*>(QStringLiteral("autoPerfPage"));
+        l_fnCheck(l_pPerf && l_pTick && l_pMinutes && l_pStart && l_pPage, "the performance recording's parts are there");
+        if (l_pPerf && l_pTick && l_pMinutes && l_pStart && l_pPage) {
+            l_oTab.f_SetModeForTest(0);
+            l_fnCheck(l_pPerf->isHidden(), "watching here: no recording");
+            l_oTab.f_SetModeForTest(1);
+            const QString l_oPlain = l_pStart->text();
+            l_fnCheck(!l_pPerf->isHidden() && !l_pTick->isChecked() && l_pMinutes->isHidden() == false && !l_pMinutes->isVisible(), "hidden runs: the tick box, off");
+            l_pTick->setChecked(true);
+            l_pMinutes->setValue(7);
+            l_fnCheck(l_pMinutes->isVisible() && l_pStart->text() != l_oPlain, "ticked: its length is asked, Start says what it does");
+            nlohmann::json l_jP = {{toms::field::g_pszSpeed, 8.0}, {toms::field::g_pszMaxMinutes, 600}}, l_jNext;
+            l_pPerf->f_Apply(l_jP);
+            l_fnCheck(l_jP[toms::field::g_pszSpeed] == 1.0 && l_jP[toms::field::g_pszMaxMinutes] == 7, "a player's speed, 7 minutes");
+            l_pPerf->f_Wait({{"n", 1}});
+            l_pPerf->f_Wait({{"n", 2}});
+            l_fnCheck(l_pPerf->f_Next(l_jNext) && l_jNext["n"] == 1 && l_pPerf->f_Waiting() == 1, "the runs in their order");
+            l_pPerf->f_ForgetWaiting();
+            l_fnCheck(!l_pPerf->f_Next(l_jNext), "Stop all: none left");
+            l_pTick->setChecked(false);
+            l_fnCheck(l_pStart->text() == l_oPlain, "not ticked: the runs as before");
+            l_pTable->clearSelection();
+            l_fnClick(1, 1, -1);
+            const QString l_oWas = l_pSay->text();
+            l_pPage->click();
+            l_fnCheck(l_pSay->text() != l_oWas && !l_pSay->text().contains(QStringLiteral("perf_report")), "a run that was not recorded: it says so");
+            // a recorded run: its page is made
+            const std::string l_strDir = l_oTmp.filePath(QStringLiteral("20260101_000000_2_b")).toStdString();
+            QFile l_oRec(QString::fromStdString(l_strDir) + QStringLiteral("/perf.jsonl"));
+            if (l_oRec.open(QIODevice::WriteOnly)) l_oRec.write("{\"k\":\"run\"}\n{\"k\":\"s\",\"v\":[0,0.1,6,16,17,3,4,5,200,1000,800,500,1500,0]}\n{\"k\":\"end\",\"t\":0.1}\n");
+            l_oRec.close();
+            toms::sAutoJob l_oJob;
+            l_oJob.m_strDir = l_strDir;
+            l_oJob.m_bDone = true;
+            QEventLoop l_oWait;
+            bool l_bMade = false;
+            QObject::connect(l_pPerf, &cPerfRuns::f_Done, &l_oWait, [&](bool l_bDone, const QString& l_oText) {
+                l_bMade = l_bDone;
+                if (!l_bDone) std::printf("%s\n", l_oText.toUtf8().constData());
+                l_oWait.quit();
+            });
+            QTimer::singleShot(20000, &l_oWait, &QEventLoop::quit);
+            l_pPerf->f_Follow({l_oJob});
+            l_oWait.exec();
+            l_fnCheck(l_bMade && QFile::exists(QString::fromStdString(l_strDir) + QStringLiteral("/perf_report.html")), "a recorded run that ended: its page");
+        }
     }
 
     // ---- the report of the ticked runs

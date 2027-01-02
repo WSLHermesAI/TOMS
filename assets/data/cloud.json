@@ -1,0 +1,16 @@
+{
+  "_doc": [
+    "cloud.json: the saves in the player's own Google Drive (docs/gameplay/59_CLOUD_SAVE.md; src/core/game/cloud/).",
+    "syncMinutes: a changed save goes to the cloud this long after the first change; a save by hand goes at once.",
+    "googleClientId: the game's own ID from the Google Cloud console (doc 59 §4). Empty: the game shows no cloud saves at all.",
+    "googleClientSecret: what the console shows beside a desktop client's ID. Google asks for it and does not treat it as a secret for an installed app; never put a password here.",
+    "The addresses are Google's own; a test gives others."
+  ],
+  "syncMinutes": 5,
+  "googleClientId": "",
+  "googleClientSecret": "",
+  "authUrl": "https://accounts.google.com/o/oauth2/v2/auth",
+  "tokenUrl": "https://oauth2.googleapis.com/token",
+  "revokeUrl": "https://oauth2.googleapis.com/revoke",
+  "driveUrl": "https://www.googleapis.com"
+}

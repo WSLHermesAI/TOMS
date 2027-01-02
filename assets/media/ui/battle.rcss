@@ -104,6 +104,7 @@ body { z-index: 30; }
 .dot-slot { display: inline-block; }
 .dot { width: 16px; height: 16px; margin-right: 7px; background-color: #7b7b88; border-radius: 8px; }
 .dot.on { background-color: #ffca88; }
+.dot.more { background-color: #ff7a4a; }   /* past the three it needs: one step more of a chained ultimate each */
 #crit { position: absolute; left: 50%; margin-left: -250px; top: 478px; font-size: 17dp; color: #ffed94; }
 
 /* the thumbs: GUARD is a button, the attack's panel only says how it is */

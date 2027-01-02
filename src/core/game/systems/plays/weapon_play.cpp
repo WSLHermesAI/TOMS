@@ -61,6 +61,8 @@ sWeaponPlay f_WeaponPlayFromJson(const std::string& l_strId, const nlohmann::jso
         sHintBarSettings& l_oB = l_oW.m_oHintBar;
         l_oB.m_iLeadMs = std::max(200, l_jB.value(toms::field::g_pszLeadMs, l_oB.m_iLeadMs));
         l_oB.m_iStepMs = std::max(200, l_jB.value(toms::field::g_pszStepMs, l_oB.m_iStepMs));
+        l_oB.m_fQuicken = std::clamp(l_jB.value(toms::field::g_pszQuicken, l_oB.m_fQuicken), 0.5f, 1.0f);
+        l_oB.m_iMinStepMs = std::max(100, l_jB.value(toms::field::g_pszMinStepMs, l_oB.m_iMinStepMs));
         l_oB.m_iWindowMs = std::max(20, l_jB.value(toms::field::g_pszWindowMs, l_oB.m_iWindowMs));
         l_oB.m_iPerfectMs = std::max(0, l_jB.value(toms::field::g_pszPerfectMs, l_oB.m_iPerfectMs));
         l_oB.m_fTapShare = std::clamp(l_jB.value(toms::field::g_pszTapShare, l_oB.m_fTapShare), 0.0f, 1.0f);
@@ -100,6 +102,7 @@ sWeaponPlay f_WeaponPlayFromJson(const std::string& l_strId, const nlohmann::jso
     l_oW.m_bTurnBack = l_jJ.value(toms::field::g_pszTurnBack, l_oW.m_bTurnBack);
     l_oW.m_iSweepMs = std::max(200, l_jJ.value(toms::field::g_pszSweepMs, l_oW.m_iSweepMs));
     l_oW.m_iMaxSweeps = std::max(1, l_jJ.value(toms::field::g_pszMaxSweeps, l_oW.m_iMaxSweeps));
+    l_oW.m_fQuicken = std::clamp(l_jJ.value(toms::field::g_pszQuicken, l_oW.m_fQuicken), 0.5f, 1.0f);
     l_oW.m_iChargeMs = std::max(1, l_jJ.value(toms::field::g_pszChargeMs, l_oW.m_iChargeMs));
     l_oW.m_fChargeSpeedUp = std::max(0.0f, l_jJ.value(toms::field::g_pszChargeSpeedUp, l_oW.m_fChargeSpeedUp));
     l_oW.m_fChargeDamage = std::max(0.0f, l_jJ.value(toms::field::g_pszChargeDamage, l_oW.m_fChargeDamage));

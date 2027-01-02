@@ -651,6 +651,10 @@ The owner's decisions (2026-12-14):
   - The battle editor builds `toms_game` with it (CMake `add_dependencies`), so F5 on `battle_editor` alone in Visual
     Studio has the game beside it. When it is missing, a run says "the game program is not there … (build toms_game)"
     and makes no folder (2026-12-14: a Debug editor without it made empty run folders).
+  - **Record performance** (the owner, 2027-01-02; `bed::cPerfRuns`): a tick box in step 2 for every choice that starts runs. The
+    ticked runs play shown, one after another, at ×1 and for 10 minutes unless set otherwise; when one ends its page opens: FPS,
+    RAM, video memory, draws, triangles, every file over 100 KB loaded or let go, and its video on the same timeline.
+    **Performance page** in the results makes it again. [docs/engine/35](../engine/35_PERF_RECORDING.md).
   - **Results (saved runs)**: tick and **Compare ticked** (what differs in yellow); **Replay selected**, or a double-click,
     plays a run on the Replay tab (none selected: the only ticked one; else the line above the table says what is missing);
     **Report of ticked** makes the analysis page of the ticked runs (`make_autoplay_report.py --runs`, `bed::cRunReport`,

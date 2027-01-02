@@ -72,12 +72,13 @@ add_executable(battle_editor
     src/bed_play_tools/replay_tab.h src/bed_play_tools/replay_tab.cpp
     src/bed_play_tools/tuning_tab.h src/bed_play_tools/tuning_tab.cpp
     src/bed_auto_parts.h src/bed_auto_parts.cpp   # the Auto-play tab's player a run, and its report of the ticked runs
+    src/bed_perf_runs.h src/bed_perf_runs.cpp   # its performance recording (docs/engine/35)
     src/bed_run_logs.h src/bed_run_logs.cpp   # each started run's simple log, live
     src/bed_auto_tab_test.cpp   # --auto-tab-test
     src/bgfx_viewport.h src/bgfx_viewport.cpp)
 toms_target_defaults(battle_editor)
 set_source_files_properties(src/bed_main.cpp src/bed_window.cpp src/bed_symbols.cpp src/bed_play_tools.cpp
-    src/bed_auto_parts.cpp src/bed_run_logs.cpp src/bed_auto_tab_test.cpp src/bed_text.cpp
+    src/bed_auto_parts.cpp src/bed_perf_runs.cpp src/bed_run_logs.cpp src/bed_auto_tab_test.cpp src/bed_text.cpp
     src/bed_window/battle_bar.cpp
     src/bed_window/battle_data.cpp
     src/bed_window/events_tab.cpp

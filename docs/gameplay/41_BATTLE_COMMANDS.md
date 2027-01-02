@@ -90,6 +90,26 @@ missing** (Q261): the gauge "1/3", the MP needed, no potion, HP already full.
 
 In Chinese the command is 防守 and the button pressed as a monster strikes stays 防禦, so the two are not mixed up.
 
+### 3.1 The combo grows with the charge (the owner, 2027-01-02)
+
+Three points on the gauge are enough for the ultimate, but a chained ultimate then has only **three steps**. Each more point adds a step, up to the
+number the move was made with.
+
+| Ultimate | Most steps |
+|---|---|
+| swiped commands and the spun circle ([22](22_MEMORY_BLADE_AND_SIGIL_CHAIN.md)) | the move's own number (the Sigil Chain: 10) |
+| everything else (a star, a bow shot) | not changed: 3 points, the whole move |
+
+- The gauge fills on past 3 to the move's number; the menu says "4 of 10 steps" and shows the damage it would do.
+- **Damage and time follow the steps:** 4 of 10 steps do 4/10 of the damage, in 0.3 + 0.7 x 4/10 of the time.
+- Code: `special_moves.h` (`f_Chained`, `f_ChargeSteps`, `f_ChargeCap`, `f_ChainTimeShare`). Auto-play and the balance were not run again.
+
+### 3.2 A combo quickens (the owner, 2027-01-02)
+
+An even beat was boring, so each gap in a weapon's combo is shorter than the one before. `quicken` in `weapon_play.json` is what each gap is multiplied
+with: 0.8 for the bar weapons, 0.84 for the twin daggers; `battle.json` `plays` has `cueQuicken` 0.88 for swiped commands and `circleQuicken` 0.9 for
+the staff's circles. The memory blade's and the greatsword's normal attacks have one time for the whole row, so the player keeps his own pace there.
+
 ## 4. Close weapons: jump in
 
 Sword, Memory Blade, greatsword, Qingxiao blade, twin daggers, war hammer and bare hands.

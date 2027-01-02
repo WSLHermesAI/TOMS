@@ -1,0 +1,25 @@
+{
+  "_comment": "F01's sprout imp is far too weak for this hero (docs/gameplay/58): touched, the game asks; Enter: cut down on the map, no battle, its gold paid.",
+  "scene": "stage",
+  "stage": "F01",
+  "player": {
+    "x": 14,
+    "y": 12,
+    "hp": 5000,
+    "maxhp": 5000,
+    "atk": 900,
+    "def": 900,
+    "gold": 0
+  },
+  "test": {
+    "frames": 160,
+    "keys": "up@10,enter@40"
+  },
+  "expect": {
+    "scene": "stage",
+    "at": [
+      14,
+      12
+    ]
+  }
+}

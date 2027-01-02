@@ -11,6 +11,8 @@
 #include "time_text.h"
 #include "title_screen.h"
 #include "title_song.h"
+#include "cloud/cloud_save.h"
+#include "cloud/cloud_text.h"
 #include "ui_state.h"
 #include "walk_view3d.h"
 
@@ -49,6 +51,17 @@ void toms::cTitleUi::f_Build(toms::sUiTitle& l_oT) const {
         l_oT.m_strConfirmBody = l_oL.f_Tr(toms::SAVE_TEXT::g_pszOldBody);
         l_oT.m_strYesLabel = l_oL.f_Tr(toms::NOTICE_TEXT::g_pszOk);
         l_oT.m_strNoLabel.clear();
+        return;
+    }
+    if (m_oTitle.f_CloudAskOpen()) {   // which of two saves, or sign out
+        const toms::sCloudQuestion l_oQ = toms::f_CloudQuestion(l_oL, m_oCloud.f_Choice());
+        l_oT.m_bConfirmOpen = true;
+        l_oT.m_strConfirmQuestion = l_oQ.m_strTitle;
+        l_oT.m_strConfirmBody = l_oQ.m_strBody;
+        l_oT.m_strYesLabel = l_oQ.m_strYes;
+        l_oT.m_strNoLabel = l_oQ.m_strNo;
+        l_oT.m_bConfirmTall = m_oCloud.f_Choice() != nullptr;
+        l_oT.m_bConfirmYes = m_oTitle.f_CloudAskYesSelected();
         return;
     }
     if (m_oTitle.f_FirstQualityOpen()) {   // the web's first download: which quality (docs/engine/32 §7)
@@ -145,6 +158,10 @@ void toms::cTitleUi::f_Settings(toms::sUiTitle& l_oT) const {
         for (int l_iO = 0; l_iO < m_oTitle.f_GraphicsCount(); l_iO++)
             l_oT.m_vRows.push_back({m_oWalkView.f_GfxRowText(l_iO), "", m_oTitle.f_SettingsSelection() == l_iBase + l_iO, true});
         if (l_oT.m_vRows.size() > l_nFirst) l_oT.m_vRows[l_nFirst].m_strSection = l_oL.f_Tr(toms::SETTINGS_TEXT::g_pszGraphicsSection);
+    }
+    if (m_oTitle.f_CloudRow()) {   // the saves in the player's Google Drive (docs/gameplay/59)
+        l_oT.m_vRows.push_back({l_oL.f_Tr(toms::CLOUD_TEXT::g_pszRow), toms::f_CloudStatus(l_oL, m_oCloud), m_oTitle.f_SettingsSelection() == m_oTitle.f_CloudRowIndex(), true});
+        l_oT.m_vRows.back().m_strSection = l_oL.f_Tr(toms::CLOUD_TEXT::g_pszSection);
     }
     if (m_oTitle.f_ControlsRow()) {   // the last: Controls, its own screen (docs/gameplay/46)
         l_oT.m_vRows.push_back({l_oL.f_Tr(toms::CONTROLS_TEXT::g_pszTitle), "", m_oTitle.f_SettingsSelection() == m_oTitle.f_SettingsRowCount() - 1, true});

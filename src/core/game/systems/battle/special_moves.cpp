@@ -154,4 +154,17 @@ std::string f_NamePart(const std::string& l_strName, int l_iDone, int l_iTotal) 
     return l_nLetters >= l_vStarts.size() ? l_strName : l_strName.substr(0, l_vStarts[l_nLetters]);
 }
 
+int f_ChargeSteps(const sSpecialMove& l_oM, int l_iCharge, int l_iNeed, int l_iBase) {
+    const int l_iAll = std::max(1, l_oM.m_oPlay.m_iPoints);
+    if (!f_Chained(l_oM)) return l_iAll;
+    return std::clamp(std::max(l_iCharge, l_iNeed) + std::max(0, l_iBase - l_iNeed), 1, l_iAll);
+}
+
+int f_ChargeCap(const std::vector<const sSpecialMove*>& l_vMoves, int l_iNeed, int l_iBase) {
+    int l_iCap = l_iNeed;
+    for (const sSpecialMove* l_pM : l_vMoves)
+        if (l_pM && f_Chained(*l_pM)) l_iCap = std::max(l_iCap, l_pM->m_oPlay.m_iPoints - std::max(0, l_iBase - l_iNeed));
+    return l_iCap;
+}
+
 } // namespace toms

@@ -84,7 +84,7 @@ void toms::cBattleSystem::f_StandActor(int l_iWho, toms::cActor3D& l_oA) const {
 
 void toms::cBattleSystem::f_DrawActor(int l_iWho) {
     toms::cActor3D* l_pA = f_ActorOf(l_iWho);
-    if (!l_pA || !m_pRen) return;
+    if (!l_pA || !m_pRen || f_FoeStillAway(l_iWho)) return;
     f_StandActor(l_iWho, *l_pA);
     glm::vec4 l_v4Tint(1.0f);
     if (l_iWho >= 0) {

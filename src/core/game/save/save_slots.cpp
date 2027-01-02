@@ -148,10 +148,11 @@ bool f_ReadSaveFile(const std::string& l_strPath, sMetaSaveData& l_oMetaOut, sRu
     return true;
 }
 
-sSlotSummary f_SummarizeSlot(const std::string& l_strSaveDir, int l_iSlot, int /*maxSlot*/) {
+sSlotSummary f_SummarizeSlot(const std::string& l_strSaveDir, int l_iSlot, int /*maxSlot*/) { return f_SummaryOf(f_ReadSaveFolder(f_SlotFolder(l_strSaveDir, l_iSlot)), l_iSlot); }
+
+sSlotSummary f_SummaryOf(const sStoredSave& l_oSaved, int l_iSlot) {
     sSlotSummary l_oS;
     l_oS.m_iSlot = l_iSlot;
-    const sStoredSave l_oSaved = f_ReadSaveFolder(f_SlotFolder(l_strSaveDir, l_iSlot));
     // files that are there but unreadable are "damaged", never "empty" (an empty slot is offered for a new game, which
     // would write over what might still be recovered by hand)
     l_oS.m_bDamaged = l_oSaved.m_bDamaged;

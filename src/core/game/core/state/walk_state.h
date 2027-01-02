@@ -42,6 +42,8 @@ struct sWalkState {
     // camera easing after him (position, yaw in degrees: 0 north, 90 east) ----
     bool m_bFirstPerson = false;
     int m_iFpFacing = 0;
+    bool m_bCutting = false;                             // he cuts down a monster on the map (quick_kill.h), this far into his step at it (0..1)
+    float m_fLunge = 0.0f;
     glm::ivec2 m_v2HeroFace{0, -1};                      // the way he looks himself, on the map: his last step's, taken or stopped (sHeroFaces)
     float m_fFpYaw = 0.0f, m_fFpYawTarget = 0.0f;
     glm::vec2 m_v2FpPos{0.0f};

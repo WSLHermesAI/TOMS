@@ -88,6 +88,8 @@ the store yet.
 
 ## 3. The Sigil Chain (千刃印): `swipeChain`
 
+**Since 2027-01-02 its steps follow the charge:** 3 points, 3 commands, up to all 10 ([41](41_BATTLE_COMMANDS.md) §3.1). The ten below are a full charge.
+
 The memory blade's **ultimate** (when the super charge is full). It is a `special_moves.json` entry, so any weapon can use
 it by naming it in its `"ultimate"`.
 

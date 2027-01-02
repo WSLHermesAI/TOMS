@@ -34,6 +34,11 @@ void toms::cBossShow::f_Meet(const std::string& l_strBoss, const std::string& l_
     m_jRow = l_oIt != m_jEntrances.end() && l_oIt->is_object() ? *l_oIt : nlohmann::json();
 }
 
+bool toms::cBossShow::f_Falls(const std::string& l_strEntrance) const {
+    const auto l_oIt = m_jEntrances.find(l_strEntrance);
+    return l_oIt != m_jEntrances.end() && l_oIt->is_object() && l_oIt->value(field::g_pszFall, false);
+}
+
 int toms::cBossShow::f_IntroMs(int l_iMs) const { return m_bAgain && m_iAgainMs > 0 ? std::min(l_iMs, m_iAgainMs) : l_iMs; }
 
 int toms::cBossShow::f_RevealMs(int l_iMs) const { return m_bAgain && m_iAgainRevealMs > 0 ? std::min(l_iMs, m_iAgainRevealMs) : l_iMs; }

@@ -48,6 +48,7 @@ void cBgfxRenderer::f_LoadSpriteAtlas(const std::vector<uint8_t>& l_vRgba, uint3
     f_WithdrawAllTextures();   // before the old texture goes: the UI must not draw with it again
     f_DestroyTexture(m_u16SpriteTex);
     m_u16SpriteTex = f_CreateAtlas(l_vRgba, l_uW, l_uH);
+    m_oSpriteMark.f_Set(l_strFile.empty() ? std::string("(the sprites)") : l_strFile, toms::res::eMemoryPlace::Video, (size_t)l_uW * l_uH * 4);
     if (m_u16SpriteTex != m_u16Invalid && !l_strFile.empty())   // the UI's icons come from the same file (shared_textures.h)
         f_LendTexture(l_strFile, sSharedTexture{m_u16SpriteTex, (int)l_uW, (int)l_uH, true});
 }

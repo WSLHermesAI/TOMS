@@ -102,7 +102,7 @@ public:
 private:
     std::map<std::string, sDodgeDef> m_mapDefs;
     int m_iReadMs = 1300, m_iResultMs = 600;
-    float m_fFailShare = 0.45f, m_fRunSpeed = 3.6f, m_fCover = 0.62f;
+    float m_fFailShare = 0.45f, m_fRunSpeed = 5.5f, m_fCover = 0.62f;
     std::function<void(eDodgeEvent, int)> m_fnOn;
 
     sDodgeDef m_oDef;

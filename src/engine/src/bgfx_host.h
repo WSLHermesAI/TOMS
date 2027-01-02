@@ -8,6 +8,7 @@
 // get their own swap chain through bgfx::createFrameBuffer(nativeWindowHandle, ...).
 #pragma once
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -56,6 +57,7 @@ bool f_BgfxHostSupportsCompute();          // BGFX_CAPS_COMPUTE on the active ba
 struct sBgfxViewStats { const char* m_pszName = ""; uint16_t m_u16Id = 0; double m_dGpuMs = 0, m_dCpuMs = 0; };
 struct sBgfxFrameStats {
     double m_dGpuMs = 0;
+    double m_dSubmitMs = 0;                      // the processor handing the frame to the GPU (not the wait for the screen)
     uint32_t m_uDrawCalls = 0, m_uComputeCalls = 0;
     uint64_t m_u64Triangles = 0;                 // triangle lists and strips
     std::vector<sBgfxViewStats> m_vViews;         // per view: only while the profiler is on (f_BgfxHostSetProfiler)
@@ -63,6 +65,12 @@ struct sBgfxFrameStats {
 void f_BgfxHostFrameStats(sBgfxFrameStats& l_oOut);
 void f_BgfxHostSetProfiler(bool l_bOn);        // BGFX_DEBUG_PROFILER: each view's GPU and CPU time
 void f_BgfxHostSetViewName(uint16_t l_u16View, const char* l_pszName);
+
+// The window's picture into memory, for a run's video (docs/engine/35): each f_BgfxHostAskPicture gives one call of the taker,
+// inside an f_BgfxHostFrame soon after. Its pixels are gone when the call returns.
+struct sHostPicture { const uint8_t* m_pPixels = nullptr; uint32_t m_uW = 0, m_uH = 0, m_uPitch = 0; bool m_bBgra = true, m_bFlipped = false; };
+void f_BgfxHostSetPictureTaker(std::function<void(const sHostPicture&)> l_fnTaker);
+void f_BgfxHostAskPicture();
 
 // Number of screenshots written by the bgfx callback (tests wait for this to change).
 int f_BgfxHostScreenshotsWritten();

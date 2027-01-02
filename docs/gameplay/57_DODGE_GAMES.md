@@ -12,7 +12,7 @@ The words are on the screen for 1.3 s before the time runs.
 
 | Game | For | What to do | Keys and gamepad |
 |---|---|---|---|
-| **Tap fast** | crushing blows | tap anywhere, 30 to 36 times; a shield grows | confirm, or the guard button |
+| **Tap fast** | crushing blows | tap anywhere, 45 to 54 times; a shield grows | confirm, or the guard button |
 | **Trace** | spells | draw the sign through its numbered corners, in one stroke or several; some spells have two or three signs | confirm: the next corner |
 | **Hide** | magic thrown from afar | tap a rock, or hold left or right, and he runs behind it. Each wave breaks the rock that sheltered him, so he needs another one. The last wave is the ultimate itself | left, right, or the stick |
 
@@ -27,30 +27,33 @@ The words are on the screen for 1.3 s before the time runs.
 
 Then the ultimate comes at once with its name and its show. In "hide" he stands behind his last rock in the show, and the rock breaks.
 
+**Harder since 2027-01-02 (the owner):** half more taps in the same time, and half the time between the waves. He runs faster (5.5 m a second,
+before 3.6), or the rocks could not be reached: the longest run takes about 0.7 s of a wave's 1.15 to 1.35 s.
+
 **Still the lit cells:** the bosses' other special attacks (`boss_near`, `boss_line`) and the Thicketoad's, which the tutorial teaches.
 
 ## 2. Which ultimate has which
 
 | Ultimate | Move | Game | How much |
 |---|---|---|---|
-| Thousand-Stone Fist | `ult_golem` | Tap fast | 30 taps in 7 s |
-| Crystal Shell Cyclone | `ult_cragtortle` | Tap fast | 30 taps in 7 s |
-| Rise from the Deep Earth | `ult_buried_colossus` | Tap fast | 34 taps in 7.5 s |
-| Hearthfire Pounce | `ult_hearthound` | Tap fast | 30 taps in 7 s |
-| Claws of the Deep Winter | `ult_glacibear` | Tap fast | 32 taps in 7 s |
-| The King's Great Squash | `ult_slime_king` | Tap fast | 30 taps in 7 s |
-| Twin Crash of Fire and Ice | `ult_twin_golem` | Tap fast | 34 taps in 7.5 s |
-| Oathbreaker's Cross | `ult_traitor_captain` | Tap fast | 32 taps in 7 s |
-| The Maw That Takes Its Tithe | `ult_tithemaw` | Tap fast | 32 taps in 7 s |
-| Rusted Jaws, Grinding | `ult_rustjaw` | Tap fast | 30 taps in 7 s |
-| The Usurper's Fall | `ult_usurper_maul` | Tap fast | 34 taps in 7.5 s |
-| Furnace Volley | `gearjaw_overheat` | Tap fast | 30 taps in 7 s |
-| Bramble Verdict | `thornveil_bramble` | Tap fast | 30 taps in 7 s |
-| Rockfall Quake | `cragmaul_quake` | Tap fast | 32 taps in 7 s |
-| Gold Avalanche | `hoardmaw_avalanche` | Tap fast | 32 taps in 7 s |
-| Devour | `hollow_devour` | Tap fast | 36 taps in 7.5 s |
-| The Bell and the Blaze | `fire_night_bell` | Tap fast | 32 taps in 7 s |
-| Faceless Verdict | `faceless_verdict` | Tap fast | 34 taps in 7 s |
+| Thousand-Stone Fist | `ult_golem` | Tap fast | 45 taps in 7 s |
+| Crystal Shell Cyclone | `ult_cragtortle` | Tap fast | 45 taps in 7 s |
+| Rise from the Deep Earth | `ult_buried_colossus` | Tap fast | 51 taps in 7.5 s |
+| Hearthfire Pounce | `ult_hearthound` | Tap fast | 45 taps in 7 s |
+| Claws of the Deep Winter | `ult_glacibear` | Tap fast | 48 taps in 7 s |
+| The King's Great Squash | `ult_slime_king` | Tap fast | 45 taps in 7 s |
+| Twin Crash of Fire and Ice | `ult_twin_golem` | Tap fast | 51 taps in 7.5 s |
+| Oathbreaker's Cross | `ult_traitor_captain` | Tap fast | 48 taps in 7 s |
+| The Maw That Takes Its Tithe | `ult_tithemaw` | Tap fast | 48 taps in 7 s |
+| Rusted Jaws, Grinding | `ult_rustjaw` | Tap fast | 45 taps in 7 s |
+| The Usurper's Fall | `ult_usurper_maul` | Tap fast | 51 taps in 7.5 s |
+| Furnace Volley | `gearjaw_overheat` | Tap fast | 45 taps in 7 s |
+| Bramble Verdict | `thornveil_bramble` | Tap fast | 45 taps in 7 s |
+| Rockfall Quake | `cragmaul_quake` | Tap fast | 48 taps in 7 s |
+| Gold Avalanche | `hoardmaw_avalanche` | Tap fast | 48 taps in 7 s |
+| Devour | `hollow_devour` | Tap fast | 54 taps in 7.5 s |
+| The Bell and the Blaze | `fire_night_bell` | Tap fast | 48 taps in 7 s |
+| Faceless Verdict | `faceless_verdict` | Tap fast | 51 taps in 7 s |
 | Demon Lord's Crimson Maelstrom | `ult_demonlord` | Trace | five-pointed star, triangle; 9.5 s |
 | Reading of the Forbidden Book | `ult_grimoox` | Trace | five-pointed star; 7.5 s |
 | Final Chapter: The Archive Charge | `ult_grimoox_warden` | Trace | diamond, five-pointed star; 9.5 s |
@@ -69,24 +72,24 @@ Then the ultimate comes at once with its name and its show. In "hide" he stands 
 | The Silence Falls | `hollow_silence` | Trace | circle, five-pointed star; 10.5 s |
 | Too Late | `faceless_too_late` | Trace | circle, six-pointed star; 11 s |
 | Same as Last Time | `boy_last_time` | Trace | moon, five-pointed star; 9.5 s |
-| Ten Thousand Stings | `ult_hivebear` | Hide | 3 waves, 2.7 s each |
-| Great Spore Burst | `ult_fungolem` | Hide | 3 waves, 2.7 s each |
-| Soulfire of the Grave | `ult_gravewarden` | Hide | 3 waves, 2.6 s each |
-| The Grey Curtain Call | `ult_grey_mask` | Hide | 3 waves, 2.5 s each |
-| Swarm of the Blood Moon | `ult_bat_matron` | Hide | 3 waves, 2.5 s each |
-| The Knell That Echoes | `ult_bell_warden` | Hide | 3 waves, 2.5 s each |
-| Gamble of a Thousand Faces | `ult_masked_cutpurse` | Hide | 3 waves, 2.7 s each |
-| Eye of the Quicksand | `ult_dune_seer` | Hide | 3 waves, 2.6 s each |
-| Oath of Young Lightning | `ult_young_vorkath` | Hide | 3 waves, 2.4 s each |
-| Bolt Barrage | `gearjaw_barrage` | Hide | 3 waves, 2.7 s each |
-| Liar's Masque | `hexwhisker_masque` | Hide | 3 waves, 2.6 s each |
-| Rockfall | `cragmaul_rockfall` | Hide | 3 waves, 2.5 s each |
-| Rain of Gold | `hoardmaw_goldrain` | Hide | 3 waves, 2.5 s each |
-| Judgement of the Sanctum | `sanctum_judgement` | Hide | 3 waves, 2.4 s each |
-| The King's Decree | `vorkath_decree` | Hide | 3 waves, 2.4 s each |
-| The End of All Things | `hollow_end` | Hide | 3 waves, 2.3 s each |
-| Wall of Fire | `fire_night_wall` | Hide | 3 waves, 2.6 s each |
-| Ten Years Alone | `boy_alone` | Hide | 3 waves, 2.4 s each |
+| Ten Thousand Stings | `ult_hivebear` | Hide | 3 waves, 1.35 s each |
+| Great Spore Burst | `ult_fungolem` | Hide | 3 waves, 1.35 s each |
+| Soulfire of the Grave | `ult_gravewarden` | Hide | 3 waves, 1.3 s each |
+| The Grey Curtain Call | `ult_grey_mask` | Hide | 3 waves, 1.25 s each |
+| Swarm of the Blood Moon | `ult_bat_matron` | Hide | 3 waves, 1.25 s each |
+| The Knell That Echoes | `ult_bell_warden` | Hide | 3 waves, 1.25 s each |
+| Gamble of a Thousand Faces | `ult_masked_cutpurse` | Hide | 3 waves, 1.35 s each |
+| Eye of the Quicksand | `ult_dune_seer` | Hide | 3 waves, 1.3 s each |
+| Oath of Young Lightning | `ult_young_vorkath` | Hide | 3 waves, 1.2 s each |
+| Bolt Barrage | `gearjaw_barrage` | Hide | 3 waves, 1.35 s each |
+| Liar's Masque | `hexwhisker_masque` | Hide | 3 waves, 1.3 s each |
+| Rockfall | `cragmaul_rockfall` | Hide | 3 waves, 1.25 s each |
+| Rain of Gold | `hoardmaw_goldrain` | Hide | 3 waves, 1.25 s each |
+| Judgement of the Sanctum | `sanctum_judgement` | Hide | 3 waves, 1.2 s each |
+| The King's Decree | `vorkath_decree` | Hide | 3 waves, 1.2 s each |
+| The End of All Things | `hollow_end` | Hide | 3 waves, 1.15 s each |
+| Wall of Fire | `fire_night_wall` | Hide | 3 waves, 1.3 s each |
+| Ten Years Alone | `boy_alone` | Hide | 3 waves, 1.2 s each |
 
 ## 3. How to change one
 

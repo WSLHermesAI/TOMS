@@ -80,6 +80,13 @@ void cGame::f_StepMemoryAsk() {
 // Enter, or a news dialog's first button: with a question, its yes (only the one above asks); else OK
 void cGame::f_ConfirmNotice() {
     const bool l_bYes = f_NoticeOpen() && !m_oTravel.m_vNotices.front().m_strYes.empty();
+    if (l_bYes && m_oTravel.m_vNotices.front().m_fnYes) {   // a question with an answer of its own
+        const std::function<void()> l_fnYes = std::move(m_oTravel.m_vNotices.front().m_fnYes);
+        m_oTravel.m_vNotices.front().m_fnNo = nullptr;
+        f_DismissNotice();
+        l_fnYes();
+        return;
+    }
     f_DismissNotice();
     if (!l_bYes) return;
     const int l_iLevel = f_LowerLevel(m_oGraphicsLevel.f_Current(), m_bPhone);

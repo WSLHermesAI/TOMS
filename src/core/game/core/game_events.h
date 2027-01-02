@@ -33,6 +33,9 @@ struct sAnnounce { std::string m_strTitle, m_strLine; };
 struct sSaveAsked {};
 struct sFlushSaveAsked {};
 
+// A slot's files are (being) written: the cloud saves send them later, or at once after a save by hand (docs/gameplay/59).
+struct sSlotSaved { bool m_bByHand = false; };
+
 // Back to the title screen.
 struct sTitleAsked {};
 struct sTownCloseAsked {};   // the 3D town, back to the main screen

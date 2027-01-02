@@ -194,6 +194,13 @@ New pictures instead of plain arrows and circles, all drawn by `tools/art/make_c
 The marks stand **beside** the monster, on the side to dodge to; its wind-up is never covered. While it waits for the answer, its name, HP and timer
 are hidden.
 
+### 2.9 A sound with the prompt, and a dodge for each hit (the owner, 2027-01-02)
+
+- **The prompt sounds:** `sfx.battle_prompt` plays as the dodge or guard mark comes up.
+- **An attack of two hits needs two answers.** Each hit shows its own mark and has its own time. One answered in time avoids that hit only; the
+  other still lands. A later hit's mark comes up once the one before is over.
+- Code: `attack_moment.*`, `battle_system_moment.cpp`; `unit.attack_moment_test` has the two-hit case.
+
 ## 3. Part B: the tower run
 
 ### 3.1 Going out: death or a clear

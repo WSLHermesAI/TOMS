@@ -82,7 +82,14 @@ int f_Play(const sTownJob& l_oJ, int l_iLevel, const sPlayer& l_oWho, unsigned l
             const sJobSprite* l_pOut = nullptr;
             for (const sJobSprite& l_oS : l_vS) if (!l_pOut && f_Is(l_oS, {work_art::g_pszRabbit, work_art::g_pszPheasant, work_art::g_pszDeer, work_art::g_pszFox, work_art::g_pszBoar, work_art::g_pszWolf}) && l_oS.m_fX > 0.0f && l_oS.m_fX < 700.0f && std::fabs(l_oS.m_fTurn) < 6.0f) l_pOut = &l_oS;
             l_iSeen = l_pOut ? l_iSeen + 16 : 0;
-            if (l_pOut && l_iSeen > 120 + l_oWho.m_iLateMs) { if (l_uSeed & 1u) l_upP->f_Tap(l_pOut->m_fX, l_pOut->m_fY); else l_upP->f_Press(); l_iSeen = 0; }
+            if (!l_pOut) l_vMarks.clear(); else l_vMarks.push_back(l_pOut->m_fX);
+            if (!l_bHeld && !l_upP->f_Over()) { l_upP->f_Tap(350.0f, 290.0f); l_bHeld = true; l_iNextTap = l_iMs + 1200; }   // drawn, and waiting
+            const bool l_bStops = l_jRules.contains("standMs");
+            if (l_pOut && l_vMarks.size() > 6) {   // as it ran in the last tenth of a second, so it goes on while the arrow flies
+                const float l_fV = (l_vMarks.back() - l_vMarks[l_vMarks.size() - 7]) / 0.096f, l_fAhead = l_pOut->m_fX + l_fV * l_jRules["flyMs"][0].get<float>() / 1000.0f;
+                l_upP->f_Finger(true, l_fAhead, l_pOut->m_fY);
+                if (l_iSeen > 200 + l_oWho.m_iLateMs && l_iMs >= l_iNextTap && l_fAhead > 20.0f && l_fAhead < 680.0f && (!l_bStops || l_fV == 0.0f || l_iSeen > 1700)) { l_upP->f_Finger(false, l_fAhead, l_pOut->m_fY); l_upP->f_Release(); l_bHeld = false; l_iSeen = 0; }
+            }
         } else if (l_oJ.m_strPlay == town_job::g_pszWater) {
             const sJobSprite* l_pMark = f_Find(l_vS, work_art::g_pszMark);
             l_vMarks.push_back(l_pMark ? l_pMark->m_fX : 350.0f);
@@ -93,7 +100,7 @@ int f_Play(const sTownJob& l_oJ, int l_iLevel, const sPlayer& l_oWho, unsigned l
             const sJobSprite* l_pNext = nullptr;
             for (const sJobSprite& l_oS : l_vS)
                 if (f_Is(l_oS, {work_art::g_pszApple, work_art::g_pszGoldenApple}) && l_oS.m_fW > 42.0f && l_oS.m_fY < 330.0f && (!l_pNext || l_oS.m_fY > l_pNext->m_fY)) l_pNext = &l_oS;
-            l_upP->f_Finger(l_pNext != nullptr, l_pNext ? l_pNext->m_fX : 0.0f);
+            l_upP->f_Finger(l_pNext != nullptr, l_pNext ? l_pNext->m_fX : 0.0f, 0.0f);
         }
         if (l_oWho.m_bWell && l_jRules.contains("moment")) {   // the bar over the tree: tapped, or let go, as its mark is in the middle
             const sJobSprite* l_pMark = f_Find(l_vS, work_art::g_pszMark), * l_pBest = f_Find(l_vS, work_art::g_pszPerfect);
@@ -164,11 +171,21 @@ int main() {   // (run in assets/)
     }
     {
         const auto l_upP = cJobPlay::f_Make(town_job::g_pszHunt, l_oB.f_Job(town_job::g_pszHunt)->f_Level(1).m_jRules, 3);
-        l_upP->f_Tap(350.0f, 60.0f);
-        l_upP->f_Tap(350.0f, 60.0f);
-        const auto l_vC = l_upP->f_TakeCues();
-        CHECK(std::count_if(l_vC.begin(), l_vC.end(), [](const sJobCue& l_oC) { return l_oC.m_eKind == eJobCue::Shoot; }) == 1, "the next arrow is not on the bow yet");
-        for (const sJobCue& l_oC : l_vC) l_mapCues[l_oC.m_eKind]++;
+        const auto l_fnShoots = [&](int l_iHoldMs, int l_iThenMs, glm::vec2& l_v2Fell) {   // the bow held so long, let go: how many arrows
+            l_upP->f_Tap(350.0f, 60.0f);
+            l_upP->f_Update(16);
+            for (int l_i = 0; l_i < l_iHoldMs; l_i += 16) l_upP->f_Update(16);
+            l_upP->f_Finger(false, 350.0f, 60.0f);
+            l_upP->f_Release();
+            for (int l_i = 0; l_i < l_iThenMs; l_i += 16) l_upP->f_Update(16);
+            int l_iN = 0;
+            for (const sJobCue& l_oC : l_upP->f_TakeCues()) { l_mapCues[l_oC.m_eKind]++; l_iN += l_oC.m_eKind == eJobCue::Shoot; if (l_oC.m_eKind == eJobCue::Stray) l_v2Fell = {l_oC.m_fX, l_oC.m_fY}; }
+            return l_iN;
+        };
+        glm::vec2 l_v2Fell(0.0f);
+        CHECK(l_fnShoots(32, 900, l_v2Fell) == 1 && l_v2Fell.y > 200.0f, "hardly drawn: it falls short");
+        CHECK(l_fnShoots(800, 100, l_v2Fell) == 1 && l_v2Fell.y > 200.0f, "fully drawn: still on its way");
+        CHECK(l_fnShoots(16, 300, l_v2Fell) == 0 && l_v2Fell.y == 60.0f, "the next arrow is not on the bow yet; the one before came down where it was aimed");
     }
     for (const eJobCue l_eC : {eJobCue::Good, eJobCue::Perfect, eJobCue::Miss, eJobCue::Get, eJobCue::Golden, eJobCue::Bad, eJobCue::Drop, eJobCue::Swing, eJobCue::LogIn, eJobCue::Land, eJobCue::Step, eJobCue::Push,
                                eJobCue::Gust, eJobCue::Spill, eJobCue::Splash, eJobCue::Fall, eJobCue::Trail, eJobCue::Ground, eJobCue::Run, eJobCue::Shake, eJobCue::Slip, eJobCue::Charge,

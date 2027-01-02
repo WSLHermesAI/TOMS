@@ -8,6 +8,7 @@
 #pragma once
 #include "game_session.h"
 #include "launch_args.h"
+#include "perf_run.h"
 #include "tilt_sense.h"
 
 #include <SDL3/SDL.h>
@@ -31,6 +32,7 @@ struct sApp {
     uint64_t m_u64NextFrameNs = 0;   // Settings > Graphics > Frame rate: the next frame starts no sooner (f_CapFrameRate)
     int m_iFrameNo = 0;
     bool m_bGave = false;          // --give applied
+    bool m_bCloudStarted = false;     // the cloud saves (docs/gameplay/59)
     bool m_bScenarioStarted = false;   // --scenario applied
     bool m_bAutoStarted = false;       // --autoplay applied
     int m_iExitCode = 0;           // 3: --scenario-test found the scene it expected not showing
@@ -44,6 +46,7 @@ struct sApp {
     SDL_Sensor* m_arrSensors[2] = {};               // the accelerometer, the gyroscope; open while they are wanted
     bool m_bTiltOpen = false;
     uint64_t m_u64TiltTicks = 0;
+    cPerfRun m_oPerfRun;                            // --perf-record
 };
 
 bool f_AppInit(sApp& l_oApp);

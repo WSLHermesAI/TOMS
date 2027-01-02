@@ -32,6 +32,8 @@ save/
     SlotMeta.json               what survives a rebirth: story flags, endings, cards, permanent bonuses
     SlotHero.backup.json        each file's version before the last one
     SlotHero.tmp.json           only while a save is being written
+  cloud.json                    the cloud saves: the sealed sign-in, what was last the same (59); not part of any slot
+  replaced/slot1/               the save a choice between this device and the cloud put aside (59)
 ```
 
 - **A new system that saves data gets its own category and file.** It hands the save system a name, a version, a "write"

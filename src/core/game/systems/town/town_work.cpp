@@ -464,7 +464,7 @@ void cTownWork::f_Pointer(int l_iPhase, float l_fX, float l_fY) {
     if (l_iPhase == 0) f_Happens({eJobCue::Tap, l_fX, l_fY, 0});
     if (m_bWaits) { if (l_iPhase == 0) f_Begin(); return; }
     if (l_iPhase == 0) m_upPlay->f_Tap(l_fX, l_fY);
-    m_upPlay->f_Finger(l_iPhase != 2, l_fX);
+    m_upPlay->f_Finger(l_iPhase != 2, l_fX, l_fY);
     if (l_iPhase == 2) m_upPlay->f_Release();
 }
 

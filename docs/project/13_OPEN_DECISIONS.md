@@ -62,6 +62,7 @@ decided once the story tower is finished.
 
 | What | Default | Yours | Answer | Where |
 |---|---|---|---|---|
+| **Cloud save:** register the game with Google and put its client ID into `assets/data/cloud.json` (the steps are in the document). Until then no player sees the cloud saves | Waiting for you | — | | [59](../gameplay/59_CLOUD_SAVE.md) §4 |
 | **Your verdict on the hero's look** after the tuning (bow, sword, staff) | Waiting for you | — | | `Build/art_out/hero_*/gif/`, [20](../engine/20_CHARACTER_ART.md) §5 |
 | **Monster art:** the concept pictures and their picks. `tools/art/make_monster_concepts.py` (48 monsters in 16 teams) is in git | Waiting for you | — | | `Build/art_out/monster_concepts/teams.png` |
 | **Try the plays** in the game and say how they feel | Waiting for you | — | | [15](../gameplay/15_BATTLE_REVAMP.md), [16](../gameplay/16_SKILLS_AND_PLAYS.md) |

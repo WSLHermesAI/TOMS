@@ -11,6 +11,7 @@
 #include "event_bus.h"
 #include "fog_seen.h"   // the floors' fog: their seen tiles in the save (docs/gameplay/28)
 #include "game_content.h"
+#include "game_events.h"
 #include "game_settings.h"
 #include "graphics_level.h"
 #include "hero_progress.h"
@@ -34,6 +35,7 @@
 #include "text_keys.h"   // toms::<GROUP>_TEXT: every line of text by its key
 #include "title_screen.h"
 #include "title_song.h"
+#include "cloud/cloud_save.h"
 #include "tower_run.h"
 #include "tower_state.h"
 #include "travel_state.h"
@@ -131,6 +133,7 @@ void toms::cGameUi::f_SaveCurrentRun() {
                           m_oSt.m_iDungeon > 0 ? m_oSt.m_strName : f_StageDisplayName(m_strCurStage),
                           std::move(l_oTowerOf)};
     m_upWriter->f_Ask(std::move(l_oJob));
+    m_oBus.f_Publish(toms::sSlotSaved{});
     m_oSave.m_oClock.f_Clean();
     if (m_oTitle.f_IsOpen()) f_RefreshSlots();
 }
@@ -279,6 +282,17 @@ void toms::cGameUi::f_HandleTitleAction(toms::eTitleAction l_eA) {
         case toms::eTitleAction::CycleGraphics:       m_oWalkView.f_CycleGfx(m_oTitle.f_GraphicsRow()); m_oGraphicsLevel.f_RefreshTitle(); break;   // docs/engine/27
         case toms::eTitleAction::PressSong:           if (m_oSong.f_Press()) m_oTitle.f_AskSong(); break;   // docs/gameplay/52
         case toms::eTitleAction::DownloadSong:        m_oSong.f_Download(); break;
+        case toms::eTitleAction::PressCloud:          // docs/gameplay/59
+            if (m_oCloud.f_State() == toms::eCloudState::SignedOut) m_oCloud.f_SignIn();
+            else if (m_oCloud.f_State() == toms::eCloudState::SigningIn) m_oCloud.f_StopSignIn();
+            else m_oTitle.f_AskCloud(false);   // sign out?
+            break;
+        case toms::eTitleAction::CloudYes:
+        case toms::eTitleAction::CloudNo:
+            if (m_oCloud.f_Choice()) m_oBus.f_Publish(toms::sCloudChosen{l_eA == toms::eTitleAction::CloudYes});
+            else if (l_eA == toms::eTitleAction::CloudYes) m_oCloud.f_SignOut();
+            break;
+        case toms::eTitleAction::CloudLater:          m_oCloud.f_Later(); break;
         case toms::eTitleAction::OpenControls:        m_oControlsScreen.f_Open(); break;
         case toms::eTitleAction::ClearOldSaves:       // told, OK pressed (docs/gameplay/55 §5)
             toms::f_DeleteOldSaves(toms::f_DefaultSaveDir(), toms::cTitleScreen::m_iMaxSlots);

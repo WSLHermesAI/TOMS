@@ -14,7 +14,7 @@ The attack feel (docs/gameplay/20, data/battle.json "feelFx"; the game plays sev
   wand_cast        a rising zap (each spell)                         sword_slash    a sweeping swish
   bow_charge       a short hum (the pull, higher as it charges)      explosion      a low boom and a rumble
   monster_launch   a rising whoosh (something thrown)                magic_cast     a wavering dark chord
-  monster_impact   a thud and a crunch
+  monster_impact   a thud and a crunch                            battle_prompt    two quick notes up: dodge or guard now
 
 Synthesised (sines, a little noise, envelopes), mono 44.1 kHz OGG like the other sounds; made again by running it.
 
@@ -104,6 +104,7 @@ SOUNDS = {
                                         + 0.2 * env(t, 0.02, 0.2) * tone(t, 140, 2.0, 0.35)),
     'magic_cast':      (0.55, lambda t: 0.3 * env(t, 0.05, 0.25) * (0.5 + 0.5 * math.sin(2 * math.pi * 18 * t))
                                         * (math.sin(2 * math.pi * 330 * t) + math.sin(2 * math.pi * 336 * t) + 0.6 * math.sin(2 * math.pi * 495 * t))),
+    'battle_prompt':   (0.32, lambda t: 0.4 * (note_at(t, 0.0, 988, 0.05) + note_at(t, 0.07, 1480, 0.13, 1.2)) + 0.12 * env(t, 0.001, 0.02) * tone(t, 2960, 0.8, 0.05)),
     'monster_impact':  (0.4,  lambda t: 0.7 * env(t, 0.001, 0.12) * tone(t, 110, 0.45, 0.2) + 0.6 * env(t, 0.001, 0.05) * LP['hit'](noise(), t, 2500)),
 }
 

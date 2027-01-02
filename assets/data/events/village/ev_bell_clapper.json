@@ -14,8 +14,8 @@
     "en": "The clapper fell all the way to the second floor and wedged in a crack in the stone."
   },
   "text": {
-    "zh_TW": "你從石縫裡撬出沉重的鐘舌。",
-    "en": "You pry the heavy clapper out of the crack."
+    "zh_TW": "你從石縫裡撬出沉重的鐘舌。再加上第六層的鐘繩，就能回第三層修好那口鐘。",
+    "en": "You pry the heavy clapper out of the crack. With the rope from the sixth floor too, the bell on the third can be mended."
   },
   "requires": {
     "type": "runFlagSet",

@@ -1,6 +1,6 @@
 """make_material_fx.py -- what flies off a monster when it is hit (docs/gameplay/42_MODERN_BATTLE.md section 6.1), in battle.particle:
 mat_jelly, mat_flesh, mat_stone, mat_metal, mat_bone, mat_ghost, mat_crystal, mat_wood (battle.json "materials" "fx").
-boss_land: a boss lands; phase_*: round a boss in its second phase (section 7). Only these are written, as make_place_fx.py does. Run again after changing one."""
+boss_land: a boss lands; boss_drop, boss_drop_ring, boss_drop_sign: one that falls from the sky (the last two lie on the ground); phase_*: round a boss in its second phase (section 7). Only these are written, as make_place_fx.py does. Run again after changing one."""
 import json
 
 from make_place_fx import OUT, emitter, f_save, life
@@ -57,10 +57,27 @@ def landing():
             burst('stones', 16, (0.5, 0.95), (240, 560), (9, 20), ([0.6, 0.55, 0.5, 1], [0.35, 0.33, 0.33, 1]), 'square', 1300, spread=70)]
 
 
+def drop():
+    """A boss falls from the sky (the owner, 2027-01-02: the ground shakes, more effects): its sign on the ground, the blow, the wave."""
+    grey, dark = [0.72, 0.66, 0.6, 0.62], [0.45, 0.42, 0.42, 0.5]
+    return {
+        'boss_drop_sign': [burst('ring', 1, (0.8, 0.8), (0, 0), (430, 430), ([1, 0.35, 0.15, 0.9], [1, 0.75, 0.3, 1]), 'ring', 0, 'add', order=1, grow=(1.3, 0.35), spin=(0, 0)),
+                           burst('heart', 1, (0.8, 0.8), (0, 0), (300, 300), ([1, 0.3, 0.1, 0.55], [1, 0.6, 0.2, 0.9]), 'glow', 0, 'add', order=0, grow=(0.3, 1.2), spin=(0, 0))],
+        'boss_drop_ring': [burst('wave', 1, (0.55, 0.55), (0, 0), (900, 900), ([1, 0.9, 0.7, 1], [1, 0.7, 0.4, 0.8]), 'ring', 0, 'add', order=2, grow=(0.15, 1.1), spin=(0, 0)),
+                           burst('wave2', 1, (0.9, 0.9), (0, 0), (1000, 1000), ([0.95, 0.9, 0.85, 0.7], [0.7, 0.65, 0.6, 0.5]), 'ring', 0, 'normal', order=1, grow=(0.1, 1.2), spin=(0, 0)),
+                           burst('dust', 34, (0.6, 1.1), (420, 820), (110, 190), (grey, dark), 'smoke', 0, spread=180, order=0, drag=2.6, grow=(0.6, 1.8), spin=(-40, 40)),
+                           burst('flash', 1, (0.22, 0.22), (0, 0), (620, 620), ([1, 0.9, 0.7, 1],) * 2, 'glow', 0, 'add', order=3, grow=(0.6, 1.4), spin=(0, 0))],
+        'boss_drop': [burst('dust', 26, (0.7, 1.3), (200, 560), (110, 210), (grey, dark), 'smoke', -40, spread=88, order=0, drag=2.6, grow=(0.6, 1.8), spin=(-40, 40)),
+                      burst('stones', 34, (0.6, 1.2), (380, 900), (11, 30), ([0.62, 0.56, 0.5, 1], [0.35, 0.33, 0.33, 1]), 'square', 1500, spread=62, order=2),
+                      burst('sparks', 30, (0.35, 0.8), (480, 1100), (14, 30), ([1, 0.8, 0.4, 1], [1, 0.45, 0.12, 1]), 'spark', 1100, 'add', 75, align=True, order=3),
+                      burst('pillar', 7, (0.25, 0.45), (300, 900), (150, 230), ([1, 0.85, 0.6, 0.55], [1, 0.55, 0.25, 0.4]), 'glow', -200, 'add', 14, order=1, grow=(1, 0.4), spin=(0, 0))],
+    }
+
+
 def main():
     with open(OUT, encoding='utf-8') as f:
         data = json.load(f)
-    made = {name: {'name': name, 'duration': 1.3, 'emitters': e} for name, e in {**effects(), 'boss_land': landing()}.items()}
+    made = {name: {'name': name, 'duration': 1.3, 'emitters': e} for name, e in {**effects(), 'boss_land': landing(), **drop()}.items()}
     made.update({name: {'name': name, 'duration': 6, 'loop': True, 'emitters': e} for name, e in phases().items()})
     names = list(made)
     data['effects'] = [made.pop(e['name'], e) for e in data['effects']] + [made[n] for n in names if n in made]

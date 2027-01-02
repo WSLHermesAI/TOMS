@@ -148,10 +148,10 @@
       "desc": {"zh_TW": "蓋房子要石頭，打鐵要礦石。敲開大石頭，看看裡面有什麼！", "en": "Houses need stone and the smith needs ore. Crack the big rocks open and see what is inside!"},
       "levels": [
         {
-          "how": {"zh_TW": "快速連點石頭上的光圈，把石頭敲開！紅條滿了石頭會爆炸，變燙就先換一塊。點火藥桶會把石頭全部炸開！（鍵盤：← → 選石頭，空白鍵敲）", "en": "Tap the ring on a rock fast to crack it! When the red bar is full the rock blows up: leave a hot one and go to another. Tap a powder keg and every rock bursts open! (Keys: ← → choose, Space strikes)"},
+          "how": {"zh_TW": "快速連點石頭上的光圈，把石頭敲開！紅條滿了石頭會爆炸，變燙就先換一塊，但別放太久：沒人敲的石頭，進度會慢慢退回去。點火藥桶會把石頭全部炸開！（鍵盤：← → 選石頭，空白鍵敲）", "en": "Tap the ring on a rock fast to crack it! When the red bar is full the rock blows up: leave a hot one and go to another, but not for long: a rock left alone slowly closes again. Tap a powder keg and every rock bursts open! (Keys: ← → choose, Space strikes)"},
           "gold": [7, 17],
           "findCount": 1,
-          "rules": {"seconds": 24, "rocks": 3, "opened": 8, "taps": 8, "heatTaps": 7, "cool": 0.5, "kegMs": 7000, "kegStayMs": 3000},
+          "rules": {"seconds": 24, "rocks": 3, "opened": 8, "taps": 8, "heatTaps": 7, "cool": 0.5, "decay": 0.6, "kegMs": 7000, "kegStayMs": 3000},
           "finds": [
             {"item": "mat_iron_ore", "weight": 5},
             {"item": "junk_rusty_coin", "weight": 3},
@@ -160,10 +160,10 @@
           ]
         },
         {
-          "how": {"zh_TW": "光圈會換地方，跟著它連點！石頭更硬、也更快變燙，記得換一塊。火藥桶一樣有用！", "en": "The ring moves about: follow it! The rocks are harder and get hot sooner, so change over. Powder kegs still help!"},
+          "how": {"zh_TW": "光圈會換地方，跟著它連點！石頭更硬、也更快變燙，記得換一塊，放著的石頭進度也退得更快。火藥桶一樣有用！", "en": "The ring moves about: follow it! The rocks are harder and get hot sooner, so change over, and what you leave closes faster. Powder kegs still help!"},
           "gold": [15, 34],
           "findCount": 2,
-          "rules": {"seconds": 26, "rocks": 4, "opened": 10, "taps": 9, "heatTaps": 6, "cool": 0.42, "spotTaps": 4, "kegMs": 7500, "kegStayMs": 2300},
+          "rules": {"seconds": 26, "rocks": 4, "opened": 10, "taps": 9, "heatTaps": 6, "cool": 0.42, "decay": 0.8, "spotTaps": 4, "kegMs": 7500, "kegStayMs": 2300},
           "finds": [
             {"item": "mat_iron_ore", "weight": 5, "count": 2},
             {"item": "junk_rusty_coin", "weight": 2, "count": 2},
@@ -172,10 +172,10 @@
           ]
         },
         {
-          "how": {"zh_TW": "光圈一直換地方，石頭點幾下就會變燙！五塊輪流敲，別錯過一下就消失的火藥桶。", "en": "The ring keeps moving and a few taps make a rock hot! Go round all five, and do not miss the kegs: they are soon gone."},
+          "how": {"zh_TW": "光圈一直換地方，石頭點幾下就會變燙！五塊輪流敲，放著的進度很快就退光，別錯過一下就消失的火藥桶。", "en": "The ring keeps moving and a few taps make a rock hot! Go round all five before they close again, and do not miss the kegs: they are soon gone."},
           "gold": [27, 58],
           "findCount": 3,
-          "rules": {"seconds": 28, "rocks": 5, "opened": 12, "taps": 10, "heatTaps": 5, "cool": 0.36, "spotTaps": 2, "kegMs": 8000, "kegStayMs": 1700},
+          "rules": {"seconds": 28, "rocks": 5, "opened": 12, "taps": 10, "heatTaps": 5, "cool": 0.36, "decay": 1.0, "spotTaps": 2, "kegMs": 8000, "kegStayMs": 1700},
           "finds": [
             {"item": "mat_iron_ore", "weight": 4, "count": 3},
             {"item": "mat_mana_shard", "weight": 3, "count": 2},
@@ -192,10 +192,10 @@
       "desc": {"zh_TW": "森林裡的動物跑得很快。用弓箭打獵，讓村子有肉吃！", "en": "The animals of the forest are quick. Take the bow, so that the village has meat!"},
       "levels": [
         {
-          "how": {"zh_TW": "草叢沙沙響，動物就要出來了！牠停下來時點牠一箭（或按空白鍵），愈快射中分數愈高。", "en": "A bush rustles: an animal is coming! Tap it (or press Space) while it stops. The quicker the hit, the more it counts."},
+          "how": {"zh_TW": "按住拉弓，拖動瞄準，放開就射出！弓要拉滿，箭才飛得快、飛得到。箭飛過去要一點時間，動物在跑就瞄準牠前面。（鍵盤：← → 瞄準，按住空白鍵拉弓）", "en": "Hold to draw the bow, drag to aim, let go to shoot! Only a bow drawn well sends the arrow fast and far. The arrow takes a moment: aim ahead of an animal that runs. (Keys: ← → aim, hold Space to draw)"},
           "gold": [8, 18],
           "findCount": 1,
-          "rules": {"count": 8, "animals": ["rabbit", "pheasant"], "standMs": [1500, 1000], "crossMs": [1500, 1200], "waitMs": [500, 1300], "quickMs": 1300, "reloadMs": 350},
+          "rules": {"count": 8, "animals": ["rabbit", "pheasant"], "standMs": [2000, 1500], "crossMs": [2200, 1800], "waitMs": [500, 1300], "quickMs": 2300, "drawMs": 650, "flyMs": [300, 800], "reloadMs": 350},
           "finds": [
             {"item": "junk_bone", "weight": 4},
             {"item": "junk_bat_wing", "weight": 3},
@@ -204,10 +204,10 @@
           ]
         },
         {
-          "how": {"zh_TW": "鹿和狐狸只停一下就跑！看到就馬上射，射偏了要等下一支箭。", "en": "Deer and foxes stop for a moment only! Shoot at once; after a miss the next arrow takes a while."},
+          "how": {"zh_TW": "鹿和狐狸只停一下就跑！先把弓拉滿等著，看準牠要跑去哪裡再放箭。", "en": "Deer and foxes stop for a moment only! Have the bow drawn and waiting, see where they are going, then let go."},
           "gold": [16, 36],
           "findCount": 2,
-          "rules": {"count": 10, "animals": ["deer", "fox"], "standMs": [650, 350], "crossMs": [1250, 1000], "waitMs": [400, 1500], "quickMs": 900, "reloadMs": 400},
+          "rules": {"count": 10, "animals": ["deer", "fox"], "standMs": [900, 550], "crossMs": [2400, 2000], "waitMs": [400, 1500], "quickMs": 1900, "drawMs": 650, "flyMs": [320, 850], "reloadMs": 400},
           "finds": [
             {"item": "junk_bone", "weight": 3, "count": 2},
             {"item": "mat_eagle_feather", "weight": 3},
@@ -216,10 +216,10 @@
           ]
         },
         {
-          "how": {"zh_TW": "山豬和狼會直接衝過去，完全不停！眼睛盯緊草叢，一出來就射。", "en": "Boars and wolves charge right across and never stop! Watch the bushes and shoot the moment they come."},
+          "how": {"zh_TW": "山豬和狼會直接衝過去，完全不停！瞄準牠前方大約一個身體的距離再放箭。", "en": "Boars and wolves charge right across and never stop! Aim about one body's length ahead of them and let go."},
           "gold": [28, 60],
           "findCount": 3,
-          "rules": {"count": 12, "animals": ["boar", "wolf"], "crossMs": [1500, 1000], "waitMs": [250, 1700], "quickMs": 620, "reloadMs": 450},
+          "rules": {"count": 12, "animals": ["boar", "wolf"], "crossMs": [2700, 2000], "waitMs": [250, 1700], "quickMs": 1500, "drawMs": 600, "flyMs": [340, 900], "reloadMs": 450},
           "finds": [
             {"item": "mat_eagle_feather", "weight": 4, "count": 2},
             {"item": "mat_bowstring", "weight": 4, "count": 2},

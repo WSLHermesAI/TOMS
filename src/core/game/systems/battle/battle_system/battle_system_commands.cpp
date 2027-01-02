@@ -215,9 +215,14 @@ std::vector<toms::sCommandRow> toms::cBattleSystem::f_AttackRows() const {
         toms::sCommandRow l_oR;
         l_oR.m_strId = l_pM->m_strId;
         l_oR.m_strLabel = f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszCmdUltimate), toms::field::g_pszName, m_oLocale.f_Tr(l_pM->m_strName));
+        const int l_iSteps = toms::f_ChargeSteps(*l_pM, m_oCs.m_iSuperCharge, m_oRun.f_SuperMax(), m_oRun.f_BaseSuperMax()), l_iAll = std::max(1, l_pM->m_oPlay.m_iPoints);
+        const float l_fCut = l_pM->m_oPlay.m_vTurnDamage.empty() ? (float)l_iSteps / (float)l_iAll : 1.0f;   // a chain: the steps charged so far
         char l_szN[16];
-        std::snprintf(l_szN, sizeof(l_szN), "%g", (double)(l_pM->m_fDamage * m_oData.m_oUpgrade.f_UltimateX(m_oWeaponLevels.f_Level(m_oGear.f_WeaponKey()))));
+        std::snprintf(l_szN, sizeof(l_szN), "%.2g", (double)(l_pM->m_fDamage * l_fCut * m_oData.m_oUpgrade.f_UltimateX(m_oWeaponLevels.f_Level(m_oGear.f_WeaponKey()))));
         l_oR.m_strSub = f_TrParam(m_oLocale.f_Tr(toms::SKILLPICK_TEXT::g_pszDamage), toms::field::g_pszN, l_szN);
+        if (toms::f_Chained(*l_pM))
+            l_oR.m_strSub = f_TrParam(f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszCmdSteps), toms::field::g_pszN, std::to_string(l_iSteps)), toms::field::g_pszM, std::to_string(l_iAll))
+                            + (l_pM->m_oPlay.m_vTurnDamage.empty() ? "  " + l_oR.m_strSub : std::string());
         l_oR.m_eDo = toms::eHeroCommand::Move;
         l_oR.m_bAsksFoe = true;
         l_oR.m_strWhy = l_strGauge;

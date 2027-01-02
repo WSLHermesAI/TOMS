@@ -18,11 +18,13 @@ add_library(toms_core STATIC
     ${L_GAME}/audio/Audio.cpp
     ${L_GAME}/save/save_system.cpp ${L_GAME}/save/save_slots.cpp ${L_GAME}/save/game_settings.cpp
     ${L_GAME}/save/save_parts.cpp ${L_GAME}/save/save_store.cpp ${L_GAME}/save/save_writer.cpp   # a folder per slot, a file per category (docs/gameplay/55)
+    ${L_GAME}/cloud/cloud_pack.cpp ${L_GAME}/cloud/google_drive.cpp ${L_GAME}/cloud/cloud_save.cpp ${L_GAME}/cloud/cloud_text.cpp
+    ${L_GAME}/cloud/cloud_platform_win.cpp ${L_GAME}/core/game_cloud.cpp   # the saves in the player's Google Drive (docs/gameplay/59)
     ${L_GAME}/ui/localization.cpp ${L_GAME}/ui/title_screen.cpp
     ${L_GAME}/systems/story/mission_system.cpp ${L_GAME}/systems/hero/equipment_system.cpp
     ${L_GAME}/systems/hero/skill_system.cpp ${L_GAME}/systems/hero/forge_system.cpp ${L_GAME}/systems/tower/hub_system.cpp
     ${L_GAME}/systems/hero/equipment_actives.cpp ${L_GAME}/systems/story/ending_system.cpp
-    ${L_GAME}/systems/story/cycle_system.cpp ${L_GAME}/systems/floor/roamer.cpp ${L_GAME}/systems/floor/run_away.cpp ${L_GAME}/systems/battle/combat_system.cpp ${L_GAME}/systems/battle/damage_formula.cpp
+    ${L_GAME}/systems/story/cycle_system.cpp ${L_GAME}/systems/floor/roamer.cpp ${L_GAME}/systems/floor/run_away.cpp ${L_GAME}/systems/floor/quick_kill.cpp ${L_GAME}/systems/battle/combat_system.cpp ${L_GAME}/systems/battle/damage_formula.cpp
     ${L_GAME}/systems/ui/gameplay_debug.cpp   # System > Debug: gameplay, its own object (docs/gameplay/29 §2)
     ${L_GAME}/systems/dungeon/maze_maker.cpp ${L_GAME}/systems/dungeon/maze_maker/maze_grid.cpp   # random mazes (docs/gameplay/38)
     ${L_GAME}/systems/dungeon/wall_outline.cpp ${L_GAME}/systems/dungeon/maze_lab.cpp ${L_GAME}/systems/dungeon/maze_filler.cpp ${L_GAME}/systems/dungeon/maze_filler/maze_places.cpp ${L_GAME}/systems/dungeon/dungeon_run.cpp   # their smooth walls, their debug rows
@@ -100,6 +102,7 @@ add_library(toms_core STATIC
     ${L_GAME}/systems/auto/run_states.cpp   # a run's saved states, where a replay's jump starts (34 §6.7)
     ${L_GAME}/core/game_auto.cpp   # the game feeds auto-play and carries out its commands
     ${L_GAME}/core/game_parts.cpp   # makes the systems cGame holds by pointer
+    ${L_GAME}/core/game_quick_kill.cpp   # a far weaker monster cut down on the map (docs/gameplay/58)
     ${L_GAME}/core/game_memory.cpp   # what it lets go of, the dialog when memory is full (docs/engine/33)
     ${L_GAME}/core/game_calls.cpp   # the calls cGame hands to them
     ${L_GAME}/core/game_states.cpp   # a saved state made and restored, and checked (34 §6.7)
@@ -157,7 +160,8 @@ target_link_libraries(toms_core PUBLIC toms_engine toms_imgui glm::glm)
 toms_shared_pch(toms_core)
 target_link_libraries(toms_core PUBLIC toms_sqlite)    # auto-play's play record (run_record.cpp; docs/gameplay/34 §6)
 if(WIN32)
-    target_link_libraries(toms_core PRIVATE ole32 shell32 uuid)   # the replay browser's folder dialog (replay_browser.cpp)
+    target_link_libraries(toms_core PRIVATE ole32 shell32 uuid   # the replay browser's folder dialog (replay_browser.cpp)
+                          winhttp ws2_32 crypt32 bcrypt)   # the cloud saves (cloud/cloud_platform_win.cpp)
 endif()
 set_target_properties(toms_core PROPERTIES FOLDER "toms")
 # ---- toms_game_host: GameSession, shared by the SDL game and the Qt editor ----
@@ -190,6 +194,7 @@ set_target_properties(toms_game_host PROPERTIES FOLDER "toms")
 set(_toms_game_sources src/main_sdl.cpp
     src/main_sdl/launch_args.h src/main_sdl/launch_args.cpp src/main_sdl/app.h src/main_sdl/app_start.cpp
     src/main_sdl/app_frame.cpp src/main_sdl/app_input.cpp src/main_sdl/app_gamepad.cpp src/main_sdl/app_tilt.cpp src/main_sdl/app_run_options.cpp
+    src/main_sdl/perf_run.h src/main_sdl/perf_run.cpp src/main_sdl/run_video.h src/main_sdl/run_video.cpp   # --perf-record (docs/engine/35)
     src/main_sdl/developer_run.h src/main_sdl/developer_run.cpp   # a run from Visual Studio or a local web page (docs/gameplay/49 Q313)
     src/leak_check.h src/leak_check.cpp       # Windows Debug: memory still allocated at exit (docs/engine/15_LEAK_CHECK.md)
     src/crash_report.h src/crash_report.cpp)  # Windows: a crash's call stack into the log (elsewhere both are empty)

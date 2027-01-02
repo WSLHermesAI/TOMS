@@ -14,7 +14,7 @@
 #include "travel_state.h"
 
 bool toms::cOverlays::f_ModalActive() const { return f_OverMain() || f_MainOpen(); }
-bool toms::cOverlays::f_OverMain() const { return m_oCinemaState.m_bOn || m_oWorkState.f_On() || m_oCs.m_bActive || m_oCs.m_bWon || m_oMiniGame.m_bOpen || m_oDlg.m_bInDialogue || m_oShop.m_bStoreOpen || m_oShop.m_bStoreUnlockDlg || m_oTravel.m_bStageSelectOpen || m_oTravel.m_bStairsConfirmOpen || m_oTitle.f_IsOpen() || m_oMenuState.m_bInGameMenuOpen || f_EndingActive() || f_NewsOpen() || m_oTower.m_oTally.m_bOpen || m_oTower.m_bNoStamina || (f_MainOpen() && (m_oMain.f_Panel() != toms::eMainPanel::None || !m_oMain.f_Confirm().empty())); }
+bool toms::cOverlays::f_OverMain() const { return m_oCinemaState.m_bOn || m_oWorkState.f_On() || m_oCs.m_bActive || m_oCs.m_bWon || m_oMiniGame.m_bOpen || m_oDlg.m_bInDialogue || m_oShop.m_bStoreOpen || m_oShop.m_bStoreUnlockDlg || m_oTravel.m_bStageSelectOpen || m_oTravel.m_bStairsConfirmOpen || m_oTravel.m_bCutting || m_oTitle.f_IsOpen() || m_oMenuState.m_bInGameMenuOpen || f_EndingActive() || f_NewsOpen() || m_oTower.m_oTally.m_bOpen || m_oTower.m_bNoStamina || (f_MainOpen() && (m_oMain.f_Panel() != toms::eMainPanel::None || !m_oMain.f_Confirm().empty())); }
 
 bool toms::cOverlays::f_NewsOpen() const { return !m_oCinemaState.m_bOn && !m_oTravel.m_vNotices.empty(); }   // (a cinematic's news come after it)
 

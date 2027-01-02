@@ -58,10 +58,12 @@ bool cWalkHero3D::f_Draw(cActorCast& l_oCast, cIRenderer* l_pRen, const sWalkHer
     f_Move(l_oF, l_fMs);
     const bool l_bGoing = m_fStillMs < g_fStillMs && m_fSpeed > 0.05f;
     const bool l_bRun = m_fSpeed >= (m_upActor->f_Clip() == state::g_pszRun ? g_fWalkFrom : g_fRunFrom);
-    m_upActor->f_Play(!l_bGoing ? state::g_pszIdle : l_bRun ? state::g_pszRun : state::g_pszWalk, false);
+    const bool l_bActs = !l_oF.m_strClip.empty() && m_upActor->f_Has(l_oF.m_strClip);
+    if (l_bActs) { if (m_upActor->f_Clip() != l_oF.m_strClip) m_upActor->f_Play(l_oF.m_strClip, true); }
+    else m_upActor->f_Play(!l_bGoing ? state::g_pszIdle : l_bRun ? state::g_pszRun : state::g_pszWalk, false);
     if (!l_bGoing) m_fSpeed = 0.0f;
     m_upActor->f_Stand(m_v3Feet, m_fYaw, l_oF.m_fHeight);
-    if (l_bGoing) m_upActor->f_PaceTo(m_fSpeed, 0.6f, 1.6f);   // (his feet do not slide)
+    if (l_bGoing && !l_bActs) m_upActor->f_PaceTo(m_fSpeed, 0.6f, 1.6f);   // (his feet do not slide)
     m_upActor->f_Update(l_fMs);
     m_upActor->f_Draw(l_pRen, glm::vec4(1.0f, 1.0f, 1.0f, l_oF.m_fAlpha));
     return true;

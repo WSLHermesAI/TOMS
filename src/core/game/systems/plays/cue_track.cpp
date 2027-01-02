@@ -2,6 +2,7 @@
 #include "cue_track.h"
 
 #include <algorithm>
+#include <cmath>
 
 namespace toms {
 
@@ -12,6 +13,11 @@ void cCueTrack::f_Start(int l_iCount, const sCueTiming& l_oT, const std::vector<
     m_oT.m_iInputMs = std::clamp(m_oT.m_iInputMs, 1, m_oT.m_iCueMs);
     m_vStates.assign((size_t)std::max(0, l_iCount), Waiting);
     m_vExtraMs = l_vExtraMs;
+}
+
+float cCueTrack::f_Pace() const {
+    const float l_fLeast = std::min(1.0f, (float)m_oT.m_iMinInputMs / (float)m_oT.m_iInputMs);
+    return std::max(l_fLeast, std::pow(std::clamp(m_oT.m_fQuicken, 0.5f, 1.0f), (float)m_iIndex));
 }
 
 bool cCueTrack::f_Open() const {
@@ -53,7 +59,7 @@ bool cCueTrack::f_Answer(bool l_bOk) {
     m_vStates[(size_t)m_iIndex] = l_bOk ? Answered : Missed;
     m_iIndex++;
     m_iAgeMs = 0;
-    m_iGapLeft = f_Done() ? 0 : m_oT.m_iGapMs;
+    m_iGapLeft = f_Done() ? 0 : (int)((float)m_oT.m_iGapMs * f_Pace());
     return true;
 }
 

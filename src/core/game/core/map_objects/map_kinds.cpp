@@ -9,6 +9,7 @@
 #include "footprint.h"
 #include "game.h"
 #include "floor_rules.h"
+#include "quick_kill.h"
 #include "floor_props.h"
 #include "floor_scenery.h"
 #include "hero_progress.h"
@@ -17,6 +18,7 @@
 #include "game_condition.h"
 #include "game_events.h"
 #include "game_names.h"
+#include "game_ui_system.h"
 #include "map_looks.h"
 #include "map_objects.h"
 #include "monster_mood.h"
@@ -85,7 +87,15 @@ static uint32_t f_MoodHash(const std::string& l_strFloor, int l_iIndex) { return
 void cMonsterObject::f_Render(const sMapView& l_oV) {
     const sEntity* l_pE = f_Entity();
     const bool l_bMood = l_pE && m_oG.m_oWalkView.f_MoodsOn() && !l_pE->m_jElite.is_object() && l_pE->m_oFp.m_iW == 1 && l_pE->m_oFp.m_iH == 1;
-    const toms::sMonsterMood l_oM = l_bMood ? toms::f_MonsterMood(f_MoodHash(m_oG.m_oSt.m_strId, m_iIndex), m_oG.m_oWalk.m_dIdleClockMs, m_oG.m_oWalkView.f_HeroNear(l_pE->m_iX, l_pE->m_iY) > 0.4f) : toms::sMonsterMood();
+    toms::sMonsterMood l_oM = l_bMood ? toms::f_MonsterMood(f_MoodHash(m_oG.m_oSt.m_strId, m_iIndex), m_oG.m_oWalk.m_dIdleClockMs, m_oG.m_oWalkView.f_HeroNear(l_pE->m_iX, l_pE->m_iY) > 0.4f) : toms::sMonsterMood();
+    const bool l_bCut = m_oG.m_oQuickKill.f_On() && m_oG.m_oQuickKill.f_Entity() == m_iIndex;   // cut down by the hero (docs/gameplay/58)
+    const toms::cQuickKill::sFoeLook l_oCut = l_bCut ? m_oG.m_oQuickKill.f_FoeLook() : toms::cQuickKill::sFoeLook();
+    if (l_bCut) {
+        l_oM.m_fHop = 0.0f; l_oM.m_eEmote = toms::eEmote::None;
+        l_oM.m_fWide *= l_oCut.m_fWide; l_oM.m_fHigh *= l_oCut.m_fHigh;
+        l_oM.m_arrTint[0] *= 1.0f + 1.5f * l_oCut.m_fFlash; l_oM.m_arrTint[1] *= 1.0f - 0.45f * (1.0f - l_oCut.m_fAlpha); l_oM.m_arrTint[2] *= 1.0f - 0.45f * (1.0f - l_oCut.m_fAlpha);
+        l_oM.m_arrTint[3] *= l_oCut.m_fAlpha;
+    }
     float l_fHop = m_oG.m_oFloorRules.f_BehaviorHop(m_iIndex) * l_oV.m_fTs;   // up from its feet, in map pixels (3D: straight up)
     if (f_Status() != toms::state::g_pszGone) {
         const sLookChain* l_pC = f_Look(f_Status());
@@ -93,11 +103,12 @@ void cMonsterObject::f_Render(const sMapView& l_oV) {
         sMapRect l_oUp = f_Rect(l_oV);
         if (l_fHop <= 0.0f) l_fHop = l_oM.m_fHop * l_oUp.m_fH;
         const float l_fW = l_oUp.m_fW * l_oM.m_fScale * l_oM.m_fWide, l_fH = l_oUp.m_fH * l_oM.m_fScale * l_oM.m_fHigh;
-        l_oUp = {l_oUp.m_fX + (l_oUp.m_fW - l_fW) * 0.5f, l_oUp.m_fY + l_oUp.m_fH - l_fH - l_fHop, l_fW, l_fH};   // on the same feet
-        if (l_bMood && m_oG.m_pRen) m_oG.m_pRen->f_SetWorldTint(l_oM.m_arrTint);
+        l_oUp = {l_oUp.m_fX + (l_oUp.m_fW - l_fW) * 0.5f + l_oCut.m_fSide * l_oUp.m_fW, l_oUp.m_fY + l_oUp.m_fH - l_fH - l_fHop, l_fW, l_fH};   // on the same feet
+        if ((l_bMood || l_bCut) && m_oG.m_pRen) m_oG.m_pRen->f_SetWorldTint(l_oM.m_arrTint);
         m_bDrawn = l_pC && l_pE && l_pC->f_Draw(m_oG, l_oV, l_oUp, l_pE->m_iX, l_pE->m_iY, m_fStatusMs);
-        if (l_bMood && m_oG.m_pRen) {
+        if ((l_bMood || l_bCut) && m_oG.m_pRen) {
             m_oG.m_pRen->f_SetWorldTint(g_arrWhite);
+            if (l_oCut.m_fSlash >= 0.0f) toms::f_DrawSlash(m_oG.m_pRen, l_oUp.m_fX, l_oUp.m_fY, l_oUp.m_fW, l_oUp.m_fH, l_oCut.m_fSlash);
             if (!m_oG.m_oFloorRules.f_PackMarked(m_iIndex)) toms::f_DrawEmote(m_oG.m_pRen, l_oM.m_eEmote, l_oUp.m_fX + l_oUp.m_fW * 0.72f, l_oUp.m_fY + l_oUp.m_fH * 0.10f, l_oV.m_fSSize * 0.038f, l_oM.m_fEmoteT);
         }
     }
@@ -238,14 +249,16 @@ cMapObject::eTouch cEventObject::f_OnTouch(int, int) {
     auto l_itDef = l_oG.m_oData.m_mapEventDefs.find(l_strEvId);
     if (l_itDef != l_oG.m_oData.m_mapEventDefs.end() && !l_itDef->second.m_jRequires.is_null() &&
         !toms::f_Evaluate(l_itDef->second.m_jRequires, cGameConditionContext(l_oG.m_oPl, l_oG.m_oMeta, l_oG.m_mapMissionTrackers, l_oG.m_oRun, l_oG.m_oGear.f_Equipped()))) {
-        if (!l_oG.m_oRun.f_EventStarted(l_strEvId)) {
-            l_oG.m_oRun.f_MarkEventStarted(l_strEvId);
+        {   // said each time he comes to it, with what has to be done first and where
+            const bool l_bNew = !l_oG.m_oRun.f_EventStarted(l_strEvId);
+            if (l_bNew) l_oG.m_oRun.f_MarkEventStarted(l_strEvId);
             const std::string l_strTitle = l_oG.m_oLocale.f_Tr(l_itDef->second.m_strTitleKey);
             std::string l_strLine = l_strTitle == l_itDef->second.m_strTitleKey ? l_strEvId : l_strTitle;
             const std::string l_strDesc = l_oG.m_oLocale.f_Tr(l_itDef->second.m_strDescKey);
             if (!l_itDef->second.m_strDescKey.empty() && l_strDesc != l_itDef->second.m_strDescKey) l_strLine += "\n" + l_strDesc;
+            if (const std::string l_strFirst = l_oG.m_oUi.f_WhatFirst(l_strEvId); !l_strFirst.empty()) l_strLine += "\n" + l_strFirst;
             l_oG.m_oBus.f_Publish(toms::sAnnounce{l_oG.m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszHintTitle), l_strLine});   // (a dialog: announce.h)
-            l_oG.m_oBus.f_Publish(toms::sProgressChanged{});
+            if (l_bNew) l_oG.m_oBus.f_Publish(toms::sProgressChanged{});
         }
         return eTouch::Stop;
     }

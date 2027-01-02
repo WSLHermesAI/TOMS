@@ -2,8 +2,11 @@
 #include "player_menu_ui.h"
 
 #include "Audio.h"
+#include "cloud/cloud_text.h"
+#include "event_bus.h"
 #include "field_keys.h"
 #include "file_gate.h"
+#include "game_events.h"
 #include "game_helpers.h"
 #include "localization.h"
 #include "menu_state.h"
@@ -76,6 +79,7 @@ void toms::cGameUi::f_SaveLoadAnswer(bool l_bYes) {
         m_oSave.m_bSlotReadOnly = false;   // the Save tab never offers a newer game's slot (saveLoadAsk)
         f_SaveCurrentRun();
         f_WaitSaved();   // its card is read again below
+        m_oBus.f_Publish(toms::sSlotSaved{true});   // to the cloud at once (docs/gameplay/59)
         m_oMenuState.m_vSaveLoadSlots[m_oMenuState.m_iSaveLoadSel] = toms::f_SummarizeSlot(toms::f_DefaultSaveDir(), l_iSlot);
         m_oShop.m_strToastMsg = f_TrParam(m_oLocale.f_Tr(toms::SAVELOAD_TEXT::g_pszSaved), toms::field::g_pszSlot, std::to_string(l_iSlot));
         m_oShop.m_iToastTimer = 1600;
@@ -90,6 +94,7 @@ void toms::cPlayerMenuUi::f_SaveLoad(toms::sUiSaveLoad& l_oV) const {
     l_oV.m_bVisible = true;
     l_oV.m_strTitle = l_oL.f_Tr(toms::SAVELOAD_TEXT::g_pszTitle);
     l_oV.m_strHint = l_oL.f_Tr(toms::SAVELOAD_TEXT::g_pszHint);
+    if (const std::string l_strCloud = toms::f_CloudStatus(l_oL, m_oCloud); !l_strCloud.empty()) l_oV.m_strHint = l_oL.f_Tr(toms::CLOUD_TEXT::g_pszRow) + ": " + l_strCloud;
     l_oV.m_strCloseLabel = l_oL.f_Tr(toms::MENU_TEXT::g_pszBack);
     l_oV.m_vModes.push_back({l_oL.f_Tr(toms::SAVELOAD_TEXT::g_pszSave), m_oMenuState.m_iSaveLoadMode == 0, false});
     l_oV.m_vModes.push_back({l_oL.f_Tr(toms::SAVELOAD_TEXT::g_pszLoad), m_oMenuState.m_iSaveLoadMode == 1, false});

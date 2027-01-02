@@ -19,6 +19,7 @@ struct sArgs {
     std::string m_strPerfDump;            // --perf-dump=on|off (empty: on, off in scripted runs)
     bool m_bVsync = true, m_bStats = false, m_bFps = false;
     bool m_bHotReload = false;   // --hot-reload
+    std::string m_strCloud;           // --cloud=<json>: the cloud saves with these rules, in a scripted run too (docs/gameplay/59 §6)
     bool m_bSkipStartStory = false;   // --skip-start-story: New Game goes straight to stage 1 (the screenshot tests)
     std::string m_strSpritePath = "auto";
     int m_iFxGpuThreshold = -1;
@@ -63,6 +64,7 @@ struct sArgs {
     bool m_bSim = false;
     bool m_bSimDraw = false;     // --sim-draw: an offscreen run that still draws each frame (as before 2026-12-14; to compare)
     bool m_bAutoplayQuit = false;   // --autoplay-quit: a shown auto-play run (the battle editor's "Show the runs") closes at its end
+    std::string m_strPerfRecord;    // --perf-record=<folder>: the whole run's performance and its video into that folder (docs/engine/35)
     long long m_llSimSeed = -1;  // --sim-seed=N: the run's seed (the profile's otherwise)
     std::string m_strReplay;     // --replay=<run folder>: the run's record played back, drawn, with its bar (docs/gameplay/34 §6.2);
                                  // --replay alone, or a folder of runs: the list of runs to pick from (§6.5)

@@ -9,7 +9,7 @@
 ## 1. 玩法
 
 1. 選「攻擊」後，主角跳到怪物面前，頭上出現長條，上面有 4 到 6 個提示。
-2. 標記沿著長條前進，1 秒後到第一個提示，之後每 0.66 秒一個。
+2. 標記沿著長條前進，1 秒後到第一個提示，下一個隔 0.76 秒，之後每次的間隔比前一次短 16%，最短 0.34 秒（專案負責人，2027-01-02：平均的節奏很無聊，連段愈高要愈難）。
 3. 標記到提示時，提示變成金色：
    - **箭頭：**照方向劃（8 個方向之一）；
    - **圓點：**點一下，畫面上任何地方都可以。
@@ -44,7 +44,7 @@
 
 ## 4. 資料和程式
 
-- `weapon_play.json` 的 `twin_daggers`：`"play": "hintBar"`；`hintBar`（`leadMs`、`stepMs`、`windowMs`、`perfectMs`、`tapShare`：圓點的比例，0.35）；`comboDamage`（0.5）；`answerShare`（0.8）；`comboTiers`（每一刀的動作、特效和手感）。
+- `weapon_play.json` 的 `twin_daggers`：`"play": "hintBar"`；`hintBar`（`leadMs`、`stepMs`、`quicken`（每次間隔乘上的倍數）、`minStepMs`、`windowMs`、`perfectMs`、`tapShare`：圓點的比例，0.35）；`comboDamage`（0.5）；`answerShare`（0.8）；`comboTiers`（每一刀的動作、特效和手感）。
 - 任何武器都能用：設定 `"play": "hintBar"` 即可。
 - `cHintBar`（`systems/plays/hint_bar.h`）負責提示、標記和判定，不需要遊戲本身；`cTouchPlay` 擁有它。
 - 圓點的圖片 `tap_*.png` 由 `tools/art/make_cue_icons.py` 繪製。

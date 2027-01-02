@@ -4,6 +4,7 @@
 #
 #   toms_anim      node animation (docs/engine/05_ANIMATION.md)
 #   toms_fx        particles (docs/engine/07_PARTICLES.md), on toms_anim
+#   toms_resource_log  what was loaded and let go, for the performance report
 #   toms_engine    all the rest, on both. toms_core (the game's own code, src/game) links it
 #   toms_physics   glTF physics on Jolt: only what simulates links it (gltf_viewer, the tests)
 #
@@ -59,11 +60,20 @@ target_link_libraries(toms_fx PUBLIC toms_anim)   # Ease, AtlasRef, AtlasSet; in
 set_target_properties(toms_fx PROPERTIES FOLDER "toms/common")
 toms_shared_pch(toms_fx)
 
+# ---- toms_resource_log ----
+# What was loaded and let go (docs/engine/35): of its own, because toms_bgfx notes its pictures in it too, and the editors
+# that draw with toms_bgfx link nothing else of this folder.
+add_library(toms_resource_log STATIC ${E}/resource_log.h ${E}/resource_log.cpp)
+toms_target_defaults(toms_resource_log)
+target_include_directories(toms_resource_log PUBLIC ${E})
+set_target_properties(toms_resource_log PROPERTIES FOLDER "toms/common")
+
 # ---- toms_engine ----
 add_library(toms_engine STATIC
     ${E}/node.cpp ${E}/job_system.cpp ${E}/condition.cpp ${E}/entity_status.cpp ${E}/encounter.cpp ${E}/power_bar.cpp
     ${E}/safe_timer.cpp ${E}/tween.cpp ${E}/timed_hits.cpp   # docs/gameplay/07_GAMEPLAY_PLAN.md phase 0
     ${E}/memory_keeper.cpp  # when unused things are let go (docs/engine/33)
+    ${E}/perf_record.cpp   # a run's performance, written over its whole length (docs/engine/35)
     ${E}/perf_window.cpp    # the performance checker's window (F4), its own object (docs/engine/25)
     ${E}/singletons.cpp     # releaseSingletons() at the end of main (docs/engine/15_LEAK_CHECK.md)
     ${E}/gltf_anim_texture.cpp ${E}/gltf_pick.cpp ${E}/gltf_clip_import.cpp ${E}/ocean_sim.cpp
@@ -74,6 +84,7 @@ add_library(toms_engine STATIC
     ${E}/bitmap_font.cpp    # picture fonts: FontText (docs/engine/09_FONT_TOOL.md)
     ${E}/resource.cpp ${E}/resource_types.cpp ${E}/render_object.cpp   # docs/engine/12_RESOURCE_MANAGER.md
     ${E}/glyph_atlas.cpp    # the web's text textures: each character once (docs/gameplay/01_RMLUI.md, Fonts)
+    ${E}/sha256.cpp   # a sign-in with Google (docs/gameplay/59)
     ${E}/md5.cpp ${E}/downloads.cpp)   # the web's files downloaded when needed (docs/engine/26_WEB_DOWNLOAD_ON_DEMAND.md)
 toms_target_defaults(toms_engine)
 add_subdirectory(${TOMS_SRC_DIR}/game/pictures ${CMAKE_CURRENT_BINARY_DIR}/pictures)   # decoding pictures, a sky's light: optimised in Debug too
@@ -82,7 +93,7 @@ target_include_directories(toms_engine PUBLIC ${TOMS_THIRD_PARTY_DIR}/stb
                                        PRIVATE ${libwebp_SOURCE_DIR}/src   # <webp/decode.h>
                                                ${cgltf_SOURCE_DIR}         # cgltf (gltf/gltf_read.h): one header
                                                ${bgfx_SOURCE_DIR}/bgfx/3rdparty/meshoptimizer/src)   # gltf/gltf_lod.cpp
-target_link_libraries(toms_engine PUBLIC toms_fx toms_imgui PRIVATE webpdecoder)
+target_link_libraries(toms_engine PUBLIC toms_fx toms_imgui toms_resource_log PRIVATE webpdecoder)
 if(NOT EMSCRIPTEN)   # the job system's worker threads (the web gets -pthread from the root CMakeLists)
     find_package(Threads REQUIRED)
     target_link_libraries(toms_engine PUBLIC Threads::Threads)

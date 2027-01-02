@@ -19,6 +19,7 @@ struct sLinkedEventsAsked { const sEntity* m_pEntity = nullptr; };              
 struct sEventWakeAsked { std::string m_strEvent; int m_iDepth = 0; };              // an event's next one starts
 struct sDialogueAsked { std::string m_strNpc; };                                   // a dialogue file opens
 struct sStairsAsked { std::string m_strTo; bool m_bUp = false; };                  // the stairs: confirm the floor change
+struct sQuickKillAsked { const sEnemyInst& m_oEnemy; const std::vector<sEnemyInst>& m_vParty; bool* m_pAsked = nullptr; };   // before a plain fight: far too weak for him? (docs/gameplay/58) true: the player is asked first
 struct sFightPayAsked { bool* m_pPaid = nullptr; };                                // a climb's fight costs stamina: false = not enough
 struct sWallBumped { int m_iX = 0, m_iY = 0; };                                     // the hero walked into a wall: a nook answers (docs/gameplay/44)
 struct sHeroFaces { int m_iDx = 0, m_iDy = 0; };                                     // a step asked, taken or stopped by what stands there: he turns that way

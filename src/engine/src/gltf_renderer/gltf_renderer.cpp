@@ -28,6 +28,7 @@ bgfx::TextureFormat::Enum f_DepthFormat(uint64_t l_u64Flags) {
 
 void cGltfRenderer::sImpl::f_ReleaseTarget() {
     if (bgfx::isValid(m_oTargetFb)) bgfx::destroy(m_oTargetFb);   // destroys its textures too (it owns them)
+    m_oTargetMark.f_Clear();
     m_oTargetFb = BGFX_INVALID_HANDLE;
     m_oTargetColor = BGFX_INVALID_HANDLE;
     m_uTargetW = m_uTargetH = 0;
@@ -59,11 +60,14 @@ bool cGltfRenderer::sImpl::f_EnsureTarget(uint32_t l_uW, uint32_t l_uH, bool l_b
     m_bTargetSrgb = l_bSrgb;
     m_iTargetSamples = l_iSamples;
     m_bTargetHdr = l_bHdr;
+    m_oTargetMark.f_Set("(3D picture " + std::to_string(l_uW) + " x " + std::to_string(l_uH) + ")", toms::res::eMemoryPlace::Video,
+                        (size_t)l_uW * l_uH * (size_t)std::max(1, l_iSamples) * (l_bHdr ? 12u : 8u));
     return true;
 }
 
 void cGltfRenderer::sImpl::f_ReleaseAtlas() {
     if (bgfx::isValid(m_oAtlasFb)) bgfx::destroy(m_oAtlasFb);   // destroys the texture too (it owns it)
+    m_oAtlasMark.f_Clear();
     m_oAtlasFb = BGFX_INVALID_HANDLE;
     m_oAtlas = BGFX_INVALID_HANDLE;
     m_iAtlasSize = 0;
@@ -79,6 +83,7 @@ bool cGltfRenderer::sImpl::f_EnsureAtlas(int l_iSize) {
     if (!bgfx::isValid(m_oAtlas)) return false;
     m_oAtlasFb = bgfx::createFrameBuffer(1, &m_oAtlas, true);
     m_iAtlasSize = l_iSize;
+    m_oAtlasMark.f_Set("(shadow map " + std::to_string(l_iSize) + ")", toms::res::eMemoryPlace::Video, (size_t)l_iSize * (size_t)l_iSize * (l_bD32 ? 4u : 2u));
     return bgfx::isValid(m_oAtlasFb);
 }
 

@@ -79,6 +79,7 @@ struct sGameUiData {
     toms::cControlsScreen& m_oControlsScreen;
     toms::cTownWork& m_oWork;
     toms::cTitleSong& m_oSong;
+    toms::cCloudSave& m_oCloud;
 };
 
 class cBattleUi;
@@ -215,6 +216,7 @@ public:
     // The ids an event is linked to: its `next`, the events whose `next` names it, and the events its
     // `requires` waits for (runFlagSet "event_<id>" / eventDone).
     std::vector<std::string> f_ConnectedEvents(const std::string& l_strEventId) const;
+    std::string f_WhatFirst(const std::string& l_strEventId) const;   // for an event that waits for others: the one to do now, and its floor; "": none is known
     void f_EnsureStageListLoaded();
     // S5/S6: Forge and Village are each their OWN conditional row, gated on their own hub.* flag
     // (set by Game::applyChapterGrants) -- they only appear once the player has actually reached

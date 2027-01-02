@@ -76,6 +76,7 @@ bool toms::cBattleSystem::f_StartDodge(int l_iFoe) {
     m_vDodgeRocks.clear();
     m_upDodge->f_Start(l_iFoe, l_oF.m_strMove, (uint32_t)m_oMoveRng(), l_iExtra);
     const toms::eDodgeKind l_eK = m_upDodge->f_Kind();
+    f_PromptSound(l_iFoe);
     f_BattleEvent(toms::battle_event::g_pszDodgeGame, l_iFoe, -1, l_iExtra,
                   l_eK == toms::eDodgeKind::Mash ? toms::dodge_kind::g_pszMash : l_eK == toms::eDodgeKind::Draw ? toms::dodge_kind::g_pszDraw : toms::dodge_kind::g_pszHide);
     return true;
@@ -113,6 +114,7 @@ void toms::cBattleSystem::f_OnDodge(toms::eDodgeEvent l_eE, int l_iN) {
         case toms::eDodgeEvent::Launch:
             f_FoeLook(l_iFoe, toms::state::g_pszAttack);
             f_DodgeWaveFx(l_iFoe, false);
+            f_PromptSound(l_iFoe);
             break;
         case toms::eDodgeEvent::Struck:
             f_BattleEvent(toms::battle_event::g_pszDodgeWave, l_iFoe, -1, 1);

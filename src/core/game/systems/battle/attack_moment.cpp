@@ -1,6 +1,7 @@
 // attack_moment.cpp -- a monster attack's beat (attack_moment.h; docs/gameplay/27 §2)
 #include "attack_moment.h"
 
+#include "entrance_names.h"
 #include "field_keys.h"    // toms::field
 #include "game_names.h"    // toms::answer, toms::pose, toms::way4, toms::moment, toms::tier
 #include "gesture.h"       // toms::f_MatchGesture, toms::f_ShapeCorners, toms::gesture
@@ -47,6 +48,14 @@ void cAttackMoment::f_Feel(const char* l_pszMoment) const {
     m_fnEvent(l_oE);
 }
 
+void cAttackMoment::f_Prompt() const {
+    if (!m_fnEvent) return;
+    sMomentEvent l_oE;
+    l_oE.m_eKind = eMomentEvent::Prompt;
+    l_oE.m_iFoe = m_oS.m_iFoe;
+    m_fnEvent(l_oE);
+}
+
 void cAttackMoment::f_LoadRules(const nlohmann::json& l_jRules) {
     m_jRules = l_jRules.is_object() ? l_jRules : nlohmann::json::object();
     m_oTempo.f_LoadRules(m_jRules.value(field::g_pszTempo, nlohmann::json::object()));
@@ -57,14 +66,18 @@ bool cAttackMoment::f_Wanted(bool l_bPlainAttack) const {
     return l_bPlainAttack && !f_On();
 }
 
-sMomentStart cAttackMoment::f_Start(int l_iFoe, const nlohmann::json* l_pAttacks, std::mt19937& l_oRng, bool l_bReduceEffects) {
+sMomentStart cAttackMoment::f_Start(int l_iFoe, const nlohmann::json* l_pAttacks, std::mt19937& l_oRng, bool l_bReduceEffects, int l_iHit, int l_iHits) {
     const nlohmann::json& l_jR = m_jRules;
     sAttackMomentState& l_oMo = m_oS;
     l_oMo = sAttackMomentState{};
     l_oMo.m_iFoe = l_iFoe;
+    l_oMo.m_iHit = l_iHit;
+    l_oMo.m_iHits = std::max(1, l_iHits);
+    const bool l_bNext = l_iHit > 0 && m_jNow.is_object();   // a later hit of the same attack
     // its attack: one of the monster's "attacks" by chance, else the default
     nlohmann::json l_jA = l_jR.value(field::g_pszDefault, nlohmann::json::object());
-    if (l_pAttacks && l_pAttacks->is_array()) {
+    if (l_bNext) l_jA = m_jNow;
+    else if (l_pAttacks && l_pAttacks->is_array()) {
         float l_fSum = 0.0f;
         for (const auto& l_jE : *l_pAttacks) if (l_jE.is_object()) l_fSum += std::max(0.0f, l_jE.value(field::g_pszChance, 1.0f));
         float l_fRoll = std::uniform_real_distribution<float>(0.0f, std::max(0.0001f, l_fSum))(l_oRng);
@@ -75,8 +88,13 @@ sMomentStart cAttackMoment::f_Start(int l_iFoe, const nlohmann::json* l_pAttacks
             if (l_fRoll <= 0.0f) break;
         }
     }
+    m_jNow = l_jA;
     l_oMo.m_strAnswer = l_jA.value(field::g_pszAnswer, std::string(answer::g_pszGuard));
     l_oMo.m_strDodge = l_jA.value(field::g_pszDodge, std::string(way4::g_pszRight));
+    if (l_bNext) {   // quick: seen and answered at once, never a shape or a row of taps; to one side or the other
+        if (l_oMo.m_strAnswer != answer::g_pszTap && l_oMo.m_strAnswer != answer::g_pszDodge) l_oMo.m_strAnswer = answer::g_pszGuard;
+        l_oMo.m_strDodge = std::uniform_int_distribution<int>(0, 1)(l_oRng) ? way4::g_pszLeft : way4::g_pszRight;
+    }
     l_oMo.m_strPose = l_jA.value(field::g_pszPose, std::string(pose::g_pszLunge));
     l_oMo.m_strShape = l_jA.value(field::g_pszShape, std::string(gesture::g_pszCircle));
     l_oMo.m_strClip = l_jA.value(field::g_pszClip, std::string());
@@ -98,7 +116,10 @@ sMomentStart cAttackMoment::f_Start(int l_iFoe, const nlohmann::json* l_pAttacks
         if (l_oMo.m_vWaves.empty()) l_oMo.m_vWaves.push_back(way4::g_pszRight);
         l_oMo.m_iAnswerMs = l_oMo.m_iWaveMs * (int)l_oMo.m_vWaves.size();
     }
-    l_oMo.m_iAnswerMs = std::max(150, l_jA.value(field::g_pszAnswerMs, l_oMo.m_iAnswerMs));   // a skill attack: as long as its animation (owner, point 6)
+    if (l_bNext) {
+        l_oMo.m_iZoomMs = l_oMo.m_iReadMs = 0;
+        l_oMo.m_iAnswerMs = std::max(150, l_jR.value(field::g_pszNextAnswerMs, 750));
+    } else l_oMo.m_iAnswerMs = std::max(150, l_jA.value(field::g_pszAnswerMs, l_oMo.m_iAnswerMs));   // a skill attack: as long as its animation (owner, point 6)
     // this time a little faster or slower, and coming its own way (waves: their time only)
     l_oMo.m_oTempo = m_oTempo.f_Roll(l_oRng, l_oMo.m_strAnswer != answer::g_pszMove);
     l_oMo.m_iWaveMs = (int)((float)l_oMo.m_iWaveMs * l_oMo.m_oTempo.m_fScale);
@@ -106,6 +127,7 @@ sMomentStart cAttackMoment::f_Start(int l_iFoe, const nlohmann::json* l_pAttacks
     l_oMo.m_iReadMs = (int)((float)l_oMo.m_iReadMs * (0.5f + 0.5f * l_oMo.m_oTempo.m_fScale));   // (the instruction can always be read)
     l_oMo.m_iGatherMs = -1;   // (its wind-up not begun)
     l_oMo.m_iResultMs = std::max(0, l_jR.value(field::g_pszResultMs, 500));
+    if (l_iHit + 1 < l_iHits) l_oMo.m_iResultMs = std::min(l_oMo.m_iResultMs, std::max(0, l_jR.value(field::g_pszNextResultMs, 260)));   // (the next hit is on its way)
     // the camera in on it, for the whole beat (it eases out over its last part)
     sMomentStart l_oOut;
     const float l_fZoom = l_jR.value(field::g_pszZoom, 1.25f);
@@ -127,6 +149,7 @@ void cAttackMoment::f_Step(int l_iDtMs, bool l_bFoeGone, bool l_bFoeDown) {
         return;
     }
     if (l_oMo.m_iPhase == 1) {
+        if (l_oMo.m_strAnswer == answer::g_pszMove && l_oMo.m_iMs / std::max(1, l_oMo.m_iWaveMs) != (l_oMo.m_iMs - l_iDtMs) / std::max(1, l_oMo.m_iWaveMs) && l_oMo.m_iMs < l_oMo.m_iAnswerMs) f_Prompt();   // the next wave
         // a tap still waiting: the hit holds for the late half of its window (tapWindowMs either side of the ring closing)
         const int l_iLate = l_oMo.m_strAnswer == answer::g_pszTap && l_oMo.m_iOutcome < 0 && !l_oMo.m_bSpent
             ? std::max(0, m_jRules.value(field::g_pszTapWindowMs, 160)) : 0;
@@ -165,7 +188,7 @@ void cAttackMoment::f_Impact() {
     }
     l_oMo.m_iPhase = 2;
     l_oMo.m_iMs = 0;
-    if (l_iOutcome == 3) l_oMo.m_iResultMs = std::max(0, m_jRules.value(field::g_pszDodgeResultMs, 250));
+    if (l_iOutcome == 3) l_oMo.m_iResultMs = std::min(l_oMo.m_iHit + 1 < l_oMo.m_iHits ? l_oMo.m_iResultMs : 1 << 20, std::max(0, m_jRules.value(field::g_pszDodgeResultMs, 250)));
 }
 
 void cAttackMoment::f_Guard(int l_iParryMs) {
@@ -278,6 +301,7 @@ void cAttackMoment::f_WindUpEvents(int l_iDtMs) {
         l_oMo.m_iGatherMs = 0;
         l_oE.m_eKind = eMomentEvent::WindUp;
         m_fnEvent(l_oE);
+        f_Prompt();
         return;
     }
     const int l_iTellMs = m_jRules.value(field::g_pszTellMs, 0);
@@ -367,6 +391,10 @@ void cAttackMoment::f_BuildUi(const sMomentUiFrame& l_oF, sUiBattle& l_oB) const
     else if (l_strA == answer::g_pszTaps) l_strWord = f_WithN(l_fnTr(BATTLE_TEXT::g_pszMomentTaps), std::to_string(std::max(0, l_oMo.m_iNeed - l_oMo.m_iDone)));
     else if (l_strA == answer::g_pszShape) l_strWord = l_fnTr(BATTLE_TEXT::g_pszMomentShape);
     else if (l_strA == answer::g_pszMove) l_strWord = l_fnTr(BATTLE_TEXT::g_pszMomentMove);
+    if (l_oMo.m_iHits > 1) {   // which hit of how many
+        l_strWord += " " + std::to_string(l_oMo.m_iHit + 1) + "/" + std::to_string(l_oMo.m_iHits);
+        l_oM.f_Dots({l_v2Mid.x, l_v2Mid.y + (l_strA == answer::g_pszTaps ? 96.0f : 60.0f)}, l_oMo.m_iHits, l_oMo.m_iHit + 1);
+    }
     if (l_bOpen && !l_oMo.m_bSpent) l_oM.f_Add(ui::g_pszMomentText, l_v2Mid, 260, 44, 0.0f, 0.0f, 1.0f, l_strWord);
     if (l_bOpen) {   // how long: a bar in its frame
         l_oM.f_Add(ui::g_pszMomentTimeBack, {l_v2Mid.x, l_v2Mid.y + 26.0f}, 232, 14, 0.0f, 7.0f);

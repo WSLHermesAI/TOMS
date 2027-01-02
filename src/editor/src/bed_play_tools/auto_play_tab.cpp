@@ -3,6 +3,7 @@
 #include "auto_play_tab.h"
 #include "auto_pilot.h"   // toms::f_AutoProfileFromJson
 #include "bed_auto_parts.h"   // cNoWheel
+#include "bed_perf_runs.h"
 #include "bed_play_tools.h"   // f_Clock
 #include "bed_run_logs.h"
 #include "bgfx_viewport.h"
@@ -64,7 +65,7 @@ cAutoPlayTab::cAutoPlayTab(cBgfxViewport* l_pView, const QString& l_oDataDir, co
     connect(m_pRuns, qOverload<int>(&QSpinBox::valueChanged), this, [this](int) { f_UpdateSteps(); });
     connect(m_pStart, &QPushButton::clicked, this, &cAutoPlayTab::f_Start);
     connect(m_pStop, &QPushButton::clicked, this, [this] {
-        if (!f_InView()) { m_oLaunch.f_StopAll(); return; }
+        if (!f_InView()) { m_pPerf->f_ForgetWaiting(); m_oLaunch.f_StopAll(); return; }
         if (cGame* l_pG = f_Game()) {
             l_pG->f_AutoSetPaused(false);
             l_pG->f_AutoStop(m_pModes->checkedId() == g_iModeTakeTurns ? "handed to the player" : "stopped by hand");
@@ -88,12 +89,20 @@ cGame* cAutoPlayTab::f_Game() const { return m_pView->f_Session().f_Game(); }
 
 bool cAutoPlayTab::f_InView() const { const int l_iMode = m_pModes->checkedId(); return l_iMode == g_iModeHere || l_iMode == g_iModeTakeTurns; }
 
-bool cAutoPlayTab::f_LaunchOne(nlohmann::json l_jP, bool l_bShow) {
+bool cAutoPlayTab::f_LaunchOne(nlohmann::json l_jP, bool l_bShow, bool l_bPerf) {
     l_jP[toms::field::g_pszSpeed] = m_fOffscreenSpeed;
+    if (l_bPerf) m_pPerf->f_Apply(l_jP);
     std::string l_strErr;
-    if (m_oLaunch.f_Launch(l_jP, m_oRoot.toStdString(), m_pView->f_AssetDir().toStdString(), l_strErr, l_bShow)) return true;
+    if (m_oLaunch.f_Launch(l_jP, m_oRoot.toStdString(), m_pView->f_AssetDir().toStdString(), l_strErr, l_bShow, l_bPerf)) return true;
     m_oOffErr = f_Q(l_strErr);
     return false;
+}
+
+// Runs to record go one at a time, each when no other run of this tab is going: two together slow each other
+void cAutoPlayTab::f_LaunchWaiting() {
+    nlohmann::json l_jP;
+    if (m_oLaunch.f_Running() > 0 || !m_pPerf->f_Next(l_jP)) return;
+    if (!f_LaunchOne(l_jP, true, true)) m_pPerf->f_ForgetWaiting();   // (no game program: none of them can start)
 }
 
 void cAutoPlayTab::f_Start() {
@@ -116,6 +125,14 @@ void cAutoPlayTab::f_Start() {
     }
     if (m_oLaunch.f_Running() == 0) m_pRunLogs->f_Clear(m_oLaunch.f_Jobs().size());   // (some still going: the new ones come under them)
     int l_iStarted = 0;
+    if (m_pPerf->f_On()) {   // recorded: one after another
+        if (l_iMode == g_iModeEvery) for (int l_iAt = 1; l_iAt <= (int)m_jPresets.size(); l_iAt++) m_pPerf->f_Wait(f_PresetJson(l_iAt));
+        else for (const nlohmann::json& l_jP : f_RunProfiles()) m_pPerf->f_Wait(l_jP);
+        f_LaunchWaiting();
+        f_ShowRunLogs();
+        f_Rescan();
+        return;
+    }
     if (l_iMode == g_iModeEvery) {
         for (int l_iAt = 1; l_iAt <= (int)m_jPresets.size(); l_iAt++) l_iStarted += f_LaunchOne(f_PresetJson(l_iAt), false) ? 1 : 0;
     } else {
@@ -155,9 +172,12 @@ void cAutoPlayTab::f_ShowRunLogs() {
 
 void cAutoPlayTab::f_Tick() {
     m_oLaunch.f_Poll();
+    m_pPerf->f_Follow(m_oLaunch.f_Jobs());   // (one that ended: its page)
+    f_LaunchWaiting();
     f_ShowRunLogs();
     const int l_iRunning = m_oLaunch.f_Running();
     QString l_oOff = l_iRunning > 0 ? tr("%1 run(s) going now. Saved to %2").arg(l_iRunning).arg(m_oRoot) : tr("No runs going now. Runs are saved to %1").arg(m_oRoot);
+    if (m_pPerf->f_Waiting() > 0) l_oOff += tr("\n%1 more run(s) to record wait for their turn.").arg(m_pPerf->f_Waiting());
     for (const toms::sAutoJob& l_oJ : m_oLaunch.f_Jobs())
         if (l_oJ.m_bDone && l_oJ.m_iExit != 0) l_oOff += tr("\n%1 ended with %2 (see run.log in its folder)").arg(f_Q(l_oJ.m_strName)).arg(l_oJ.m_iExit);
     m_pOff->setText(m_oOffErr.isEmpty() ? l_oOff : l_oOff + QLatin1Char('\n') + m_oOffErr);

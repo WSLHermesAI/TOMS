@@ -121,7 +121,12 @@ void toms::cBattleSystem::f_UpdateBattleRig(int l_iDtMs) {
         f_SetBattleRigState(toms::state::g_pszRun);
         m_oBView.m_upHero->f_PaceTo(m_upDodge->f_RunSpeed(), 0.6f, 2.0f);
     }
-    else if (!l_bShooting && m_oCs.m_iTravelMs > 0) f_SetBattleRigState(toms::state::g_pszRun);   // a sequence goes on: he runs to the next monster
+    else if (m_oCs.m_iTravelMs > 0) {   // a sequence goes on: he runs to the next monster, his steps as fast as the ground goes by
+        f_SetBattleRigState(toms::state::g_pszRun);
+        const float l_fP = 1.0f - (float)m_oCs.m_iTravelMs / (float)std::max(1, m_oCs.m_iTravelMsMax);
+        const float l_fWay = glm::length(m_oBView.m_v3TravelTo - m_oBView.m_v3TravelFrom - m_oBView.m_v3HeroCarry);
+        m_oBView.m_upHero->f_PaceTo(l_fWay * 6.0f * l_fP * (1.0f - l_fP) * 1000.0f / (float)std::max(1, m_oCs.m_iTravelMsMax), 0.7f, 2.0f);
+    }
     else if (!l_bShooting) f_SetBattleRigState(m_oCs.m_bActive && m_oCommands.f_Turn() == toms::eHeroTurn::Act ? toms::state::g_pszCharge : toms::state::g_pszIdle);
     m_oBView.m_upHero->f_Update((float)f_ClipDt(-1, l_iDtMs) * m_oBView.m_fBattleRigSpeed);   // (its events: the battle's own timers place the numbers)
     if (l_bPart) f_StepPartWon();

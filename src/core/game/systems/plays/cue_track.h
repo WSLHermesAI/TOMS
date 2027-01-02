@@ -20,6 +20,8 @@ struct sCueTiming {
     bool m_bWindowAtEnd = true;  // the window is the cue's last inputMs (see it, then answer); false: its first
     int m_iWarnMs = 0;           // an "!" this long before the window (and during it); 0: none
     int m_iGapMs = 150;          // after an answer, the next cue comes this soon
+    float m_fQuicken = 1.0f;     // each cue, its window and the gap after it are this many times the one before (the owner, 2027-01-02; 1: all alike)
+    int m_iMinInputMs = 300;     // ...but a window never gets shorter than this
 };
 
 class cCueTrack {
@@ -44,8 +46,9 @@ private:
     sCueTiming m_oT;
     std::vector<int> m_vStates, m_vExtraMs;
     int m_iIndex = 0, m_iAgeMs = 0, m_iGapLeft = 0;
-    int f_WindowFrom() const { return m_oT.m_bWindowAtEnd ? m_oT.m_iCueMs - m_oT.m_iInputMs : 0; }
-    int f_WindowTo() const { return (m_oT.m_bWindowAtEnd ? m_oT.m_iCueMs : m_oT.m_iInputMs) + (m_iIndex < (int)m_vExtraMs.size() ? m_vExtraMs[(size_t)m_iIndex] : 0); }
+    float f_Pace() const;   // the current cue's times, times this
+    int f_WindowFrom() const { return m_oT.m_bWindowAtEnd ? (int)((float)(m_oT.m_iCueMs - m_oT.m_iInputMs) * f_Pace()) : 0; }
+    int f_WindowTo() const { return (int)((float)(m_oT.m_bWindowAtEnd ? m_oT.m_iCueMs : m_oT.m_iInputMs) * f_Pace()) + (m_iIndex < (int)m_vExtraMs.size() ? m_vExtraMs[(size_t)m_iIndex] : 0); }
 };
 
 } // namespace toms

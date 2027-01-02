@@ -1,0 +1,25 @@
+{
+  "_comment": "The same question answered no (Esc): the fight as always.",
+  "scene": "stage",
+  "stage": "F01",
+  "player": {
+    "x": 14,
+    "y": 12,
+    "hp": 5000,
+    "maxhp": 5000,
+    "atk": 900,
+    "def": 900,
+    "gold": 0
+  },
+  "test": {
+    "frames": 80,
+    "keys": "up@10,esc@40"
+  },
+  "expect": {
+    "scene": "battle",
+    "at": [
+      14,
+      12
+    ]
+  }
+}

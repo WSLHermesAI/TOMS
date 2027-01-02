@@ -226,6 +226,25 @@ std::vector<std::string> toms::cGameUi::f_ConnectedEvents(const std::string& l_s
     return l_vOut;
 }
 
+std::string toms::cGameUi::f_WhatFirst(const std::string& l_strEventId) const {
+    std::string l_strNow = l_strEventId;
+    for (int l_iDeep = 0; l_iDeep < 20; l_iDeep++) {   // back along what each waits for, to the first one still open
+        const auto l_itD = m_oData.m_mapEventDefs.find(l_strNow);
+        if (l_itD == m_oData.m_mapEventDefs.end()) break;
+        std::vector<std::string> l_vWaits;
+        f_EventsWaitedFor(l_itD->second.m_jRequires, l_vWaits);
+        const auto l_itW = std::find_if(l_vWaits.begin(), l_vWaits.end(), [this](const std::string& l_strW) { return m_oData.m_mapEventDefs.count(l_strW) && !m_oRun.f_EventFinished(l_strW); });
+        if (l_itW == l_vWaits.end()) break;
+        l_strNow = *l_itW;
+    }
+    if (l_strNow == l_strEventId) return std::string();
+    const nlohmann::json l_jFloors = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataEventFloors)).value(toms::field::g_pszEvents, nlohmann::json::object());
+    const auto l_itF = l_jFloors.find(l_strNow);
+    if (l_itF == l_jFloors.end() || !l_itF->is_array() || l_itF->empty()) return std::string();
+    return toms::f_FillText(m_oLocale.f_Tr(toms::NOTICE_TEXT::g_pszEventFirst), {{toms::field::g_pszFloor, toms::f_FloorLabel((*l_itF)[0].get<std::string>())},
+                                                                                {toms::field::g_pszName, m_oLocale.f_Tr(m_oData.m_mapEventDefs.at(l_strNow).m_strTitleKey)}});
+}
+
 void toms::cGameUi::f_LoadEventDefs() {
     // kinds.json (written by the event editor's Kinds tab): "inLog": false keeps a kind out of the log.
     std::map<std::string, bool> l_mapKindInLog;

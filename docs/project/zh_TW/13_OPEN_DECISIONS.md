@@ -60,6 +60,7 @@ Q25 需要帳號，也可能要花錢，等開始做擴充內容時再決定（2
 
 | 事項 | 預設 | 建議 (Yours) | 回答 (Answer) | 位置 |
 |---|---|---|---|---|
+| **雲端存檔：** 向 Google 登記遊戲，把用戶端 ID 填入 `assets/data/cloud.json`（步驟在文件裡）。在那之前玩家看不到雲端存檔 | 等您 | — | | [59](../../gameplay/zh_TW/59_CLOUD_SAVE.md) §4 |
 | **您對調整後英雄外觀的判斷**（弓、劍、法杖） | 等您 | — | | `Build/art_out/hero_*/gif/`、[20](../../engine/zh_TW/20_CHARACTER_ART.md) §5 |
 | **怪物美術：** 概念圖與選用結果。`tools/art/make_monster_concepts.py`（16 隊共 48 隻）已在 git 裡 | 等您 | — | | `Build/art_out/monster_concepts/teams.png` |
 | **在遊戲中試玩法**，並說說手感 | 等您 | — | | [15](../../gameplay/zh_TW/15_BATTLE_REVAMP.md)、[16](../../gameplay/zh_TW/16_SKILLS_AND_PLAYS.md) |

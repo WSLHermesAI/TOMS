@@ -2,6 +2,7 @@
 #include "actor_models.h"
 
 #include "gltf_model.h"
+#include "resource_log.h"
 #include "vfs.h"
 
 #include <chrono>
@@ -16,8 +17,14 @@ cActorModels::~cActorModels() {
 
 cActorModels::Model cActorModels::f_Read(const std::string& l_strFile) {
     std::string l_strBytes, l_strWhy = "cannot read it";
-    auto l_spM = std::make_shared<gltf::sModel>();
-    if (f_VfsReadAll(l_strFile, l_strBytes) && gltf::f_LoadModelFromMemory(l_strBytes.data(), l_strBytes.size(), l_strFile.substr(0, l_strFile.find_last_of("/\\") + 1) + ".", *l_spM, &l_strWhy)) return l_spM;
+    struct sMarked { gltf::sModel m_oModel; res::cResourceMark m_oMark; };   // the mark goes with the model's last user
+    const auto l_spMarked = std::make_shared<sMarked>();
+    const std::shared_ptr<gltf::sModel> l_spM(l_spMarked, &l_spMarked->m_oModel);
+    if (f_VfsReadAll(l_strFile, l_strBytes) && gltf::f_LoadModelFromMemory(l_strBytes.data(), l_strBytes.size(), l_strFile.substr(0, l_strFile.find_last_of("/\\") + 1) + ".", *l_spM, &l_strWhy)) {
+        l_spM->m_strPath = l_strFile;
+        l_spMarked->m_oMark.f_Set(l_strFile, res::eMemoryPlace::Ram, l_spM->f_Bytes());
+        return l_spM;
+    }
     std::fprintf(stderr, "[actor] %s: %s\n", l_strFile.c_str(), l_strWhy.c_str());
     return nullptr;
 }

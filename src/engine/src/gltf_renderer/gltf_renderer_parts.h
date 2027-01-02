@@ -5,6 +5,8 @@
 #include "post_pass.h"
 #include "rich_pass.h"
 
+#include "../../../core/engine/resource_log.h"
+
 #include <bgfx/bgfx.h>
 
 #include <algorithm>
@@ -53,6 +55,7 @@ template <class F> void f_EachMeshNode(const gltf::sModel& l_oModel, size_t l_nM
 // A picture file several models name (gltf::sImage::m_strFile): on the GPU once, gone with the last of them
 struct sSharedTexture {
     bgfx::TextureHandle m_oTex = BGFX_INVALID_HANDLE;
+    toms::res::cResourceMark m_oMark;
     sSharedTexture() = default;
     sSharedTexture(const sSharedTexture&) = delete;
     sSharedTexture& operator=(const sSharedTexture&) = delete;
@@ -70,6 +73,7 @@ struct cGltfRenderer::sGpuModel {
         std::vector<float> m_vLastWeights;
         bool m_bMorph = false;
     };
+    toms::res::cResourceMark m_oMark;                 // its own pictures and meshes (resource_log.h)
     const gltf::sModel* m_pModel = nullptr;
     std::vector<std::vector<sPrim>> m_vMeshes;
     std::vector<bgfx::TextureHandle> m_vTextures;
@@ -91,6 +95,7 @@ struct cGltfRenderer::sGpuModel {
 struct cGltfRenderer::sAnimTextureGpu {
     std::shared_ptr<const gltf::sAnimTexture> m_spData;
     bgfx::TextureHandle m_oTex = BGFX_INVALID_HANDLE;
+    toms::res::cResourceMark m_oMark;
     ~sAnimTextureGpu() {
         if (bgfx::isValid(m_oTex)) bgfx::destroy(m_oTex);
     }
@@ -146,6 +151,7 @@ struct cGltfRenderer::sImpl {
     bgfx::TextureHandle m_oAtlas = BGFX_INVALID_HANDLE;
     bgfx::FrameBufferHandle m_oAtlasFb = BGFX_INVALID_HANDLE;
     int m_iAtlasSize = 0;
+    toms::res::cResourceMark m_oTargetMark, m_oAtlasMark, m_oEnvMark;   // what it makes itself: a performance recording lists it too
     bgfx::TextureHandle m_oDummyShadow = BGFX_INVALID_HANDLE;   // bound when shadows are off
     // Frame m_uTargetW: the smaller picture the colour views draw into (colour + depth), and the stretch onto the screen
     // (BgfxRenderer's layer program: vs_sprite + fs_layer, mode 0 = a plain copy).

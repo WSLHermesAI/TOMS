@@ -161,7 +161,11 @@ bool cGame::f_ScenarioBattle(const nlohmann::json& l_jSc, std::string& l_strErro
     }
     if (!l_vGuards.empty()) m_oBattleSys.f_StartGauntlet(l_oEn, l_vGuards);
     else { m_oBattleSys.f_EndGauntlet(); m_oBattleSys.f_StartCombat(l_oEn, l_vParty); }
-    if (l_jB.value(toms::field::g_pszSuper, false)) m_oCs.m_iSuperCharge = m_oRun.f_SuperMax();   // the ultimate ready (docs/gameplay/16 §6)
+    if (l_jB.contains(toms::field::g_pszSuper)) {   // the ultimate ready (docs/gameplay/16 §6): true: charged to the full; a number: so many points
+        const nlohmann::json& l_jSuper = l_jB[toms::field::g_pszSuper];
+        if (l_jSuper.is_number_integer()) m_oCs.m_iSuperCharge = std::clamp(l_jSuper.get<int>(), 0, m_oBattleSys.f_SuperCap());
+        else if (l_jSuper.is_boolean() && l_jSuper.get<bool>()) m_oCs.m_iSuperCharge = m_oBattleSys.f_SuperCap();
+    }
     if (l_strS == toms::scene::g_pszBattleWon) m_oBattleSys.f_FinishCombatWin();
     return true;
 }

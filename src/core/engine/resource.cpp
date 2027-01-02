@@ -207,6 +207,7 @@ std::shared_ptr<cResource> cResourceManager::f_GetImpl(const char* l_pszType, co
         l_strErr = "'" + l_strName + "' is a " + l_pM->m_strType + " in the manifest, not a " + (l_strWant.empty() ? std::string(l_pszType) : l_strWant);
     } else if (l_spR->f_Load(*this, l_strErr)) {   // may get<> its dependencies: they are cached before it
         l_spR->m_eState = cResource::eState::Ready;
+        l_spR->f_Marked();
     }
     if (l_spR->m_eState != cResource::eState::Ready) {
         l_spR->m_eState = cResource::eState::Failed;
@@ -379,6 +380,7 @@ bool cResourceManager::f_Reload(sEntry& l_oE) {
     }
     l_oR.m_eState = cResource::eState::Ready;
     l_oR.m_strError.clear();
+    l_oR.f_Marked();
     l_oR.m_iVersion++;
     std::fprintf(stderr, "[res] reloaded %s\n", l_oR.m_strPath.c_str());
     return true;

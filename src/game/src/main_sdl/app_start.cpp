@@ -200,6 +200,7 @@ bool f_AppInit(sApp& l_oApp) {
     l_oOpts.m_bPhone = l_oOpts.m_bPhone || l_bCoarse || l_iCssW < 900 || l_iCssH < 560;
     if (l_oOpts.m_bPhone) std::fprintf(stderr, "[web] a phone or a tablet: its graphics defaults (720 3D)\n");
 #endif
+    if (!l_oArgs.m_strPerfRecord.empty()) l_oApp.m_oPerfRun.f_Start(l_oArgs.m_strPerfRecord, l_oOpts.m_strAssetDir, l_oApp.m_iBackW, l_oApp.m_iBackH);   // (before the first load)
     if (!l_oApp.m_oSession.f_Start(l_oOpts, l_strErr)) {
         f_FatalBox(l_oApp.m_pWindow, "TOMS: the game could not start", l_strErr);
         return false;
@@ -217,6 +218,11 @@ void f_AppShutdown(sApp& l_oApp) {
     if (toms::perf::cProfiler::f_Get().f_DumpAtExit()) {
         const std::string l_strPath = toms::perf::cProfiler::f_Get().f_Dump("the run ended (--perf-dump=exit)", 2.0);
         std::fprintf(stderr, "[perf] dumped: %s\n", l_strPath.empty() ? "(could not be written)" : l_strPath.c_str());
+    }
+    l_oApp.m_oPerfRun.f_End();
+    if (::cGame* l_pG = l_oApp.m_oSession.f_Game()) {   // the cloud saves' last changes: the window goes first, nobody waits for it
+        if (l_oApp.m_pWindow) SDL_HideWindow(l_oApp.m_pWindow);
+        l_pG->f_CloseCloud();
     }
     l_oApp.m_oSession.f_Stop();
     toms::cJobSystem::f_Stop();   // join the worker threads before the process exits

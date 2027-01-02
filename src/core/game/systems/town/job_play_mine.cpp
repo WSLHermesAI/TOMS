@@ -13,6 +13,7 @@ namespace toms {
 namespace {
 
 constexpr float g_fPi = 3.14159265f;
+constexpr float g_fRestS = 0.6f;                      // left alone so long, a rock begins to close again
 constexpr float g_fHot = 0.62f;                       // from here on it glows, shakes and says so
 constexpr float g_fSpot = 60.0f, g_fKegR = 62.0f;     // so near a tap counts
 constexpr float g_fNextS = 0.45f, g_fInS = 0.18f, g_fFlyS = 0.36f, g_fStunS = 0.9f, g_fBlowS = 0.13f;   // seconds: until the next rock, its fall, the halves', nothing to be done after an explosion, a blow
@@ -34,6 +35,7 @@ cMinePlay::cMinePlay(const nlohmann::json& l_jR, uint32_t l_uSeed) : m_oRng(l_uS
     m_iGoal = std::max(1, l_jR.value(field::g_pszOpened, 8));
     m_fHeatEach = 1.0f / (float)std::max(2, l_jR.value(field::g_pszHeatTaps, 9));
     m_fCool = l_jR.value(field::g_pszCool, 0.4f);
+    m_fDecay = std::max(0.0f, l_jR.value(field::g_pszDecay, 0.0f));
     m_fSeconds = std::max(1.0f, l_jR.value(field::g_pszSeconds, 22.0f));
     m_fKegEvery = std::max(1000, l_jR.value(field::g_pszKegMs, 7000)) / 1000.0f;
     m_fKegStay = std::max(500, l_jR.value(field::g_pszKegStayMs, 2600)) / 1000.0f;
@@ -93,11 +95,12 @@ void cMinePlay::f_Hit(size_t l_nRock) {
     m_iAim = (int)l_nRock;
     m_fStruck = 0.0f;
     l_oR.m_iTaps++;
+    l_oR.m_fDone += 1.0f;
     l_oR.m_fSince = 0.0f;
     l_oR.m_fHeat += m_fHeatEach;
     const glm::vec2 l_v2At = l_oR.m_v2At + l_oR.m_v2Spot;
     f_Cue(eJobCue::Hit, l_v2At.x, l_v2At.y);
-    if (l_oR.m_iTaps >= m_iTapsEach) { f_Open(l_oR, false); return; }
+    if (l_oR.m_fDone >= (float)m_iTapsEach - 0.01f) { f_Open(l_oR, false); return; }
     if (l_oR.m_fHeat >= 0.999f) {   // too long at it: the rock and its ore are lost, and one more
         f_Cue(eJobCue::Boom, l_oR.m_v2At.x, l_oR.m_v2At.y);
         m_iGot = std::max(0, m_iGot - 1);
@@ -135,9 +138,10 @@ void cMinePlay::f_Step(float l_fDt) {
     for (sRock& l_oR : m_vRocks) {
         const bool l_bStood = l_oR.f_Stands(), l_bDown = l_oR.m_fIn >= g_fInS;
         l_oR.m_fIn += l_fDt;
-        if (!l_bStood && l_oR.f_Stands()) { l_oR.m_iTaps = 0; l_oR.m_fHeat = 0.0f; l_oR.m_bWarned = false; f_MoveSpot(l_oR); }
+        if (!l_bStood && l_oR.f_Stands()) { l_oR.m_iTaps = 0; l_oR.m_fDone = 0.0f; l_oR.m_fHeat = 0.0f; l_oR.m_bWarned = false; f_MoveSpot(l_oR); }
         if (!l_bDown && l_oR.m_fIn >= g_fInS) f_Cue(eJobCue::LogIn, l_oR.m_v2At.x, l_oR.m_v2At.y + m_v2Size.y * 0.45f);
         if ((l_oR.m_fSince += l_fDt) > 0.25f) l_oR.m_fHeat = std::max(0.0f, l_oR.m_fHeat - m_fCool * l_fDt);   // left alone
+        if (l_oR.m_fSince > g_fRestS) l_oR.m_fDone = std::max(0.0f, l_oR.m_fDone - m_fDecay * l_fDt);
         if (l_oR.m_fHeat < g_fHot * 0.7f) l_oR.m_bWarned = false;
     }
     if (m_fKeg >= 0.0f) {
@@ -179,7 +183,7 @@ void cMinePlay::f_DrawRock(std::vector<sJobSprite>& l_vOut, const sRock& l_oR) c
     const float l_fPulse = 1.0f + 0.12f * std::sin(m_fTime * 9.0f);
     l_vOut.push_back({work_art::g_pszRing, l_v2At.x + l_oR.m_v2Spot.x, l_v2At.y + l_oR.m_v2Spot.y, 58.0f * l_fPulse, 58.0f * l_fPulse, 0.0f, l_fIn});
     l_vOut.push_back({work_art::g_pszSparkle, l_v2At.x + l_oR.m_v2Spot.x, l_v2At.y + l_oR.m_v2Spot.y, 34.0f, 34.0f, 0.0f, 0.9f * l_fIn});
-    if (l_oR.m_iTaps > 0) f_DrawBar(l_vOut, {l_oR.m_v2At.x, l_oR.m_v2At.y + l_fH * 0.5f + 8.0f}, (float)l_oR.m_iTaps / (float)m_iTapsEach, work_art::g_pszPerfect);
+    if (l_oR.m_fDone > 0.05f) f_DrawBar(l_vOut, {l_oR.m_v2At.x, l_oR.m_v2At.y + l_fH * 0.5f + 8.0f}, l_oR.m_fDone / (float)m_iTapsEach, l_oR.m_fSince > g_fRestS && std::sin(m_fTime * 16.0f) < 0.0f ? work_art::g_pszGood : work_art::g_pszPerfect);
     if (l_oR.m_fHeat > 0.02f) f_DrawBar(l_vOut, {l_oR.m_v2At.x, l_oR.m_v2At.y + l_fH * 0.5f + 23.0f}, l_oR.m_fHeat, work_art::g_pszHot);
 }
 

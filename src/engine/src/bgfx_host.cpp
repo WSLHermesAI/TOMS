@@ -29,6 +29,8 @@ uint32_t g_uDebug = BGFX_DEBUG_NONE;
 bool g_bStats = false, g_bHud = false;   // --stats overlay, F3 HUD: both make g_debug
 bool g_bProfiler = false;                 // the performance checker's per-view times (BGFX_DEBUG_PROFILER)
 std::atomic<int> g_oScreenshots{0};
+constexpr const char* g_pszToMemory = "|memory|";   // f_BgfxHostAskPicture's "file"
+std::function<void(const sHostPicture&)> g_fnPictureTaker;
 
 // bgfx reports fatal errors, traces and screenshots through this callback.
 struct sHostCallback : public bgfx::CallbackI {
@@ -55,6 +57,10 @@ struct sHostCallback : public bgfx::CallbackI {
     void cacheWrite(uint64_t, const void*, uint32_t) override {}
     void screenShot(const char* l_pszFilePath, uint32_t l_uWidth, uint32_t l_uHeight, uint32_t l_uPitch,
                     bgfx::TextureFormat::Enum l_eFormat, const void* l_pData, uint32_t, bool l_bYflip) override {
+        if (std::strcmp(l_pszFilePath, g_pszToMemory) == 0) {
+            if (g_fnPictureTaker) g_fnPictureTaker({(const uint8_t*)l_pData, l_uWidth, l_uHeight, l_uPitch, l_eFormat != bgfx::TextureFormat::RGBA8, l_bYflip});
+            return;
+        }
         // bgfx hands over BGRA8 rows; stb wants RGBA8.
         std::vector<uint8_t> l_vRgba((size_t)l_uWidth * l_uHeight * 4);
         const auto* l_pSrc = (const uint8_t*)l_pData;
@@ -217,6 +223,7 @@ void f_BgfxHostFrameStats(sBgfxFrameStats& l_oOut) {
     const bgfx::Stats* l_pS = bgfx::getStats();
     if (!l_pS) return;
     l_oOut.m_dGpuMs = l_pS->gpuTimerFreq > 0 ? double(l_pS->gpuTimeEnd - l_pS->gpuTimeBegin) * 1000.0 / double(l_pS->gpuTimerFreq) : 0;
+    l_oOut.m_dSubmitMs = l_pS->cpuTimerFreq > 0 ? double(l_pS->cpuTimeEnd - l_pS->cpuTimeBegin) * 1000.0 / double(l_pS->cpuTimerFreq) : 0;
     l_oOut.m_uDrawCalls = l_pS->numDraw;
     l_oOut.m_uComputeCalls = l_pS->numCompute;
     l_oOut.m_u64Triangles = (uint64_t)l_pS->numPrims[bgfx::Topology::TriList] + (uint64_t)l_pS->numPrims[bgfx::Topology::TriStrip];
@@ -277,6 +284,12 @@ void f_BgfxHostHudText(const char* l_pszText) {
 
 bool f_BgfxHostSupportsCompute() {
     return g_bReady && (bgfx::getCaps()->supported & BGFX_CAPS_COMPUTE) != 0;
+}
+
+void f_BgfxHostSetPictureTaker(std::function<void(const sHostPicture&)> l_fnTaker) { g_fnPictureTaker = std::move(l_fnTaker); }
+
+void f_BgfxHostAskPicture() {
+    if (g_bReady) bgfx::requestScreenShot(BGFX_INVALID_HANDLE, g_pszToMemory);
 }
 
 int f_BgfxHostScreenshotsWritten() { return g_oScreenshots.load(); }

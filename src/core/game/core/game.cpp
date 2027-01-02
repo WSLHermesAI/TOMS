@@ -102,6 +102,7 @@ void cGame::f_Update(int l_iDtMs) {
     if (m_oOverlays.f_MainOpen() && !m_oTitle.f_IsOpen()) m_oTown.f_KeepReady(l_iDtMs);
     if (!m_oWorkState.f_On()) m_oTown.f_Update(l_iDtMs, f_TownPlays());   // (it stands still behind the board and a job)
     m_oSong.f_Update(l_iDtMs, m_oTitle.f_IsOpen());   // the title's song (docs/gameplay/52)
+    f_StepCloud();         // the cloud saves (docs/gameplay/59)
     f_StepWork(l_iDtMs);   // the town's jobs (docs/gameplay/50)
     f_StepBonds(l_iDtMs);  // ... and its people's affinity (docs/gameplay/51)
     m_oStory.f_StepStamina(l_iDtMs);      // the stamina's real-time clock (docs/gameplay/27 §3.5)
@@ -124,6 +125,7 @@ void cGame::f_Update(int l_iDtMs) {
     }
     { toms::perf::cScope l_oP(toms::perf::section::g_pszUpdateMapObjects); m_oFloor.f_Update(l_iDtMs); }   // the floor's objects: a door's opening clip plays out, ...
     m_oFloorRules.f_UpdateBehaviors(l_iDtMs);   // the monsters that move by a behaviour (docs/gameplay/31)
+    f_StepQuickKill(l_iDtMs);                   // a far weaker monster cut down on the map (docs/gameplay/58)
     m_oStory.f_FireMonsterDied();   // the "monsterDied" events of the monsters just beaten, once the battle is left (a chest appears)
     if (!m_vResourceMessages.empty() && !m_oTitle.f_IsOpen()) {   // missing files, said once the map shows (resourceMissing)
         for (const std::string& l_strM : m_vResourceMessages) m_vNotifications.push_back({l_strM, 6000});

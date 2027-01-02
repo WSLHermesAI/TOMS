@@ -44,6 +44,8 @@ fought, then its picture.
   is not given back between the fights (the guards are the test).
 - Without the 3D stage (Settings > 3D battle: off) the fights follow each other the same way, without the travel.
 
+**Since 2027-01-02** the hero plays his running animation while he goes on to the next monsters (before, he slid there standing).
+
 ## 3. The ladder (battle.rml `#gauntlet`)
 
 Down the left side of the battle screen, one block a fight, the boss's at the bottom (bigger, rounder, a red frame):

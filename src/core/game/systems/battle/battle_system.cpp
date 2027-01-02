@@ -355,7 +355,8 @@ int toms::cBattleSystem::f_BattleFrame(int l_iDtMs) {
         m_oCs.m_fSlowCarry -= (float)l_iBdt;
     }
     m_oCs.m_iFrameDt = l_iBdt;
-    const bool l_bShown = m_oCs.m_iIntroFoeFire >= 0 || f_MomentOn() || f_DodgeOn() || m_oCs.m_iBossIntroMs > 0 || m_oCs.m_iRevealMs > 0 || m_oCs.m_iBossIntroFoe >= 0;
+    const bool l_bShown = m_oCs.m_iTravelMs > 0 ||   // (on the way to the next fight too: he slid there in a still pose, the owner, 2027-01-02)
+                          m_oCs.m_iIntroFoeFire >= 0 || f_MomentOn() || f_DodgeOn() || m_oCs.m_iBossIntroMs > 0 || m_oCs.m_iRevealMs > 0 || m_oCs.m_iBossIntroFoe >= 0;
     m_oBView.m_iActorDt = l_bShown && m_oCs.m_iHitStopMs <= 0 ? l_iDtMs : l_iBdt;
     return l_iBdt;
 }

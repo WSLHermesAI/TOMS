@@ -136,6 +136,7 @@ void toms::cBattleSystem::f_DrawGauntletWaiting() {
     for (size_t l_nK = 0; l_nK < l_vWaiting.size(); l_nK++) {
         if (l_nK <= (size_t)m_oGauntlet.m_iStep) { l_vWaiting[l_nK].reset(); continue; }   // (reached: it is in the fight)
         const sEnemyInst& l_oE = m_oGauntlet.m_vSteps[l_nK];
+        if (f_DropsIn(l_oE.m_strId)) continue;   // it will fall from the sky: not seen before, or it would seem to jump up there (the owner, 2027-01-02)
         const toms::sActorDef* l_pDef = m_oCast.f_Monster(l_oE.m_strId);
         if (!l_vWaiting[l_nK] && m_oCast.f_Ready(l_pDef)) {
             l_vWaiting[l_nK] = m_oCast.f_Make(*l_pDef);

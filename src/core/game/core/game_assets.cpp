@@ -206,6 +206,7 @@ bool cGame::f_LoadAssets(const std::string& l_strAssetDir) {
             m_oCombat.m_oRules = toms::f_CombatRulesFromJson(l_jBj, m_oCombat.m_oRules);   // attack_pause_ms, attack_holds_foe_fire, combo_holds_monsters
             m_oTuning.m_iHitNumberDelayMs = std::max(0, l_jBj.value(toms::field::g_pszHitNumberDelayMs, m_oTuning.m_iHitNumberDelayMs));
             m_oTuning.m_jBattleJson = l_jBj;
+            f_LoadQuickKill();   // docs/gameplay/58
             m_oBattleSys.f_SetUpAttackMoment(l_jBj);   // a monster attack's beat: its rules (docs/gameplay/27 §2)
             {   // docs/gameplay/56, 57
                 const nlohmann::json l_jUltimates = f_ReadJsonFile(m_oArt.f_PathOf(toms::key::g_pszDataBossUltimates));
@@ -641,7 +642,7 @@ void cGame::f_LoadStageNow(const std::string& l_strId, eStageArrival l_eArrival)
     // stairs tile -- every floor's stairs_down is now forced to sit where the previous floor's
     // stairs_up landed (see docs/story/STAIR_ALIGNMENT.md), so this is always a real, walkable
     // spot, not a guess. Fresh loads (new game, Stage Select, rebirth, a debug jump) keep the old
-    // '@'-or-default behavior -- falling back to whichever stair the floor does have if it has
+    // '@'-or-default behavior -- falling back to the stairs down, else the stairs up, if it has
     // no '@' (true for every floor except F01, the chain's head).
     m_oPl.m_iX = 1; m_oPl.m_iY = (int)m_oSt.m_iHeight - 2;
     const char* l_pszWantKind = (l_eArrival == eStageArrival::FromBelow) ? "stairs_down"
@@ -656,10 +657,9 @@ void cGame::f_LoadStageNow(const std::string& l_strId, eStageArrival l_eArrival)
             if (l_oE.m_strKind == l_pszWantKind) { m_oPl.m_iX = l_oE.m_iX; m_oPl.m_iY = l_oE.m_iY; l_bPlaced = true; break; }
     }
     if (!l_bPlaced && m_oSt.m_iStartX >= 0) { m_oPl.m_iX = m_oSt.m_iStartX; m_oPl.m_iY = m_oSt.m_iStartY; l_bPlaced = true; }   // '@' (parseStage)
-    if (!l_bPlaced) {
-        for (auto& l_oE : m_oSt.m_vEntities)
-            if (l_oE.m_strKind == "stairs_down" || l_oE.m_strKind == "stairs_up") { m_oPl.m_iX = l_oE.m_iX; m_oPl.m_iY = l_oE.m_iY; break; }
-    }
+    for (const char* l_pszStair : {"stairs_down", "stairs_up"})   // he came from below, also out of the town: the way down first (name-ok)
+        for (const auto& l_oE : m_oSt.m_vEntities)
+            if (!l_bPlaced && l_oE.m_strKind == l_pszStair) { m_oPl.m_iX = l_oE.m_iX; m_oPl.m_iY = l_oE.m_iY; l_bPlaced = true; }
     m_oFloor.f_Build(*this);   // a class per thing on the floor, with its looks (map_objects.h)
     m_oWalk.m_strWalk3DFloor.clear();  // the 3D camera starts on the hero on the new floor (no pan from the last one)
     f_ArriveOnFloor();

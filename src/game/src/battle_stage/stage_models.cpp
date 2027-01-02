@@ -6,6 +6,17 @@
 
 namespace toms::next {
 
+void sStageModel::f_Name(const std::string& l_strKey) {
+    const size_t l_nMade = l_strKey.find(":{");   // a floor made from its data: the key is all of it
+    m_oModel.m_strPath = l_nMade != std::string::npos ? "(made: " + l_strKey.substr(0, l_nMade) + ")" : l_strKey.find('/') == std::string::npos ? "(made: " + l_strKey + ")" : l_strKey;
+    m_oMark.f_Set(m_oModel.m_strPath, toms::res::eMemoryPlace::Ram, m_oModel.f_Bytes());
+}
+
+void sStageModel::f_DropPictures() {
+    for (gltf::sImage& l_oImg : m_oModel.m_vImages) std::vector<uint8_t>().swap(l_oImg.m_vRgba);
+    m_oMark.f_Resize(m_oModel.f_Bytes());
+}
+
 std::shared_ptr<sStageModel> cStageModels::f_Find(const std::string& l_strFile) const {
     const auto l_itM = m_mapPlaces.find(l_strFile);
     return l_itM == m_mapPlaces.end() ? nullptr : l_itM->second.lock();

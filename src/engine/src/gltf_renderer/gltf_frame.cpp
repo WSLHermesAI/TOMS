@@ -307,6 +307,7 @@ bool cGltfRenderer::f_SetEnvironment(const gltf::sEnvironment& l_oEnv, std::stri
     const uint16_t l_u16Size = (uint16_t)l_oEnv.m_iFaceSize;
     l_oR.m_oEnvTex = bgfx::createTextureCube(l_u16Size, l_oEnv.f_Mips() > 1, 1, bgfx::TextureFormat::RGBA16F, BGFX_SAMPLER_UVW_CLAMP);
     if (!bgfx::isValid(l_oR.m_oEnvTex)) return l_fnFail("the cubemap could not be made");
+    l_oR.m_oEnvMark.f_Set("(the sky's light)", toms::res::eMemoryPlace::Video, (size_t)l_u16Size * l_u16Size * 6 * 8 * (l_oEnv.f_Mips() > 1 ? 4 : 3) / 3);
     const uint16_t l_u16One = bx::halfFromFloat(1.0f);
     for (int l_iMip = 0; l_iMip < l_oEnv.f_Mips(); l_iMip++)
         for (int l_iFace = 0; l_iFace < 6; l_iFace++) {
@@ -337,6 +338,7 @@ void cGltfRenderer::f_ClearEnvironment() {
     sImpl& l_oR = *m_upImpl;
     if (bgfx::isValid(l_oR.m_oEnvTex)) bgfx::destroy(l_oR.m_oEnvTex);
     l_oR.m_oEnvTex = BGFX_INVALID_HANDLE;
+    l_oR.m_oEnvMark.f_Clear();
 }
 
 }  // namespace toms::next

@@ -106,6 +106,7 @@ sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
         else if (const char* l_pszV = l_fnValue(l_strS, "--sprite-path=")) l_oA.m_strSpritePath = l_pszV;
         else if (l_strS == "--fps") l_oA.m_bFps = true;
         else if (l_strS == "--hot-reload") l_oA.m_bHotReload = true;
+        else if (l_strS.rfind("--cloud=", 0) == 0) l_oA.m_strCloud = l_strS.substr(8);
         else if (l_strS == "--skip-start-story") l_oA.m_bSkipStartStory = true;
         else if (const char* l_pszV = l_fnValue(l_strS, "--fx-gpu-threshold=")) l_oA.m_iFxGpuThreshold = std::max(0, std::atoi(l_pszV));
         else if (const char* l_pszV = l_fnValue(l_strS, "--title-scene=")) l_oA.m_strTitleScene = l_pszV;
@@ -133,6 +134,7 @@ sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
         else if (l_strS == "--sim") l_oA.m_bSim = true;
         else if (l_strS == "--sim-draw") { l_oA.m_bSim = true; l_oA.m_bSimDraw = true; }
         else if (l_strS == "--autoplay-quit") l_oA.m_bAutoplayQuit = true;
+        else if (const char* l_pszV = l_fnValue(l_strS, "--perf-record=")) l_oA.m_strPerfRecord = l_pszV;
         else if (const char* l_pszV = l_fnValue(l_strS, "--sim-seed=")) l_oA.m_llSimSeed = std::atoll(l_pszV);
         else if (const char* l_pszV = l_fnValue(l_strS, "--replay=")) l_oA.m_strReplay = l_pszV;
         else if (l_strS == "--replay-check") l_oA.m_bReplayCheck = true;
@@ -175,6 +177,9 @@ sArgs f_ParseArgs(const std::vector<std::string>& l_vArgv) {
         if (l_oA.m_uDesignW == 0) l_oA.f_Design(toms::g_oReplayCanvas);
         if (l_oA.m_bReplayCheck) l_oA.m_bVsync = false;
     }
+    // Its performance recorded: as fast as it can, so the numbers say how much is left. Waiting for the screen would hide that,
+    // and make each of the video's pictures cost four of its frames (docs/engine/35 §3).
+    if (!l_oA.m_strPerfRecord.empty()) l_oA.m_bVsync = false;
     if (l_oA.m_bSim) {   // an offscreen run: a fixed step (no frame cap), no opening story
         if (l_oA.m_iFixedDtMs <= 0) l_oA.m_iFixedDtMs = 33;
         if (l_oA.m_strBattle3D.empty()) l_oA.m_strBattle3D = l_oA.m_bSimDraw ? "on" : "off";

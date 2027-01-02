@@ -76,10 +76,10 @@ cRunReport::cRunReport(const QString& l_oScript, const QString& l_oRoot, QObject
     connect(&m_oProcess, &QProcess::errorOccurred, this, [this](QProcess::ProcessError l_eE) {
         if (l_eE != QProcess::FailedToStart) return;   // (any other: finished tells it)
         if (m_iProgram == 0) f_Try(1);
-        else f_End(false, tr("Python was not found: tools/balance/make_autoplay_report.py makes the report. Install Python 3."));
+        else f_End(false, tr("Python was not found: %1 makes the report. Install Python 3.").arg(m_oScript));
     }, Qt::QueuedConnection);
     connect(&m_oProcess, &QProcess::finished, this, [this](int l_iExit, QProcess::ExitStatus l_eS) {
-        if (l_eS == QProcess::NormalExit && l_iExit == 0) { f_End(true, f_Page()); return; }
+        if (l_eS == QProcess::NormalExit && l_iExit == 0) { f_End(true, m_oPage); return; }
         if (l_iExit == 9009 && m_iProgram == 0) { f_Try(1); return; }   // (Windows' "python" that only opens the Store)
         f_End(false, tr("The report was not made (%1): %2").arg(l_iExit).arg(QString::fromUtf8(m_oProcess.readAll()).trimmed().right(600)));
     }, Qt::QueuedConnection);
@@ -88,10 +88,15 @@ cRunReport::cRunReport(const QString& l_oScript, const QString& l_oRoot, QObject
 QString cRunReport::f_Page() const { return QDir(m_oRoot).filePath(QStringLiteral("report_ticked.html")); }
 
 void cRunReport::f_Make(const QStringList& l_oFolders) {
+    f_Run(QStringList{QStringLiteral("--root"), m_oRoot, QStringLiteral("--out"), f_Page(), QStringLiteral("--runs")} + l_oFolders, f_Page());
+}
+
+void cRunReport::f_Run(const QStringList& l_oArgs, const QString& l_oPage) {
     if (m_bBusy) return;
     m_bBusy = true;
+    m_oPage = l_oPage;
     if (!QFileInfo::exists(m_oScript)) { f_End(false, tr("The report's program is not there: %1").arg(m_oScript)); return; }
-    m_oArgs = QStringList{m_oScript, QStringLiteral("--root"), m_oRoot, QStringLiteral("--out"), f_Page(), QStringLiteral("--runs")} + l_oFolders;
+    m_oArgs = QStringList{m_oScript} + l_oArgs;
     f_Try(0);
 }
 

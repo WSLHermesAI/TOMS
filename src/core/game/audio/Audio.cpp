@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "../../engine/resource_log.h"
 #include "../../engine/vfs.h"   // Android: sounds ship INSIDE the APK
 
 struct sMaEngineWrapper { ma_engine m_oE; };
@@ -55,6 +56,7 @@ namespace {
 // A music track: its file's bytes, read through the VFS as every platform can, decoded while it plays.
 struct sMusicTrack {
     std::string m_strBytes;
+    toms::res::cResourceMark m_oMark;   // for a performance recording
     ma_decoder m_oDecoder;
     ma_sound m_oSound;
     ma_lpf_node m_oLow;        // "dull": between the sound and the speakers, wide open until then
@@ -254,6 +256,7 @@ void sAudio::f_PlayMusic(const std::string& l_strKey, float l_fVolume, int l_iFa
         m_iMusicMissingFadeMs = l_iFadeInMs;
         return;
     }
+    l_pT->m_oMark.f_Set(l_strPath, toms::res::eMemoryPlace::Ram, l_pT->m_strBytes.size());
     ma_decoder_config l_oDc = ma_decoder_config_init(ma_format_f32, 2, 48000);
     ma_result l_eR = ma_decoder_init_memory(l_pT->m_strBytes.data(), l_pT->m_strBytes.size(), &l_oDc, &l_pT->m_oDecoder);
     if (l_eR != MA_SUCCESS) {

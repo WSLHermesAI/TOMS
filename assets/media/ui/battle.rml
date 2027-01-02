@@ -117,7 +117,7 @@
 
         <div id="super">
             <span id="super-label">{{battle.super_label}}</span>
-            <div class="dot-slot" data-for="d : battle.super_dots"><div class="dot" data-class-on="d == 1"></div></div>
+            <div class="dot-slot" data-for="d : battle.super_dots"><div class="dot" data-class-on="d == 1" data-class-more="d == 2"></div></div>
         </div>
         <!-- the command menu (docs/gameplay/41): Attack, Defend, Magic, Item when the hero is ready; the open list beside
              them. A gray row says what is missing when tapped. The monsters wait for his command, their bars fill on. -->

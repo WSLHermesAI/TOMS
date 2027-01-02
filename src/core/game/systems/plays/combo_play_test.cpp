@@ -182,6 +182,27 @@ int main() {
         CHECK(l_vIn.size() == 1 && l_vIn[0] == 1, "the next window entered: the second point");
     }
 
+    // 10. Uneven gaps (the owner, 2027-01-02): each sooner than the one before, its window inside its own gap
+    {
+        sComboSettings l_oQ = l_oS;
+        l_oQ.m_iPoints = 5;
+        l_oQ.m_fQuicken = 0.8f;
+        l_oQ.m_fHitWindow = 0.2f;
+        cComboPlay l_oC;
+        l_oC.f_Start(l_oQ, 0.0f);
+        const std::vector<float>& l_vAt = l_oC.f_PointsAt();
+        float l_fWas = l_vAt[0];
+        bool l_bSooner = true;
+        for (size_t l_nK = 1; l_nK < l_vAt.size(); l_nK++) {
+            const float l_fGap = l_vAt[l_nK] - l_vAt[l_nK - 1];
+            l_bSooner = l_bSooner && std::fabs(l_fGap - 0.8f * l_fWas) < 1e-4f && l_oC.f_Window(l_nK) <= 0.45f * l_fGap + 1e-4f;
+            l_fWas = l_fGap;
+        }
+        CHECK(l_vAt.size() == 5 && l_bSooner && l_vAt.back() < 1.0f, "each point sooner after the one before, its window narrower");
+        for (float l_fAt : l_vAt) { f_RunTo(l_oC, l_fAt, 0.0005f); CHECK(l_oC.f_Tap() == cComboPlay::eTap::Hit, "each can be hit in its turn"); }
+        CHECK(l_oC.f_Done() && l_oC.f_Result().m_iHits == 5, "all five in one sweep");
+    }
+
     if (g_iFail) { std::printf("combo_play_test: %d failure(s)\n", g_iFail); return 1; }
     std::printf("combo_play_test: OK\n");
     return 0;

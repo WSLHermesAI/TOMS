@@ -32,6 +32,7 @@ public:
     uint16_t f_Texture() const { return m_u16Tex; }
     int f_Width() const { return m_iW; }
     int f_Height() const { return m_iH; }
+    bool f_OnCard() const override { return true; }
     void f_ReleaseGpu();
 
 protected:

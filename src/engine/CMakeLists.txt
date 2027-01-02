@@ -206,7 +206,7 @@ target_include_directories(toms_bgfx
             ${TOMS_CORE_SRC}/engine                # render_iface.h (the IRenderer contract)
     PRIVATE ${TOMS_SHADER_OUT}
             ${TOMS_THIRD_PARTY_DIR}/stb)
-target_link_libraries(toms_bgfx PUBLIC toms_imgui glm::glm PRIVATE bgfx bx)
+target_link_libraries(toms_bgfx PUBLIC toms_imgui toms_resource_log glm::glm PRIVATE bgfx bx)
 # bx requires C++20. Only this target sees bgfx headers, so the core game code stays C++17.
 set_target_properties(toms_bgfx PROPERTIES FOLDER "toms" CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 

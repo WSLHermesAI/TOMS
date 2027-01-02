@@ -77,6 +77,11 @@ bgfx::TextureHandle f_MakeTexture(const gltf::sImage& l_oImg, const gltf::sTextu
                                  bgfx::copy(l_oAll.m_vRgba.data(), (uint32_t)l_oAll.m_vRgba.size()));
 }
 
+// About what f_MakeTexture puts on the card for it (a picture with its smaller copies: a third more)
+static size_t f_TextureBytes(const gltf::sImage& l_oImg) {
+    return !l_oImg.m_vGpuFile.empty() ? l_oImg.m_vGpuFile.size() : l_oImg.m_vRgba.empty() ? 0 : (size_t)l_oImg.m_iWidth * (size_t)l_oImg.m_iHeight * 4 * 4 / 3;
+}
+
 bgfx::TextureHandle f_SolidTexture(uint32_t l_uRgba) {
     const uint8_t l_arrPx[4] = {uint8_t(l_uRgba >> 24), uint8_t(l_uRgba >> 16), uint8_t(l_uRgba >> 8), uint8_t(l_uRgba)};
     return bgfx::createTexture2D(1, 1, false, 1, bgfx::TextureFormat::RGBA8, 0, bgfx::copy(l_arrPx, 4));
@@ -95,6 +100,7 @@ const gltf::sMaterial& f_DefaultMaterial() {
 std::shared_ptr<cGltfRenderer::sGpuModel> cGltfRenderer::f_Upload(const gltf::sModel& l_oModel, int l_iSmooth) {
     auto l_spGpu = std::make_shared<sGpuModel>();
     l_spGpu->m_pModel = &l_oModel;
+    size_t l_nBytes = 0;   // its own (a shared picture is marked by its file)
     for (size_t l_nI = 0; l_nI < l_oModel.m_vTextures.size(); l_nI++) {
         const gltf::sTexture& l_oT = l_oModel.m_vTextures[l_nI];
         if (l_oT.m_iImage >= 0 && l_oT.m_iImage < (int)l_oModel.m_vImages.size() && !l_oModel.m_vImages[(size_t)l_oT.m_iImage].m_strFile.empty()) {
@@ -104,6 +110,7 @@ std::shared_ptr<cGltfRenderer::sGpuModel> cGltfRenderer::f_Upload(const gltf::sM
             if (!l_spTex) {
                 l_spTex = std::make_shared<sSharedTexture>();
                 l_spTex->m_oTex = f_MakeTexture(l_oImg, l_oT);
+                l_spTex->m_oMark.f_Set(l_oImg.m_strFile, toms::res::eMemoryPlace::Video, f_TextureBytes(l_oImg));
                 l_wpKept = l_spTex;
             }
             l_spGpu->m_vBorrowed.resize(l_nI + 1, false);
@@ -112,6 +119,7 @@ std::shared_ptr<cGltfRenderer::sGpuModel> cGltfRenderer::f_Upload(const gltf::sM
             l_spGpu->m_vShared.push_back(std::move(l_spTex));
             continue;
         }
+        if (l_oT.m_iImage >= 0 && l_oT.m_iImage < (int)l_oModel.m_vImages.size()) l_nBytes += f_TextureBytes(l_oModel.m_vImages[(size_t)l_oT.m_iImage]);
         l_spGpu->m_vTextures.push_back(l_oT.m_iImage >= 0 && l_oT.m_iImage < (int)l_oModel.m_vImages.size() ? f_MakeTexture(l_oModel.m_vImages[(size_t)l_oT.m_iImage], l_oT)
                                                                                    : bgfx::TextureHandle BGFX_INVALID_HANDLE);
     }
@@ -150,8 +158,10 @@ std::shared_ptr<cGltfRenderer::sGpuModel> cGltfRenderer::f_Upload(const gltf::sM
                 l_oG.m_oIb = bgfx::createIndexBuffer(bgfx::copy(l_vI16.data(), uint32_t(l_vI16.size() * 2)));
             }
             l_oG.m_uIndexCount = (uint32_t)l_oP.m_vIndices.size();
+            l_nBytes += l_oP.m_vPosition.size() * sizeof(sVertex) + l_vI32.size() * (l_bBig ? 4u : 2u);
             l_spGpu->m_vMeshes[l_nM].push_back(std::move(l_oG));
         }
+    l_spGpu->m_oMark.f_Set(l_oModel.m_strPath, toms::res::eMemoryPlace::Video, l_nBytes);
     return l_spGpu;
 }
 
@@ -195,6 +205,7 @@ std::shared_ptr<cGltfRenderer::sAnimTextureGpu> cGltfRenderer::f_UploadAnimTextu
     l_spGpu->m_oTex = bgfx::createTexture2D((uint16_t)l_spAnim->m_iWidth, (uint16_t)l_spAnim->m_iRows, false, 1, bgfx::TextureFormat::RGBA32F,
                                      BGFX_SAMPLER_POINT | BGFX_SAMPLER_UVW_CLAMP, bgfx::copy(l_spAnim->m_vTexels.data(), (uint32_t)l_spAnim->f_Bytes()));
     if (!bgfx::isValid(l_spGpu->m_oTex)) return nullptr;
+    l_spGpu->m_oMark.f_Set("(a crowd's animation)", toms::res::eMemoryPlace::Video, l_spAnim->f_Bytes());
     return l_spGpu;
 }
 

@@ -63,7 +63,8 @@ public:
     std::vector<sEnemyInst> f_GauntletGuards(const sEnemyInst& l_oBoss, const std::vector<std::string>& l_vStageList);
     // Builds the EnemyInst for a monster tile and starts the fight (or its dialogue gate); shared
     // by the bump-to-fight path in movePlayer() and the harness hook debugStartNearestBattle().
-    void f_EngageMonster(const sEntity& l_oE);
+    // l_bAsk: a monster far too weak for him is offered as a quick kill first (docs/gameplay/58).
+    void f_EngageMonster(const sEntity& l_oE, bool l_bAsk = true);
     // The monster on the map as it fights: enemies.json, where it stands, its company, and an elite's strength and name
     bool f_FoeOf(const sEntity& l_oE, sEnemyInst& l_oOut) const;
     // The packs near enough to join a fight (docs/gameplay/38 §4b; the stage file's "join"): their entity indices, nearest

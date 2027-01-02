@@ -79,6 +79,7 @@ body.scene { background-color: transparent; }
 /* two long answers (the first download's quality): one under the other */
 #confirm.tall { margin-top: -205px; height: 410px; }
 #confirm.tall .answer { display: block; width: 440px; margin: 12px auto 0 auto; }
+#confirm.tall #body { white-space: pre-line; }   /* which of two saves: each on its own lines (docs/gameplay/59) */
 
 /* ---- a phone (body.phone, GameUi): the confirm box about 1.35 times bigger, its answers big enough for a thumb
    (the owner, 2026-12-05). Fits a portrait 768. ---- */

@@ -22,6 +22,11 @@ bool f_AppRunOptions(sApp& l_oApp) {
     bool l_bQuit = false;
     if (l_oArgs.m_bSkipStartStory)
         if (::cGame* l_pG = l_oApp.m_oSession.f_Game()) l_pG->f_SetSkipStartStory(true);
+    // The cloud saves: the game a person plays, or a run told to (never a test, an auto-play, a replay)
+    const bool l_bPlayed = l_oArgs.m_strScenario.empty() && l_oArgs.m_strArena.empty() && l_oArgs.m_strAutoplay.empty() && l_oArgs.m_strReplay.empty() && !l_oArgs.m_bSim && !l_oArgs.m_bBench &&
+                           l_oArgs.m_strScreenshot.empty() && l_oArgs.m_strRecord.empty() && l_oArgs.m_iFrames <= 0 && l_oArgs.m_iFixedDtMs <= 0;
+    if (!l_oApp.m_bCloudStarted && (l_bPlayed || !l_oArgs.m_strCloud.empty()))
+        if (::cGame* l_pG = l_oApp.m_oSession.f_Game()) { l_oApp.m_bCloudStarted = true; l_pG->f_StartCloud(l_oArgs.m_strCloud); }
     // Q313; a scenario says for itself ("developer"), so a test is the same wherever it runs
     if (l_oArgs.m_strScenario.empty())
         if (::cGame* l_pG = l_oApp.m_oSession.f_Game()) l_pG->f_SetDeveloperRun(f_IsDeveloperRun());

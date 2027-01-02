@@ -78,6 +78,12 @@ enum class eTitleAction {
     // "Download the song?" answered Yes: the caller downloads and plays it. No (or Esc): nothing.
     DownloadSong,
     DismissSong,
+    // Settings' row before Controls, the cloud saves (docs/gameplay/59): the caller signs in, or calls f_AskCloud().
+    PressCloud,
+    // Its question answered: the first answer, the second, or Esc (nothing decided).
+    CloudYes,
+    CloudNo,
+    CloudLater,
     // The saves are of an older format and lost (docs/gameplay/55 §5), OK pressed: the caller deletes them.
     ClearOldSaves,
 };
@@ -91,7 +97,7 @@ public:
     static constexpr int m_iMaxLanguages = 16;
 
     void f_Open();                       // show the title, reset to the Menu page
-    void f_Close() { m_bOpen = false; f_CloseConfirm(); f_CloseLanguageConfirm(); f_CloseQualityConfirm(); m_bAskFirst = m_bConfirmSong = false; }
+    void f_Close() { m_bOpen = false; f_CloseConfirm(); f_CloseLanguageConfirm(); f_CloseQualityConfirm(); m_bAskFirst = m_bConfirmSong = m_bAskCloud = false; }
     bool f_IsOpen() const { return m_bOpen; }
 
     eTitlePage f_Page() const { return m_ePage; }
@@ -122,9 +128,16 @@ public:
     void f_SetGraphicsRows(int l_iCount);
     int f_GraphicsCount() const { return m_iGfxCount; }
     int f_GraphicsRow() const { return m_iGfxRow; }          // the row CycleGraphics was about
-    int f_SettingsRowCount() const { return m_iLangCount + m_iQualityCount + m_iGfxCount + (m_bControlsRow ? 1 : 0); }
+    int f_SettingsRowCount() const { return m_iLangCount + m_iQualityCount + m_iGfxCount + (m_bCloudRow ? 1 : 0) + (m_bControlsRow ? 1 : 0); }
     void f_SetControlsRow(bool l_bOn) { m_bControlsRow = l_bOn; }   // Settings' last row: Controls
     bool f_ControlsRow() const { return m_bControlsRow; }
+    void f_SetCloudRow(bool l_bOn) { m_bCloudRow = l_bOn; }         // ...and before it: the cloud saves
+    bool f_CloudRow() const { return m_bCloudRow; }
+    int f_CloudRowIndex() const { return m_iLangCount + m_iQualityCount + m_iGfxCount; }
+    // The cloud's question (sign out, or which of two saves); `yes`: the answer marked first.
+    void f_AskCloud(bool l_bYes) { m_bAskCloud = true; m_bAskCloudYes = l_bYes; }
+    bool f_CloudAskOpen() const { return m_bAskCloud; }
+    bool f_CloudAskYesSelected() const { return m_bAskCloudYes; }
 
     void f_SetSummaries(std::vector<sSlotSummary> l_vS) { m_vSlots = std::move(l_vS); }
     const std::vector<sSlotSummary>& f_Summaries() const { return m_vSlots; }
@@ -184,7 +197,7 @@ public:
     // ---- "The save format changed: all saves are lost" (docs/gameplay/55 §5): one button, nothing else until it is pressed ----
     void f_TellOldSaves() { m_bOldSaves = true; }
     bool f_OldSavesOpen() const { return m_bOldSaves; }
-    bool f_AnyConfirmOpen() const { return m_bOldSaves || m_bConfirmSong || m_bConfirmNewGame || m_bConfirmLanguage || m_bConfirmQuality || m_bAskFirst; }
+    bool f_AnyConfirmOpen() const { return m_bOldSaves || m_bAskCloud || m_bConfirmSong || m_bConfirmNewGame || m_bConfirmLanguage || m_bConfirmQuality || m_bAskFirst; }
 
 private:
     bool m_bOpen = false;
@@ -228,6 +241,7 @@ private:
     int m_iGfxCount = 0;
     int m_iGfxRow = 0;
     bool m_bControlsRow = false;
+    bool m_bCloudRow = false, m_bAskCloud = false, m_bAskCloudYes = true;
 };
 
 } // namespace toms

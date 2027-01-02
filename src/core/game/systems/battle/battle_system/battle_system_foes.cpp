@@ -128,7 +128,11 @@ void toms::cBattleSystem::f_StepFoes(int l_iDtMs) {
             l_oF.m_uDanger = 0u;   // stunned: the danger goes out, and lights again when its hit comes near
             continue;
         }
-        if (l_eStep == toms::eFoeStep::VolleyHit) { f_ResolveEnemyClockFire(l_iFoe); continue; }   // a run of hits: the next one
+        if (l_eStep == toms::eFoeStep::VolleyHit) {   // a run of hits: the next one, in a beat of its own (docs/gameplay/27 §2.6)
+            if (!f_UseAttackMoment(l_iFoe)) f_ResolveEnemyClockFire(l_iFoe);
+            else if (!m_oCombat.m_oRules.m_bAttackHoldsFoeFire || !f_HeroAttackBusy()) { f_StartAttackMoment(l_iFoe); return; }
+            continue;
+        }
         if (l_eStep != toms::eFoeStep::Ticked) continue;   // a run's gap, a combo waited for, a power-up (the cells stay lit)
         l_oF.m_fMp = std::min((float)l_oF.m_oMp.m_iMax, l_oF.m_fMp + l_oF.m_oMp.m_fRegen * (float)l_iDtMs / 1000.0f);   // its MP refills on its own clock
         {   // the cells its hit covers light up, aimed at where the hero is now (docs/gameplay/19 §2.1)
@@ -152,6 +156,7 @@ void toms::cBattleSystem::f_StepFoes(int l_iDtMs) {
                     if (l_bIntro) f_StartCellIntro(l_iFoe);   // the fight's first: a moment of its own
                     f_Battle3DDangerShot(l_iFoe, l_bIntro);
                     f_StartFoePower(l_iFoe, l_bIntro);
+                    f_PromptSound(l_iFoe);
                     if (l_bLate) continue;   // its warning first (the cells, the power-up: the time to dodge), then it strikes at once
                 }
             }
@@ -421,7 +426,8 @@ void toms::cBattleSystem::f_ResolveEnemyClockFire(int l_iFoe) {
     // a special guard play (docs/gameplay/16 §4.3): the hit waits for it; endSkill comes back here with its result
     if (!l_bClear && !l_oM.m_strGuardPlay.empty() && l_oF.m_fGuardShare < 0.0f && l_oF.m_iVolleyHit == 0 && !m_oCs.m_oSkill.m_bOn)
         if (const toms::sSpecialMove* l_pD = m_oSpecialMoves.f_Find(l_oM.m_strGuardPlay)) { f_StartSkill(*l_pD, l_iFoe); return; }
-    const bool l_bVolley = !l_oM.m_vGapsMs.empty() && l_oM.m_iHits > 1;   // its hits one by one, each with its "!" (16 §4.1)
+    // its hits one by one: each with its "!" (16 §4.1), or answered in a beat of its own (27 §2.6)
+    const bool l_bVolley = l_oM.m_iHits > 1 && (!l_oM.m_vGapsMs.empty() || m_oCs.m_iMomentOutcome >= 0 || l_oF.m_iVolleyHit > 0);
     if (l_oF.m_iVolleyHit == 0) {
         l_oF.m_iAttacks++;
         if (l_oM.m_eKind != toms::eMoveKind::Guard) {   // a move, counted by its kind (once, at its first hit)
@@ -450,7 +456,7 @@ void toms::cBattleSystem::f_ResolveEnemyClockFire(int l_iFoe) {
         f_PopWord(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszWordDodge), -1, toms::pop_style::g_pszParry);
         m_oCs.m_iGuardAtMs = -1;
         f_StartAttackPause(false);   // (a monster's hit: both sides wait)
-        l_fnAfterMove();
+        if (!l_bVolley || m_oCs.m_iMomentOutcome != 3 || !f_NextHitComes(l_iFoe)) { l_oF.m_iVolleyHit = 0; l_fnAfterMove(); }   // (this hit dodged: the others still come)
         return;
     }
     if (l_oM.m_eKind == toms::eMoveKind::Guard) {   // its guard is over: no attack
@@ -560,12 +566,8 @@ void toms::cBattleSystem::f_ResolveEnemyClockFire(int l_iFoe) {
         m_oCs.m_strLog = l_iDmg == 0 ? m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszPerfectGuard) : f_TrParam(m_oLocale.f_Tr(toms::BATTLE_TEXT::g_pszGuardHit), toms::field::g_pszDmg, std::to_string(l_iDmg));
     }
     if (!m_oCs.m_bActive || m_oCs.m_bLosePending) return;
-    if (l_bVolley && l_oF.m_iVolleyHit + 1 < l_oM.m_iHits) {   // more hits to come: the next after its gap (its "!" before it)
-        l_oF.m_iVolleyHit++;
-        l_oF.m_iVolleyMs = l_oM.f_GapBefore(l_oF.m_iVolleyHit);
-    } else {
-        l_oF.m_iVolleyHit = 0;
-    }
+    if (!l_bVolley) l_oF.m_iVolleyHit = 0;
+    else f_NextHitComes(l_iFoe);   // more hits to come: the next after its gap
     {
         toms::sEventCheck l_oC;   // every monster hears the player's HP fall
         l_oC.m_strOn = "playerHpBelow";

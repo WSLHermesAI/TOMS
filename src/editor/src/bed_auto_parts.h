@@ -1,6 +1,7 @@
 // bed_auto_parts.h -- parts of the battle editor's Auto-play tab, each its own object (docs/gameplay/34 §6.6):
 //   cRunPlayers   one player choice a run: run 2, run 3, ... (run 1 is the tab's own list, with its settings form)
-//   cRunReport    the analysis page of some runs: tools/balance/make_autoplay_report.py --runs, beside the editor
+//   cRunReport    the analysis page of some runs: tools/balance/make_autoplay_report.py --runs, beside the editor; or
+//                 another page program's (a run's performance, bed_perf_runs.h)
 //   cNoWheel      the mouse wheel over a tab's lists, number boxes and sliders scrolls the tab, never changes their value
 #pragma once
 
@@ -50,12 +51,13 @@ public:
     cRunReport(const QString& l_oScript, const QString& l_oRoot, QObject* l_pParent = nullptr);
     QString f_Page() const;                        // <root>/report_ticked.html
     void f_Make(const QStringList& l_oFolders);    // the runs' folder names; f_Done when it ends
+    void f_Run(const QStringList& l_oArgs, const QString& l_oPage);   // its program with these words, which makes that page
 signals:
     void f_Done(bool l_bOk, const QString& l_oPageOrWhy);
 private:
     void f_Try(int l_iProgram);   // the Python programs in turn: python, then py -3
     void f_End(bool l_bOk, const QString& l_oText);
-    QString m_oScript, m_oRoot;
+    QString m_oScript, m_oRoot, m_oPage;   // m_oPage: the one being made
     QStringList m_oArgs;
     QProcess m_oProcess;
     int m_iProgram = 0;

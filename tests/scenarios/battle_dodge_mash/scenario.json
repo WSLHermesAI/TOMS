@@ -1,9 +1,9 @@
 {
-  "_comment": "A boss's ultimate dodged by tapping 30 times (docs/gameplay/57_DODGE_GAMES.md): the Slime King's.",
+  "_comment": "A boss's ultimate dodged by tapping fast, 45 times and more (docs/gameplay/57_DODGE_GAMES.md): the Slime King's.",
   "scene": "battle",
   "battle3d": true,
   "actors3d": true,
   "battle": { "command": "wait", "enemy": "slime_king", "hp": 9999, "moves": ["ult_slime_king"] },
-  "test": { "frames": 1500, "keys": "enter@560,enter@570,enter@580,enter@590,enter@600,enter@610,enter@620,enter@630,enter@640,enter@650,enter@660,enter@670,enter@680,enter@690,enter@700,enter@710,enter@720,enter@730,enter@740,enter@750,enter@760,enter@770,enter@780,enter@790,enter@800,enter@810,enter@820,enter@830,enter@840,enter@850" },
+  "test": { "frames": 1500, "keys": "enter@400,enter@408,enter@416,enter@424,enter@432,enter@440,enter@448,enter@456,enter@464,enter@472,enter@480,enter@488,enter@496,enter@504,enter@512,enter@520,enter@528,enter@536,enter@544,enter@552,enter@560,enter@568,enter@576,enter@584,enter@592,enter@600,enter@608,enter@616,enter@624,enter@632,enter@640,enter@648,enter@656,enter@664,enter@672,enter@680,enter@688,enter@696,enter@704,enter@712,enter@720,enter@728,enter@736,enter@744,enter@752,enter@760" },
   "expect": { "actors3d": true, "battleEvents": { "dodgeGame": 1, "foeIntro": 1, "dodge": 1 } }
 }

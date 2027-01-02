@@ -19,6 +19,7 @@ sComboSettings f_ComboSettings(const sWeaponPlay& l_oW, int l_iWeaponLevel) {
     l_oS.m_iMissBack = f_MissBackPoints(l_oW, l_iWeaponLevel);
     l_oS.m_iMissWaitMs = l_oW.m_iMissWaitMs;
     l_oS.m_iMissFail = l_oW.m_iMissFail;
+    l_oS.m_fQuicken = l_oW.m_fQuicken;
     return l_oS;
 }
 
@@ -34,7 +35,12 @@ void cComboPlay::f_Start(const sComboSettings& l_oS, float l_fCharge) {
     m_fSpeed = (1.0f + m_oS.m_fSpeedUp * m_fCharge) / float(std::max(1, m_oS.m_iSweepMs));
     m_vAt.clear();
     m_vHit.assign((size_t)m_oS.m_iPoints, false);
-    for (int l_iI = 0; l_iI < m_oS.m_iPoints; l_iI++) m_vAt.push_back(float(l_iI + 1) / float(m_oS.m_iPoints + 1));   // evenly, off the ends
+    // off the ends, each gap quicken times the one before; the run-out after the last point is as long as its gap
+    const float l_fQ = std::clamp(m_oS.m_fQuicken, 0.5f, 1.0f);
+    float l_fSum = 0.0f, l_fGap = 1.0f;
+    for (int l_iI = 0; l_iI < m_oS.m_iPoints; l_iI++) { l_fSum += l_fGap; m_vAt.push_back(l_fSum); l_fGap *= l_fQ; }
+    const float l_fWhole = l_fSum + l_fGap / l_fQ;
+    for (float& l_fAt : m_vAt) l_fAt /= l_fWhole;
     m_vOrder.clear();
     m_iLastNear = -1;
     m_vEntered.clear();
@@ -73,19 +79,21 @@ void cComboPlay::f_Update(int l_iDtMs) {
     m_iLastNear = l_iNear;
 }
 
-float cComboPlay::f_Window() const {
-    const float l_fGap = 1.0f / float(m_oS.m_iPoints + 1);   // between two points (and from an end to the first)
+float cComboPlay::f_Window(size_t l_nPoint) const {
+    if (l_nPoint >= m_vAt.size()) return 0.0f;
+    const float l_fAfter = (l_nPoint + 1 < m_vAt.size() ? m_vAt[l_nPoint + 1] : 1.0f) - m_vAt[l_nPoint];   // to the next point (or the end)
+    const float l_fBefore = m_vAt[l_nPoint] - (l_nPoint > 0 ? m_vAt[l_nPoint - 1] : 0.0f);
+    const float l_fGap = l_fAfter < l_fBefore ? l_fAfter : l_fBefore;
     return std::min({std::max({m_oS.m_fHitWindow, m_fSpeed * float(m_oS.m_iHitWindowMs)}), 0.45f * l_fGap});   // (by value: MSVC 14.52 miscompiled the nested form)
 }
 
 int cComboPlay::f_NearPoint() const {
     if (!m_bRunning) return -1;
-    const float l_fW = f_Window();
     int l_iBest = -1;
-    float l_fBestD = l_fW;
+    float l_fBestD = 2.0f;
     for (size_t l_nI = 0; l_nI < m_vAt.size(); l_nI++) {
         const float l_fD = std::fabs(m_vAt[l_nI] - m_fPos);
-        if (!m_vHit[l_nI] && l_fD <= l_fBestD) { l_fBestD = l_fD; l_iBest = (int)l_nI; }
+        if (!m_vHit[l_nI] && l_fD <= f_Window(l_nI) && l_fD <= l_fBestD) { l_fBestD = l_fD; l_iBest = (int)l_nI; }
     }
     return l_iBest;
 }
@@ -99,11 +107,11 @@ std::vector<int> cComboPlay::f_TakeEntered() {
 cComboPlay::eTap cComboPlay::f_Tap() {
     if (!m_bRunning || m_iWaitMs > 0) return eTap::Ignored;
     // The nearest point not hit yet, within its window -- or passed a moment ago (lateMs).
-    const float l_fW = f_Window(), l_fLate = l_fW + m_fSpeed * float(m_oS.m_iLateMs);
     int l_iBest = -1;
     float l_fBestD = 2.0f;
     for (size_t l_nI = 0; l_nI < m_vAt.size(); l_nI++) {
         if (m_vHit[l_nI]) continue;
+        const float l_fW = f_Window(l_nI), l_fLate = l_fW + m_fSpeed * float(m_oS.m_iLateMs);
         const float l_fD = std::fabs(m_vAt[l_nI] - m_fPos);
         const bool l_bPassed = (m_fPos - m_vAt[l_nI]) * float(m_iDir) > 0;   // the marker went past it
         if ((l_fD <= l_fW || (l_bPassed && l_fD <= l_fLate)) && l_fD < l_fBestD) {

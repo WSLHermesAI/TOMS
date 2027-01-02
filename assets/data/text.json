@@ -451,6 +451,198 @@
       "ko": "언어 및 인터페이스 옵션",
       "es": "Opciones de idioma e interfaz"
     },
+    "cloud.row": {
+      "zh_TW": "雲端存檔",
+      "en": "Cloud save",
+      "zh_CN": "云存档",
+      "ja": "クラウドセーブ",
+      "ko": "클라우드 저장",
+      "es": "Guardado en la nube"
+    },
+    "cloud.section": {
+      "zh_TW": "存檔也放在您自己的 Google 雲端硬碟，換裝置也能繼續玩",
+      "en": "Your saves, also in your own Google Drive: play on with any device",
+      "zh_CN": "存档也放在您自己的 Google 云端硬盘，换设备也能继续玩",
+      "ja": "セーブをご自身の Google ドライブにも保存。別の端末でも続きから",
+      "ko": "저장을 내 Google 드라이브에도 보관합니다. 다른 기기에서도 이어서 하세요",
+      "es": "Tus partidas, también en tu Google Drive: sigue en cualquier dispositivo"
+    },
+    "cloud.signed_out": {
+      "zh_TW": "未登入，按一下用 Google 登入",
+      "en": "Not signed in. Press to sign in with Google",
+      "zh_CN": "未登录，按一下用 Google 登录",
+      "ja": "未ログイン。押すと Google でログイン",
+      "ko": "로그인 안 됨. 누르면 Google로 로그인",
+      "es": "Sin sesión. Pulsa para entrar con Google"
+    },
+    "cloud.signing_in": {
+      "zh_TW": "請在瀏覽器登入…… 再按一次取消",
+      "en": "Sign in in your browser ... Press again to cancel",
+      "zh_CN": "请在浏览器登录…… 再按一次取消",
+      "ja": "ブラウザでログインしてください…… もう一度押すと中止",
+      "ko": "브라우저에서 로그인하세요... 다시 누르면 취소",
+      "es": "Entra en tu navegador... Pulsa otra vez para cancelar"
+    },
+    "cloud.syncing": {
+      "zh_TW": "同步中……",
+      "en": "Syncing ...",
+      "zh_CN": "同步中……",
+      "ja": "同期中……",
+      "ko": "동기화 중...",
+      "es": "Sincronizando..."
+    },
+    "cloud.ready": {
+      "zh_TW": "已登入",
+      "en": "Signed in",
+      "zh_CN": "已登录",
+      "ja": "ログイン済み",
+      "ko": "로그인됨",
+      "es": "Sesión iniciada"
+    },
+    "cloud.synced": {
+      "zh_TW": "已登入，{time} 已同步",
+      "en": "Signed in, synced {time}",
+      "zh_CN": "已登录，{time} 已同步",
+      "ja": "ログイン済み、{time} に同期",
+      "ko": "로그인됨, {time} 동기화",
+      "es": "Sesión iniciada, sincronizado {time}"
+    },
+    "cloud.error_network": {
+      "zh_TW": "連不上網路，稍後會再試",
+      "en": "No connection; it will try again later",
+      "zh_CN": "连不上网络，稍后会再试",
+      "ja": "接続できません。後でもう一度試します",
+      "ko": "연결할 수 없습니다. 나중에 다시 시도합니다",
+      "es": "Sin conexión; se intentará más tarde"
+    },
+    "cloud.error_full": {
+      "zh_TW": "您的 Google 雲端硬碟滿了",
+      "en": "Your Google Drive is full",
+      "zh_CN": "您的 Google 云端硬盘满了",
+      "ja": "Google ドライブの容量がいっぱいです",
+      "ko": "Google 드라이브가 가득 찼습니다",
+      "es": "Tu Google Drive está lleno"
+    },
+    "cloud.error_refused": {
+      "zh_TW": "Google 沒有接受，請再試一次",
+      "en": "Google did not accept it. Please try again",
+      "zh_CN": "Google 没有接受，请再试一次",
+      "ja": "Google に受け付けられませんでした。もう一度お試しください",
+      "ko": "Google에서 거부했습니다. 다시 시도하세요",
+      "es": "Google no lo aceptó. Inténtalo de nuevo"
+    },
+    "cloud.error_signed_out": {
+      "zh_TW": "登入已失效，請重新登入",
+      "en": "The sign-in has ended. Please sign in again",
+      "zh_CN": "登录已失效，请重新登录",
+      "ja": "ログインの期限が切れました。もう一度ログインしてください",
+      "ko": "로그인이 만료되었습니다. 다시 로그인하세요",
+      "es": "La sesión ha caducado. Entra de nuevo"
+    },
+    "cloud.newer": {
+      "zh_TW": "雲端有新版遊戲的存檔，請先更新遊戲",
+      "en": "The cloud has a save of a newer version: update the game",
+      "zh_CN": "云端有新版游戏的存档，请先更新游戏",
+      "ja": "クラウドに新しいバージョンのセーブがあります。ゲームを更新してください",
+      "ko": "클라우드에 새 버전의 저장이 있습니다. 게임을 업데이트하세요",
+      "es": "En la nube hay una partida de una versión más nueva: actualiza el juego"
+    },
+    "cloud.out_title": {
+      "zh_TW": "登出 Google？",
+      "en": "Sign out of Google?",
+      "zh_CN": "退出 Google？",
+      "ja": "Google からログアウトしますか？",
+      "ko": "Google에서 로그아웃할까요?",
+      "es": "¿Cerrar la sesión de Google?"
+    },
+    "cloud.out_body": {
+      "zh_TW": "這台裝置和雲端的存檔都會留著，只是不再同步。",
+      "en": "The saves stay, here and in the cloud. They are no longer synced.",
+      "zh_CN": "这台设备和云端的存档都会留着，只是不再同步。",
+      "ja": "この端末とクラウドのセーブは残ります。同期だけが止まります。",
+      "ko": "이 기기와 클라우드의 저장은 그대로 남고, 동기화만 멈춥니다.",
+      "es": "Las partidas se conservan aquí y en la nube. Solo dejan de sincronizarse."
+    },
+    "cloud.ask_title": {
+      "zh_TW": "存檔 {slot}：要用哪一份？",
+      "en": "Slot {slot}: which save?",
+      "zh_CN": "存档 {slot}：要用哪一份？",
+      "ja": "スロット {slot}：どちらのセーブを使いますか？",
+      "ko": "슬롯 {slot}: 어느 저장을 쓸까요?",
+      "es": "Ranura {slot}: ¿qué partida usar?"
+    },
+    "cloud.ask_body": {
+      "zh_TW": "這台裝置和雲端的進度不一樣。沒選的那一份會另外保留。",
+      "en": "The two differ. The one not chosen is kept aside.",
+      "zh_CN": "这台设备和云端的进度不一样。没选的那一份会另外保留。",
+      "ja": "この端末とクラウドで進行が違います。選ばなかった方は別に残します。",
+      "ko": "이 기기와 클라우드의 진행이 다릅니다. 고르지 않은 쪽은 따로 보관합니다.",
+      "es": "Este dispositivo y la nube no coinciden. La que no elijas se guarda aparte."
+    },
+    "cloud.side": {
+      "zh_TW": "{name}：玩了 {time}{longer}\n{floor}　Lv {level}　{saved}",
+      "en": "{name}: played {time}{longer}\n{floor}   Lv {level}   {saved}",
+      "zh_CN": "{name}：玩了 {time}{longer}\n{floor}　Lv {level}　{saved}",
+      "ja": "{name}：プレイ {time}{longer}\n{floor}　Lv {level}　{saved}",
+      "ko": "{name}: 플레이 {time}{longer}\n{floor}   Lv {level}   {saved}",
+      "es": "{name}: {time} jugadas{longer}\n{floor}   Nv {level}   {saved}"
+    },
+    "cloud.longer": {
+      "zh_TW": "（比較久）",
+      "en": " (longer)",
+      "zh_CN": "（比较久）",
+      "ja": "（長い方）",
+      "ko": " (더 김)",
+      "es": " (más)"
+    },
+    "cloud.here": {
+      "zh_TW": "這台裝置",
+      "en": "This device",
+      "zh_CN": "这台设备",
+      "ja": "この端末",
+      "ko": "이 기기",
+      "es": "Este dispositivo"
+    },
+    "cloud.there": {
+      "zh_TW": "雲端",
+      "en": "The cloud",
+      "zh_CN": "云端",
+      "ja": "クラウド",
+      "ko": "클라우드",
+      "es": "La nube"
+    },
+    "cloud.use_cloud": {
+      "zh_TW": "用雲端的",
+      "en": "Use the cloud's",
+      "zh_CN": "用云端的",
+      "ja": "クラウドを使う",
+      "ko": "클라우드 사용",
+      "es": "Usar la de la nube"
+    },
+    "cloud.use_here": {
+      "zh_TW": "用這台的",
+      "en": "Use this device's",
+      "zh_CN": "用这台的",
+      "ja": "この端末を使う",
+      "ko": "이 기기 사용",
+      "es": "Usar la de aquí"
+    },
+    "cloud.taken": {
+      "zh_TW": "存檔 {slot} 已換成雲端的",
+      "en": "Slot {slot} is the cloud's save now",
+      "zh_CN": "存档 {slot} 已换成云端的",
+      "ja": "スロット {slot} をクラウドのセーブにしました",
+      "ko": "슬롯 {slot}을 클라우드 저장으로 바꿨습니다",
+      "es": "La ranura {slot} es ahora la de la nube"
+    },
+    "cloud.page_done": {
+      "zh_TW": "登入完成，可以關掉這一頁，回到遊戲。",
+      "en": "Done. You can close this page and go back to the game.",
+      "zh_CN": "登录完成，可以关掉这一页，回到游戏。",
+      "ja": "完了しました。このページを閉じてゲームに戻ってください。",
+      "ko": "완료했습니다. 이 페이지를 닫고 게임으로 돌아가세요.",
+      "es": "Listo. Puedes cerrar esta página y volver al juego."
+    },
     "song.name": {
       "zh_TW": "帶你回家",
       "en": "Bring You Home",
@@ -1002,6 +1194,14 @@
       "ja": "奥義ゲージがまだたまっていない（{n}/{m}）",
       "ko": "필살 게이지가 아직 차지 않았다 ({n}/{m})",
       "es": "El medidor aún no está lleno ({n}/{m})"
+    },
+    "battle.cmd_steps": {
+      "zh_TW": "可連 {n}/{m} 段",
+      "en": "{n} of {m} steps",
+      "zh_CN": "可连 {n}/{m} 段",
+      "ja": "{n}/{m} 段",
+      "ko": "{n}/{m} 단계",
+      "es": "{n} de {m} pasos"
     },
     "battle.cmd_why_weapon_level": {
       "zh_TW": "武器 Lv{n} 開放",
@@ -1888,12 +2088,12 @@
       "es": "Cadena de sellos"
     },
     "skill.prompt_chain": {
-      "zh_TW": "依序劃出上方的十道指令！",
-      "en": "Swipe all ten commands in order!",
-      "zh_CN": "依序划出上方的十道指令！",
-      "ja": "上の十の指令を順になぞれ！",
-      "ko": "위의 열 가지 지시를 차례로 그어라!",
-      "es": "¡Desliza las diez órdenes en orden!"
+      "zh_TW": "依序劃出上方的指令！",
+      "en": "Swipe the commands above in order!",
+      "zh_CN": "依序划出上方的指令！",
+      "ja": "上の指令を順になぞれ！",
+      "ko": "위의 지시를 차례로 그어라!",
+      "es": "¡Desliza las órdenes de arriba en orden!"
     },
     "skill.chain_partial": {
       "zh_TW": "印未全成……",
@@ -2056,12 +2256,12 @@
       "es": "Danza de sombras"
     },
     "skill.prompt_dance": {
-      "zh_TW": "依序劃出上方的六道指令！",
-      "en": "Swipe all six commands in order!",
-      "zh_CN": "依序划出上方的六道指令！",
-      "ja": "上の六つの指令を順になぞれ！",
-      "ko": "위의 여섯 가지 지시를 차례로 그어라!",
-      "es": "¡Desliza las seis órdenes en orden!"
+      "zh_TW": "依序劃出上方的殘影指令！",
+      "en": "Swipe the shadow's commands in order!",
+      "zh_CN": "依序划出上方的残影指令！",
+      "ja": "上の影の指令を順になぞれ！",
+      "ko": "위의 그림자 지시를 차례로 그어라!",
+      "es": "¡Desliza las órdenes de la sombra en orden!"
     },
     "skill.mountain_breaker": {
       "zh_TW": "崩山重錘",
@@ -2136,20 +2336,20 @@
       "es": "¡Toca rápido para alzar el mandoble!"
     },
     "skill.prompt_signs": {
-      "zh_TW": "依序劃出上方的八道雷符！",
-      "en": "Swipe the eight thunder signs in order!",
-      "zh_CN": "依序划出上方的八道雷符！",
-      "ja": "上の八つの雷の印を順になぞれ！",
-      "ko": "위의 여덟 가지 번개 표시를 차례로 그어라!",
-      "es": "¡Desliza los ocho signos del trueno en orden!"
+      "zh_TW": "依序劃出上方的雷符！",
+      "en": "Swipe the thunder signs in order!",
+      "zh_CN": "依序划出上方的雷符！",
+      "ja": "上の雷の印を順になぞれ！",
+      "ko": "위의 번개 표시를 차례로 그어라!",
+      "es": "¡Desliza los signos del trueno en orden!"
     },
     "skill.taichi_spin": {
       "zh_TW": "太極旋",
       "en": "Taichi Spin"
     },
     "skill.prompt_taichi": {
-      "zh_TW": "轉動太極！5 秒內轉越多圈越強",
-      "en": "Turn the Taichi! The more turns in 5 s, the stronger"
+      "zh_TW": "轉動太極！轉越多圈越強",
+      "en": "Turn the Taichi! The more turns, the stronger"
     },
     "battle.spin_turns": {
       "zh_TW": "{n} 圈・{pct}%",
@@ -8201,6 +8401,62 @@
       "ja": "ヒント",
       "ko": "힌트",
       "es": "Pista"
+    },
+    "notice.event_first": {
+      "zh_TW": "還缺前面的步驟。先去第 {floor} 層：「{name}」",
+      "en": "Something has to be done before this. First, floor {floor}: \"{name}\"",
+      "zh_CN": "还缺前面的步骤。先去第 {floor} 层：“{name}”",
+      "ja": "先にやることがある。まず第{floor}層へ：「{name}」",
+      "ko": "먼저 해야 할 일이 있다. 우선 {floor}층으로: “{name}”",
+      "es": "Antes falta algo. Primero, piso {floor}: «{name}»"
+    },
+    "notice.quick_title": {
+      "zh_TW": "實力差距懸殊",
+      "en": "No match for you",
+      "zh_CN": "实力差距悬殊",
+      "ja": "実力の差は歴然",
+      "ko": "상대가 되지 않는다",
+      "es": "No es rival para ti"
+    },
+    "notice.quick_body": {
+      "zh_TW": "{name}遠遠不是你的對手。要直接快速解決嗎？",
+      "en": "{name} is no match for you. Finish it at once?",
+      "zh_CN": "{name}远远不是你的对手。要直接快速解决吗？",
+      "ja": "{name}はまるで相手にならない。一気に片づけますか？",
+      "ko": "{name}은(는) 상대가 되지 않습니다. 바로 처치할까요?",
+      "es": "{name} no es rival para ti. ¿Acabar con él de inmediato?"
+    },
+    "notice.quick_yes": {
+      "zh_TW": "快速解決",
+      "en": "Finish it",
+      "zh_CN": "快速解决",
+      "ja": "一気に倒す",
+      "ko": "바로 처치",
+      "es": "Acabar"
+    },
+    "notice.quick_no": {
+      "zh_TW": "正常戰鬥",
+      "en": "Fight",
+      "zh_CN": "正常战斗",
+      "ja": "普通に戦う",
+      "ko": "전투하기",
+      "es": "Luchar"
+    },
+    "notice.quick_done": {
+      "zh_TW": "擊敗{name}！經驗值 +{exp}　金幣 +{gold}",
+      "en": "{name} beaten! EXP +{exp}  Gold +{gold}",
+      "zh_CN": "击败{name}！经验值 +{exp}　金币 +{gold}",
+      "ja": "{name}を倒した！経験値 +{exp}　ゴールド +{gold}",
+      "ko": "{name} 처치! 경험치 +{exp}  골드 +{gold}",
+      "es": "¡{name} derrotado! EXP +{exp}  Oro +{gold}"
+    },
+    "notice.quick_item": {
+      "zh_TW": "獲得{name}",
+      "en": "Got {name}",
+      "zh_CN": "获得{name}",
+      "ja": "{name}を手に入れた",
+      "ko": "{name} 획득",
+      "es": "Obtienes {name}"
     },
     "notice.progress_title": {
       "zh_TW": "進展",

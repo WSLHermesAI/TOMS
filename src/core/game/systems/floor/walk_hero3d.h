@@ -23,6 +23,7 @@ struct sWalkHeroFrame {
     bool m_bTurned = false;                   // ...and so does the way he looks (the town's)
     float m_fFaceYaw = 0.0f;                  // the way he looks (radians, 0 = +Z); he turns there as it changes. Not eased: also the way he goes
     float m_fHeight = 1.0f, m_fAlpha = 1.0f;
+    std::string m_strClip;                    // he does this, once, instead of standing or walking (a cut; quick_kill.h)
     double m_dClockMs = 0.0;                  // the map's clock
 };
 

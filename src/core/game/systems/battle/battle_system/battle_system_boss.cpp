@@ -7,7 +7,9 @@
 #include "battle_state.h"
 #include "battle_tuning.h"
 #include "battle_view_state.h"
+#include "entrance_names.h"
 #include "field_keys.h"
+#include "game_content.h"
 #include "game_names.h"
 #include "game_settings.h"
 #include "localization.h"
@@ -19,6 +21,7 @@
 
 #include <algorithm>
 #include <string>
+#include <vector>
 
 namespace {
 float f_Done(int l_iLeft, int l_iWhole) { return l_iWhole > 0 ? 1.0f - (float)l_iLeft / (float)l_iWhole : 1.0f; }
@@ -31,22 +34,45 @@ toms::sEntrancePose toms::cBattleSystem::f_EntranceNow(int l_iFoe) const {
     return {};
 }
 
-// A step of its arrival: as it touches the ground, the ground shakes
+bool toms::cBattleSystem::f_DropsIn(const std::string& l_strEnemy) const {
+    const auto l_itT = m_oData.m_mapEnemyTpl.find(l_strEnemy);
+    return l_itT != m_oData.m_mapEnemyTpl.end() && m_oBossShow.f_Falls(l_itT->second.value(toms::field::g_pszEntrance, std::string()));
+}
+
+// It will fall from the sky and has not yet: nothing of it is drawn
+bool toms::cBattleSystem::f_FoeStillAway(int l_iFoe) const {
+    return m_oCs.m_iBossIntroFoe == l_iFoe && l_iFoe >= 0 && l_iFoe < (int)m_oCs.m_vFoes.size() && f_DropsIn(m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_strId);
+}
+
+// A step of its arrival: a sign on its mark as it starts; as it touches the ground, the ground shakes
 void toms::cBattleSystem::f_StepEntrance(int l_iFoe, int l_iLeftBefore) {
+    if (l_iLeftBefore == m_oCs.m_iRevealMsMax && !m_bNoVisuals && m_oBossShow.f_Row().is_object() && f_ActorOf(l_iFoe))
+        if (const std::string l_strSign = m_oBossShow.f_Row().value(toms::field::g_pszStartFx, std::string()); !l_strSign.empty()) {
+            f_StartGroundFx(l_strSign, l_iFoe, true);
+            f_PlayFoeSound(l_iFoe, toms::key::g_pszSfxMonsterLaunch);
+        }
     const nlohmann::json* l_pRow = m_oBossShow.f_Lands(f_Done(l_iLeftBefore, m_oCs.m_iRevealMsMax), f_Done(m_oCs.m_iRevealMs, m_oCs.m_iRevealMsMax));
     if (!l_pRow || m_bNoVisuals) return;
     f_PlayFoeSound(l_iFoe, l_pRow->value(toms::field::g_pszSound, std::string()));
+    const std::vector<std::string> l_vMore = l_pRow->value(toms::field::g_pszSounds, std::vector<std::string>());
+    for (const std::string& l_strSound : l_vMore) f_PlayFoeSound(l_iFoe, l_strSound);
+    if (const std::string l_strFlat = l_pRow->value(toms::field::g_pszFlatFx, std::string()); !l_strFlat.empty() && f_ActorOf(l_iFoe)) {
+        f_StartGroundFx(l_strFlat, l_iFoe, true);
+        f_AddBattle3DFlash(l_iFoe, 0);
+    }
     if (const std::string l_strFx = l_pRow->value(toms::field::g_pszFx, std::string()); !l_strFx.empty() && f_ActorOf(l_iFoe)) f_StartGroundFx(l_strFx, l_iFoe);
     if (m_oSettings.m_bReduceEffects) return;
     m_oCs.m_fShakePx = std::max(m_oCs.m_fShakePx, l_pRow->value(toms::field::g_pszShakePx, 0.0f));
-    m_oCs.m_iShakeMs = m_oCs.m_iShakeMsMax = std::max(m_oCs.m_iShakeMs, 450);
+    m_oCs.m_iShakeMs = m_oCs.m_iShakeMsMax = std::max(m_oCs.m_iShakeMs, l_pRow->value(toms::field::g_pszShakeMs, 450));
 }
 
 // An effect of the monster's at its feet
-void toms::cBattleSystem::f_StartGroundFx(const std::string& l_strFx, int l_iFoe) {
+void toms::cBattleSystem::f_StartGroundFx(const std::string& l_strFx, int l_iFoe, bool l_bFlat) {
     toms::sFxPlace l_oP;
     l_oP.m_bWorld = true;
-    l_oP.m_v3At = f_Battle3DMark(l_iFoe) + glm::vec3(0.0f, 0.1f, 0.0f);
+    l_oP.m_v3At = f_Battle3DMark(l_iFoe) + glm::vec3(0.0f, l_bFlat ? 0.03f : 0.1f, 0.0f);
+    l_oP.m_bFlat = l_oP.m_bKeepSize = l_bFlat;   // lying there: as big as its monster
+    if (l_bFlat) l_oP.m_fScale = std::max(0.7f, f_Battle3DHeight(l_iFoe) / 2.6f);
     f_StartWorldFx(l_strFx, l_iFoe, l_oP);
 }
 

@@ -1,5 +1,6 @@
 // battle_system_moment.cpp -- game_moment.cpp's code, part of cBattleSystem (see battle_system.h).
 #include "battle_system.h"
+#include "entrance_names.h"
 #include "screen_size.h"
 #include "tower_names.h"
 
@@ -42,7 +43,7 @@ bool toms::cBattleSystem::f_UseAttackMoment(int l_iFoe) const {
     if (l_iFoe < 0 || l_iFoe >= (int)m_oCs.m_vFoes.size() || m_oCs.m_oSkill.m_bOn) return false;
     if (f_TutorialStepNow()) return false;   // the trial fight's lessons keep their own guard
     const sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)l_iFoe];
-    if (l_oF.m_bPowered || l_oF.m_iVolleyHit > 0) return false;   // a special has its own rundown; a volley's next hit just lands
+    if (l_oF.m_bPowered) return false;   // a special has its own rundown
     const toms::sMoveDef& l_oM = m_oTuning.m_oMoves.f_Get(l_oF.m_strMove);
     const bool l_bPlain = l_oM.m_eKind != toms::eMoveKind::Guard && l_oM.m_strShape.empty() && l_oM.m_strGuardPlay.empty();
     return m_oAttackMoment.f_Wanted(l_bPlain);
@@ -52,7 +53,8 @@ void toms::cBattleSystem::f_StartAttackMoment(int l_iFoe) {
     const nlohmann::json* l_pAttacks = nullptr;   // the monster's enemies.json "attacks"
     const auto l_itT = m_oData.m_mapEnemyTpl.find(m_oCs.m_vFoes[(size_t)l_iFoe].m_oEnemy.m_strId);
     if (l_itT != m_oData.m_mapEnemyTpl.end() && l_itT->second.contains(toms::field::g_pszAttacks)) l_pAttacks = &l_itT->second[toms::field::g_pszAttacks];
-    const toms::sMomentStart l_oS = m_oAttackMoment.f_Start(l_iFoe, l_pAttacks, m_oMoveRng, m_oSettings.m_bReduceEffects);
+    const toms::sMomentStart l_oS = m_oAttackMoment.f_Start(l_iFoe, l_pAttacks, m_oMoveRng, m_oSettings.m_bReduceEffects, m_oCs.m_vFoes[(size_t)l_iFoe].m_iVolleyHit,
+                                                          m_oTuning.m_oMoves.f_Get(m_oCs.m_vFoes[(size_t)l_iFoe].m_strMove).m_iHits);   // (each hit of several has its own beat)
     // the player's attack stops: a play running is cut off, its hits so far counting (Q128); a held pull is let go
     if (m_oCs.m_oTouch.f_Running()) {
         if (m_oCs.m_bTouchPaid) {
@@ -71,6 +73,19 @@ void toms::cBattleSystem::f_StartAttackMoment(int l_iFoe) {
     m_oCs.m_fCamPan = 0.0f;
     f_BattleEvent(toms::battle_event::g_pszMoment, l_iFoe, -1, l_oS.m_iAnswerMs, m_oAttackMoment.f_State().m_strAnswer);
 }
+
+// A hit of a move of several is over, dodged or not: the next one comes after its gap. False: that was the last
+bool toms::cBattleSystem::f_NextHitComes(int l_iFoe) {
+    sCombatState::sFoe& l_oF = m_oCs.m_vFoes[(size_t)l_iFoe];
+    const toms::sMoveDef& l_oM = m_oTuning.m_oMoves.f_Get(l_oF.m_strMove);
+    if (l_oF.m_iVolleyHit + 1 >= l_oM.m_iHits) { l_oF.m_iVolleyHit = 0; return false; }
+    l_oF.m_iVolleyHit++;
+    l_oF.m_iVolleyMs = l_oM.f_GapBefore(l_oF.m_iVolleyHit);
+    return true;
+}
+
+// Something has to be dodged or guarded now: heard, whatever shows it (the owner, 2027-01-02)
+void toms::cBattleSystem::f_PromptSound(int l_iFoe) { f_PlayFoeSound(l_iFoe, m_oAttackMoment.f_Word(toms::field::g_pszPromptSound)); }
 
 void toms::cBattleSystem::f_StepAttackMoment(int l_iDtMs) {
     const int l_iFoe = m_oAttackMoment.f_State().m_iFoe;
@@ -97,6 +112,7 @@ void toms::cBattleSystem::f_OnAttackMomentEvent(const toms::sMomentEvent& l_oE) 
             m_oCs.m_strMomentClip.clear();
             break;
         }
+        case toms::eMomentEvent::Prompt: f_PromptSound(l_oE.m_iFoe); break;
         case toms::eMomentEvent::WindUp:   // it gathers strength: a growl, light drawn in
             f_PlayFoeVoice(l_oE.m_iFoe, toms::foe_voice::g_pszReady);
             [[fallthrough]];
